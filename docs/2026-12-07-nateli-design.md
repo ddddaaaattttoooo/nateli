@@ -1,0 +1,76 @@
+# Nateli Linux: design
+
+Name: Nateli Linux (Georgian ნათელი, "light").
+Date: 2026-12-07
+
+## Intent
+
+A Void Linux (glibc) distro with the speed and tweaks of CachyOS / Garuda, but minimal: as little RAM at idle and as few packages as possible. Built for Dato first, made so other people can install it later.
+
+## Goals
+
+- CachyOS-like responsiveness: tuned kernel plus system tweaks.
+- Easy graphical installer like CachyOS/Garuda (Calamares), including dual boot.
+- Works on AMD, Intel and Nvidia hardware.
+- The user picks one environment at install; only that gets installed.
+- Very low idle RAM, very few packages.
+
+## Non-goals
+
+- Rebuilding Void's whole repo for x86-64-v3 / LTO (too much upkeep for a few %).
+- Offline installs (installer requires internet).
+- Maintaining the full zen patchset.
+
+## Anti-goals (failure even if it works)
+
+- Forced apps or bloat. Everything beyond the base is either a ticked box the user can untick in the installer, or opt-in from the extras menu.
+- A kernel update that leaves Nvidia users without a desktop (stock kernel must stay as fallback).
+
+## Constraints
+
+- glibc only (Steam needs it).
+- Repos enabled on installed systems: Void main, `nonfree` (Nvidia), `multilib` (32-bit for Steam), and the distro's own repo.
+- Void uses runit, not systemd: every installer step must be done the Void way.
+- Dato's laptop does no building or testing. Only GitHub, SourceForge and the homelab (i3 4th gen, 2 cores, 16 GB RAM, 250 GB disk) do work.
+
+## Approaches considered
+
+Kernel:
+- **Void's kernel + sched_ext + BORE patch (picked).** Follows Void's kernel versions, so Void's Nvidia package matches; small diff on Void's tested config; same feel as CachyOS's kernel.
+- linux-zen: not in Void; tracks newest mainline, breaks Nvidia DKMS more often; big patchset to maintain.
+- Stock kernel + `preempt=full` only: zero upkeep, but no sched_ext (scx schedulers can't run).
+
+Install media:
+- **Net install, ~1 GB ISO (picked).** Downloads only what the user chooses.
+- Offline ISO with every environment: ~3-4 GB.
+
+Build and hosting:
+- **Build with GitHub Actions, host packages + ISOs on GitHub Releases (picked, if Actions works on the account).**
+- Fallback: build on the homelab overnight (kernel ~3-5 h), still upload to GitHub Releases or SourceForge.
+- Hosting from the homelab: rejected (home upload speed, exposes homelab to the internet).
+
+## The parts
+
+1. **Kernel package** (`xbps-src` template): Void's `linux` template, `CONFIG_SCHED_CLASS_EXT=y`, BORE patch, plus matching `-headers` package (needed for DKMS / Nvidia). Rebuilt whenever Void bumps its kernel. Void's stock kernel stays installed as a backup GRUB entry.
+2. **Tweaks package**: zram (Void's `zramen`), sysctl tuning, `preempt=full` boot option, I/O scheduler udev rules, `ananicy-cpp` + rules (packaged by us, not in Void). Void's `scx` package provides the sched_ext schedulers; user can enable one. Garuda-style additions (all in Void repos): earlyoom (no freeze when RAM runs out), irqbalance, preload, power-profiles-daemon (performance / balanced / battery). Btrfs installs get automatic snapshots (snapper + grub-btrfs) with rollback from the boot menu, like Garuda. A snapshot is taken automatically before every update (xbps wrapper/hook), and the shell shows an update notice. A small Garuda Assistant-style settings app toggles each tweak on/off and holds the extras menu.
+3. **Own repo**: only our packages (kernel, headers, tweaks, ananicy-cpp, Calamares, driftwm, shell + theme, Helium, Zen; the two browsers repackaged from their official releases and kept updated by the automatic builds). Everything else from Void mirrors. Signed with our key.
+4. **Live ISO** (`void-mklive`): boots into Sway with only Calamares and a terminal. Includes our repo, `nonfree` and `multilib` configs, and the theme.
+5. **Installer** (Calamares, packaged by us; `kpmcore` and `os-prober` are in Void): erase disk / install alongside (dual boot, partition shrink) / manual. Filesystem dropdown: Btrfs (default; `@` + `@home` subvolumes, zstd compression) or ext4. Disk encryption checkbox (LUKS, off by default, opt-in). Bootloader dropdown: GRUB (default) or Limine (in Void). Limine needs our own kernel hook (`/etc/kernel.d/post-install`) to write boot entries and detect Windows, plus snapshot entries (like CachyOS's limine-snapper-sync, which we package or rewrite) so rollback works on both. Secure Boot, same method as Garuda's `garuda-secureboot` (https://wiki.garudalinux.org/en/boot/secureboot/): shim + MOK, not replacing firmware keys. One command/button creates a signing key, signs bootloader + kernels (`sbsigntool`), installs shim, adds the UEFI entry (`efibootmgr`), queues the key with `mokutil`. User reboots, picks "Enroll MOK" in shim's blue screen, types a one-time password, then enables Secure Boot in the BIOS. Kernel hook re-signs after every update. Firmware keys are never touched, so Windows and GPU firmware keep working. Uninstall command reverses it. UEFI only. Microsoft-signed shim is not in Void: we repackage the signed shim binary from Fedora or Debian (like Arch's shim-signed). `mokutil`, `sbsigntool`, `efibootmgr` are in Void. Limine support to verify. Language, keyboard, timezone, user. Void-specific steps: runit service links, glibc locales, dracut initramfs, GRUB with os-prober. Environment page: pick exactly one. Apps page (checkboxes, untick all = no apps): browsers Helium (ticked by default), Zen, Firefox, Chromium; Partition manager (KDE Partition Manager, ticked).
+6. **Environments offered**: River, Sway, Niri, driftwm (packaged by us), XFCE, LXQt (replaces LXDE: same weight, maintained), KDE Plasma. Base install = Void base + chosen environment + NetworkManager + PipeWire + the right GPU driver + CPU microcode (installer detects Intel → `intel-ucode` from nonfree, AMD → `linux-firmware-amd`) + whatever the apps page has ticked.
+7. **Shell and theme**: our own Quickshell shell (Quickshell is in Void), styled after Dato's current monochrome Waybar setup on driftwm/River but better, with widgets like DankMaterialShell / Caelestia (media, calendar, quick settings, notifications, launcher). Same shell on River, Sway, Niri and driftwm. Widgets load only when opened; target ~150 MB RAM (Waybar is ~30-50 MB). KDE, XFCE and LXQt keep their own panels, themed to match (colors, fonts, icons). The shell has a settings menu for the WMs (keyboard layouts, displays, wallpaper, theme, Wi-Fi, Bluetooth, sound), with a backend per WM since River/Sway/Niri/driftwm store config differently. It is part of the Nateli settings app (shell settings + tweaks + snapshots + Secure Boot + extras); on KDE/XFCE/LXQt that app shows only the Nateli parts. Base fonts include Georgian glyphs. Optional usage widget for coding assistant CLIs (opt-in): one entry per installed tool showing usage today and the current limit window, read from the tool's local logs; exact remaining limit only where the tool exposes it, otherwise an estimate. Detects running tools the same way as the existing llm-presence script. Default terminal on the WMs: kitty (Dato's pick), themed; DEs keep their own terminal, themed. Settings app has a Toggles section (like Omarchy's Trigger > Toggle menu), including Passwordless sudo for AI agents: off by default, shows a clear risk warning, writes a sudoers.d drop-in (validated with `visudo -c`), auto-off after 30 minutes (like Omarchy).
+8. **Opt-in extras**: simple menu/command after install: gaming pack (Steam, Lutris, ProtonPlus, gamemode, MangoHud, all from Void repos; no Bottles, no Flatpak needed), more browsers, other environments, common apps, Flatpak + Flathub (off by default; for apps Void lacks).
+
+## Build order
+
+1. Kernel + tweaks, tested in a VM on the homelab (QEMU/KVM). Real hardware only when Dato chooses to try it.
+2. Repo + automatic builds (check GitHub Actions works first; else homelab).
+3. Live ISO with Calamares; dual boot tested in a homelab VM, never on real Fedora/Void disks.
+4. Quickshell shell + theme for the WMs, matching themes for the DEs.
+5. Opt-in extras menu.
+6. For others: AMD/Intel/Nvidia testing, website, ISO downloads.
+
+## Left to decide
+
+- Name and visual identity (Dato).
+- Exact sysctl / ananicy rule set (builder's call, based on CachyOS defaults).
+- GPU detection method in the installer (builder's call).
