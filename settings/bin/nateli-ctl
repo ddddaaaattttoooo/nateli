@@ -9,6 +9,7 @@
 #   nateli-ctl locale <ll_CC.UTF-8>                     (system language, e.g. ka_GE.UTF-8)
 #   nateli-ctl inputmethod add|remove <zh|ja|ko|vi|m17n>
 #   nateli-ctl kernel list | default <linuxX.Y|newest> | apply   (apply: run by the kernel hook)
+#   nateli-ctl boot get | set timeout <0-30> | set cmdline <params>   (then update-grub)
 # Test hooks: NATELI_ROOT (file prefix), NATELI_DRY=1 (skip sv/pkexec/scxctl/powerprofilesctl/xbps),
 #             NATELI_INSTALLED (space-separated package list instead of asking xbps).
 set -eu
@@ -21,6 +22,7 @@ SUDO_FILE=$R/etc/sudoers.d/90-nateli-nopasswd
 SVDIR=$R/var/service
 
 PACKS="gaming browsers flatpak terminal"
+GRUB=$R/etc/default/grub
 
 installed() { # pkg -> 0 if installed
 	if [ -n "${NATELI_INSTALLED+x}" ]; then inlist "$1" "$NATELI_INSTALLED"; return; fi
@@ -98,6 +100,10 @@ status)
 	sched=$(sed -n 's/^default_sched *= *"scx_\(.*\)"/\1/p' "$R/etc/scx_loader.toml" 2>/dev/null | head -1)
 	echo "scheduler=${sched:-off}"
 	[ -f "$SUDO_FILE" ] && echo "sudo-nopasswd=on" || echo "sudo-nopasswd=off"
+	if [ -f "$GRUB" ]; then
+		echo "boot.timeout=$(sed -n 's/^GRUB_TIMEOUT=//p' "$GRUB" | head -1 | tr -d '"' | sed 's/^$/5/')"
+		echo "boot.cmdline=$(sed -n 's/^GRUB_CMDLINE_LINUX_DEFAULT=//p' "$GRUB" | head -1 | sed 's/^"//; s/"$//')"
+	fi
 	;;
 service)
 	[ $# = 2 ] || die "usage: nateli-ctl service on|off <name>"
@@ -248,7 +254,52 @@ kernel)
 	*) die "usage: nateli-ctl kernel list|default <series>|apply" ;;
 	esac
 	;;
+boot)
+	[ $# -ge 1 ] || die "usage: nateli-ctl boot get | set timeout <0-30> | set cmdline <params>"
+	[ -f "$GRUB" ] || die "no $GRUB"
+	case $1 in
+	get)
+		[ $# = 1 ] || die "usage: nateli-ctl boot get"
+		t=$(sed -n 's/^GRUB_TIMEOUT=//p' "$GRUB" | head -1 | tr -d '"')
+		c=$(sed -n 's/^GRUB_CMDLINE_LINUX_DEFAULT=//p' "$GRUB" | head -1 | sed 's/^"//; s/"$//')
+		echo "timeout=${t:-5}"
+		echo "cmdline=$c"
+		;;
+	set)
+		[ $# = 3 ] || die "usage: nateli-ctl boot set timeout <0-30> | set cmdline <params>"
+		case $2 in
+		timeout)
+			case $3 in ''|*[!0-9]*) die "timeout must be a whole number 0-30" ;; esac
+			n=$(echo "$3" | sed 's/^0*//'); n=${n:-0}
+			[ ${#n} -le 2 ] && [ "$n" -le 30 ] || die "timeout must be a whole number 0-30"
+			needroot boot set timeout "$n"
+			if grep -q '^GRUB_TIMEOUT=' "$GRUB"; then
+				sed -i "s/^GRUB_TIMEOUT=.*/GRUB_TIMEOUT=$n/" "$GRUB"
+			else
+				echo "GRUB_TIMEOUT=$n" >> "$GRUB"
+			fi
+			run update-grub
+			echo "boot menu waits $n seconds"
+			;;
+		cmdline)
+			# Words of letters, digits and . _ = , : / - only: nothing a shell can read as syntax.
+			printf '%s\n' "$3" | grep -qE '^[A-Za-z0-9._=,:/+-]+( [A-Za-z0-9._=,:/+-]+)*$' || die "cmdline words may only use letters, digits and . _ = , : / -"
+			needroot boot set cmdline "$3"
+			if grep -q '^GRUB_CMDLINE_LINUX_DEFAULT=' "$GRUB"; then
+				sed -i "s|^GRUB_CMDLINE_LINUX_DEFAULT=.*|GRUB_CMDLINE_LINUX_DEFAULT=\"$3\"|" "$GRUB"
+			else
+				printf 'GRUB_CMDLINE_LINUX_DEFAULT="%s"\n' "$3" >> "$GRUB"
+			fi
+			run update-grub
+			echo "kernel command line: $3"
+			;;
+		*) die "set timeout <0-30> or set cmdline <params>" ;;
+		esac
+		;;
+	*) die "usage: nateli-ctl boot get | set timeout <0-30> | set cmdline <params>" ;;
+	esac
+	;;
 *)
-	sed -n '2,12p' "$0"; exit 2
+	sed -n '2,13p' "$0"; exit 2
 	;;
 esac

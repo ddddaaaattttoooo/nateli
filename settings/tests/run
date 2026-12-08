@@ -72,4 +72,22 @@ NATELI_INSTALLED="linux7.3 linux6.18" $ctl kernel default newest >/dev/null
 grep -q GRUB_TOP_LEVEL "$t/etc/default/grub" && fail "newest should drop top level"
 NATELI_INSTALLED="linux7.3" $ctl kernel default linux5.10 2>/dev/null && fail "missing kernel accepted"
 $ctl kernel default 'linux6.18; rm -rf /' 2>/dev/null && fail "bad series accepted"
+
+mkdir -p "$t/etc/default"
+printf 'GRUB_TIMEOUT=5\nGRUB_CMDLINE_LINUX_DEFAULT="quiet"\n' > "$t/etc/default/grub"
+$ctl boot get | grep -qx "timeout=5" || fail "boot get timeout"
+$ctl boot get | grep -qx "cmdline=quiet" || fail "boot get cmdline"
+$ctl status | grep -qx "boot.timeout=5" || fail "status boot timeout"
+$ctl boot set timeout 12 >/dev/null
+grep -qx "GRUB_TIMEOUT=12" "$t/etc/default/grub" || fail "boot timeout not written"
+$ctl boot get | grep -qx "timeout=12" || fail "boot timeout readback"
+$ctl boot set timeout 31 2>/dev/null && fail "timeout above 30 accepted"
+$ctl boot set timeout '5;rm -rf /' 2>/dev/null && fail "bad timeout accepted"
+$ctl boot set cmdline 'quiet splash nowatchdog' >/dev/null
+grep -qx 'GRUB_CMDLINE_LINUX_DEFAULT="quiet splash nowatchdog"' "$t/etc/default/grub" || fail "boot cmdline not written"
+$ctl boot get | grep -qx "cmdline=quiet splash nowatchdog" || fail "boot cmdline readback"
+$ctl boot set cmdline 'quiet;rm -rf /' 2>/dev/null && fail "bad cmdline accepted"
+$ctl boot set cmdline 'quiet $(id)' 2>/dev/null && fail "cmdline substitution accepted"
+$ctl boot set cmdline 'quiet  splash' 2>/dev/null && fail "double space accepted"
+$ctl boot 2>/dev/null && fail "bare boot accepted"
 echo "nateli-ctl: all checks passed"

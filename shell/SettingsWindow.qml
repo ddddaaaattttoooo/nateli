@@ -19,7 +19,7 @@ Window {
         {name: "Language and input", source: "SettingsLanguage.qml"},
         {name: "Keybinds", source: "SettingsComingSoon.qml"},
         {name: "Performance", source: "SettingsPerformance.qml"},
-        {name: "Boot", source: "SettingsComingSoon.qml"},
+        {name: "Boot", source: "SettingsBoot.qml"},
         {name: "Snapshots", source: "SettingsComingSoon.qml"},
         {name: "Health", source: "SettingsHealth.qml"},
         {name: "Extras", source: "SettingsExtras.qml"},
