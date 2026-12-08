@@ -63,6 +63,11 @@ def setup_keymap(root):
     write(root, "/etc/rc.conf", text + '\nKEYMAP="{}"\n'.format(keymap))
 
 
+def has_bluetooth(sysfs="/sys/class/bluetooth"):
+    # Read on the live system: same hardware as the installed one.
+    return os.path.isdir(sysfs) and bool(os.listdir(sysfs))
+
+
 def setup_services(root, cfg):
     svdir = os.path.join(root, "etc/runit/runsvdir/default")
     os.makedirs(svdir, exist_ok=True)
@@ -168,6 +173,8 @@ def run():
         return ("GPU driver install failed", "nateli-hw could not install the drivers; see the install log.")
     setup_ly(root)
     setup_snapshots(root, cfg)
+    if has_bluetooth():
+        cfg.setdefault("services", []).append("bluetoothd")
     setup_services(root, cfg)
     setup_grub(root, cfg.get("kernel_params", ""))
     rebuild_initramfs(root)
