@@ -59,4 +59,12 @@ sv = sorted(os.listdir(os.path.join(root, "etc/runit/runsvdir/default")))
 assert sv == ["NetworkManager", "dbus", "sddm"], sv
 grub = read("etc/default/grub")
 assert 'GRUB_CMDLINE_LINUX_DEFAULT="loglevel=4 preempt=full"' in grub and grub.count("GRUB_DISABLE_OS_PROBER") == 1, grub
+mk("etc/snapper/configs/root", 'SUBVOLUME="/"\nTIMELINE_CREATE="yes"\nNUMBER_LIMIT="50"\n')
+assert vc.tune_snapper_config(root)
+snap = read("etc/snapper/configs/root")
+assert 'TIMELINE_CREATE="no"' in snap and 'NUMBER_LIMIT="10"' in snap and 'NUMBER_LIMIT_IMPORTANT="5"' in snap and 'SUBVOLUME="/"' in snap, snap
+gs["partitions"] = [{"mountPoint": "/", "fs": "btrfs"}, {"mountPoint": "/boot/efi", "fs": "fat32"}]
+assert vc.root_is_btrfs()
+gs["partitions"] = [{"mountPoint": "/", "fs": "ext4"}]
+assert not vc.root_is_btrfs()
 print("void-config: all checks passed")

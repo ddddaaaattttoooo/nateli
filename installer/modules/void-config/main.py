@@ -111,6 +111,41 @@ def setup_greetd(root):
           'user = "_greeter"\n')
 
 
+def root_is_btrfs():
+    parts = libcalamares.globalstorage.value("partitions") or []
+    return any(p.get("mountPoint") == "/" and p.get("fs") == "btrfs" for p in parts)
+
+
+def tune_snapper_config(root):
+    # Only snapshots taken before updates (nateli-update), no hourly timeline; keep the last 10.
+    path = os.path.join(root, "etc/snapper/configs/root")
+    if not os.path.exists(path):
+        return False
+    text = open(path).read()
+    for key, val in (("TIMELINE_CREATE", "no"), ("NUMBER_CLEANUP", "yes"), ("NUMBER_LIMIT", "10"),
+                     ("NUMBER_LIMIT_IMPORTANT", "5")):
+        if re.search(r"^{}=".format(key), text, re.M):
+            text = re.sub(r"^{}=.*$".format(key), '{}="{}"'.format(key, val), text, flags=re.M)
+        else:
+            text += '{}="{}"\n'.format(key, val)
+    write(root, "/etc/snapper/configs/root", text)
+    return True
+
+
+def setup_snapshots(root, cfg):
+    if not root_is_btrfs():
+        return
+    r = subprocess.run(["xbps-install", "-r", root, "-Sy", "snapper", "grub-btrfs", "inotify-tools"],
+                       capture_output=True, text=True)
+    debug(r.stdout + r.stderr)
+    if r.returncode != 0:
+        debug("void-config: snapper install failed, no snapshots")
+        return
+    target_env_call(["snapper", "--no-dbus", "-c", "root", "create-config", "/"])
+    if tune_snapper_config(root):
+        cfg.setdefault("services", []).append("grub-btrfs")
+
+
 def rebuild_initramfs(root):
     # Kernels were configured during bootstrap, before fstab/crypttab existed.
     out = subprocess.run(["xbps-query", "-r", root, "-l"], capture_output=True, text=True).stdout
@@ -128,6 +163,7 @@ def run():
     if not setup_drivers(root):
         return ("GPU driver install failed", "nateli-hw could not install the drivers; see the install log.")
     setup_greetd(root)
+    setup_snapshots(root, cfg)
     setup_services(root, cfg)
     setup_grub(root, cfg.get("kernel_params", ""))
     rebuild_initramfs(root)

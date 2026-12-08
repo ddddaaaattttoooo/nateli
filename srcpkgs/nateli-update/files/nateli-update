@@ -42,4 +42,8 @@ if [ -n "$new" ]; then
 	say "New default config files to review (yours were kept):"
 	echo "$new" | sed 's/^/   /'
 fi
+# Drop old snapshots beyond the configured limit.
+if command -v snapper >/dev/null 2>&1 && snapper -c root list >/dev/null 2>&1; then
+	snapper -c root cleanup number
+fi
 say "Done"
