@@ -1,0 +1,26 @@
+# Template file for 'nateli-tweaks'
+# Settings based on CachyOS-Settings (https://github.com/CachyOS/CachyOS-Settings, GPL-3.0).
+pkgname=nateli-tweaks
+version=0.1.0
+revision=1
+depends="zramen earlyoom irqbalance power-profiles-daemon"
+short_desc="Nateli Linux performance tweaks (zram, sysctl, I/O schedulers, ntsync)"
+maintainer="Nateli Linux <nateli@invalid>"
+license="GPL-3.0-or-later"
+homepage="https://github.com/ddddaaaattttoooo/nateli"
+conf_files="/etc/sv/nateli-zram/conf"
+
+do_install() {
+	vinstall ${FILESDIR}/70-nateli.conf 644 usr/lib/sysctl.d
+	for f in 30-zram 40-hpet-permissions 60-ioschedulers 61-writeback-limits 99-cpu-dma-latency; do
+		vinstall ${FILESDIR}/${f}.rules 644 usr/lib/udev/rules.d
+	done
+	vinstall ${FILESDIR}/amdgpu.conf 644 usr/lib/modprobe.d
+	vinstall ${FILESDIR}/blacklist-watchdog.conf 644 usr/lib/modprobe.d
+	vinstall ${FILESDIR}/ntsync.conf 644 usr/lib/modules-load.d
+	vinstall ${FILESDIR}/20-audio.conf 644 etc/security/limits.d
+	vinstall ${FILESDIR}/60-nateli-tweaks.sh 644 etc/runit/core-services
+	vbin ${FILESDIR}/game-performance
+
+	vsv nateli-zram
+}

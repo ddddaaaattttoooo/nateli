@@ -1,0 +1,48 @@
+name: Build packages
+
+# Builds every template in srcpkgs/ with Void's xbps-src and keeps the .xbps files as artifacts.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - srcpkgs/**
+      - .github/workflows/packages.yml
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: ghcr.io/void-linux/void-glibc-full:latest
+    steps:
+      - name: Prepare
+        run: |
+          xbps-install -Syu xbps
+          xbps-install -yu
+          xbps-install -y git bash xtools
+
+      - uses: actions/checkout@v4
+        with:
+          path: nateli
+
+      - name: Lint templates
+        run: |
+          for t in nateli/srcpkgs/*/template; do xlint "$t"; done
+
+      - name: Set up xbps-src
+        run: |
+          git clone --depth 1 https://github.com/void-linux/void-packages.git
+          cp -r nateli/srcpkgs/* void-packages/srcpkgs/
+          cd void-packages
+          # Root inside a CI container: same setup Void's own CI uses.
+          echo XBPS_CHROOT_CMD=ethereal >> etc/conf
+          echo XBPS_ALLOW_CHROOT_BREAKOUT=yes >> etc/conf
+          ./xbps-src binary-bootstrap
+
+      - name: Build
+        run: |
+          cd void-packages
+          for d in ../nateli/srcpkgs/*/; do ./xbps-src pkg "$(basename "$d")"; done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: void-packages/hostdir/binpkgs/*.xbps

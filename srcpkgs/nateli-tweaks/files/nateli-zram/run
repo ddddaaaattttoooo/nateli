@@ -1,0 +1,10 @@
+#!/bin/sh
+# zram swap: zstd, up to the size of RAM (CachyOS default), highest priority.
+export ZRAM_COMP_ALGORITHM=zstd
+export ZRAM_SIZE=100
+export ZRAM_MAX_SIZE=65536
+export ZRAM_PRIORITY=100
+export ZRAM_STREAMS=$(nproc)
+[ -r ./conf ] && . ./conf
+zramen make || exit 1
+exec pause

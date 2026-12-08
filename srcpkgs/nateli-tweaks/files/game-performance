@@ -1,0 +1,11 @@
+#!/bin/sh
+# Run a game with the performance power profile, back to normal when it exits.
+# Steam launch option: game-performance %command%
+command -v powerprofilesctl >/dev/null 2>&1 || exec "$@"
+# The CPU driver may not offer a performance profile
+powerprofilesctl list 2>/dev/null | grep -q 'performance:' || exec "$@"
+if command -v elogind-inhibit >/dev/null 2>&1 && [ -z "$GAME_PERFORMANCE_SCREENSAVER_ON" ]; then
+	exec elogind-inhibit --what=idle --why="game-performance is running" \
+		powerprofilesctl launch -p performance -r "game-performance" -- "$@"
+fi
+exec powerprofilesctl launch -p performance -r "game-performance" -- "$@"

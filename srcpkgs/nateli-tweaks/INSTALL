@@ -1,0 +1,12 @@
+# Enable the tweak services on first install only; later the user controls them.
+case "${ACTION}" in
+post)
+	if [ "${UPDATE}" = "no" ]; then
+		for sv in nateli-zram earlyoom irqbalance power-profiles-daemon; do
+			if [ -d "etc/sv/${sv}" ] && [ ! -e "etc/runit/runsvdir/default/${sv}" ]; then
+				ln -s "/etc/sv/${sv}" "etc/runit/runsvdir/default/${sv}"
+			fi
+		done
+	fi
+	;;
+esac
