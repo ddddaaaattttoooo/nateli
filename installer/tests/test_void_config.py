@@ -76,4 +76,8 @@ os.makedirs(bt)
 assert not vc.has_bluetooth(bt)
 os.makedirs(os.path.join(bt, "hci0"))
 assert vc.has_bluetooth(bt) and not vc.has_bluetooth(os.path.join(root, "missing"))
+mk("usr/share/examples/wireplumber/10-wireplumber.conf"); mk("usr/share/examples/pipewire/20-pipewire-pulse.conf"); mk("usr/share/applications/pipewire.desktop")
+vc.setup_pipewire(root); vc.setup_pipewire(root)  # twice: must not fail on existing links
+assert os.readlink(os.path.join(root, "etc/pipewire/pipewire.conf.d/20-pipewire-pulse.conf")) == "/usr/share/examples/pipewire/20-pipewire-pulse.conf"
+assert os.readlink(os.path.join(root, "etc/xdg/autostart/pipewire.desktop")) == "/usr/share/applications/pipewire.desktop"
 print("void-config: all checks passed")

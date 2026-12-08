@@ -1,6 +1,5 @@
 #!/bin/sh
 # Started by every Nateli window-manager config: audio, then the shell. Each part only if not running.
+# pipewire starts wireplumber and the PulseAudio bridge itself (links set up by the installer).
 pgrep -x pipewire >/dev/null || pipewire &
-pgrep -x wireplumber >/dev/null || wireplumber &
-pgrep -x pipewire-pulse >/dev/null || { command -v pipewire-pulse >/dev/null && pipewire-pulse & }
 pgrep -f "quickshell -p /usr/share/nateli/shell" >/dev/null || nateli-shell &

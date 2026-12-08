@@ -63,6 +63,22 @@ def setup_keymap(root):
     write(root, "/etc/rc.conf", text + '\nKEYMAP="{}"\n'.format(keymap))
 
 
+def setup_pipewire(root):
+    # Void's PipeWire setup: pipewire starts wireplumber + the PulseAudio bridge itself,
+    # and desktop environments autostart pipewire. Window managers start it from their config.
+    links = [
+        ("/usr/share/examples/wireplumber/10-wireplumber.conf", "etc/pipewire/pipewire.conf.d/10-wireplumber.conf"),
+        ("/usr/share/examples/pipewire/20-pipewire-pulse.conf", "etc/pipewire/pipewire.conf.d/20-pipewire-pulse.conf"),
+        ("/usr/share/applications/pipewire.desktop", "etc/xdg/autostart/pipewire.desktop"),
+    ]
+    for src, dst in links:
+        full = os.path.join(root, dst)
+        if not os.path.exists(os.path.join(root, src.lstrip("/"))) or os.path.lexists(full):
+            continue
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        os.symlink(src, full)
+
+
 def has_bluetooth(sysfs="/sys/class/bluetooth"):
     # Read on the live system: same hardware as the installed one.
     return os.path.isdir(sysfs) and bool(os.listdir(sysfs))
@@ -172,6 +188,7 @@ def run():
     if not setup_drivers(root):
         return ("GPU driver install failed", "nateli-hw could not install the drivers; see the install log.")
     setup_ly(root)
+    setup_pipewire(root)
     setup_snapshots(root, cfg)
     if has_bluetooth():
         cfg.setdefault("services", []).append("bluetoothd")
