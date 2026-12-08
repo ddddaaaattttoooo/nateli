@@ -28,7 +28,8 @@ connect_new() { # ssid secured [hidden]
         [ -z "$pass" ] && exit 0
     fi
     notify "Connecting to $ssid…"
-    if out=$(nmcli dev wifi connect "$ssid" ${pass:+password "$pass"} ${3:+hidden yes} 2>&1); then
+    # Password goes in on stdin (--ask), never on the command line where `ps` shows it.
+    if out=$(printf '%s\n' "$pass" | nmcli ${pass:+--ask} dev wifi connect "$ssid" ${3:+hidden yes} 2>&1); then
         notify "Connected to $ssid"
     else
         uuid=$(saved_uuid "$ssid")
