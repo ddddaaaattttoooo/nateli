@@ -33,7 +33,9 @@ jobs:
 
       - name: Lint templates
         run: |
-          for t in nateli/srcpkgs/*/template; do xlint "$t"; done
+          fail=0
+          for t in nateli/srcpkgs/*/template; do xlint "$t" || fail=1; done
+          exit $fail
 
       - name: Self-checks
         run: |

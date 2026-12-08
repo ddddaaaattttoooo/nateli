@@ -2,7 +2,6 @@
 pkgname=calamares
 version=3.4.3
 revision=1
-wrksrc=calamares
 build_style=cmake
 # Modules for other init systems, initramfs tools or filesystems Nateli does not use.
 # Void-specific steps (runit services etc.) come from Nateli's own modules.
@@ -23,3 +22,8 @@ license="GPL-3.0-or-later, LGPL-2.1-only, LGPL-3.0-or-later, BSD-2-Clause, MIT, 
 homepage="https://calamares.io"
 distfiles="https://codeberg.org/Calamares/calamares/archive/v${version}.tar.gz"
 checksum=78784e6018097e4fe74cbd8f1530929626dcecfe303e14383bc8c074feb34eec
+
+post_install() {
+	vlicense LICENSES/BSD-2-Clause.txt
+	vlicense LICENSES/MIT.txt
+}

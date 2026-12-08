@@ -4,7 +4,6 @@ pkgname=helium-bin
 version=0.22.7.1
 revision=1
 archs="x86_64"
-wrksrc="helium-${version}-x86_64_linux"
 short_desc="Private, fast and honest web browser based on Chromium"
 maintainer="Nateli Linux <nateli@invalid>"
 license="GPL-3.0-only"

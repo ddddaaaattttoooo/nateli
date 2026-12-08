@@ -4,7 +4,6 @@ pkgname=zen-browser-bin
 version=1.25.1b
 revision=1
 archs="x86_64"
-wrksrc="zen"
 short_desc="Calm, privacy-focused web browser based on Firefox"
 maintainer="Nateli Linux <nateli@invalid>"
 license="MPL-2.0"
