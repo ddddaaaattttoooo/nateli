@@ -1,0 +1,36 @@
+#!/bin/sh
+# Self-check for nateli-ctl against a fake root. Run: sh settings/tests/run
+set -eu
+here=$(cd "$(dirname "$0")/.." && pwd)
+t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
+export NATELI_ROOT="$t" NATELI_DRY=1
+ctl="sh $here/bin/nateli-ctl"
+mkdir -p "$t/etc/sv/earlyoom" "$t/etc/sv/scx-loader" "$t/var/service" "$t/etc/sudoers.d"
+fail() { echo "FAIL: $*"; exit 1; }
+
+$ctl service on earlyoom
+[ "$(readlink "$t/var/service/earlyoom")" = /etc/sv/earlyoom ] || fail "service on"
+$ctl status | grep -qx "service.earlyoom=on" || fail "status on"
+$ctl service off earlyoom
+[ ! -e "$t/var/service/earlyoom" ] || fail "service off"
+$ctl service on sshd 2>/dev/null && fail "service outside the list accepted"
+$ctl service on irqbalance 2>/dev/null && fail "not-installed service accepted"
+
+$ctl scheduler lavd Gaming >/dev/null
+grep -qx 'default_sched = "scx_lavd"' "$t/etc/scx_loader.toml" || fail "scheduler file"
+grep -qx 'default_mode = "Gaming"' "$t/etc/scx_loader.toml" || fail "scheduler mode"
+[ -L "$t/var/service/scx-loader" ] || fail "scx-loader not enabled"
+$ctl status | grep -qx "scheduler=lavd" || fail "status scheduler"
+$ctl scheduler bpfland >/dev/null
+[ "$(grep -c default_sched "$t/etc/scx_loader.toml")" = 1 ] || fail "duplicate default_sched"
+$ctl scheduler 'lavd"; rm -rf /' 2>/dev/null && fail "bad scheduler accepted"
+$ctl scheduler off >/dev/null
+$ctl status | grep -qx "scheduler=off" || fail "scheduler off"
+
+SUDO_USER=dato $ctl sudo-nopasswd on >/dev/null
+grep -qx "dato ALL=(ALL:ALL) NOPASSWD: ALL" "$t/etc/sudoers.d/90-nateli-nopasswd" || fail "sudo on"
+[ "$(stat -c %a "$t/etc/sudoers.d/90-nateli-nopasswd")" = 440 ] || fail "sudoers mode"
+SUDO_USER='x ALL=(ALL) NOPASSWD: ALL #' $ctl sudo-nopasswd on 2>/dev/null && fail "odd user accepted"
+$ctl sudo-nopasswd off >/dev/null
+[ ! -e "$t/etc/sudoers.d/90-nateli-nopasswd" ] || fail "sudo off"
+echo "nateli-ctl: all checks passed"

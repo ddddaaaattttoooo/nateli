@@ -1,0 +1,20 @@
+# Template file for 'nateli-settings'
+# Settings backend (nateli-ctl) and its polkit rule; the settings window comes with the shell.
+pkgname=nateli-settings
+version=0.1.0
+revision=1
+depends="polkit sudo"
+short_desc="Nateli Linux settings backend"
+maintainer="Nateli Linux <nateli@invalid>"
+license="GPL-3.0-or-later"
+homepage="https://github.com/ddddaaaattttoooo/nateli"
+
+do_check() {
+	sh ${FILESDIR}/../../../settings/tests/run
+}
+
+do_install() {
+	local src=${FILESDIR}/../../../settings
+	vbin ${src}/bin/nateli-ctl
+	vinstall ${src}/polkit/org.nateli.ctl.policy 644 usr/share/polkit-1/actions
+}

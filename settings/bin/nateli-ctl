@@ -1,0 +1,104 @@
+#!/bin/sh
+# nateli-ctl: backend of the Nateli settings app. Every change goes through here.
+#   nateli-ctl status
+#   nateli-ctl service on|off <name>
+#   nateli-ctl power performance|balanced|power-saver
+#   nateli-ctl scheduler off|<lavd|bpfland|cosmos|flash|p2dq|rusty> [Auto|Gaming|PowerSave|LowLatency|Server]
+#   nateli-ctl sudo-nopasswd on|off     (passwordless sudo, turns itself off after 30 min and on reboot)
+# Test hooks: NATELI_ROOT (file prefix), NATELI_DRY=1 (skip sv/pkexec/scxctl/powerprofilesctl).
+set -eu
+R=${NATELI_ROOT:-}
+DRY=${NATELI_DRY:-0}
+SERVICES="nateli-zram earlyoom irqbalance power-profiles-daemon ananicy-cpp scx-loader grub-btrfs bluetoothd cupsd"
+SCHEDS="lavd bpfland cosmos flash p2dq rusty"
+MODES="Auto Gaming PowerSave LowLatency Server"
+SUDO_FILE=$R/etc/sudoers.d/90-nateli-nopasswd
+SVDIR=$R/var/service
+
+die() { echo "nateli-ctl: $*" >&2; exit 1; }
+inlist() { case " $2 " in *" $1 "*) return 0 ;; esac; return 1; }
+run() { [ "$DRY" = 1 ] && echo "would run: $*" || "$@"; }
+
+needroot() {
+	[ "$DRY" = 1 ] && return
+	[ "$(id -u)" = 0 ] || exec pkexec "$0" "$@"
+}
+
+svc() { # on|off name
+	inlist "$2" "$SERVICES" || die "unknown service: $2"
+	[ -d "$R/etc/sv/$2" ] || die "$2 is not installed"
+	case $1 in
+	on) [ -L "$SVDIR/$2" ] || ln -s "/etc/sv/$2" "$SVDIR/$2" ;;
+	off) [ -L "$SVDIR/$2" ] && rm "$SVDIR/$2" ;;
+	*) die "on or off" ;;
+	esac
+	return 0
+}
+
+cmd=${1:-}; [ $# -gt 0 ] && shift
+case $cmd in
+status)
+	for s in $SERVICES; do
+		[ -d "$R/etc/sv/$s" ] || continue
+		[ -L "$SVDIR/$s" ] && echo "service.$s=on" || echo "service.$s=off"
+	done
+	command -v powerprofilesctl >/dev/null 2>&1 && echo "power=$(powerprofilesctl get 2>/dev/null || echo unknown)"
+	sched=$(sed -n 's/^default_sched *= *"scx_\(.*\)"/\1/p' "$R/etc/scx_loader.toml" 2>/dev/null | head -1)
+	echo "scheduler=${sched:-off}"
+	[ -f "$SUDO_FILE" ] && echo "sudo-nopasswd=on" || echo "sudo-nopasswd=off"
+	;;
+service)
+	[ $# = 2 ] || die "usage: nateli-ctl service on|off <name>"
+	needroot service "$@"
+	svc "$1" "$2"
+	;;
+power)
+	[ $# = 1 ] && inlist "$1" "performance balanced power-saver" || die "usage: nateli-ctl power performance|balanced|power-saver"
+	run powerprofilesctl set "$1"
+	;;
+scheduler)
+	[ $# -ge 1 ] || die "usage: nateli-ctl scheduler off|<name> [mode]"
+	needroot scheduler "$@"
+	if [ "$1" = off ]; then
+		[ -f "$R/etc/scx_loader.toml" ] && sed -i '/^default_sched/d; /^default_mode/d' "$R/etc/scx_loader.toml"
+		run scxctl stop || true
+		exit 0
+	fi
+	inlist "$1" "$SCHEDS" || die "unknown scheduler: $1 (one of: $SCHEDS)"
+	mode=${2:-Auto}
+	inlist "$mode" "$MODES" || die "unknown mode: $mode (one of: $MODES)"
+	f="$R/etc/scx_loader.toml"
+	touch "$f"
+	sed -i '/^default_sched/d; /^default_mode/d' "$f"
+	printf 'default_sched = "scx_%s"\ndefault_mode = "%s"\n' "$1" "$mode" | cat - "$f" > "$f.tmp" && mv "$f.tmp" "$f"
+	svc on scx-loader
+	run scxctl switch -s "$1" -m "$mode" || run scxctl start -s "$1" -m "$mode"
+	;;
+sudo-nopasswd)
+	[ $# = 1 ] || die "usage: nateli-ctl sudo-nopasswd on|off"
+	user=${SUDO_USER:-${PKEXEC_UID:+$(id -nu "$PKEXEC_UID")}}
+	needroot sudo-nopasswd "$@"
+	case $1 in
+	on)
+		[ -n "$user" ] && [ "$user" != root ] || die "cannot tell which user to allow"
+		case $user in *[!a-z0-9_-]*) die "odd user name: $user" ;; esac
+		tmp=$(mktemp)
+		printf '# Nateli: passwordless sudo, removed after 30 minutes or on reboot\n%s ALL=(ALL:ALL) NOPASSWD: ALL\n' "$user" > "$tmp"
+		if [ "$DRY" != 1 ]; then
+			visudo -cf "$tmp" >/dev/null || { rm -f "$tmp"; die "sudoers check failed, nothing changed"; }
+		fi
+		install -m 0440 "$tmp" "$SUDO_FILE"; rm -f "$tmp"
+		if [ "$DRY" != 1 ]; then
+			# Auto-off after 30 minutes; the boot script removes it too if the PC restarts first.
+			setsid sh -c "sleep 1800; rm -f '$SUDO_FILE'" >/dev/null 2>&1 < /dev/null &
+		fi
+		echo "passwordless sudo on for $user (30 minutes)"
+		;;
+	off) rm -f "$SUDO_FILE"; echo "passwordless sudo off" ;;
+	*) die "on or off" ;;
+	esac
+	;;
+*)
+	sed -n '2,8p' "$0"; exit 2
+	;;
+esac
