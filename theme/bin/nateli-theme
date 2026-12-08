@@ -18,13 +18,16 @@ check() {
 		v=$(sed -n "s/^$k=\(#[0-9A-Fa-f]\{6\}\)\$/\1/p" "$f" | tail -1)
 		[ -n "$v" ] || return 1
 	done
-	grep -q '^name="[A-Za-z0-9 ._-]\{1,40\}"$' "$f"
+	# Exactly one name= line, and it must be plain text (it ends up inside a sed script).
+	[ "$(grep -c '^name=' "$f")" = 1 ] && grep -q '^name="[A-Za-z0-9 ._-]\{1,40\}"$' "$f"
 }
 
 render() { # theme template out
 	tmp=$(mktemp)
 	cp "$2" "$tmp"
-	name=$(sed -n 's/^name="\(.*\)"$/\1/p' "$1" | tail -1)
+	name=$(sed -n 's/^name="\([A-Za-z0-9 ._-]\{1,40\}\)"$/\1/p' "$1" | head -1)
+	[ -n "$name" ] || die "bad theme name"
+	check "$1" || die "invalid theme"   # render never trusts a file check() rejected
 	sed -i "s/{{name}}/$name/g" "$tmp"
 	for k in $KEYS; do
 		v=$(sed -n "s/^$k=\(#[0-9A-Fa-f]\{6\}\)\$/\1/p" "$1" | tail -1)

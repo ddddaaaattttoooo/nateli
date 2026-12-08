@@ -22,6 +22,11 @@ if $nt set evil 2>/dev/null; then echo "FAIL: invalid theme accepted"; exit 1; f
 [ ! -e pwned ] && [ ! -e "$t/pwned" ]
 $nt list | grep -qx evil && { echo "FAIL: invalid theme listed"; exit 1; }
 
+# A second name= line with sed commands (e flag = run a command) must be rejected.
+{ cat "$here/themes/mono.theme"; echo 'name="x/e touch '"$t"'/pwned2 #"'; } > "$XDG_DATA_HOME/nateli/themes/evil2.theme"
+if $nt set evil2 2>/dev/null; then echo "FAIL: two-name theme accepted"; exit 1; fi
+[ ! -e "$t/pwned2" ] || { echo "FAIL: command ran"; exit 1; }
+
 # Every shipped theme renders with no placeholders left.
 for f in "$here"/themes/*.theme; do
 	$nt set "$(basename "$f" .theme)" >/dev/null
