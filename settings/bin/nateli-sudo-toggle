@@ -1,0 +1,20 @@
+#!/bin/sh
+# Turn on passwordless sudo for 30 minutes: opens a terminal and asks for the user's password first.
+# The settings app's toggle runs this. Turning it off needs no password: nateli-ctl sudo-nopasswd off
+if [ "${1:-}" != --in-terminal ]; then
+	term=${TERMINAL:-kitty}
+	exec "$term" -e "$0" --in-terminal
+fi
+cat <<'MSG'
+Passwordless sudo for 30 minutes
+
+Any program you run, including AI coding tools, can then do anything as root
+without asking. It turns itself off after 30 minutes or when you restart.
+
+MSG
+sudo -k   # forget any cached password: always ask now
+if sudo nateli-ctl sudo-nopasswd on; then
+	echo; echo "On. Closes in 3 seconds."; sleep 3
+else
+	echo; echo "Not turned on. Press Enter to close."; read -r _
+fi

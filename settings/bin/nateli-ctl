@@ -103,10 +103,11 @@ scheduler)
 	;;
 sudo-nopasswd)
 	[ $# = 1 ] || die "usage: nateli-ctl sudo-nopasswd on|off"
-	user=${SUDO_USER:-${PKEXEC_UID:+$(id -nu "$PKEXEC_UID")}}
-	needroot sudo-nopasswd "$@"
+	user=${SUDO_USER:-}
 	case $1 in
 	on)
+		# Must come from `nateli-sudo-toggle`: the user typed their password into sudo in a terminal.
+		[ "$DRY" = 1 ] || [ "$(id -u)" = 0 ] || die "run through nateli-sudo-toggle (asks for your password in a terminal)"
 		[ -n "$user" ] && [ "$user" != root ] || die "cannot tell which user to allow"
 		case $user in *[!a-z0-9_-]*) die "odd user name: $user" ;; esac
 		# Only users who are already admins (wheel) may skip the password; never grants new rights.
@@ -126,7 +127,7 @@ sudo-nopasswd)
 		fi
 		echo "passwordless sudo on for $user (30 minutes)"
 		;;
-	off) rm -f "$SUDO_FILE"; echo "passwordless sudo off" ;;
+	off) needroot sudo-nopasswd off; rm -f "$SUDO_FILE"; echo "passwordless sudo off" ;;
 	*) die "on or off" ;;
 	esac
 	;;

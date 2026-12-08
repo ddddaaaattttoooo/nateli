@@ -16,5 +16,6 @@ do_check() {
 do_install() {
 	local src=${FILESDIR}/../../../settings
 	vbin ${src}/bin/nateli-ctl
+	vbin ${src}/bin/nateli-sudo-toggle
 	vinstall ${src}/polkit/org.nateli.ctl.policy 644 usr/share/polkit-1/actions
 }
