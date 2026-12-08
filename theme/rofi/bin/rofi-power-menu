@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+
+# Minimal Monochrome Power Menu
+
+LOCK="  Lock"
+SLEEP="  Sleep"
+LOGOUT="󰗽  Logout"
+REBOOT="  Reboot"
+SHUTDOWN="  Shutdown"
+
+OPTIONS="${LOCK}\n${SLEEP}\n${LOGOUT}\n${REBOOT}\n${SHUTDOWN}"
+
+CHOICE=$(printf "%b" "$OPTIONS" | rofi -dmenu -p "POWER" -i)
+
+case "$CHOICE" in
+    *[Ll]ock*)
+        swaylock -c 0c0c0d --ring-color 27272a --key-hl-color ffffff --line-color 00000000 --inside-color 121214 --text-color e4e4e7
+        ;;
+    *[Ss]leep*|*[Ss]uspend*)
+        loginctl suspend
+        ;;
+    *[Ll]ogout*|*[Ll]og\ [Oo]ut*|*[Ee]xit*|*[Qq]uit*)
+        if [ "$XDG_CURRENT_DESKTOP" = "driftwm" ] || pgrep -x driftwm >/dev/null; then
+            driftwm msg action quit
+        elif [ "$XDG_CURRENT_DESKTOP" = "river" ] || pgrep -x river >/dev/null; then
+            riverctl exit
+        elif [ "$XDG_CURRENT_DESKTOP" = "sway" ] || [ -n "$SWAYSOCK" ]; then
+            swaymsg exit
+        elif [ -n "$NIRI_SOCKET" ] || pgrep -x niri >/dev/null; then
+            niri msg action quit --skip-confirmation
+        elif [ -n "$LABWC_PID" ] || pgrep -x labwc >/dev/null; then
+            labwc --exit
+        elif [ "$XDG_CURRENT_DESKTOP" = "Hyprland" ] || [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ]; then
+            hyprctl dispatch exit
+        elif [ -n "$XDG_SESSION_ID" ]; then
+            loginctl terminate-session "$XDG_SESSION_ID"
+        else
+            loginctl terminate-user "$USER"
+        fi
+        ;;
+    *[Rr]eboot*|*[Rr]estart*)
+        loginctl reboot
+        ;;
+    *[Ss]hutdown*|*[Pp]oweroff*)
+        loginctl poweroff
+        ;;
+    *)
+        exit 0
+        ;;
+esac

@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+# Bluetooth menu: paired devices on top, new devices below (after a scan). One click does the obvious thing.
+
+notify() { notify-send -a "Bluetooth" "Bluetooth" "$1" 2>/dev/null || true; }
+menu() { rofi -dmenu -i -format i -no-custom "$@"; }
+info() { bluetoothctl info "$1" 2>/dev/null | grep -q "$2: yes"; }
+
+connect_device() {
+    local mac=$1 name=$2 output attempt
+    notify "Connecting to $name…"
+    # Headsets can take a moment to wake up and expose their audio services.
+    for attempt in 1 2 3; do
+        output=$(bluetoothctl connect "$mac" 2>&1)
+        if info "$mac" Connected; then
+            notify "Connected to $name. Select it as the audio output if needed."
+            return 0
+        fi
+        sleep 2
+    done
+
+    # Surface the useful BlueZ response so a phone holding the earbuds or an
+    # authentication issue is distinguishable from a generic connection error.
+    output=$(printf '%s\n' "$output" | sed -n '/Failed to connect:/p' | tail -n 1)
+    [ -n "$output" ] || output="BlueZ did not confirm a connection. Make sure the earbuds are on, nearby, and disconnected from your phone."
+    notify "$name: $output"
+    return 1
+}
+
+if ! bluetoothctl show | grep -q "Powered: yes"; then
+    [ "$(menu -p "bluetooth" -mesg "Bluetooth is off" <<< "󰂯  Turn Bluetooth on")" = 0 ] || exit 0
+    bluetoothctl power on >/dev/null && notify "Bluetooth on"
+    exec "$0"
+fi
+
+macs=() names=() rows=() current=""
+while read -r _ mac name; do
+    [ -z "$name" ] || [ "$name" = "${mac//:/-}" ] && continue # skip nameless devices
+    macs+=("$mac"); names+=("$name")
+    if info "$mac" Connected; then rows+=("󰂱  $name   connected"); current=$name
+    elif info "$mac" Paired; then rows+=("󰂯  $name")
+    else rows+=("󰂰  $name   new"); fi
+done < <(bluetoothctl devices)
+
+extra=("󰑐  Scan for devices" "󰂲  Turn Bluetooth off")
+n=${#rows[@]}
+choice=$(printf '%s\n' "${rows[@]}" "${extra[@]}" | menu -p "bluetooth" -mesg "$([ -n "$current" ] && echo "Connected to $current" || echo "No device connected")") || exit 0
+
+if [ "$choice" -ge "$n" ]; then
+    case $((choice - n)) in
+        0) notify "Scanning for 10 seconds… put your device in pairing mode"
+           bluetoothctl --timeout 10 scan on >/dev/null 2>&1
+           exec "$0" ;;
+        1) bluetoothctl power off >/dev/null && notify "Bluetooth off" ;;
+    esac
+    exit 0
+fi
+
+mac=${macs[$choice]} name=${names[$choice]}
+
+if info "$mac" Connected; then
+    case $(menu -p "$name" <<< $'Disconnect\nForget') in
+        0) bluetoothctl disconnect "$mac" >/dev/null && notify "Disconnected $name" ;;
+        1) bluetoothctl remove "$mac" >/dev/null && notify "Forgot $name" ;;
+    esac
+elif info "$mac" Paired; then
+    case $(menu -p "$name" <<< $'Connect\nForget') in
+        0) connect_device "$mac" "$name" ;;
+        1) bluetoothctl remove "$mac" >/dev/null && notify "Forgot $name" ;;
+    esac
+else
+    notify "Pairing with $name…"
+    # Keep the agent and pairing request in one bluetoothctl process; the
+    # agent is unregistered when its client exits.
+    pair_output=$(timeout 30s bluetoothctl <<EOF
+agent on
+default-agent
+pair $mac
+quit
+EOF
+    )
+    if info "$mac" Paired; then
+        bluetoothctl trust "$mac" >/dev/null
+        connect_device "$mac" "$name"
+    else
+        pair_error=$(printf '%s\n' "$pair_output" | sed -n '/Failed to pair:/p' | tail -n 1)
+        [ -n "$pair_error" ] || pair_error="Put the earbuds in pairing mode and try again."
+        notify "Couldn't pair with $name: $pair_error"
+    fi
+fi

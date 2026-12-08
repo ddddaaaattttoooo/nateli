@@ -1,0 +1,120 @@
+#!/usr/bin/env bash
+# Wi-Fi menu: pick a network to connect, pick a connected/saved one to disconnect or forget.
+
+notify() { notify-send -a "Wi-Fi" "Wi-Fi" "$1" 2>/dev/null || true; }
+menu() { rofi -dmenu -i -format i -no-custom "$@"; }
+ask()  { rofi -dmenu "$@"; }
+
+# uuid of the saved profile for an SSID (empty if none)
+saved_uuid() {
+    local uuid
+    for uuid in $(nmcli -t -f UUID,TYPE con show | awk -F: '$2=="802-11-wireless"{print $1}'); do
+        [ "$(nmcli -g 802-11-wireless.ssid con show "$uuid")" = "$1" ] && { echo "$uuid"; return; }
+    done
+}
+
+signal_icon() {
+    if   [ "$1" -ge 75 ]; then echo "󰤨"
+    elif [ "$1" -ge 50 ]; then echo "󰤥"
+    elif [ "$1" -ge 25 ]; then echo "󰤢"
+    else echo "󰤟"; fi
+}
+
+# New connection; a failed attempt leaves no broken profile behind.
+connect_new() { # ssid secured [hidden]
+    local ssid=$1 pass="" out uuid
+    if [ -n "$2" ]; then
+        pass=$(ask -password -p "password" -mesg "$ssid") || exit 0
+        [ -z "$pass" ] && exit 0
+    fi
+    notify "Connecting to $ssid…"
+    if out=$(nmcli dev wifi connect "$ssid" ${pass:+password "$pass"} ${3:+hidden yes} 2>&1); then
+        notify "Connected to $ssid"
+    else
+        uuid=$(saved_uuid "$ssid")
+        [ -n "$uuid" ] && nmcli con delete "$uuid" >/dev/null 2>&1
+        notify "Couldn't connect to $ssid"$'\n'"${out##*Error: }"
+    fi
+}
+
+connect_saved() { # ssid uuid
+    notify "Connecting to $1…"
+    if nmcli con up "$2" >/dev/null 2>&1; then
+        notify "Connected to $1"
+        return
+    fi
+    # Saved profile failed (wrong/changed password, security changed): offer a clean retry.
+    case $(menu -p "failed" -mesg "Couldn't connect to $1" <<< $'Forget and enter password again\nCancel') in
+        0) nmcli con delete "$2" >/dev/null 2>&1; connect_new "$1" yes ;;
+    esac
+}
+
+manage() { # ssid uuid active
+    local opts
+    if [ -n "$3" ]; then opts=$'Disconnect\nForget'; else opts=$'Connect\nForget'; fi
+    case $(menu -p "$1" <<< "$opts") in
+        0) if [ -n "$3" ]; then nmcli con down "$2" >/dev/null 2>&1 && notify "Disconnected from $1"
+           else connect_saved "$1" "$2"; fi ;;
+        1) nmcli con delete "$2" >/dev/null 2>&1 && notify "Forgot $1" ;;
+    esac
+}
+
+saved_menu() {
+    local uuids=() names=() uuid
+    for uuid in $(nmcli -t -f UUID,TYPE con show | awk -F: '$2=="802-11-wireless"{print $1}'); do
+        uuids+=("$uuid"); names+=("$(nmcli -g 802-11-wireless.ssid con show "$uuid")")
+    done
+    [ ${#names[@]} -eq 0 ] && { notify "No saved networks"; exit 0; }
+    local i
+    i=$(printf '%s\n' "${names[@]}" | menu -p "saved") || exit 0
+    manage "${names[$i]}" "${uuids[$i]}" "$(nmcli -g GENERAL.STATE con show "${uuids[$i]}")"
+}
+
+# --- main ---
+if [ "$(nmcli radio wifi)" != "enabled" ]; then
+    [ "$(menu -p "wi-fi" -mesg "Wi-Fi is off" <<< "󰖩  Turn Wi-Fi on")" = 0 ] || exit 0
+    nmcli radio wifi on && notify "Wi-Fi on"
+    sleep 3
+    exec "$0"
+fi
+
+ssids=() secs=() active=() rows=()
+declare -A seen
+while IFS= read -r line; do
+    inuse=${line%%:*}; line=${line#*:}
+    sig=${line%%:*};   line=${line#*:}
+    sec=${line%%:*};   ssid=${line#*:}
+    ssid=${ssid//\\:/:}; ssid=${ssid//\\\\/\\}
+    [ -z "$ssid" ] && continue
+    [ -n "${seen[$ssid]}" ] && { [ "$inuse" = "*" ] && active[${seen[$ssid]}]=1; continue; }
+    seen[$ssid]=${#ssids[@]}
+    [ "$sec" = "--" ] && sec=""
+    ssids+=("$ssid"); secs+=("$sec"); active+=("$([ "$inuse" = "*" ] && echo 1)")
+    rows+=("$(signal_icon "$sig")  $ssid${sec:+  󰌾}")
+done < <(nmcli -t -f IN-USE,SIGNAL,SECURITY,SSID dev wifi list --rescan auto | sort -t: -k2,2nr)
+
+current=""
+for i in "${!ssids[@]}"; do
+    [ -n "${active[$i]}" ] && { current=${ssids[$i]}; rows[$i]="${rows[$i]}   connected"; }
+done
+
+extra=("󰑐  Rescan" "󰆓  Saved networks" "󰈈  Hidden network" "󰖪  Turn Wi-Fi off")
+n=${#rows[@]}
+choice=$(printf '%s\n' "${rows[@]}" "${extra[@]}" | menu -p "wi-fi" -mesg "$([ -n "$current" ] && echo "Connected to $current" || echo "Not connected")") || exit 0
+
+if [ "$choice" -lt "$n" ]; then
+    ssid=${ssids[$choice]}
+    uuid=$(saved_uuid "$ssid")
+    if [ -n "${active[$choice]}" ]; then manage "$ssid" "$uuid" 1
+    elif [ -n "$uuid" ]; then connect_saved "$ssid" "$uuid"
+    else connect_new "$ssid" "${secs[$choice]}"; fi
+    exit 0
+fi
+
+case $((choice - n)) in
+    0) notify "Scanning…"; nmcli dev wifi rescan >/dev/null 2>&1; sleep 3; exec "$0" ;;
+    1) saved_menu ;;
+    2) ssid=$(ask -p "network name") || exit 0
+       [ -n "$ssid" ] && connect_new "$ssid" yes hidden ;;
+    3) nmcli radio wifi off && notify "Wi-Fi off" ;;
+esac
