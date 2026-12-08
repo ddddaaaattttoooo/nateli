@@ -9,6 +9,8 @@ A Void Linux (glibc) distro with the speed and tweaks of CachyOS / Garuda, but m
 
 ## Goals
 
+- Works on laptops and desktop PCs alike: laptop-only parts (battery, brightness, touchpad, lid, hybrid GPU) appear or apply only when the hardware is there.
+
 - CachyOS-like responsiveness: tuned kernel plus system tweaks.
 - Easy graphical installer like CachyOS/Garuda (Calamares), including dual boot.
 - Works on AMD, Intel and Nvidia hardware.
