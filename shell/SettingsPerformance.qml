@@ -1,0 +1,64 @@
+import QtQuick
+import QtQuick.Layouts
+
+SettingsPage {
+    id: page
+    title: "Performance"
+    ColumnLayout {
+        Layout.fillWidth: true
+        Text { text: "Services"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
+        Repeater {
+            model: Object.keys(page.status).filter(key => key.startsWith("service.")).map(key => key.slice(8))
+            RowLayout {
+                required property string modelData
+                Layout.fillWidth: true
+                Text { Layout.fillWidth: true; text: parent.modelData; color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                SettingsButton {
+                    label: page.value("service." + parent.modelData, "off") === "on" ? "On" : "Off"
+                    selected: page.value("service." + parent.modelData, "off") === "on"
+                    onClicked: page.run(["nateli-ctl", "service", selected ? "off" : "on", parent.modelData])
+                }
+            }
+        }
+        Text { text: "Power profile"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 15; Layout.topMargin: 8 }
+        Flow {
+            spacing: 8
+            Repeater {
+                model: ["performance", "balanced", "power-saver"]
+                SettingsButton {
+                    required property string modelData
+                    label: modelData
+                    selected: page.value("power", "balanced") === modelData
+                    onClicked: page.run(["nateli-ctl", "power", modelData])
+                }
+            }
+        }
+        Text { text: "Scheduler"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 15; Layout.topMargin: 8 }
+        Flow {
+            spacing: 8
+            Repeater {
+                model: ["off", "lavd", "bpfland", "cosmos", "flash", "p2dq", "rusty"]
+                SettingsButton {
+                    required property string modelData
+                    label: modelData
+                    selected: page.value("scheduler", "off") === modelData
+                    onClicked: page.run(["nateli-ctl", "scheduler", modelData])
+                }
+            }
+        }
+        Flow {
+            spacing: 8
+            Repeater {
+                model: ["Auto", "Gaming", "PowerSave", "LowLatency", "Server"]
+                SettingsButton {
+                    required property string modelData
+                    label: modelData
+                    onClicked: {
+                        const scheduler = page.value("scheduler", "off")
+                        page.run(["nateli-ctl", "scheduler", scheduler === "off" ? "lavd" : scheduler, modelData])
+                    }
+                }
+            }
+        }
+    }
+}

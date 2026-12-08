@@ -5,3 +5,5 @@ pgrep -x pipewire >/dev/null || pipewire &
 pgrep -f "quickshell -p /usr/share/nateli/shell" >/dev/null || nateli-shell &
 # Input methods (only once one was added in settings).
 command -v fcitx5 >/dev/null && { pgrep -x fcitx5 >/dev/null || fcitx5 -d; }
+# Password prompts for settings changes (polkit); desktops bring their own agent.
+pgrep -f polkit-gnome-authentication-agent-1 >/dev/null || /usr/libexec/polkit-gnome-authentication-agent-1 &

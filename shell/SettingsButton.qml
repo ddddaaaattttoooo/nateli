@@ -1,0 +1,15 @@
+import QtQuick
+
+Rectangle {
+    id: root
+    property string label: ""
+    property bool selected: false
+    signal clicked()
+    implicitWidth: Math.max(100, text.implicitWidth + 28)
+    implicitHeight: 34
+    radius: 4
+    color: selected ? Theme.fg : Theme.bgAlt
+    border.color: Theme.border
+    Text { id: text; anchors.centerIn: parent; text: root.label; color: root.selected ? Theme.bg : Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+    MouseArea { anchors.fill: parent; onClicked: root.clicked() }
+}

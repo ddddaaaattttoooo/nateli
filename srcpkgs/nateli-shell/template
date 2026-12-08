@@ -3,7 +3,7 @@
 pkgname=nateli-shell
 version=0.1.0
 revision=1
-depends="quickshell nateli-theme NetworkManager pipewire wireplumber upower brightnessctl"
+depends="quickshell nateli-theme NetworkManager pipewire wireplumber upower brightnessctl polkit-gnome"
 short_desc="Nateli Linux shell for window managers (Quickshell)"
 maintainer="Nateli Linux <nateli@invalid>"
 license="GPL-3.0-or-later"

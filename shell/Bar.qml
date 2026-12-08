@@ -6,6 +6,7 @@ import Quickshell.Wayland
 PanelWindow {
     id: bar
     required property var modelData
+    required property var settingsToggle
     screen: modelData
 
     anchors { top: true; left: true; right: true }
@@ -34,6 +35,11 @@ PanelWindow {
         Network {}
         Volume {}
         Battery {}
+        BarText {
+            text: "⚙"
+            color: Theme.fg
+            MouseArea { anchors.fill: parent; onClicked: bar.settingsToggle() }
+        }
         BarText {
             text: "⏻"
             color: Theme.fg
