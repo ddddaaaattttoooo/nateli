@@ -33,4 +33,13 @@ grep -qx "dato ALL=(ALL:ALL) NOPASSWD: ALL" "$t/etc/sudoers.d/90-nateli-nopasswd
 SUDO_USER='x ALL=(ALL) NOPASSWD: ALL #' $ctl sudo-nopasswd on 2>/dev/null && fail "odd user accepted"
 $ctl sudo-nopasswd off >/dev/null
 [ ! -e "$t/etc/sudoers.d/90-nateli-nopasswd" ] || fail "sudo off"
+out=$(NATELI_INSTALLED="nvidia mesa-dri mesa-vulkan-intel" $ctl extras install gaming)
+echo "$out" | grep -q "nvidia-libs-32bit" || fail "gaming: nvidia 32-bit missing"
+echo "$out" | grep -q "mesa-vulkan-intel-32bit" || fail "gaming: intel 32-bit missing"
+echo "$out" | grep -q "mesa-vulkan-radeon-32bit" && fail "gaming: radeon 32-bit without radeon"
+echo "$out" | grep -q "nvidia580-libs-32bit" && fail "gaming: wrong nvidia branch"
+NATELI_INSTALLED="fish-shell starship fastfetch" $ctl extras list | grep -qx "terminal=installed" || fail "extras list"
+NATELI_INSTALLED="" $ctl extras list | grep -qx "gaming=available" || fail "extras list available"
+$ctl extras install "gaming; rm -rf /" 2>/dev/null && fail "bad pack accepted"
+NATELI_INSTALLED="" $ctl extras install flatpak | grep -q "flathub" || fail "flathub not added"
 echo "nateli-ctl: all checks passed"

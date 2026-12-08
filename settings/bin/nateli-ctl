@@ -5,7 +5,9 @@
 #   nateli-ctl power performance|balanced|power-saver
 #   nateli-ctl scheduler off|<lavd|bpfland|cosmos|flash|p2dq|rusty> [Auto|Gaming|PowerSave|LowLatency|Server]
 #   nateli-ctl sudo-nopasswd on|off     (passwordless sudo, turns itself off after 30 min and on reboot)
-# Test hooks: NATELI_ROOT (file prefix), NATELI_DRY=1 (skip sv/pkexec/scxctl/powerprofilesctl).
+#   nateli-ctl extras list | install <pack> | remove <pack>
+# Test hooks: NATELI_ROOT (file prefix), NATELI_DRY=1 (skip sv/pkexec/scxctl/powerprofilesctl/xbps),
+#             NATELI_INSTALLED (space-separated package list instead of asking xbps).
 set -eu
 R=${NATELI_ROOT:-}
 DRY=${NATELI_DRY:-0}
@@ -14,6 +16,31 @@ SCHEDS="lavd bpfland cosmos flash p2dq rusty"
 MODES="Auto Gaming PowerSave LowLatency Server"
 SUDO_FILE=$R/etc/sudoers.d/90-nateli-nopasswd
 SVDIR=$R/var/service
+
+PACKS="gaming browsers flatpak terminal"
+
+installed() { # pkg -> 0 if installed
+	if [ -n "${NATELI_INSTALLED+x}" ]; then inlist "$1" "$NATELI_INSTALLED"; return; fi
+	xbps-query "$1" >/dev/null 2>&1
+}
+
+pack_pkgs() {
+	case $1 in
+	gaming)
+		p="steam lutris protonplus gamemode MangoHud gamescope libgcc-32bit libstdc++-32bit libdrm-32bit libglvnd-32bit"
+		# 32-bit graphics drivers matching the installed 64-bit ones (Steam and most games are 32-bit).
+		installed nvidia && p="$p nvidia-libs-32bit"
+		installed nvidia580 && p="$p nvidia580-libs-32bit"
+		installed mesa-dri && p="$p mesa-dri-32bit vulkan-loader-32bit"
+		installed mesa-vulkan-radeon && p="$p mesa-vulkan-radeon-32bit"
+		installed mesa-vulkan-intel && p="$p mesa-vulkan-intel-32bit"
+		echo "$p" ;;
+	browsers) echo "helium-bin zen-browser-bin firefox chromium" ;;
+	flatpak) echo "flatpak" ;;
+	terminal) echo "fish-shell starship fastfetch" ;;
+	*) return 1 ;;
+	esac
+}
 
 die() { echo "nateli-ctl: $*" >&2; exit 1; }
 inlist() { case " $2 " in *" $1 "*) return 0 ;; esac; return 1; }
@@ -98,7 +125,31 @@ sudo-nopasswd)
 	*) die "on or off" ;;
 	esac
 	;;
+extras)
+	case ${1:-} in
+	list)
+		for k in $PACKS; do
+			all=1; for x in $(pack_pkgs "$k"); do installed "$x" || all=0; done
+			[ "$all" = 1 ] && echo "$k=installed" || echo "$k=available"
+		done ;;
+	install|remove)
+		[ $# = 2 ] && inlist "$2" "$PACKS" || die "usage: nateli-ctl extras install|remove <$(echo $PACKS | tr ' ' '|')>"
+		needroot extras "$@"
+		pkgs=$(pack_pkgs "$2")
+		if [ "$1" = install ]; then
+			# shellcheck disable=SC2086
+			run xbps-install -Sy $pkgs
+			if [ "$2" = flatpak ]; then
+				run flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+			fi
+		else
+			# shellcheck disable=SC2086
+			run xbps-remove -Ry $pkgs
+		fi ;;
+	*) die "usage: nateli-ctl extras list|install|remove <pack>" ;;
+	esac
+	;;
 *)
-	sed -n '2,8p' "$0"; exit 2
+	sed -n '2,9p' "$0"; exit 2
 	;;
 esac
