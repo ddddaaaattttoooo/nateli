@@ -1,0 +1,42 @@
+name: Version bumps
+
+# Daily: newest driftwm, Helium, Zen releases and Void's Nvidia drivers.
+# Opens a pull request with the changes; nothing lands on main without review.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 5 * * *'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    container: ghcr.io/void-linux/void-glibc-full:latest
+    steps:
+      - name: Prepare
+        run: |
+          xbps-install -Syu xbps
+          xbps-install -yu
+          xbps-install -y git python3 void-repo-nonfree
+          xbps-install -S
+
+      - uses: actions/checkout@v4
+
+      - name: Bump
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          python3 tools/bump . | tee bump.log
+
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          branch: auto-bump
+          commit-message: Update package versions
+          title: Update package versions
+          body-path: bump.log
+          add-paths: srcpkgs/**
+          delete-branch: true
