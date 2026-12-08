@@ -1,0 +1,30 @@
+# Template file for 'zen-browser-bin'
+# Repackaged official release; the automatic builds bump version + checksum.
+pkgname=zen-browser-bin
+version=1.25.1b
+revision=1
+archs="x86_64"
+wrksrc="zen"
+short_desc="Calm, privacy-focused web browser based on Firefox"
+maintainer="Nateli Linux <nateli@invalid>"
+license="MPL-2.0"
+homepage="https://zen-browser.app"
+distfiles="https://github.com/zen-browser/desktop/releases/download/${version}/zen.linux-x86_64.tar.xz"
+checksum=366cc544f6b4b041815e7f4752edc2b491e6a8b0a943d2bcb04fe7cd945aff29
+nostrip=yes
+noshlibprovides=yes
+
+do_install() {
+	vmkdir opt/zen
+	vcopy "*" opt/zen
+	# Updates come from the package manager, not Zen's own updater.
+	vinstall ${FILESDIR}/policies.json 644 opt/zen/distribution
+	vmkdir usr/bin
+	ln -s /opt/zen/zen ${DESTDIR}/usr/bin/zen-browser
+	vinstall ${FILESDIR}/zen-browser.desktop 644 usr/share/applications
+	local s
+	for s in 16 32 48 64 128; do
+		vinstall browser/chrome/icons/default/default${s}.png 644 \
+			usr/share/icons/hicolor/${s}x${s}/apps zen-browser.png
+	done
+}

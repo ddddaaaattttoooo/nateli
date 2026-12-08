@@ -1,0 +1,25 @@
+# Template file for 'helium-bin'
+# Repackaged official release; the automatic builds bump version + checksum.
+pkgname=helium-bin
+version=0.22.7.1
+revision=1
+archs="x86_64"
+wrksrc="helium-${version}-x86_64_linux"
+short_desc="Private, fast and honest web browser based on Chromium"
+maintainer="Nateli Linux <nateli@invalid>"
+license="GPL-3.0-only"
+homepage="https://helium.computer"
+distfiles="https://github.com/imputnet/helium-linux/releases/download/${version}/helium-${version}-x86_64_linux.tar.xz"
+checksum=793ccefe1c1890230adcd8da7f7b2dc993ebb3ad60cd175921cdc5778207dccd
+nostrip=yes
+noshlibprovides=yes
+
+do_install() {
+	sed -i 's/^export CHROME_VERSION_EXTRA=.*/export CHROME_VERSION_EXTRA="Nateli"/' helium-wrapper
+	vmkdir opt/helium
+	vcopy "*" opt/helium
+	vmkdir usr/bin
+	ln -s /opt/helium/helium-wrapper ${DESTDIR}/usr/bin/helium
+	vinstall helium.desktop 644 usr/share/applications
+	vinstall product_logo_256.png 644 usr/share/icons/hicolor/256x256/apps helium.png
+}
