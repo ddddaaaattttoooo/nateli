@@ -11,6 +11,7 @@ nt="sh $here/bin/nateli-theme"
 $nt set nord >/dev/null
 grep -q "background #2e3440" "$XDG_CONFIG_HOME/kitty/nateli-theme.conf"
 grep -q "bg: #2e3440;" "$XDG_CONFIG_HOME/rofi/nateli-colors.rasi"
+grep -q '"bg": "#2e3440"' "$XDG_CONFIG_HOME/nateli/shell-colors.json"
 ! grep -q "{{" "$XDG_CONFIG_HOME/kitty/nateli-theme.conf"
 [ "$($nt current)" = nord ]
 if $nt set nope 2>/dev/null; then echo "FAIL: unknown theme accepted"; exit 1; fi

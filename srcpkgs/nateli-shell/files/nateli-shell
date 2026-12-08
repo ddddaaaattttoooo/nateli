@@ -1,0 +1,3 @@
+#!/bin/sh
+# Start the Nateli shell (bar, and later popups + settings window) for the current WM.
+exec quickshell -p /usr/share/nateli/shell "$@"

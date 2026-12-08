@@ -60,6 +60,7 @@ jobs:
           cp -r nateli/installer void-packages/installer
           cp -r nateli/theme void-packages/theme
           cp -r nateli/settings void-packages/settings
+          cp -r nateli/shell void-packages/shell
           chown -R builder:builder void-packages
           cd void-packages
           printf '%s\n' XBPS_CHROOT_CMD=uchroot XBPS_ALLOW_RESTRICTED=yes >> etc/conf

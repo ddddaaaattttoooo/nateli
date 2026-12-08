@@ -1,0 +1,10 @@
+{
+  "name": "{{name}}",
+  "bg": "{{bg}}",
+  "bgAlt": "{{bg_alt}}",
+  "fg": "{{fg}}",
+  "dim": "{{dim}}",
+  "border": "{{border}}",
+  "accent": "{{accent}}",
+  "red": "{{red}}"
+}
