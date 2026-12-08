@@ -59,4 +59,17 @@ $ctl inputmethod add ja >/dev/null
 NATELI_INSTALLED="" $ctl inputmethod remove ja >/dev/null
 grep -q fcitx "$t/etc/environment" && fail "im env not removed"
 $ctl inputmethod add klingon 2>/dev/null && fail "unknown im accepted"
+mkdir -p "$t/boot"
+touch "$t/boot/vmlinuz-7.3.8_1" "$t/boot/vmlinuz-6.18.66_1" "$t/boot/vmlinuz-6.18.67_1"
+printf 'GRUB_TIMEOUT=5\n' > "$t/etc/default/grub"
+NATELI_INSTALLED="linux7.3 linux6.18 vim" $ctl kernel default linux6.18 >/dev/null
+grep -qx 'GRUB_TOP_LEVEL="/boot/vmlinuz-6.18.67_1"' "$t/etc/default/grub" || fail "grub top level"
+NATELI_INSTALLED="linux7.3 linux6.18" $ctl kernel list | grep -qx "linux6.18 default" || fail "kernel list default"
+touch "$t/boot/vmlinuz-6.18.70_1"; $ctl kernel apply
+grep -qx 'GRUB_TOP_LEVEL="/boot/vmlinuz-6.18.70_1"' "$t/etc/default/grub" || fail "apply after update"
+[ "$(grep -c GRUB_TOP_LEVEL "$t/etc/default/grub")" = 1 ] || fail "duplicate top level"
+NATELI_INSTALLED="linux7.3 linux6.18" $ctl kernel default newest >/dev/null
+grep -q GRUB_TOP_LEVEL "$t/etc/default/grub" && fail "newest should drop top level"
+NATELI_INSTALLED="linux7.3" $ctl kernel default linux5.10 2>/dev/null && fail "missing kernel accepted"
+$ctl kernel default 'linux6.18; rm -rf /' 2>/dev/null && fail "bad series accepted"
 echo "nateli-ctl: all checks passed"

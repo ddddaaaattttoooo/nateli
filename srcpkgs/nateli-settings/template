@@ -23,4 +23,5 @@ do_install() {
 	vbin ${src}/keybinds/bin/nateli-keybinds
 	vinstall ${src}/keybinds/default.conf 644 usr/share/nateli/keybinds
 	vinstall ${src}/polkit/org.nateli.ctl.policy 644 usr/share/polkit-1/actions
+	vinstall ${src}/hooks/45-nateli-default-kernel 755 etc/kernel.d/post-install
 }

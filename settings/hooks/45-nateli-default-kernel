@@ -1,0 +1,3 @@
+#!/bin/sh
+# Keep the chosen default kernel series first in GRUB after kernel updates (runs before 50-grub).
+exec nateli-ctl kernel apply

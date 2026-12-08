@@ -8,6 +8,7 @@
 #   nateli-ctl extras list | install <pack> | remove <pack>
 #   nateli-ctl locale <ll_CC.UTF-8>                     (system language, e.g. ka_GE.UTF-8)
 #   nateli-ctl inputmethod add|remove <zh|ja|ko|vi|m17n>
+#   nateli-ctl kernel list | default <linuxX.Y|newest> | apply   (apply: run by the kernel hook)
 # Test hooks: NATELI_ROOT (file prefix), NATELI_DRY=1 (skip sv/pkexec/scxctl/powerprofilesctl/xbps),
 #             NATELI_INSTALLED (space-separated package list instead of asking xbps).
 set -eu
@@ -50,6 +51,20 @@ im_addon() {
 	zh) echo fcitx5-chinese-addons ;; ja) echo fcitx5-mozc ;; ko) echo fcitx5-hangul ;;
 	vi) echo fcitx5-unikey ;; m17n) echo fcitx5-m17n ;; *) return 1 ;;
 	esac
+}
+
+KERNEL_CHOICE=$R/etc/default/nateli-kernel
+installed_series() {
+	if [ -n "${NATELI_INSTALLED+x}" ]; then
+		for p in $NATELI_INSTALLED; do case $p in linux[0-9]*.[0-9]*) echo "$p" ;; esac; done
+	else
+		xbps-query -l | awk '{print $2}' | sed -n 's/^\(linux[0-9][0-9]*\.[0-9][0-9]*\)-[0-9].*/\1/p'
+	fi | sort -u
+}
+# Newest /boot/vmlinuz-<ver> of a series (linux6.18 -> 6.18.*), empty if none.
+series_image() {
+	v=${1#linux}
+	ls -1 "$R"/boot/vmlinuz-"$v".* 2>/dev/null | sed "s|^$R||" | sort -V | tail -n 1
 }
 
 die() { echo "nateli-ctl: $*" >&2; exit 1; }
@@ -198,7 +213,42 @@ inputmethod)
 	*) die "add or remove" ;;
 	esac
 	;;
+kernel)
+	case ${1:-} in
+	list)
+		def=$(sed -n 's/^SERIES=//p' "$KERNEL_CHOICE" 2>/dev/null); def=${def:-newest}
+		for k in $(installed_series); do
+			[ "$k" = "$def" ] && echo "$k default" || echo "$k"
+		done
+		[ "$def" = newest ] && echo "newest default" || echo "newest"
+		;;
+	default)
+		[ $# = 2 ] || die "usage: nateli-ctl kernel default <linuxX.Y|newest>"
+		if [ "$2" != newest ]; then
+			echo "$2" | grep -qE '^linux[0-9]+\.[0-9]+$' || die "not a kernel series: $2"
+			installed_series | grep -qx "$2" || die "$2 is not installed"
+		fi
+		needroot kernel "$@"
+		echo "SERIES=$2" > "$KERNEL_CHOICE"
+		"$0" kernel apply
+		command -v update-grub >/dev/null && [ "$DRY" != 1 ] && update-grub
+		echo "default kernel: $2"
+		;;
+	apply)
+		# GRUB puts GRUB_TOP_LEVEL first; re-pointed at the newest version of the chosen series on every kernel update.
+		g=$R/etc/default/grub
+		[ -f "$g" ] || exit 0
+		series=$(sed -n 's/^SERIES=//p' "$KERNEL_CHOICE" 2>/dev/null)
+		img=""
+		[ -n "$series" ] && [ "$series" != newest ] && img=$(series_image "$series")
+		sed -i '/^GRUB_TOP_LEVEL=/d' "$g"
+		[ -n "$img" ] && echo "GRUB_TOP_LEVEL=\"$img\"" >> "$g"
+		exit 0
+		;;
+	*) die "usage: nateli-ctl kernel list|default <series>|apply" ;;
+	esac
+	;;
 *)
-	sed -n '2,11p' "$0"; exit 2
+	sed -n '2,12p' "$0"; exit 2
 	;;
 esac

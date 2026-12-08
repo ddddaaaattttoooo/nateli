@@ -24,7 +24,7 @@ Window {
         {name: "Health", source: "SettingsHealth.qml"},
         {name: "Extras", source: "SettingsExtras.qml"},
         {name: "Toggles", source: "SettingsToggles.qml"},
-        {name: "Kernel", source: "SettingsComingSoon.qml"},
+        {name: "Kernel", source: "SettingsKernel.qml"},
         {name: "About", source: "SettingsAbout.qml"}
     ]
 
