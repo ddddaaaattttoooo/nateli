@@ -17,13 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         kernel: [linux7.3, linux6.18]
-        driver: [nvidia, nvidia580, nvidia470, nvidia390]
-        # Legacy drivers fail on 6.18+; find the newest kernel they still build on.
-        include:
-          - {kernel: linux6.12, driver: nvidia470}
-          - {kernel: linux6.12, driver: nvidia390}
-          - {kernel: linux6.6, driver: nvidia470}
-          - {kernel: linux6.6, driver: nvidia390}
+        driver: [nvidia, nvidia580]
     name: ${{ matrix.driver }} on ${{ matrix.kernel }}
     steps:
       - name: Update xbps and add nonfree repo

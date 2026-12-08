@@ -52,9 +52,9 @@ Build and hosting:
 
 ## The parts
 
-1. **Kernel**: Void's newest series with sched_ext (`linux7.3` + `linux7.3-headers` for DKMS) as default. Void's LTS series (`linux6.18`) stays installed as the backup boot entry. Machines whose GPU driver does not build on the newest series (old Nvidia) get the LTS series as default instead. A kernel manager page (like CachyOS's) switches the default between the installed series.
+1. **Kernel**: Void's newest series with sched_ext (`linux7.3` + `linux7.3-headers` for DKMS) as default. Void's LTS series (`linux6.18`) stays installed as the backup boot entry. A kernel manager page (like CachyOS's) switches the default between the installed series.
 2. **GPU detection** (`nateli-hw`, like CachyOS's chwd): runs in the installer and any time later (GPU swap). Reads PCI IDs and picks:
-   - Nvidia, from the `supported-gpus.json` list each driver ships: Turing and newer → `nvidia`; Maxwell/Pascal/Volta → `nvidia580`; Kepler → `nvidia470`; Fermi → `nvidia390`; older → `nouveau`. If a legacy driver does not build on the default kernel, use the LTS kernel; if that fails too, `nouveau`.
+   - Nvidia, from the `supported-gpus.json` list each driver ships: Turing and newer → `nvidia`; Maxwell/Pascal/Volta → `nvidia580`; Kepler, Fermi and older → `nouveau` only (`nvidia470`/`nvidia390` do not build on 6.18+, tested 2026-12-08; not supported).
    - AMD: always Mesa (`mesa-dri`, `mesa-vulkan-radeon`, `mesa-vaapi`, `linux-firmware-amd`, + `-32bit`). GCN 1-2 cards (HD 7000, R9 200) get `radeon.si_support=0 amdgpu.si_support=1 radeon.cik_support=0 amdgpu.cik_support=1` so they use `amdgpu` (Vulkan). Pre-GCN: `radeon`, no Vulkan.
    - Intel: Mesa (`mesa-vulkan-intel`, `intel-media-driver`).
    - Hybrid laptops (iGPU + Nvidia): both drivers, desktop on the iGPU, `prime-run` for games (small script we ship; not in Void).
