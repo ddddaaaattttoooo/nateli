@@ -10,7 +10,7 @@ build_style=cmake
 configure_args="-DENABLE_SYSTEMD=OFF -DUSE_EXTERNAL_JSON=ON -DUSE_EXTERNAL_SPDLOG=ON
  -DUSE_EXTERNAL_FMTLIB=ON -DENABLE_REGEX_SUPPORT=ON"
 hostmakedepends="pkg-config"
-makedepends="fmt-devel spdlog json-c++"
+makedepends="fmt-devel spdlog json-c++ pcre2-devel"
 short_desc="Auto nice daemon in C++ with CachyOS rules"
 maintainer="Nateli Linux <nateli@invalid>"
 license="GPL-3.0-only"
