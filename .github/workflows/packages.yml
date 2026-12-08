@@ -55,12 +55,7 @@ jobs:
       - name: Set up xbps-src
         run: |
           git clone --depth 1 https://github.com/void-linux/void-packages.git
-          cp -r nateli/srcpkgs/* void-packages/srcpkgs/
-          # nateli-installer packages files from installer/ (path relative to its template)
-          cp -r nateli/installer void-packages/installer
-          cp -r nateli/theme void-packages/theme
-          cp -r nateli/settings void-packages/settings
-          cp -r nateli/shell void-packages/shell
+          sh nateli/tools/prep-srcpkgs void-packages
           chown -R builder:builder void-packages
           cd void-packages
           printf '%s\n' XBPS_CHROOT_CMD=uchroot XBPS_ALLOW_RESTRICTED=yes >> etc/conf

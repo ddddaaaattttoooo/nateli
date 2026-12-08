@@ -10,11 +10,11 @@ license="GPL-3.0-or-later"
 homepage="https://github.com/ddddaaaattttoooo/nateli"
 
 do_check() {
-	sh ${FILESDIR}/../../../theme/tests/run
+	sh ${FILESDIR}/src/tests/run
 }
 
 do_install() {
-	local src=${FILESDIR}/../../../theme
+	local src=${FILESDIR}/src
 	vbin ${src}/bin/nateli-theme
 	for m in ${src}/rofi/bin/*; do
 		vbin "$m"

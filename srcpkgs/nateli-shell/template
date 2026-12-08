@@ -12,5 +12,5 @@ homepage="https://github.com/ddddaaaattttoooo/nateli"
 do_install() {
 	vbin ${FILESDIR}/nateli-shell
 	vmkdir usr/share/nateli/shell
-	vcopy "${FILESDIR}/../../../shell/*.qml" usr/share/nateli/shell
+	vcopy "${FILESDIR}/src/*.qml" usr/share/nateli/shell
 }

@@ -10,11 +10,11 @@ license="GPL-3.0-or-later"
 homepage="https://github.com/ddddaaaattttoooo/nateli"
 
 do_check() {
-	sh ${FILESDIR}/../../../settings/tests/run
+	sh ${FILESDIR}/src/tests/run
 }
 
 do_install() {
-	local src=${FILESDIR}/../../../settings
+	local src=${FILESDIR}/src
 	vbin ${src}/bin/nateli-ctl
 	vbin ${src}/bin/nateli-sudo-toggle
 	vinstall ${src}/polkit/org.nateli.ctl.policy 644 usr/share/polkit-1/actions

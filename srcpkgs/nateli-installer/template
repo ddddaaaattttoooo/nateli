@@ -10,7 +10,7 @@ license="GPL-3.0-or-later"
 homepage="https://github.com/ddddaaaattttoooo/nateli"
 
 do_install() {
-	local src=${FILESDIR}/../../../installer
+	local src=${FILESDIR}/src
 	vinstall ${src}/settings.conf 644 etc/calamares
 	for f in ${src}/modules/conf/*.conf; do
 		vinstall "$f" 644 etc/calamares/modules

@@ -1,0 +1,15 @@
+#!/bin/sh
+# Copy Nateli's templates into a void-packages checkout. Packages built from folders of this
+# repo (installer/, theme/, settings/, shell/) get that folder as files/src, because xbps-src's
+# build sandbox only sees srcpkgs/.
+#   tools/prep-srcpkgs <void-packages-dir>
+set -eu
+here=$(cd "$(dirname "$0")/.." && pwd)
+vp=$1
+cp -r "$here"/srcpkgs/* "$vp/srcpkgs/"
+for pair in nateli-installer:installer nateli-theme:theme nateli-settings:settings nateli-shell:shell; do
+	pkg=${pair%%:*} dir=${pair#*:}
+	rm -rf "$vp/srcpkgs/$pkg/files/src"
+	mkdir -p "$vp/srcpkgs/$pkg/files"
+	cp -r "$here/$dir" "$vp/srcpkgs/$pkg/files/src"
+done
