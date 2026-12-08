@@ -1,0 +1,25 @@
+# Template file for 'calamares'
+pkgname=calamares
+version=3.4.3
+revision=1
+wrksrc=calamares
+build_style=cmake
+# Modules for other init systems, initramfs tools or filesystems Nateli does not use.
+# Void-specific steps (runit services etc.) come from Nateli's own modules.
+_skip="services-systemd;services-openrc;openrcdmcryptcfg;initcpio;initcpiocfg;mkinitfs"
+_skip+=";zfs;zfshostid;plasmalnf;tracking;dummycpp;dummyprocess;dummypython"
+configure_args="-DWITH_QT6=ON -DBUILD_TESTING=OFF -DBUILD_SCHEMA_TESTING=OFF
+ -DINSTALL_CONFIG=OFF -DINSTALL_POLKIT=ON -DSKIP_MODULES=${_skip}"
+hostmakedepends="extra-cmake-modules pkg-config gettext python3 qt6-base qt6-tools"
+makedepends="qt6-base-devel qt6-tools-devel qt6-svg-devel qt6-declarative-devel
+ kf6-kcoreaddons-devel kf6-kconfig-devel kf6-ki18n-devel kf6-kiconthemes-devel
+ kf6-kwidgetsaddons-devel kf6-kdbusaddons-devel kf6-kcrash-devel kf6-solid-devel
+ kf6-kparts-devel kf6-kpackage-devel kpmcore-devel yaml-cpp-devel libpwquality-devel
+ polkit-qt6-devel python3-devel boost-devel icu-devel AppStream-devel libatasmart-devel"
+depends="kpmcore os-prober python3-yaml rsync squashfs-tools dracut polkit"
+short_desc="Distribution-independent installer framework"
+maintainer="Nateli Linux <nateli@invalid>"
+license="GPL-3.0-or-later, LGPL-2.1-only, LGPL-3.0-or-later, BSD-2-Clause, MIT, CC0-1.0, CC-BY-4.0"
+homepage="https://calamares.io"
+distfiles="https://codeberg.org/Calamares/calamares/archive/v${version}.tar.gz"
+checksum=78784e6018097e4fe74cbd8f1530929626dcecfe303e14383bc8c074feb34eec
