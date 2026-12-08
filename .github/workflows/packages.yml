@@ -46,6 +46,8 @@ jobs:
         run: |
           git clone --depth 1 https://github.com/void-linux/void-packages.git
           cp -r nateli/srcpkgs/* void-packages/srcpkgs/
+          # nateli-installer packages files from installer/ (path relative to its template)
+          cp -r nateli/installer void-packages/installer
           cd void-packages
           # Root inside a CI container: same setup Void's own CI uses.
           echo XBPS_CHROOT_CMD=ethereal >> etc/conf
