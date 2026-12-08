@@ -1,0 +1,30 @@
+# Template file for 'driftwm'
+pkgname=driftwm
+version=0.22.0
+revision=1
+build_style=cargo
+hostmakedepends="pkg-config"
+makedepends="libseat-devel libdisplay-info-devel libinput-devel libgbm-devel
+ libxkbcommon-devel eudev-libudev-devel wayland-devel pixman-devel"
+depends="xwayland-satellite xdg-desktop-portal-gtk xdg-desktop-portal-wlr"
+short_desc="Trackpad-first infinite canvas Wayland compositor"
+maintainer="Nateli Linux <nateli@invalid>"
+license="GPL-3.0-or-later"
+homepage="https://github.com/malbiruk/driftwm"
+distfiles="https://github.com/malbiruk/driftwm/archive/refs/tags/v${version}.tar.gz"
+checksum=9734332d4a38c687995dfdefd30571ec9320eb88b16c7394f01c3de0aad120f2
+
+post_install() {
+	# Same files as upstream's `make install`, minus the systemd user units
+	# (driftwm-session falls back to running driftwm directly on runit).
+	vbin resources/driftwm-session
+	vinstall resources/driftwm.desktop 644 usr/share/wayland-sessions
+	vinstall resources/driftwm-portals.conf 644 usr/share/xdg-desktop-portal
+	vinstall config.reference.toml 644 etc/driftwm
+	local f rel
+	for f in extras/wallpapers/*.glsl extras/wallpapers/*/*.glsl; do
+		[ -e "$f" ] || continue
+		rel=${f#extras/wallpapers/}
+		vinstall "$f" 644 "usr/share/driftwm/wallpapers/$(dirname "$rel")"
+	done
+}
