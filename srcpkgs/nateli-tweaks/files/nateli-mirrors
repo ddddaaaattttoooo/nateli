@@ -1,5 +1,5 @@
 #!/bin/sh
-# nateli-mirrors: test every tier-1 Void mirror, switch to the fastest.
+# nateli-mirrors: test every Void mirror, switch to the fastest from where you are.
 #   nateli-mirrors           test and switch (needs root)
 #   nateli-mirrors -n        test and print results only
 #   nateli-mirrors -r DIR    switch the mirror of another root (installer chroot)
@@ -18,7 +18,7 @@ tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 i=0
 # Download the first MiB of the repo index from every mirror at once, record speed in bytes/s.
 # (a for loop, not a pipe: `wait` only sees jobs started by this shell)
-for url in $(awk -F'\t' '$4 == 1 {print $2}' "$LIST"); do
+for url in $(awk -F'\t' '$2 ~ /^https?:/ {print $2}' "$LIST"); do
 	i=$((i + 1))
 	( s=$(curl -fsS -o /dev/null -r 0-1048575 --max-time 6 -w '%{speed_download}' \
 		"${url%/}/current/x86_64-repodata" 2>/dev/null) || s=0
