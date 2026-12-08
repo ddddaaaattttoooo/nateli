@@ -1,0 +1,71 @@
+#!/bin/sh
+# nateli-hw: detect GPUs and CPU, pick the right driver and microcode packages.
+#   nateli-hw            print the packages this machine needs
+#   nateli-hw install    install them (needs root)
+#   nateli-hw -r DIR install   install into another root (installer chroot)
+# Env for testing: NATELI_HW_SYS (default /sys), NATELI_HW_CPUINFO, NATELI_HW_DATA.
+set -eu
+
+SYS=${NATELI_HW_SYS:-/sys}
+CPUINFO=${NATELI_HW_CPUINFO:-/proc/cpuinfo}
+DATA=${NATELI_HW_DATA:-/usr/share/nateli-hw}
+ROOT=/
+
+while [ $# -gt 0 ]; do
+	case $1 in
+	-r) ROOT=$2; shift 2 ;;
+	install) ACTION=install; shift ;;
+	-h|--help) sed -n '2,6p' "$0"; exit 0 ;;
+	*) echo "nateli-hw: unknown argument: $1" >&2; exit 2 ;;
+	esac
+done
+ACTION=${ACTION:-list}
+
+pkgs=""
+add() { for p; do case " $pkgs " in *" $p "*) ;; *) pkgs="$pkgs $p" ;; esac; done; }
+
+for dev in "$SYS"/bus/pci/devices/*; do
+	[ -r "$dev/class" ] || continue
+	case $(cat "$dev/class") in 0x03*) ;; *) continue ;; esac
+	vendor=$(cat "$dev/vendor")
+	id=$(sed 's/^0x//' "$dev/device")
+	case $vendor in
+	0x1002) add mesa-dri mesa-vulkan-radeon mesa-vaapi ;;
+	0x8086) add mesa-dri mesa-vulkan-intel intel-media-driver ;;
+	0x10de)
+		if grep -qx "$id" "$DATA/nvidia.ids"; then
+			add nvidia
+		elif grep -qx "$id" "$DATA/nvidia580.ids"; then
+			add nvidia580
+		else
+			# Kepler, Fermi and older: the open nouveau driver only.
+			add mesa-dri mesa-vulkan-nouveau
+		fi
+		;;
+	*) add mesa-dri ;;
+	esac
+done
+add vulkan-loader
+
+case " $pkgs " in
+*" nvidia "*|*" nvidia580 "*)
+	# DKMS needs headers for every installed kernel series (linux7.3, linux6.18, ...).
+	for k in $(xbps-query -r "$ROOT" -l 2>/dev/null | awk '{print $2}' | sed -n 's/^\(linux[0-9][0-9.]*\)-[0-9].*/\1/p'); do
+		add "$k-headers"
+	done
+	;;
+esac
+
+if grep -q GenuineIntel "$CPUINFO"; then
+	add intel-ucode
+elif grep -q AuthenticAMD "$CPUINFO"; then
+	add linux-firmware-amd
+fi
+
+pkgs=${pkgs# }
+if [ "$ACTION" = list ]; then
+	echo "$pkgs"
+else
+	# shellcheck disable=SC2086
+	xbps-install -r "$ROOT" -Sy $pkgs
+fi

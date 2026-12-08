@@ -1,0 +1,33 @@
+#!/bin/sh
+# Self-check for nateli-hw with fake sysfs trees. Run: sh srcpkgs/nateli-hw/tests/run
+set -eu
+here=$(cd "$(dirname "$0")" && pwd)
+t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
+fail=0
+
+gpu() { # case vendor device
+	d="$t/$1/sys/bus/pci/devices/$2$3"; mkdir -p "$d"
+	echo 0x030000 > "$d/class"; echo "0x$2" > "$d/vendor"; echo "0x$3" > "$d/device"
+}
+check() { # case cpu expected...
+	c=$1 cpu=$2; shift 2
+	echo "vendor_id : $cpu" > "$t/$c/cpuinfo"
+	got=$(NATELI_HW_SYS="$t/$c/sys" NATELI_HW_CPUINFO="$t/$c/cpuinfo" NATELI_HW_DATA="$here/../files" \
+		sh "$here/../files/nateli-hw")
+	for p; do
+		case " $got " in *" $p "*) ;; *) echo "FAIL $c: missing $p (got: $got)"; fail=1 ;; esac
+	done
+}
+refuse() { # case pkg: must not be picked
+	got=$(NATELI_HW_SYS="$t/$1/sys" NATELI_HW_CPUINFO="$t/$1/cpuinfo" NATELI_HW_DATA="$here/../files" sh "$here/../files/nateli-hw")
+	case " $got " in *" $2 "*) echo "FAIL $1: should not pick $2 (got: $got)"; fail=1 ;; esac
+}
+
+gpu turing 10de 1e04;                      check turing GenuineIntel nvidia intel-ucode vulkan-loader
+gpu hybrid 8086 9a49; gpu hybrid 10de 2684; check hybrid GenuineIntel nvidia mesa-vulkan-intel
+gpu pascal 10de 1b80;                      check pascal AuthenticAMD nvidia580 linux-firmware-amd; refuse pascal nvidia
+gpu kepler 10de 1180;                      check kepler AuthenticAMD mesa-vulkan-nouveau; refuse kepler nvidia580
+gpu amd 1002 1901;                         check amd AuthenticAMD mesa-vulkan-radeon mesa-vaapi; refuse amd nvidia
+
+[ "$fail" = 0 ] && echo "nateli-hw: all checks passed"
+exit "$fail"

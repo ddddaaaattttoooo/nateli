@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+"""Write the PCI device IDs each Nvidia driver branch supports, for nateli-hw.
+
+Usage: gen-nvidia-ids <driver-version> <output-file>
+Reads NVIDIA's README "supportedchips" page and keeps only the "Current NVIDIA GPUs"
+table (legacy tables list cards that need older branches).
+"""
+import re
+import sys
+import urllib.request
+
+ver, out = sys.argv[1], sys.argv[2]
+url = f"https://download.nvidia.com/XFree86/Linux-x86_64/{ver}/README/supportedchips.html"
+html = urllib.request.urlopen(url, timeout=60).read().decode("utf-8", "replace")
+
+start = html.index("Current NVIDIA GPUs")
+end = html.find("name=\"legacy_", start)
+section = html[start:end if end != -1 else len(html)]
+
+ids = set()
+for row in re.findall(r"<tr[^>]*>(.*?)</tr>", section, re.S):
+    cells = re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)
+    if len(cells) >= 2:
+        m = re.match(r"\s*([0-9A-Fa-f]{4})\b", re.sub(r"<[^>]+>", "", cells[1]))
+        if m:
+            ids.add(m.group(1).lower())
+
+assert len(ids) > 100, f"only {len(ids)} IDs parsed from {url}, page format changed?"
+with open(out, "w") as f:
+    f.write(f"# PCI device IDs supported by NVIDIA {ver} (from {url})\n")
+    f.writelines(i + "\n" for i in sorted(ids))
+print(f"{out}: {len(ids)} IDs")
