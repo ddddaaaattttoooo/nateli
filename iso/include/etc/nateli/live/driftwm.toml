@@ -1,0 +1,35 @@
+# driftwm config for the Nateli live session: installer, terminal, rofi menus.
+mod_key = "super"
+focus_follows_mouse = true
+
+autostart = [
+    "[ -S /run/user/$(id -u)/bus ] || dbus-daemon --session --address=unix:path=/run/user/$(id -u)/bus --fork",
+    "pipewire",
+    "wireplumber",
+    "kitty",
+    "sudo -E calamares",
+]
+
+[env]
+GDK_BACKEND = "wayland"
+QT_QPA_PLATFORM = "wayland"
+XDG_CURRENT_DESKTOP = "driftwm"
+TERMINAL = "kitty"
+LAUNCHER = "rofi -show drun"
+
+[input.keyboard]
+layout = "us"
+
+[input.trackpad]
+tap_to_click = true
+natural_scroll = true
+
+[keybindings]
+"mod+return" = "exec kitty"
+"mod+space" = "exec rofi -show drun"
+"mod+i" = "exec sudo -E calamares"
+"mod+x" = "spawn rofi-power-menu"
+"mod+ctrl+w" = "spawn rofi-wifi-menu"
+"mod+ctrl+b" = "spawn rofi-bluetooth-menu"
+"mod+w" = "close-window"
+"mod+f" = "toggle-fullscreen"

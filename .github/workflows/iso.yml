@@ -1,0 +1,48 @@
+name: Live ISO
+
+# Manual: builds the live ISO from the newest successful "Build packages" run.
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  iso:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    container:
+      image: ghcr.io/void-linux/void-glibc-full:latest
+      options: --privileged
+      volumes:
+        - /dev:/dev
+    steps:
+      - name: Prepare
+        run: |
+          xbps-install -Syu xbps
+          xbps-install -yu
+          xbps-install -y git bash github-cli squashfs-tools xorriso dosfstools mtools grub-x86_64-efi grub-i386-efi liblz4 kmod
+
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Get packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          run=$(gh run list --workflow packages.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          [ -n "$run" ] || { echo "no successful package build yet"; exit 1; }
+          gh run download "$run" --name packages --dir repo
+          ls repo
+
+      - name: Build ISO
+        run: sh iso/build.sh repo "$PWD/nateli-live-x86_64.iso"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nateli-live-iso
+          path: nateli-live-x86_64.iso
+          retention-days: 7
