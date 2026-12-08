@@ -33,3 +33,14 @@ natural_scroll = true
 "mod+ctrl+b" = "spawn rofi-bluetooth-menu"
 "mod+w" = "close-window"
 "mod+f" = "toggle-fullscreen"
+
+# Lowest GPU use: no shadows or rounded corners, instant animations, plain black background.
+[decorations]
+shadow = false
+corner_radius = 0
+
+[effects]
+animation_speed = 1.0
+
+[background]
+type = "none"

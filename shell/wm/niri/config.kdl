@@ -14,6 +14,9 @@ layout {
     }
 }
 prefer-no-csd
+animations {
+    off
+}
 spawn-at-startup "/usr/share/nateli/wm/autostart"
 spawn-at-startup "xwayland-satellite"
 binds {

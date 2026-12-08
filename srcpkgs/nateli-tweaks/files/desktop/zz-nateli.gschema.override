@@ -1,0 +1,8 @@
+[org.cinnamon.desktop.interface]
+enable-animations=false
+
+[org.cinnamon]
+desktop-effects=false
+desktop-effects-on-dialogs=false
+desktop-effects-on-menus=false
+desktop-effects-workspace=false
