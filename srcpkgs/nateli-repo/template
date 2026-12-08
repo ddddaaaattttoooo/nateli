@@ -1,0 +1,13 @@
+# Template file for 'nateli-repo'
+pkgname=nateli-repo
+version=0.1.0
+revision=1
+short_desc="Nateli Linux package repository configuration"
+maintainer="Nateli Linux <nateli@invalid>"
+license="GPL-3.0-or-later"
+homepage="https://github.com/ddddaaaattttoooo/nateli"
+
+do_install() {
+	vinstall ${FILESDIR}/20-nateli.conf 644 usr/share/xbps.d
+	# shortcut: the repo's public key is not shipped yet, so xbps asks to import it on first sync; add it to var/db/xbps/keys once the signing key exists.
+}

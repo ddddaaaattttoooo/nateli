@@ -3,6 +3,11 @@ name: Build packages
 # Builds every template in srcpkgs/ with Void's xbps-src and keeps the .xbps files as artifacts.
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Sign the packages and publish them to the Nateli repo (GitHub release repo-x86_64)
+        type: boolean
+        default: false
   push:
     paths:
       - srcpkgs/**
@@ -12,12 +17,14 @@ jobs:
   build:
     runs-on: ubuntu-latest
     container: ghcr.io/void-linux/void-glibc-full:latest
+    permissions:
+      contents: write
     steps:
       - name: Prepare
         run: |
           xbps-install -Syu xbps
           xbps-install -yu
-          xbps-install -y git bash xtools
+          xbps-install -y git bash xtools github-cli
 
       - uses: actions/checkout@v4
         with:
@@ -50,3 +57,26 @@ jobs:
         with:
           name: packages
           path: void-packages/hostdir/binpkgs/*.xbps
+
+      # Only on a manual run with "publish" ticked; needs the NATELI_REPO_KEY secret (RSA private key, PEM).
+      - name: Sign and publish repo
+        if: ${{ inputs.publish }}
+        env:
+          NATELI_REPO_KEY: ${{ secrets.NATELI_REPO_KEY }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          [ -n "$NATELI_REPO_KEY" ] || { echo "NATELI_REPO_KEY secret missing"; exit 1; }
+          umask 077
+          printf '%s\n' "$NATELI_REPO_KEY" > /tmp/repo.pem
+          repo=void-packages/hostdir/binpkgs
+          signer="Nateli Linux <nateli@invalid>"
+          xbps-rindex -a "$repo"/*.xbps
+          xbps-rindex --privkey /tmp/repo.pem --signedby "$signer" -s "$repo"
+          xbps-rindex --privkey /tmp/repo.pem --signedby "$signer" -S "$repo"/*.xbps
+          rm -f /tmp/repo.pem
+          cd nateli
+          gh release view repo-x86_64 >/dev/null 2>&1 || \
+            gh release create repo-x86_64 --title "Nateli package repo (x86_64)" \
+              --notes "xbps repository. Not a release; files here change with every publish."
+          gh release upload repo-x86_64 --clobber ../"$repo"/*.xbps ../"$repo"/*.sig2 ../"$repo"/x86_64-repodata
+
