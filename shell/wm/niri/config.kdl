@@ -1,0 +1,50 @@
+// Nateli default Niri config. Your own copy lives in ~/.config/niri/config.kdl.
+input {
+    touchpad {
+        tap
+        natural-scroll
+    }
+}
+layout {
+    gaps 4
+    focus-ring {
+        width 1
+        active-color "#ffffff"
+        inactive-color "#333333"
+    }
+}
+prefer-no-csd
+spawn-at-startup "/usr/share/nateli/wm/autostart"
+spawn-at-startup "xwayland-satellite"
+binds {
+    Mod+Return { spawn "kitty"; }
+    Mod+Space { spawn "rofi" "-show" "drun"; }
+    Mod+X { spawn "rofi-power-menu"; }
+    Mod+Ctrl+W { spawn "rofi-wifi-menu"; }
+    Mod+Ctrl+B { spawn "rofi-bluetooth-menu"; }
+    Mod+W { close-window; }
+    Mod+F { fullscreen-window; }
+    Mod+V { toggle-window-floating; }
+    Mod+Shift+E { quit; }
+    Mod+H { focus-column-left; }
+    Mod+L { focus-column-right; }
+    Mod+J { focus-window-down; }
+    Mod+K { focus-window-up; }
+    Mod+Shift+H { move-column-left; }
+    Mod+Shift+L { move-column-right; }
+    Mod+1 { focus-workspace 1; }
+    Mod+2 { focus-workspace 2; }
+    Mod+3 { focus-workspace 3; }
+    Mod+4 { focus-workspace 4; }
+    Mod+5 { focus-workspace 5; }
+    Mod+Shift+1 { move-column-to-workspace 1; }
+    Mod+Shift+2 { move-column-to-workspace 2; }
+    Mod+Shift+3 { move-column-to-workspace 3; }
+    Mod+Shift+4 { move-column-to-workspace 4; }
+    Mod+Shift+5 { move-column-to-workspace 5; }
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "wpctl" "set-volume" "-l" "1.5" "@DEFAULT_AUDIO_SINK@" "5%+"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%-"; }
+    XF86AudioMute allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
+    XF86MonBrightnessUp { spawn "brightnessctl" "set" "5%+"; }
+    XF86MonBrightnessDown { spawn "brightnessctl" "set" "5%-"; }
+}

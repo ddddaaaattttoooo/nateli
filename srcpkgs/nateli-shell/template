@@ -3,7 +3,7 @@
 pkgname=nateli-shell
 version=0.1.0
 revision=1
-depends="quickshell nateli-theme NetworkManager pipewire upower"
+depends="quickshell nateli-theme NetworkManager pipewire wireplumber upower brightnessctl"
 short_desc="Nateli Linux shell for window managers (Quickshell)"
 maintainer="Nateli Linux <nateli@invalid>"
 license="GPL-3.0-or-later"
@@ -13,4 +13,11 @@ do_install() {
 	vbin ${FILESDIR}/nateli-shell
 	vmkdir usr/share/nateli/shell
 	vcopy "${FILESDIR}/src/*.qml" usr/share/nateli/shell
+	# Default window manager configs (same keys everywhere), copied to new users from /etc/skel.
+	local wm=${FILESDIR}/src/wm
+	vinstall ${wm}/autostart 755 usr/share/nateli/wm
+	vinstall ${wm}/river/init 755 etc/skel/.config/river
+	vinstall ${wm}/sway/config 644 etc/skel/.config/sway
+	vinstall ${wm}/niri/config.kdl 644 etc/skel/.config/niri
+	vinstall ${wm}/driftwm/config.toml 644 etc/skel/.config/driftwm
 }
