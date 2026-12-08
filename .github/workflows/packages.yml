@@ -50,6 +50,7 @@ jobs:
           python3 nateli/installer/tests/test_void_config.py
           sh nateli/theme/tests/run
           sh nateli/settings/tests/run
+          sh nateli/settings/tests/health
           sh nateli/settings/keybinds/tests/run
           python3 -c 'import glob, yaml; [yaml.safe_load(open(f)) for f in glob.glob("nateli/installer/**/*.conf", recursive=True) + glob.glob("nateli/installer/*.yaml")]'
 

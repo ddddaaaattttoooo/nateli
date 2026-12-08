@@ -11,12 +11,14 @@ homepage="https://github.com/ddddaaaattttoooo/nateli"
 
 do_check() {
 	sh ${FILESDIR}/src/tests/run
+	sh ${FILESDIR}/src/tests/health
 	sh ${FILESDIR}/src/keybinds/tests/run
 }
 
 do_install() {
 	local src=${FILESDIR}/src
 	vbin ${src}/bin/nateli-ctl
+	vbin ${src}/bin/nateli-health
 	vbin ${src}/bin/nateli-sudo-toggle
 	vbin ${src}/keybinds/bin/nateli-keybinds
 	vinstall ${src}/keybinds/default.conf 644 usr/share/nateli/keybinds

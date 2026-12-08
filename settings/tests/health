@@ -1,0 +1,119 @@
+#!/bin/sh
+# Self-check for nateli-health against a fake root. Run: sh settings/tests/health
+set -eu
+here=$(cd "$(dirname "$0")/.." && pwd)
+root=$(mktemp -d); trap 'rm -rf "$root"' EXIT
+t="$root/r"
+fail() { echo "FAIL: $*"; exit 1; }
+
+base() { # a healthy system
+	rm -rf "$t"
+	mkdir -p "$t/fake" "$t/usr/lib/modules/7.3.8_1" "$t/usr/lib/modules/6.18.55_1" "$t/sys/block/zram0"
+	printf 'linux7.3\nlinux6.18\n' > "$t/fake/installed"
+	printf 'run: /var/service/earlyoom: (pid 1) 5s\nrun: /var/service/nateli-zram: (pid 2) 5s\n' > "$t/fake/sv"
+	printf 'Filesystem 1024-blocks Used Available Capacity Mounted on\n/dev/sda1 100 50 50 50%% /\n/dev/sda2 200 100 100 50%% /home\n' > "$t/fake/df"
+	: > "$t/fake/xbps-pkgdb"
+	printf 'linux7.3-7.3.8_1 update linux7.3-7.3.9_1\n' > "$t/fake/xbps-install"
+}
+health() { NATELI_ROOT=$t sh "$here/bin/nateli-health"; }
+run() { rc=0; out=$(health) || rc=$?; }
+line() { printf '%s\n' "$out" | grep -qx "$1" || fail "missing line: $1"; }
+
+base
+run
+[ "$rc" = 0 ] || fail "healthy system exited $rc"
+[ "$(printf '%s\n' "$out" | wc -l)" = 8 ] || fail "expected 8 lines, got $(printf '%s\n' "$out" | wc -l)"
+line 'ok kernel: linux7.3 and linux6.18 installed'
+line 'ok services: 2 services up'
+line 'ok disk: / 50% free, /home 50% free'
+line 'ok packages: all packages intact'
+line 'ok nvidia: not installed'
+line 'ok updates: 1 updates waiting'
+line 'ok snapshots: snapper not set up'
+line 'ok zram: zram0 active'
+
+# Fallback kernel missing: fail.
+base
+printf 'linux7.3\n' > "$t/fake/installed"
+run
+[ "$rc" = 2 ] || fail "missing kernel exited $rc"
+line 'fail kernel: missing: linux6.18'
+
+# A linked service that is down: warn.
+base
+printf 'run: /var/service/earlyoom: (pid 1) 5s\ndown: /var/service/sshd: 2s, normally up\n' > "$t/fake/sv"
+run
+[ "$rc" = 1 ] || fail "down service exited $rc"
+line 'warn services: down: sshd'
+
+# Disk space: warn under 10% free, fail under 3%.
+base
+printf 'Filesystem 1024-blocks Used Available Capacity Mounted on\n/dev/sda1 100 92 8 92%% /\n' > "$t/fake/df"
+run
+[ "$rc" = 1 ] || fail "low disk exited $rc"
+line 'warn disk: / 8% free'
+printf 'Filesystem 1024-blocks Used Available Capacity Mounted on\n/dev/sda1 100 98 2 98%% /\n' > "$t/fake/df"
+run
+[ "$rc" = 2 ] || fail "full disk exited $rc"
+line 'fail disk: / 2% free'
+
+# Broken packages: fail with the first reported problem.
+base
+printf 'ERROR: foo-1.0_1: hash mismatch\n' > "$t/fake/xbps-pkgdb"
+run
+[ "$rc" = 2 ] || fail "broken package exited $rc"
+line 'fail packages: ERROR: foo-1.0_1: hash mismatch'
+
+# Nvidia: module missing for a kernel is a warning, all modules built is ok.
+base
+printf 'linux7.3\nlinux6.18\nnvidia\n' > "$t/fake/installed"
+run
+[ "$rc" = 1 ] || fail "nvidia without module exited $rc"
+line 'warn nvidia: nvidia module missing for: 6.18.55_1 7.3.8_1'
+printf 'nvidia/620.85.02, 7.3.8_1, x86_64: installed\nnvidia/620.85.02, 6.18.55_1, x86_64: installed\n' > "$t/fake/dkms"
+run
+[ "$rc" = 0 ] || fail "nvidia built exited $rc"
+line 'ok nvidia: nvidia module built for 2 kernel(s)'
+# The other branch is recognised too.
+printf 'linux7.3\nlinux6.18\nnvidia580\n' > "$t/fake/installed"
+printf 'nvidia580/580.76.05, 7.3.8_1, x86_64: installed\nnvidia580/580.76.05, 6.18.55_1, x86_64: installed\n' > "$t/fake/dkms"
+run
+[ "$rc" = 0 ] || fail "nvidia580 exited $rc"
+line 'ok nvidia: nvidia580 module built for 2 kernel(s)'
+
+# Many updates: warn above 100.
+base
+rm -f "$t/fake/xbps-install"
+i=0
+while [ "$i" -lt 101 ]; do
+	echo "pkg$i-1.0_1 update pkg$i-1.1_1" >> "$t/fake/xbps-install"
+	i=$((i + 1))
+done
+run
+[ "$rc" = 1 ] || fail "101 updates exited $rc"
+line 'warn updates: 101 updates waiting'
+
+# Snapshots: newest date from snapper, when it is set up.
+base
+mkdir -p "$t/etc/snapper/configs"
+: > "$t/etc/snapper/configs/root"
+printf 'config,subvolume,number,date,description,cleanup,userdata\nroot,/,1,2026-12-01 10:00:00,before update,number,\nroot,/,2,2026-12-09 02:00:00,daily,number,\n' > "$t/fake/snapper"
+run
+[ "$rc" = 0 ] || fail "snapper exited $rc"
+line 'ok snapshots: newest: 2026-12-09 02:00:00'
+
+# No zram and nothing in zramctl: warn.
+base
+rm -rf "$t/sys/block/zram0"
+run
+[ "$rc" = 1 ] || fail "no zram exited $rc"
+line 'warn zram: not active'
+
+# NATELI_INSTALLED replaces the fake package list.
+base
+: > "$t/fake/installed"
+rc=0; out=$(NATELI_ROOT=$t NATELI_INSTALLED="linux7.3 linux6.18" sh "$here/bin/nateli-health") || rc=$?
+[ "$rc" = 0 ] || fail "NATELI_INSTALLED exited $rc"
+line 'ok kernel: linux7.3 and linux6.18 installed'
+
+echo 'nateli-health: all checks passed'

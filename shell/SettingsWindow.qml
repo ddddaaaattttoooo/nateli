@@ -21,7 +21,7 @@ Window {
         {name: "Performance", source: "SettingsPerformance.qml"},
         {name: "Boot", source: "SettingsComingSoon.qml"},
         {name: "Snapshots", source: "SettingsComingSoon.qml"},
-        {name: "Health", source: "SettingsComingSoon.qml"},
+        {name: "Health", source: "SettingsHealth.qml"},
         {name: "Extras", source: "SettingsExtras.qml"},
         {name: "Toggles", source: "SettingsToggles.qml"},
         {name: "Kernel", source: "SettingsComingSoon.qml"},

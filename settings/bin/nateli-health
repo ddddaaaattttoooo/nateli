@@ -1,0 +1,180 @@
+#!/bin/sh
+# nateli-health: read-only check of the installed system. It never changes anything.
+#   nateli-health
+# Prints one line per check: "ok|warn|fail <check>: <message>".
+# Exit code: 0 all ok, 1 any warn, 2 any fail.
+# Test hooks (see settings/tests/health):
+#   NATELI_ROOT=<dir>       files are read under <dir>, commands from <dir>/fake/<name>
+#   NATELI_INSTALLED="..."  installed packages instead of asking xbps
+set -eu
+R=${NATELI_ROOT:-}
+FAKE=${NATELI_ROOT:+$R/fake}
+sev=0
+ok() { echo "ok $1: $2"; }
+warn() { echo "warn $1: $2"; [ "$sev" -ge 1 ] || sev=1; }
+fail() { echo "fail $1: $2"; sev=2; }
+inlist() { case " $2 " in *" $1 "*) return 0 ;; esac; return 1; }
+
+# run <name> <command...>: the command's output, or <name> under $R/fake in tests.
+run() {
+	_key=$1; shift
+	if [ -n "$FAKE" ]; then
+		[ -f "$FAKE/$_key" ] && cat "$FAKE/$_key"
+		return 0
+	fi
+	_out=$("$@" 2>/dev/null) || true
+	[ -n "$_out" ] && printf '%s\n' "$_out"
+	return 0
+}
+
+installed() { # pkg
+	if [ -n "${NATELI_INSTALLED+x}" ]; then inlist "$1" "$NATELI_INSTALLED"; return; fi
+	if [ -n "$FAKE" ]; then inlist "$1" "$(tr '\n' ' ' < "$FAKE/installed" 2>/dev/null)"; return; fi
+	xbps-query "$1" >/dev/null 2>&1
+}
+
+# Fallback kernel: Void's stock kernel must stay installed next to ours.
+if installed linux7.3 && installed linux6.18; then
+	ok kernel "linux7.3 and linux6.18 installed"
+else
+	miss=
+	installed linux7.3 || miss=linux7.3
+	installed linux6.18 || miss="${miss:+$miss }linux6.18"
+	fail kernel "missing: $miss"
+fi
+
+# Runit services that are linked but not up.
+svout=$(run sv sv status "$R"/var/service/*)
+count=0; down=
+while IFS= read -r line; do
+	[ -n "$line" ] || continue
+	count=$((count + 1))
+	case $line in
+	down:*|fail:*)
+		svc=${line##*/}; svc=${svc%%:*}
+		down="${down:+$down }${svc:-unknown}"
+		;;
+	esac
+done <<EOF
+$svout
+EOF
+if [ -n "$down" ]; then
+	warn services "down: $down"
+elif [ "$count" = 0 ]; then
+	ok services "no services linked"
+else
+	ok services "$count services up"
+fi
+
+# Disk space: warn under 10% free, fail under 3%.
+dfout=$(run df df -P / /home)
+worst=0; dmsg=
+while read -r mount used; do
+	[ -n "$mount" ] || continue
+	free=$((100 - used))
+	dmsg="${dmsg:+$dmsg, }$mount $free% free"
+	if [ "$free" -lt 3 ]; then
+		worst=2
+	elif [ "$free" -lt 10 ] && [ "$worst" -lt 1 ]; then
+		worst=1
+	fi
+done <<EOF
+$(printf '%s\n' "$dfout" | awk '$1 != "Filesystem" && NF >= 6 {p = $5; gsub(/%/, "", p); if (!seen[$6]++) print $6, p}')
+EOF
+if [ -z "$dmsg" ]; then
+	warn disk "could not read free space"
+elif [ "$worst" = 2 ]; then
+	fail disk "$dmsg"
+elif [ "$worst" = 1 ]; then
+	warn disk "$dmsg"
+else
+	ok disk "$dmsg"
+fi
+
+# Broken packages: xbps-pkgdb -a audits files, dependencies and the pkgdb.
+pkgout=$(run xbps-pkgdb xbps-pkgdb -a)
+audited=1
+if [ -z "$FAKE" ] && printf '%s\n' "$pkgout" | grep -q 'root directory is writable'; then
+	# A normal user cannot audit installed files. Retry through sudo without a
+	# password prompt (works while passwordless sudo is on), else say it is skipped.
+	pkgout=$(sudo -n xbps-pkgdb -a 2>&1) || pkgout=
+	audited=0
+	printf '%s\n' "$pkgout" | grep -q 'root directory is writable' || audited=1
+fi
+pkgout=$(printf '%s\n' "$pkgout" | grep -v 'root directory is writable') || pkgout=
+if [ "$audited" = 0 ]; then
+	ok packages "not checked, needs root"
+elif [ -n "$pkgout" ]; then
+	fail packages "$(printf '%s\n' "$pkgout" | head -n 1)"
+else
+	ok packages "all packages intact"
+fi
+
+# Nvidia driver: the DKMS module must exist for every installed kernel.
+nv=
+if installed nvidia; then
+	nv=nvidia
+elif installed nvidia580; then
+	nv=nvidia580
+fi
+if [ -z "$nv" ]; then
+	ok nvidia "not installed"
+else
+	kver=
+	for d in "$R"/usr/lib/modules/*; do
+		if [ -d "$d" ]; then kver="$kver ${d##*/}"; fi
+	done
+	if [ -z "$kver" ]; then
+		warn nvidia "$nv installed, no kernels in /usr/lib/modules"
+	else
+		st=$(run dkms dkms status)
+		miss=; n=0
+		for k in $kver; do
+			n=$((n + 1))
+			printf '%s\n' "$st" | grep -q "^$nv[^,]*, *$k[,:]" || miss="$miss $k"
+		done
+		if [ -z "$miss" ]; then
+			ok nvidia "$nv module built for $n kernel(s)"
+		else
+			warn nvidia "$nv module missing for:$miss"
+		fi
+	fi
+fi
+
+# Updates waiting.
+upd=$(run xbps-install xbps-install -Mun)
+n=$(printf '%s\n' "$upd" | grep -c . || true)
+if [ "$n" -gt 100 ]; then
+	warn updates "$n updates waiting"
+else
+	ok updates "$n updates waiting"
+fi
+
+# Snapshots: snapper, when it is set up.
+if [ -f "$R/etc/snapper/configs/root" ]; then
+	sl=$(run snapper snapper --csvout list)
+	date=$(printf '%s\n' "$sl" | awk -F, 'NF > 3 && $1 != "config" {d = $4} END {print d}')
+	if [ -n "$date" ]; then
+		ok snapshots "newest: $date"
+	elif [ -n "$sl" ]; then
+		ok snapshots "no snapshots yet"
+	else
+		warn snapshots "snapper set up, list failed"
+	fi
+else
+	ok snapshots "snapper not set up"
+fi
+
+# zram.
+if [ -e "$R/sys/block/zram0" ]; then
+	ok zram "zram0 active"
+else
+	z=$(run zramctl zramctl --noheadings --output NAME)
+	if [ -n "$z" ]; then
+		ok zram "active ($(printf '%s\n' "$z" | head -n 1))"
+	else
+		warn zram "not active"
+	fi
+fi
+
+exit "$sev"
