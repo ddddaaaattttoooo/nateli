@@ -15,7 +15,7 @@ Window {
     property int selectedIndex: 0
     readonly property var pages: [
         {name: "Appearance", source: "SettingsAppearance.qml"},
-        {name: "Displays", source: "SettingsComingSoon.qml"},
+        {name: "Displays", source: "SettingsDisplays.qml"},
         {name: "Language and input", source: "SettingsLanguage.qml"},
         {name: "Keybinds", source: "SettingsComingSoon.qml"},
         {name: "Performance", source: "SettingsPerformance.qml"},
