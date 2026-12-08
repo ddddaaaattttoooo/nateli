@@ -1,0 +1,53 @@
+name: Nvidia DKMS build test
+
+# Builds every Nvidia driver branch against every kernel Nateli ships. No GPU needed.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 3 * * 1'
+  push:
+    paths:
+      - .github/workflows/nvidia-dkms.yml
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: ghcr.io/void-linux/void-glibc-full:latest
+    strategy:
+      fail-fast: false
+      matrix:
+        kernel: [linux7.3, linux6.18]
+        driver: [nvidia, nvidia580, nvidia470, nvidia390]
+    name: ${{ matrix.driver }} on ${{ matrix.kernel }}
+    steps:
+      - name: Update xbps and add nonfree repo
+        run: |
+          xbps-install -Syu xbps
+          xbps-install -yu
+          xbps-install -y void-repo-nonfree
+          xbps-install -S
+
+      - name: Install headers and driver
+        run: |
+          xbps-install -y dkms gcc make ${{ matrix.kernel }}-headers
+          # The install trigger may fail to build; the next step reports the real result.
+          xbps-install -y ${{ matrix.driver }}-dkms || true
+
+      - name: Build module
+        run: |
+          hdr=$(xbps-query -f ${{ matrix.kernel }}-headers | grep -o '/usr/src/kernel-headers-[^/]*' | head -1)
+          kver=${hdr#/usr/src/kernel-headers-}
+          echo "kernel: $kver"
+          dkms status
+          for mv in $(dkms status | cut -d: -f1 | cut -d, -f1 | sort -u); do
+            m=${mv%/*}; v=${mv#*/}
+            if dkms status -m "$m" -v "$v" -k "$kver" | grep -qE 'built|installed'; then
+              echo "$m $v already built for $kver"
+              continue
+            fi
+            dkms build -m "$m" -v "$v" -k "$kver" --kernelsourcedir "$hdr" || {
+              cat /var/lib/dkms/"$m"/"$v"/build/make.log 2>/dev/null | tail -60
+              exit 1
+            }
+          done
+          dkms status -k "$kver"
