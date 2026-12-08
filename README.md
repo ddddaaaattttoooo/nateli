@@ -1,6 +1,8 @@
 <h1 align="center">Nateli Linux</h1>
 
-<p align="center">A fast, minimal Void Linux. <i>Nateli (ნათელი) is Georgian for "light".</i></p>
+<p align="center"><b>იყოს ნათელი</b> · <i>Let there be light</i></p>
+
+<p align="center">A fast, minimal Void Linux. Nateli (ნათელი) is Georgian for "light".</p>
 
 <p align="center">
   <a href="https://github.com/ddddaaaattttoooo/nateli/releases/latest"><img alt="Download Nateli Linux on GitHub" src="https://img.shields.io/badge/Download-on%20GitHub-2f6f78?style=for-the-badge&logo=github&logoColor=white" /></a>
