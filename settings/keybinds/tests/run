@@ -1,0 +1,49 @@
+#!/bin/sh
+set -eu
+here=$(cd "$(dirname "$0")/.." && pwd)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+export NATELI_ROOT="$tmp"
+cmd="$here/bin/nateli-keybinds"
+wm="$here/../../shell/wm"
+for f in sway/config river/init niri/config.kdl driftwm/config.toml; do
+	mkdir -p "$(dirname "$tmp/.config/$f")"; cp "$wm/$f" "$tmp/.config/$f"
+done
+
+"$cmd" check | grep -q 'valid'
+"$cmd" apply >/dev/null
+[ -f "$tmp/.config/sway/nateli-keybinds" ]
+grep -q 'include ~/.config/sway/nateli-keybinds' "$tmp/.config/sway/config"
+[ -x "$tmp/.config/river/nateli-keybinds" ]
+grep -q 'riverctl map normal' "$tmp/.config/river/nateli-keybinds"
+grep -q 'include "~/.config/niri/nateli-keybinds.kdl"' "$tmp/.config/niri/config.kdl"
+grep -q 'Mod+Shift+9' "$tmp/.config/niri/nateli-keybinds.kdl"
+grep -q '# >>> nateli keybinds' "$tmp/.config/driftwm/config.toml"
+grep -q '"mod+9" = "go-to-bookmark 9"' "$tmp/.config/driftwm/config.toml"
+
+# Shipped default key files must match what the generator makes from default.conf.
+cmp -s "$tmp/.config/sway/nateli-keybinds" "$wm/sway/nateli-keybinds" || { echo "shell/wm/sway/nateli-keybinds out of date: run tools/gen-wm-keybinds" >&2; exit 1; }
+cmp -s "$tmp/.config/river/nateli-keybinds" "$wm/river/nateli-keybinds" || { echo "river keys out of date" >&2; exit 1; }
+cmp -s "$tmp/.config/niri/nateli-keybinds.kdl" "$wm/niri/nateli-keybinds.kdl" || { echo "niri keys out of date" >&2; exit 1; }
+cmp -s "$tmp/.config/driftwm/config.toml" "$wm/driftwm/config.toml" || { echo "driftwm keys out of date" >&2; exit 1; }
+[ "$(grep -c '^include ~/.config/sway/nateli-keybinds$' "$tmp/.config/sway/config")" = 1 ] || { echo "sway include duplicated" >&2; exit 1; }
+
+# A WM without a user config is left alone (no config with only our include).
+rm -rf "$tmp/.config/sway"
+"$cmd" apply >/dev/null
+[ ! -e "$tmp/.config/sway" ] || { echo "created a sway config" >&2; exit 1; }
+
+before=$(grep -c '# >>> nateli keybinds' "$tmp/.config/driftwm/config.toml")
+"$cmd" apply >/dev/null
+[ "$(grep -c '# >>> nateli keybinds' "$tmp/.config/driftwm/config.toml")" = "$before" ]
+
+mkdir -p "$tmp/.config/nateli"
+printf 'super+return = terminal\nsuper+return = close\n' > "$tmp/.config/nateli/keybinds.conf"
+if "$cmd" check >/dev/null 2>&1; then echo 'duplicate accepted' >&2; exit 1; fi
+printf 'super+return = run-this\n' > "$tmp/.config/nateli/keybinds.conf"
+if "$cmd" check >/dev/null 2>&1; then echo 'unknown action accepted' >&2; exit 1; fi
+printf 'super+; = terminal\n' > "$tmp/.config/nateli/keybinds.conf"
+if "$cmd" check >/dev/null 2>&1; then echo 'unknown key accepted' >&2; exit 1; fi
+"$cmd" reset >/dev/null
+"$cmd" check | grep -q 'valid'
+echo 'nateli-keybinds: all checks passed'

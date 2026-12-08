@@ -20,4 +20,8 @@ do_install() {
 	vinstall ${wm}/sway/config 644 etc/skel/.config/sway
 	vinstall ${wm}/niri/config.kdl 644 etc/skel/.config/niri
 	vinstall ${wm}/driftwm/config.toml 644 etc/skel/.config/driftwm
+	# Default keys, generated from settings/keybinds/default.conf (tools/gen-wm-keybinds).
+	vinstall ${wm}/sway/nateli-keybinds 644 etc/skel/.config/sway
+	vinstall ${wm}/river/nateli-keybinds 755 etc/skel/.config/river
+	vinstall ${wm}/niri/nateli-keybinds.kdl 644 etc/skel/.config/niri
 }

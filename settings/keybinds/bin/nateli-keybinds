@@ -1,0 +1,205 @@
+#!/usr/bin/env python3
+import os
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parents[1]
+ROOT = Path(os.environ.get("NATELI_ROOT", str(Path.home())))
+USER_FILE = ROOT / ".config/nateli/keybinds.conf"
+WMS = ("sway", "river", "niri", "driftwm")
+MODS = {"super", "shift", "ctrl", "alt"}
+KEYS = {"return", "space", "tab", "escape", "backspace", "delete", "comma", "period",
+        "left", "right", "up", "down", "print"}
+KEYS.update("abcdefghijklmnopqrstuvwxyz")
+KEYS.update("0123456789")
+KEYS.update(f"f{n}" for n in range(1, 13))
+KEYS.update({"xf86audioraisevolume", "xf86audiolowervolume", "xf86audiomute",
+             "xf86monbrightnessup", "xf86monbrightnessdown"})
+ACTIONS = {"terminal", "launcher", "power-menu", "wifi-menu", "bluetooth-menu", "close",
+           "fullscreen", "float", "quit", "focus-left", "focus-right", "focus-up", "focus-down",
+           "move-left", "move-right", "move-up", "move-down", "volume-up", "volume-down",
+           "volume-mute", "brightness-up", "brightness-down", "settings"}
+ACTIONS.update(f"workspace-{n}" for n in range(1, 10))
+ACTIONS.update(f"move-to-workspace-{n}" for n in range(1, 10))
+MARK_OPEN, MARK_CLOSE = "# >>> nateli keybinds", "# <<< nateli keybinds"
+
+def fail(message):
+    print(f"nateli-keybinds: {message}", file=sys.stderr)
+    raise SystemExit(1)
+
+def parse(path):
+    binds, errors = {}, []
+    for number, raw in enumerate(path.read_text().splitlines(), 1):
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.count("=") != 1:
+            errors.append(f"line {number}: expected key = action")
+            continue
+        key, action = (part.strip().lower() for part in line.split("=", 1))
+        pieces = key.split("+")
+        valid = bool(pieces) and all(pieces) and len(set(pieces)) == len(pieces)
+        valid = valid and all(p in MODS for p in pieces[:-1]) and pieces[-1] in KEYS
+        valid = valid and len(set(pieces[:-1]) & MODS) == len(pieces[:-1])
+        if not valid:
+            errors.append(f"line {number}: unknown or malformed key '{key}'")
+            continue
+        if action not in ACTIONS:
+            errors.append(f"line {number}: unknown action '{action}'")
+            continue
+        if key in binds:
+            errors.append(f"line {number}: duplicate key '{key}' (first used on line {binds[key][1]})")
+        else:
+            binds[key] = (action, number)
+    if errors:
+        fail("\n".join(errors))
+    return {k: v[0] for k, v in binds.items()}
+
+DEFAULT_FILE = Path("/usr/share/nateli/keybinds/default.conf")
+if not DEFAULT_FILE.exists():
+    DEFAULT_FILE = HERE / "default.conf"
+
+def defaults():
+    return parse(DEFAULT_FILE)
+
+def current():
+    return parse(USER_FILE) if USER_FILE.exists() else defaults()
+
+def chords(key, wm):
+    parts = key.split("+")
+    names = {"super": {"sway": "Mod4", "niri": "Mod"}.get(wm, "Super"),
+             "shift": "Shift", "ctrl": "Ctrl" if wm != "river" else "Control", "alt": "Alt"}
+    if wm == "driftwm":
+        names["super"] = "mod"
+    return "+".join(names.get(p, p.upper() if p.startswith("xf86") else p) for p in parts)
+
+def command(action):
+    table = {"terminal": "kitty", "launcher": "rofi -show drun", "power-menu": "rofi-power-menu",
+             "wifi-menu": "rofi-wifi-menu", "bluetooth-menu": "rofi-bluetooth-menu",
+             "settings": "quickshell -p /usr/share/nateli/shell ipc call settings toggle",
+             "volume-up": "wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+",
+             "volume-down": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-",
+             "volume-mute": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+             "brightness-up": "brightnessctl set 5%+", "brightness-down": "brightnessctl set 5%-"}
+    if action in table: return table[action]
+    if action.startswith("workspace-"): return "workspace " + action.rsplit("-", 1)[1]
+    if action.startswith("move-to-workspace-"): return "move container to workspace number " + action.rsplit("-", 1)[1]
+    return action
+
+def render(wm, binds):
+    lines = []
+    for key, action in binds.items():
+        chord = chords(key, wm)
+        if wm == "sway":
+            val = {"close":"kill", "fullscreen":"fullscreen toggle", "float":"floating toggle", "quit":"exit"}.get(action)
+            val = val or {"focus-left":"focus left", "focus-right":"focus right", "focus-up":"focus up", "focus-down":"focus down",
+                          "move-left":"move left", "move-right":"move right", "move-up":"move up", "move-down":"move down"}.get(action)
+            val = val or command(action)
+            lines.append(f"bindsym {chord} {'exec ' + val if action not in {'close','fullscreen','float','quit'} and not action.startswith(('focus-','move-','workspace-','move-to-workspace-')) else val}")
+        elif wm == "river":
+            keybits = " ".join(p.upper() if p.startswith("xf86") else p for p in key.split('+') if p not in MODS)
+            mods = "None" if not any(p in MODS for p in key.split('+')) else "+".join({"super":"Super","shift":"Shift","ctrl":"Control","alt":"Alt"}[p] for p in key.split('+') if p in MODS)
+            act = {"close":"close", "fullscreen":"toggle-fullscreen", "float":"toggle-float", "quit":"exit"}.get(action)
+            # move-to-workspace before move-*: both start with "move-".
+            if action.startswith('move-to-workspace-'): act = "set-view-tags " + str(1 << (int(action.rsplit('-',1)[1])-1))
+            elif action.startswith('focus-'): act = "focus-view " + {"focus-left":"previous","focus-right":"next","focus-up":"previous","focus-down":"next"}[action]
+            elif action.startswith('move-'): act = "swap " + {"move-left":"previous","move-right":"next","move-up":"previous","move-down":"next"}[action]
+            elif action.startswith('workspace-'): act = "set-focused-tags " + str(1 << (int(action.rsplit('-',1)[1])-1))
+            else: act = act or 'spawn "' + command(action) + '"'
+            lines.append(f"riverctl map normal {mods} {keybits} {act}")
+        elif wm == "niri":
+            act = {"close":"close-window", "fullscreen":"fullscreen-window", "float":"toggle-window-floating", "quit":"quit",
+                   "focus-left":"focus-column-left", "focus-right":"focus-column-right", "focus-up":"focus-window-up", "focus-down":"focus-window-down",
+                   "move-left":"move-column-left", "move-right":"move-column-right", "move-up":"move-window-up", "move-down":"move-window-down"}.get(action)
+            if action.startswith('workspace-'): act = "focus-workspace " + action.rsplit('-',1)[1]
+            if action.startswith('move-to-workspace-'): act = "move-column-to-workspace " + action.rsplit('-',1)[1]
+            if act: body = act
+            else: body = 'spawn ' + ' '.join('"'+x.replace('"','\\"')+'"' for x in command(action).split())
+            lines.append(f"    {chord} {{ {body}; }}")
+        else:
+            # driftwm is one endless canvas: bookmarks instead of workspaces; no float / move-to-workspace.
+            if action == "float" or action.startswith("move-to-workspace-"):
+                continue
+            act = {"close":"close-window", "fullscreen":"toggle-fullscreen", "quit":"quit"}.get(action)
+            if action.startswith("focus-"): act = "center-nearest " + action.split("-", 1)[1]
+            elif action.startswith("move-"): act = "nudge-window " + action.split("-", 1)[1]
+            elif action.startswith("workspace-"): act = "go-to-bookmark " + action.rsplit("-", 1)[1]
+            if not act: act = 'exec ' + command(action)
+            lines.append(f'"{chord.lower()}" = "{act}"')
+    if wm == "sway": return "\n".join(lines) + "\n"
+    if wm == "river": return "#!/bin/sh\n" + "\n".join(lines) + "\n"
+    if wm == "niri": return "binds {\n" + "\n".join(lines) + "\n}\n"
+    return "\n".join(lines) + "\n"
+
+def replace_marked(path, block):
+    old = path.read_text() if path.exists() else ""
+    start, end = old.find(MARK_OPEN), old.find(MARK_CLOSE)
+    if (start < 0) != (end < 0) or (start >= 0 and end < start): fail(f"invalid managed block in {path}")
+    managed = f"{MARK_OPEN}\n{block.rstrip()}\n{MARK_CLOSE}"
+    if start >= 0:
+        stop = end + len(MARK_CLOSE)
+        old = old[:start] + managed + old[stop:]
+    else:
+        old = old.rstrip() + "\n\n" + managed + "\n"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(old)
+
+def ensure_include(config, directive):
+    config.parent.mkdir(parents=True, exist_ok=True)
+    old = config.read_text() if config.exists() else ""
+    if directive not in old.splitlines(): config.write_text(old.rstrip() + "\n" + directive + "\n")
+
+CONFIGS = {"sway": "sway/config", "river": "river/init", "niri": "niri/config.kdl", "driftwm": "driftwm/config.toml"}
+
+def apply(binds):
+    base = ROOT / ".config"
+    for wm in WMS:
+        # Never create a WM config: a config with only our include would replace the WM's defaults.
+        if not (base / CONFIGS[wm]).exists():
+            continue
+        if wm == "sway":
+            config, owned = base / "sway/config", base / "sway/nateli-keybinds"
+            owned.parent.mkdir(parents=True, exist_ok=True); owned.write_text(render(wm, binds)); ensure_include(config, "include ~/.config/sway/nateli-keybinds")
+        elif wm == "river":
+            config, owned = base / "river/init", base / "river/nateli-keybinds"
+            owned.parent.mkdir(parents=True, exist_ok=True); owned.write_text(render(wm, binds)); owned.chmod(0o755)
+            ensure_include(config, '"$HOME/.config/river/nateli-keybinds"')
+        elif wm == "niri":
+            config, owned = base / "niri/config.kdl", base / "niri/nateli-keybinds.kdl"
+            owned.parent.mkdir(parents=True, exist_ok=True); owned.write_text(render(wm, binds)); ensure_include(config, 'include "~/.config/niri/nateli-keybinds.kdl"')
+        else:
+            config = base / "driftwm/config.toml"
+            old = config.read_text() if config.exists() else ""
+            start, end = old.find(MARK_OPEN), old.find(MARK_CLOSE)
+            if (start < 0) != (end < 0) or (start >= 0 and end < start): fail(f"invalid managed block in {config}")
+            rows = render(wm, binds).rstrip()
+            managed = f"{MARK_OPEN}\n{rows}\n{MARK_CLOSE}"
+            if start >= 0:
+                old = old[:start] + managed + old[end + len(MARK_CLOSE):]
+            else:
+                match = re.search(r"(?m)^\[keybindings\]\s*$", old)
+                if match:
+                    insert = match.end()
+                    old = old[:insert] + "\n" + managed + old[insert:]
+                else:
+                    old = old.rstrip() + "\n\n[keybindings]\n" + managed + "\n"
+            config.parent.mkdir(parents=True, exist_ok=True)
+            config.write_text(old)
+
+def main():
+    if len(sys.argv) != 2 or sys.argv[1] not in {"apply","check","reset","list"}:
+        fail("usage: nateli-keybinds apply|check|reset|list")
+    cmd = sys.argv[1]
+    binds = defaults() if cmd == "reset" else current()
+    if cmd == "check": print(f"{len(binds)} bindings valid")
+    elif cmd == "list":
+        for key, action in binds.items(): print(f"{key} = {action}")
+    elif cmd in {"apply","reset"}:
+        if cmd == "reset":
+            USER_FILE.parent.mkdir(parents=True, exist_ok=True)
+            USER_FILE.write_text(DEFAULT_FILE.read_text())
+        apply(binds)
+        print(f"Applied {len(binds)} bindings")
+
+if __name__ == "__main__": main()
