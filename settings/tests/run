@@ -44,4 +44,19 @@ NATELI_INSTALLED="fish-shell starship fastfetch" $ctl extras list | grep -qx "te
 NATELI_INSTALLED="" $ctl extras list | grep -qx "gaming=available" || fail "extras list available"
 $ctl extras install "gaming; rm -rf /" 2>/dev/null && fail "bad pack accepted"
 NATELI_INSTALLED="" $ctl extras install flatpak | grep -q "flathub" || fail "flathub not added"
+mkdir -p "$t/etc/default"
+printf '#en_US.UTF-8 UTF-8\n#ka_GE.UTF-8 UTF-8\n' > "$t/etc/default/libc-locales"
+$ctl locale ka_GE.UTF-8 >/dev/null
+grep -qx "ka_GE.UTF-8 UTF-8" "$t/etc/default/libc-locales" || fail "locale not enabled"
+grep -qx "LANG=ka_GE.UTF-8" "$t/etc/locale.conf" || fail "locale.conf"
+$ctl locale 'en_US.UTF-8; rm -rf /' 2>/dev/null && fail "bad locale accepted"
+$ctl locale xx_XX.UTF-8 2>/dev/null && fail "missing locale accepted"
+out=$($ctl inputmethod add ja)
+echo "$out" | grep -q "fcitx5-mozc" || fail "ja addon"
+grep -qx "XMODIFIERS=@im=fcitx" "$t/etc/environment" || fail "im env"
+$ctl inputmethod add ja >/dev/null
+[ "$(grep -c GTK_IM_MODULE "$t/etc/environment")" = 1 ] || fail "duplicate im env"
+NATELI_INSTALLED="" $ctl inputmethod remove ja >/dev/null
+grep -q fcitx "$t/etc/environment" && fail "im env not removed"
+$ctl inputmethod add klingon 2>/dev/null && fail "unknown im accepted"
 echo "nateli-ctl: all checks passed"

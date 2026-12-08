@@ -3,3 +3,5 @@
 # pipewire starts wireplumber and the PulseAudio bridge itself (links set up by the installer).
 pgrep -x pipewire >/dev/null || pipewire &
 pgrep -f "quickshell -p /usr/share/nateli/shell" >/dev/null || nateli-shell &
+# Input methods (only once one was added in settings).
+command -v fcitx5 >/dev/null && { pgrep -x fcitx5 >/dev/null || fcitx5 -d; }

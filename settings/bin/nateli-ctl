@@ -6,6 +6,8 @@
 #   nateli-ctl scheduler off|<lavd|bpfland|cosmos|flash|p2dq|rusty> [Auto|Gaming|PowerSave|LowLatency|Server]
 #   nateli-ctl sudo-nopasswd on|off     (passwordless sudo, turns itself off after 30 min and on reboot)
 #   nateli-ctl extras list | install <pack> | remove <pack>
+#   nateli-ctl locale <ll_CC.UTF-8>                     (system language, e.g. ka_GE.UTF-8)
+#   nateli-ctl inputmethod add|remove <zh|ja|ko|vi|m17n>
 # Test hooks: NATELI_ROOT (file prefix), NATELI_DRY=1 (skip sv/pkexec/scxctl/powerprofilesctl/xbps),
 #             NATELI_INSTALLED (space-separated package list instead of asking xbps).
 set -eu
@@ -39,6 +41,14 @@ pack_pkgs() {
 	flatpak) echo "flatpak" ;;
 	terminal) echo "fish-shell starship fastfetch" ;;
 	*) return 1 ;;
+	esac
+}
+
+IM_ENV=$R/etc/environment
+im_addon() {
+	case $1 in
+	zh) echo fcitx5-chinese-addons ;; ja) echo fcitx5-mozc ;; ko) echo fcitx5-hangul ;;
+	vi) echo fcitx5-unikey ;; m17n) echo fcitx5-m17n ;; *) return 1 ;;
 	esac
 }
 
@@ -155,7 +165,40 @@ extras)
 	*) die "usage: nateli-ctl extras list|install|remove <pack>" ;;
 	esac
 	;;
+locale)
+	[ $# = 1 ] || die "usage: nateli-ctl locale <ll_CC.UTF-8>"
+	echo "$1" | grep -qE '^[a-z]{2,3}_[A-Z]{2}(@[a-z]+)?\.UTF-8$' || die "not a UTF-8 locale: $1"
+	needroot locale "$@"
+	f=$R/etc/default/libc-locales
+	grep -qE "^#? ?$1 UTF-8\$" "$f" || die "$1 is not available"
+	sed -i "s/^# \?$1 UTF-8\$/$1 UTF-8/" "$f"
+	run xbps-reconfigure -f glibc-locales
+	printf 'LANG=%s\n' "$1" > "$R/etc/locale.conf"
+	echo "language: $1 (log out to apply)"
+	;;
+inputmethod)
+	[ $# = 2 ] && addon=$(im_addon "$2") || die "usage: nateli-ctl inputmethod add|remove <zh|ja|ko|vi|m17n>"
+	needroot inputmethod "$@"
+	case $1 in
+	add)
+		run xbps-install -Sy fcitx5 fcitx5-gtk fcitx5-qt fcitx5-configtool "$addon"
+		touch "$IM_ENV"
+		for kv in GTK_IM_MODULE=fcitx QT_IM_MODULE=fcitx XMODIFIERS=@im=fcitx SDL_IM_MODULE=fcitx; do
+			grep -qx "$kv" "$IM_ENV" || echo "$kv" >> "$IM_ENV"
+		done
+		echo "input method added: $2 (log out to apply)" ;;
+	remove)
+		run xbps-remove -Ry "$addon"
+		# Drop the fcitx environment only when no input method addon is left.
+		left=0; for x in zh ja ko vi m17n; do installed "$(im_addon $x)" && left=1; done
+		if [ "$left" = 0 ] && [ -f "$IM_ENV" ]; then
+			sed -i '/^\(GTK_IM_MODULE\|QT_IM_MODULE\|SDL_IM_MODULE\)=fcitx$/d; /^XMODIFIERS=@im=fcitx$/d' "$IM_ENV"
+		fi
+		echo "input method removed: $2" ;;
+	*) die "add or remove" ;;
+	esac
+	;;
 *)
-	sed -n '2,9p' "$0"; exit 2
+	sed -n '2,11p' "$0"; exit 2
 	;;
 esac
