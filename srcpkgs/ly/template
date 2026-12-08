@@ -17,6 +17,8 @@ distfiles="https://codeberg.org/fairyglade/ly/archive/v${version}.tar.gz
 checksum="115a7f7fb281803ca7f9e0ddbdf76834a53f7fa6bc702d766d03772ce1976dc3
  3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a"
 conf_files="/etc/ly/config.ini"
+# zig links ly without PIE
+nopie=yes
 
 _zig() {
 	ZIG_GLOBAL_CACHE_DIR="${wrksrc}/.zig-cache" \
