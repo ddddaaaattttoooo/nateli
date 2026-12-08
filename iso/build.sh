@@ -12,6 +12,15 @@ out=${2:-$PWD/nateli-live-x86_64-$(date +%Y%m%d).iso}
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 git clone --depth 1 https://github.com/void-linux/void-mklive.git "$work/mklive"
 
+# Nvidia boot entry: normal entries blacklist the proprietary driver, the extra
+# entry blacklists nouveau instead. Both menus mklive writes come from its
+# templates, so patch them and stop if upstream changed them under us.
+patch=$here/patches/mklive-nvidia-entry.diff
+git -C "$work/mklive" apply "$patch" || {
+	echo "mklive templates changed: update $patch" >&2
+	exit 1
+}
+
 # Live root extras: live session config (theme, rofi menus come from nateli-theme).
 inc="$work/include"
 cp -a "$here/include" "$inc"
@@ -19,7 +28,8 @@ cp -a "$here/include" "$inc"
 pkgs="driftwm calamares nateli-installer nateli-hw nateli-repo nateli-theme kitty rofi
  font-hack-ttf nerd-fonts-symbols-ttf libnotify swaylock NetworkManager dbus elogind polkit
  pipewire wireplumber mesa-dri mesa-vulkan-radeon mesa-vulkan-intel mesa-vulkan-nouveau
- xmirror curl btrfs-progs cryptsetup ntfs-3g os-prober"
+ xmirror curl btrfs-progs cryptsetup ntfs-3g os-prober
+ nvidia linux7.3-headers"
 
 cd "$work/mklive"
 ./mklive.sh -a x86_64 \
@@ -30,6 +40,7 @@ cd "$work/mklive"
 	-p "$(echo $pkgs)" \
 	-S "dbus elogind NetworkManager" \
 	-I "$inc" \
+	-x "$here/postsetup-nvidia.sh" \
 	-T "Nateli Linux" \
 	-C "live.autologin live.user=nateli" \
 	-o "$out"
