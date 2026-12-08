@@ -1,0 +1,23 @@
+# Template file for 'nateli-installer'
+# Calamares configuration and Void modules from installer/ in the Nateli repo.
+pkgname=nateli-installer
+version=0.1.0
+revision=1
+depends="calamares python3-yaml btrfs-progs cryptsetup ntfs-3g xbps"
+short_desc="Nateli Linux installer configuration for Calamares"
+maintainer="Nateli Linux <nateli@invalid>"
+license="GPL-3.0-or-later"
+homepage="https://github.com/ddddaaaattttoooo/nateli"
+
+do_install() {
+	local src=${FILESDIR}/../../../installer
+	vinstall ${src}/settings.conf 644 etc/calamares
+	for f in ${src}/modules/conf/*.conf; do
+		vinstall "$f" 644 etc/calamares/modules
+	done
+	vinstall ${src}/netinstall-apps.yaml 644 usr/share/nateli/installer
+	for m in void-bootstrap void-config; do
+		vmkdir usr/share/nateli/installer/modules/${m}
+		vcopy "${src}/modules/${m}/*" usr/share/nateli/installer/modules/${m}
+	done
+}

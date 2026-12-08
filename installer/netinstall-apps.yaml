@@ -1,0 +1,23 @@
+# Apps page. Untick everything for no apps.
+- name: "Browsers"
+  description: "Web browsers"
+  expanded: true
+  subgroups:
+    - name: "Helium"
+      description: "Private, fast, Chromium-based"
+      selected: true
+      packages: [ helium-bin ]
+    - name: "Zen Browser"
+      description: "Calm, Firefox-based"
+      selected: false
+      packages: [ zen-browser-bin ]
+    - name: "Firefox"
+      selected: false
+      packages: [ firefox ]
+    - name: "Chromium"
+      selected: false
+      packages: [ chromium ]
+- name: "Partition manager"
+  description: "KDE Partition Manager"
+  selected: true
+  packages: [ partitionmanager ]

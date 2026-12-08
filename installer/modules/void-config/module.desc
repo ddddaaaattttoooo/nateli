@@ -1,0 +1,5 @@
+---
+type:       "job"
+name:       "void-config"
+interface:  "python"
+script:     "main.py"

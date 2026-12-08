@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Self-check for the void-config module against a fake target root. Run: python3 installer/tests/test_void_config.py"""
+import importlib.util
+import os
+import sys
+import tempfile
+import types
+
+calls = []
+gs = {}
+lc = types.ModuleType("libcalamares")
+lc.globalstorage = types.SimpleNamespace(value=lambda k: gs.get(k))
+lc.utils = types.ModuleType("libcalamares.utils")
+lc.utils.target_env_call = lambda cmd: calls.append(cmd) or 0
+lc.utils.debug = lambda msg: None
+sys.modules["libcalamares"] = lc
+sys.modules["libcalamares.utils"] = lc.utils
+
+here = os.path.dirname(os.path.abspath(__file__))
+spec = importlib.util.spec_from_file_location("vc", os.path.join(here, "../modules/void-config/main.py"))
+vc = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(vc)
+
+root = tempfile.mkdtemp()
+def mk(path, text=""):
+    p = os.path.join(root, path)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    open(p, "w").write(text)
+def read(path):
+    return open(os.path.join(root, path)).read()
+
+mk("etc/default/libc-locales", "#en_US.UTF-8 UTF-8\n#ka_GE.UTF-8 UTF-8\n#de_DE.UTF-8 UTF-8\n")
+mk("etc/rc.conf", '#KEYMAP="es"\nHARDWARECLOCK="UTC"\n')
+mk("usr/share/kbd/keymaps/i386/qwerty/us.map.gz")
+mk("usr/share/zoneinfo/Asia/Tbilisi")
+mk("etc/default/grub", 'GRUB_TIMEOUT=5\nGRUB_CMDLINE_LINUX_DEFAULT="loglevel=4"\n')
+for sv in ("dbus", "NetworkManager", "sddm"):
+    os.makedirs(os.path.join(root, "etc/sv", sv))
+os.makedirs(os.path.join(root, "etc/runit/runsvdir/default"))
+os.symlink("/etc/sv/dhcpcd", os.path.join(root, "etc/runit/runsvdir/default/dhcpcd"))
+
+gs.update(localeConf={"LANG": "ka_GE.UTF-8", "LC_TIME": "ka_GE.UTF-8"}, locationRegion="Asia",
+          locationZone="Tbilisi", keyboardLayout="us")
+vc.setup_locales(root)
+vc.setup_timezone(root)
+vc.setup_keymap(root)
+vc.setup_services(root, {"services": ["dbus", "NetworkManager", "sddm", "lightdm"], "remove_services": ["dhcpcd"]})
+vc.setup_grub(root, "preempt=full")
+vc.setup_grub(root, "preempt=full")  # second run must not duplicate
+
+loc = read("etc/default/libc-locales")
+assert "\nka_GE.UTF-8 UTF-8\n" in loc and loc.startswith("en_US.UTF-8 UTF-8") and "#de_DE" in loc, loc
+assert "LANG=ka_GE.UTF-8" in read("etc/locale.conf")
+assert ["xbps-reconfigure", "-f", "glibc-locales"] in calls
+assert os.readlink(os.path.join(root, "etc/localtime")) == "/usr/share/zoneinfo/Asia/Tbilisi"
+rc = read("etc/rc.conf")
+assert 'KEYMAP="us"' in rc and "es" not in rc and 'HARDWARECLOCK="UTC"' in rc, rc
+sv = sorted(os.listdir(os.path.join(root, "etc/runit/runsvdir/default")))
+assert sv == ["NetworkManager", "dbus", "sddm"], sv
+grub = read("etc/default/grub")
+assert 'GRUB_CMDLINE_LINUX_DEFAULT="loglevel=4 preempt=full"' in grub and grub.count("GRUB_DISABLE_OS_PROBER") == 1, grub
+print("void-config: all checks passed")
