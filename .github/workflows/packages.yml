@@ -18,17 +18,18 @@ jobs:
     runs-on: ubuntu-latest
     container: ghcr.io/void-linux/void-glibc-full:latest
     permissions:
-      contents: write
+      contents: read
     steps:
       - name: Prepare
         run: |
           xbps-install -Syu xbps
           xbps-install -yu
-          xbps-install -y git bash xtools github-cli
+          xbps-install -y git bash xtools
 
       - uses: actions/checkout@v4
         with:
           path: nateli
+          persist-credentials: false
 
       - name: Lint templates
         run: |
@@ -58,25 +59,46 @@ jobs:
           name: packages
           path: void-packages/hostdir/binpkgs/*.xbps
 
-      # Only on a manual run with "publish" ticked; needs the NATELI_REPO_KEY secret (RSA private key, PEM).
-      - name: Sign and publish repo
-        if: ${{ inputs.publish }}
+  # Signing runs apart from the build: it only sees the finished .xbps files, never build code.
+  # Needs a GitHub environment "nateli-repo" (main only, required reviewer) holding NATELI_REPO_KEY.
+  publish:
+    needs: build
+    if: ${{ inputs.publish && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    container: ghcr.io/void-linux/void-glibc-full:latest
+    environment: nateli-repo
+    permissions:
+      contents: write
+    steps:
+      - name: Prepare
+        run: |
+          xbps-install -Syu xbps
+          xbps-install -y github-cli
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: repo
+
+      - name: Sign
         env:
           NATELI_REPO_KEY: ${{ secrets.NATELI_REPO_KEY }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           [ -n "$NATELI_REPO_KEY" ] || { echo "NATELI_REPO_KEY secret missing"; exit 1; }
           umask 077
           printf '%s\n' "$NATELI_REPO_KEY" > /tmp/repo.pem
-          repo=void-packages/hostdir/binpkgs
           signer="Nateli Linux <nateli@invalid>"
-          xbps-rindex -a "$repo"/*.xbps
-          xbps-rindex --privkey /tmp/repo.pem --signedby "$signer" -s "$repo"
-          xbps-rindex --privkey /tmp/repo.pem --signedby "$signer" -S "$repo"/*.xbps
+          xbps-rindex -a repo/*.xbps
+          xbps-rindex --privkey /tmp/repo.pem --signedby "$signer" -s repo
+          xbps-rindex --privkey /tmp/repo.pem --signedby "$signer" -S repo/*.xbps
           rm -f /tmp/repo.pem
-          cd nateli
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
           gh release view repo-x86_64 >/dev/null 2>&1 || \
             gh release create repo-x86_64 --title "Nateli package repo (x86_64)" \
               --notes "xbps repository. Not a release; files here change with every publish."
-          gh release upload repo-x86_64 --clobber ../"$repo"/*.xbps ../"$repo"/*.sig2 ../"$repo"/x86_64-repodata
-
+          gh release upload repo-x86_64 --clobber repo/*.xbps repo/*.sig2 repo/x86_64-repodata

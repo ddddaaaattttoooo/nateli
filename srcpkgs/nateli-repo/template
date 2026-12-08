@@ -9,5 +9,5 @@ homepage="https://github.com/ddddaaaattttoooo/nateli"
 
 do_install() {
 	vinstall ${FILESDIR}/20-nateli.conf 644 usr/share/xbps.d
-	# shortcut: the repo's public key is not shipped yet, so xbps asks to import it on first sync; add it to var/db/xbps/keys once the signing key exists.
+	# shortcut: public key not shipped yet (xbps would ask to import it on first sync). Do not publish this package until the key exists and is pinned in var/db/xbps/keys/<fingerprint>.plist.
 }
