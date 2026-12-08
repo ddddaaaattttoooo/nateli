@@ -1,0 +1,2 @@
+#!/bin/sh
+exec ananicy-cpp start 2>&1
