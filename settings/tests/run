@@ -31,6 +31,8 @@ SUDO_USER=dato $ctl sudo-nopasswd on >/dev/null
 grep -qx "dato ALL=(ALL:ALL) NOPASSWD: ALL" "$t/etc/sudoers.d/90-nateli-nopasswd" || fail "sudo on"
 [ "$(stat -c %a "$t/etc/sudoers.d/90-nateli-nopasswd")" = 440 ] || fail "sudoers mode"
 SUDO_USER='x ALL=(ALL) NOPASSWD: ALL #' $ctl sudo-nopasswd on 2>/dev/null && fail "odd user accepted"
+NATELI_GROUPS="audio video" SUDO_USER=guest $ctl sudo-nopasswd on 2>/dev/null && fail "non-admin got passwordless sudo"
+NATELI_GROUPS="wheel audio" SUDO_USER=dato $ctl sudo-nopasswd on >/dev/null || fail "admin refused"
 $ctl sudo-nopasswd off >/dev/null
 [ ! -e "$t/etc/sudoers.d/90-nateli-nopasswd" ] || fail "sudo off"
 out=$(NATELI_INSTALLED="nvidia mesa-dri mesa-vulkan-intel" $ctl extras install gaming)

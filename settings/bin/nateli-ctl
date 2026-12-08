@@ -109,6 +109,11 @@ sudo-nopasswd)
 	on)
 		[ -n "$user" ] && [ "$user" != root ] || die "cannot tell which user to allow"
 		case $user in *[!a-z0-9_-]*) die "odd user name: $user" ;; esac
+		# Only users who are already admins (wheel) may skip the password; never grants new rights.
+		if [ "$DRY" != 1 ] || [ -n "${NATELI_GROUPS+x}" ]; then
+			groups=${NATELI_GROUPS-$(id -nG "$user" 2>/dev/null)}
+			inlist wheel "$groups" || die "$user is not an administrator (wheel)"
+		fi
 		tmp=$(mktemp)
 		printf '# Nateli: passwordless sudo, removed after 30 minutes or on reboot\n%s ALL=(ALL:ALL) NOPASSWD: ALL\n' "$user" > "$tmp"
 		if [ "$DRY" != 1 ]; then
