@@ -1,0 +1,183 @@
+import QtQuick
+import QtQuick.Layouts
+import Quickshell.Io
+
+SettingsPage {
+    id: page
+    title: "Snapshots"
+    property var snaps: []
+    property string error: ""
+    property var pendingCmd: []
+    property int confirm: -1
+
+    function parse(txt) {
+        const rows = []
+        for (const line of txt.split("\n")) {
+            const m = line.match(/^\s*(\d+)\s*\|/)
+            if (!m) continue
+            const f = line.split("|").map(s => s.trim())
+            if (f.length < 7) continue
+            if (f[6] === "current") continue
+            rows.push({
+                number: parseInt(m[1]),
+                date: f[3],
+                cleanup: f[5],
+                desc: f[6]
+            })
+        }
+        return rows
+    }
+
+    function act(args) {
+        if (action.running) return
+        pendingCmd = args
+        error = ""
+        action.running = true
+    }
+
+    Process {
+        id: list
+        running: true
+        command: ["nateli-ctl", "snapshots", "list"]
+        stdout: StdioCollector { onStreamFinished: page.snaps = page.parse(text) }
+        stderr: StdioCollector { id: listErr }
+        onExited: exitCode => {
+            page.error = exitCode === 0 ? "" : (listErr.text.trim() || "Could not list snapshots (exit code " + exitCode + ")")
+        }
+    }
+    Process {
+        id: action
+        command: page.pendingCmd
+        stderr: StdioCollector { id: actionErr }
+        onExited: exitCode => {
+            page.error = exitCode === 0 ? "" : (actionErr.text.trim() || "Failed (exit code " + exitCode + ")")
+            page.confirm = -1
+            list.running = true
+        }
+    }
+
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: 8
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: 34
+            radius: 4
+            color: Theme.bgAlt
+            border.color: desc.activeFocus ? Theme.fg : Theme.border
+            TextInput {
+                id: desc
+                anchors.fill: parent
+                anchors.leftMargin: 10
+                anchors.rightMargin: 10
+                verticalAlignment: TextInput.AlignVCenter
+                color: Theme.fg
+                font.family: Theme.font
+                font.pixelSize: Theme.fontSize
+                clip: true
+                selectByMouse: true
+                onAccepted: create()
+            }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.left: parent.left
+                anchors.leftMargin: 10
+                visible: desc.text.length === 0
+                text: "What are you about to change?"
+                color: Theme.dim
+                font.family: Theme.font
+                font.pixelSize: Theme.fontSize
+            }
+        }
+        SettingsButton {
+            label: "Create snapshot"
+            onClicked: page.create()
+        }
+        SettingsButton {
+            label: "Refresh"
+            onClicked: list.running = true
+        }
+    }
+    function create() {
+        if (desc.text.trim().length === 0) {
+            page.error = "Write a description first."
+            return
+        }
+        page.act(["nateli-ctl", "snapshots", "create", desc.text])
+        desc.text = ""
+    }
+    Text {
+        visible: page.error.length > 0
+        Layout.fillWidth: true
+        wrapMode: Text.Wrap
+        text: page.error
+        color: Theme.dim
+        font.family: Theme.font
+        font.pixelSize: Theme.fontSize
+    }
+    Text {
+        visible: page.snaps.length === 0 && page.error.length === 0
+        text: "No snapshots yet. Snapshots let you undo system changes."
+        color: Theme.dim
+        font.family: Theme.font
+        font.pixelSize: Theme.fontSize
+    }
+    ColumnLayout {
+        Layout.fillWidth: true
+        spacing: 6
+        Repeater {
+            model: page.snaps
+            RowLayout {
+                id: row
+                required property var modelData
+                Layout.fillWidth: true
+                spacing: 10
+                Text {
+                    Layout.preferredWidth: 40
+                    text: "#" + row.modelData.number
+                    color: Theme.fg
+                    font.family: Theme.font
+                    font.pixelSize: Theme.fontSize
+                }
+                Text {
+                    Layout.preferredWidth: 190
+                    elide: Text.ElideRight
+                    text: row.modelData.date
+                    color: Theme.dim
+                    font.family: Theme.font
+                    font.pixelSize: Theme.fontSize
+                }
+                Text {
+                    Layout.fillWidth: true
+                    elide: Text.ElideRight
+                    text: row.modelData.desc.length > 0 ? row.modelData.desc : "no description"
+                    color: Theme.fg
+                    font.family: Theme.font
+                    font.pixelSize: Theme.fontSize
+                }
+                SettingsButton {
+                    visible: page.confirm !== row.modelData.number
+                    label: "Delete"
+                    onClicked: page.confirm = row.modelData.number
+                }
+                Text {
+                    visible: page.confirm === row.modelData.number
+                    text: "Delete #" + row.modelData.number + "?"
+                    color: Theme.fg
+                    font.family: Theme.font
+                    font.pixelSize: Theme.fontSize
+                }
+                SettingsButton {
+                    visible: page.confirm === row.modelData.number
+                    label: "Yes, delete"
+                    onClicked: page.act(["nateli-ctl", "snapshots", "delete", "" + row.modelData.number])
+                }
+                SettingsButton {
+                    visible: page.confirm === row.modelData.number
+                    label: "Cancel"
+                    onClicked: page.confirm = -1
+                }
+            }
+        }
+    }
+}

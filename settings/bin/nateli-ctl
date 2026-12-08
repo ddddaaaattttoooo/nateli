@@ -10,6 +10,7 @@
 #   nateli-ctl inputmethod add|remove <zh|ja|ko|vi|m17n>
 #   nateli-ctl kernel list | default <linuxX.Y|newest> | apply   (apply: run by the kernel hook)
 #   nateli-ctl boot get | set timeout <0-30> | set cmdline <params>   (then update-grub)
+#   nateli-ctl snapshots list|create <description>|delete <number>    (snapper -c root)
 # Test hooks: NATELI_ROOT (file prefix), NATELI_DRY=1 (skip sv/pkexec/scxctl/powerprofilesctl/xbps),
 #             NATELI_INSTALLED (space-separated package list instead of asking xbps).
 set -eu
@@ -297,6 +298,33 @@ boot)
 		esac
 		;;
 	*) die "usage: nateli-ctl boot get | set timeout <0-30> | set cmdline <params>" ;;
+	esac
+	;;
+snapshots)
+	case ${1:-} in
+	list)
+		[ $# = 1 ] || die "usage: nateli-ctl snapshots list"
+		run snapper -c root list ;;
+	create)
+		[ $# = 2 ] || die "usage: nateli-ctl snapshots create <description>"
+		d=$2
+		[ -n "$d" ] || die "snapshot needs a description"
+		[ ${#d} -le 128 ] || die "description is too long (128 characters)"
+		case $d in -*) die "description cannot start with -" ;; esac
+		printf '%s' "$d" | grep -q '[[:cntrl:]]' && die "description has control characters"
+		needroot snapshots create "$d"
+		run snapper -c root create -d "$d"
+		echo "snapshot created" ;;
+	delete)
+		[ $# = 2 ] || die "usage: nateli-ctl snapshots delete <number>"
+		n=$2
+		case $n in ''|*[!0-9]*) die "snapshot number must be a whole number" ;; esac
+		[ ${#n} -le 9 ] || die "snapshot number is too large"
+		[ "$n" != 0 ] || die "snapshot 0 is the current state and cannot be deleted"
+		needroot snapshots delete "$n"
+		run snapper -c root delete "$n"
+		echo "snapshot $n deleted" ;;
+	*) die "usage: nateli-ctl snapshots list|create <description>|delete <number>" ;;
 	esac
 	;;
 *)

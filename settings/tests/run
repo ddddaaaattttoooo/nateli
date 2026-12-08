@@ -90,4 +90,13 @@ $ctl boot set cmdline 'quiet;rm -rf /' 2>/dev/null && fail "bad cmdline accepted
 $ctl boot set cmdline 'quiet $(id)' 2>/dev/null && fail "cmdline substitution accepted"
 $ctl boot set cmdline 'quiet  splash' 2>/dev/null && fail "double space accepted"
 $ctl boot 2>/dev/null && fail "bare boot accepted"
+
+$ctl snapshots list | grep -q "snapper -c root list" || fail "snapshots list"
+$ctl snapshots create "before kernel update" | grep -q "snapper -c root create -d before kernel update" || fail "snapshot create"
+$ctl snapshots delete 7 | grep -q "snapper -c root delete 7" || fail "snapshot delete"
+$ctl snapshots create '' 2>/dev/null && fail "empty description accepted"
+$ctl snapshots create '-x quiet' 2>/dev/null && fail "dash description accepted"
+$ctl snapshots delete '1;rm -rf /' 2>/dev/null && fail "bad snapshot number accepted"
+$ctl snapshots delete 0 2>/dev/null && fail "snapshot 0 delete accepted"
+$ctl snapshots frobnicate 2>/dev/null && fail "unknown snapshots action accepted"
 echo "nateli-ctl: all checks passed"
