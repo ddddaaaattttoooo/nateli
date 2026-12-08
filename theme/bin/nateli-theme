@@ -1,0 +1,73 @@
+#!/bin/sh
+# nateli-theme: switch the color theme of rofi, kitty (and later the shell and WM borders).
+#   nateli-theme list | current | set <name> | install <git-url>
+set -eu
+SYS=${NATELI_THEME_SYS:-/usr/share/nateli/themes}
+TPL=${NATELI_THEME_TPL:-/usr/share/nateli/theme-templates}
+USR=${XDG_DATA_HOME:-$HOME/.local/share}/nateli/themes
+CFG=${XDG_CONFIG_HOME:-$HOME/.config}
+KEYS="bg bg_alt fg dim border accent red green yellow blue magenta cyan"
+
+die() { echo "nateli-theme: $*" >&2; exit 1; }
+find_theme() { for d in "$USR" "$SYS"; do [ -f "$d/$1.theme" ] && { echo "$d/$1.theme"; return; }; done; return 1; }
+
+# Read a theme as data only (never sourced): name="..." and key=#rrggbb lines.
+check() {
+	f=$1
+	for k in $KEYS; do
+		v=$(sed -n "s/^$k=\(#[0-9A-Fa-f]\{6\}\)\$/\1/p" "$f" | tail -1)
+		[ -n "$v" ] || return 1
+	done
+	grep -q '^name="[A-Za-z0-9 ._-]\{1,40\}"$' "$f"
+}
+
+render() { # theme template out
+	tmp=$(mktemp)
+	cp "$2" "$tmp"
+	name=$(sed -n 's/^name="\(.*\)"$/\1/p' "$1" | tail -1)
+	sed -i "s/{{name}}/$name/g" "$tmp"
+	for k in $KEYS; do
+		v=$(sed -n "s/^$k=\(#[0-9A-Fa-f]\{6\}\)\$/\1/p" "$1" | tail -1)
+		sed -i "s/{{$k}}/$v/g" "$tmp"
+	done
+	mkdir -p "$(dirname "$3")"
+	mv "$tmp" "$3"
+}
+
+case ${1:-} in
+list)
+	for d in "$SYS" "$USR"; do
+		for f in "$d"/*.theme; do [ -f "$f" ] && check "$f" && basename "$f" .theme; done
+	done | sort -u
+	;;
+current)
+	cat "$CFG/nateli/theme" 2>/dev/null || echo mono
+	;;
+set)
+	[ -n "${2:-}" ] || die "usage: nateli-theme set <name>"
+	f=$(find_theme "$2") || die "no theme '$2' (see: nateli-theme list)"
+	check "$f" || die "theme '$2' is invalid"
+	render "$f" "$TPL/rofi-colors.rasi" "$CFG/rofi/nateli-colors.rasi"
+	render "$f" "$TPL/kitty-theme.conf" "$CFG/kitty/nateli-theme.conf"
+	mkdir -p "$CFG/nateli"; echo "$2" > "$CFG/nateli/theme"
+	pkill -USR1 -x kitty 2>/dev/null || true   # kitty reloads its config on SIGUSR1
+	echo "theme: $2"
+	;;
+install)
+	[ -n "${2:-}" ] || die "usage: nateli-theme install <git-url>"
+	case $2 in https://*) ;; *) die "only https:// git URLs" ;; esac
+	tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+	git clone -q --depth 1 -- "$2" "$tmp/repo" || die "clone failed"
+	mkdir -p "$USR"; n=0
+	for f in "$tmp"/repo/*.theme "$tmp"/repo/themes/*.theme; do
+		[ -f "$f" ] || continue
+		b=$(basename "$f" .theme)
+		case $b in *[!a-z0-9_-]*) echo "skipped $b (bad name)"; continue ;; esac
+		if check "$f"; then cp "$f" "$USR/$b.theme"; echo "installed $b"; n=$((n + 1)); else echo "skipped $b (invalid)"; fi
+	done
+	[ "$n" -gt 0 ] || die "no valid themes found"
+	;;
+*)
+	sed -n '2,3p' "$0"; exit 2
+	;;
+esac

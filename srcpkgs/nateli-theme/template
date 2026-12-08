@@ -1,0 +1,33 @@
+# Template file for 'nateli-theme'
+# Themes, nateli-theme command, rofi theme and menus, default user configs (theme/ in the Nateli repo).
+pkgname=nateli-theme
+version=0.1.0
+revision=1
+depends="rofi font-hack-ttf nerd-fonts-symbols-ttf libnotify git"
+short_desc="Nateli Linux themes, rofi menus and theme switcher"
+maintainer="Nateli Linux <nateli@invalid>"
+license="GPL-3.0-or-later"
+homepage="https://github.com/ddddaaaattttoooo/nateli"
+
+do_check() {
+	sh ${FILESDIR}/../../../theme/tests/run
+}
+
+do_install() {
+	local src=${FILESDIR}/../../../theme
+	vbin ${src}/bin/nateli-theme
+	for m in ${src}/rofi/bin/*; do
+		vbin "$m"
+	done
+	for f in ${src}/themes/*.theme; do
+		vinstall "$f" 644 usr/share/nateli/themes
+	done
+	for f in ${src}/templates/*; do
+		vinstall "$f" 644 usr/share/nateli/theme-templates
+	done
+	# Defaults for new users (copied from /etc/skel when the account is created).
+	vinstall ${src}/rofi/config.rasi 644 etc/skel/.config/rofi
+	vinstall ${src}/skel/.config/rofi/nateli-colors.rasi 644 etc/skel/.config/rofi
+	vinstall ${src}/skel/.config/kitty/kitty.conf 644 etc/skel/.config/kitty
+	vinstall ${src}/skel/.config/kitty/nateli-theme.conf 644 etc/skel/.config/kitty
+}

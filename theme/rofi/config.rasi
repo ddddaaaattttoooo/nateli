@@ -12,9 +12,18 @@ configuration {
 
 @theme "/dev/null"
 
+/* Colors: defaults below (Nateli Mono), overridden by nateli-theme. */
 * {
     bg: #000000;
+    bg-alt: #1a1a1a;
     fg: #ffffff;
+    dim: #555555;
+    border-col: #333333;
+    accent: #ffffff;
+}
+@import "nateli-colors.rasi"
+
+* {
     font: "Hack 12";
     background-color: transparent;
     text-color: @fg;
@@ -24,7 +33,7 @@ window {
     width: 480px;
     location: center;
     border: 1px;
-    border-color: #333333;
+    border-color: @border-col;
     border-radius: 14px;
     background-color: @bg;
     padding: 6px;
@@ -38,7 +47,7 @@ inputbar {
     children: [ prompt, entry ];
     padding: 12px 14px;
     border: 0px 0px 1px 0px;
-    border-color: #222222;
+    border-color: @border-col;
 }
 
 prompt {
@@ -48,7 +57,7 @@ prompt {
 
 entry {
     placeholder: "search";
-    placeholder-color: #555555;
+    placeholder-color: @dim;
     cursor: text;
 }
 
@@ -70,14 +79,14 @@ element-text {
 }
 
 element selected {
-    background-color: #1a1a1a;
+    background-color: @bg-alt;
     text-color: @fg;
 }
 
 message {
     padding: 10px 14px;
     border: 0px 0px 1px 0px;
-    border-color: #222222;
+    border-color: @border-col;
 }
 
 textbox {

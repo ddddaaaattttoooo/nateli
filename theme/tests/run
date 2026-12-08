@@ -1,0 +1,30 @@
+#!/bin/sh
+# Self-check for nateli-theme with a fake home. Run: sh theme/tests/run
+set -eu
+here=$(cd "$(dirname "$0")/.." && pwd)
+t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
+export HOME="$t/home" XDG_CONFIG_HOME="$t/home/.config" XDG_DATA_HOME="$t/home/.local/share"
+export NATELI_THEME_SYS="$here/themes" NATELI_THEME_TPL="$here/templates"
+nt="sh $here/bin/nateli-theme"
+
+[ "$($nt list | wc -l)" -eq 6 ] || { echo "FAIL: expected 6 themes"; $nt list; exit 1; }
+$nt set nord >/dev/null
+grep -q "background #2e3440" "$XDG_CONFIG_HOME/kitty/nateli-theme.conf"
+grep -q "bg: #2e3440;" "$XDG_CONFIG_HOME/rofi/nateli-colors.rasi"
+! grep -q "{{" "$XDG_CONFIG_HOME/kitty/nateli-theme.conf"
+[ "$($nt current)" = nord ]
+if $nt set nope 2>/dev/null; then echo "FAIL: unknown theme accepted"; exit 1; fi
+
+# A theme with a non-color value (could break templates) must be rejected.
+mkdir -p "$XDG_DATA_HOME/nateli/themes"
+sed 's/^bg=.*/bg=$(touch pwned)/' "$here/themes/mono.theme" > "$XDG_DATA_HOME/nateli/themes/evil.theme"
+if $nt set evil 2>/dev/null; then echo "FAIL: invalid theme accepted"; exit 1; fi
+[ ! -e pwned ] && [ ! -e "$t/pwned" ]
+$nt list | grep -qx evil && { echo "FAIL: invalid theme listed"; exit 1; }
+
+# Every shipped theme renders with no placeholders left.
+for f in "$here"/themes/*.theme; do
+	$nt set "$(basename "$f" .theme)" >/dev/null
+	! grep -q "{{" "$XDG_CONFIG_HOME/kitty/nateli-theme.conf" "$XDG_CONFIG_HOME/rofi/nateli-colors.rasi"
+done
+echo "nateli-theme: all checks passed"

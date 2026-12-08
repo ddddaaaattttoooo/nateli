@@ -48,6 +48,7 @@ jobs:
           for t in nateli/srcpkgs/*/tests/run; do [ -e "$t" ] && sh "$t"; done
           xbps-install -y python3 python3-yaml
           python3 nateli/installer/tests/test_void_config.py
+          sh nateli/theme/tests/run
           python3 -c 'import glob, yaml; [yaml.safe_load(open(f)) for f in glob.glob("nateli/installer/**/*.conf", recursive=True) + glob.glob("nateli/installer/*.yaml")]'
 
       - name: Set up xbps-src
@@ -56,6 +57,7 @@ jobs:
           cp -r nateli/srcpkgs/* void-packages/srcpkgs/
           # nateli-installer packages files from installer/ (path relative to its template)
           cp -r nateli/installer void-packages/installer
+          cp -r nateli/theme void-packages/theme
           chown -R builder:builder void-packages
           cd void-packages
           printf '%s\n' XBPS_CHROOT_CMD=uchroot XBPS_ALLOW_RESTRICTED=yes >> etc/conf
