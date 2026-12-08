@@ -67,4 +67,8 @@ gs["partitions"] = [{"mountPoint": "/", "fs": "btrfs"}, {"mountPoint": "/boot/ef
 assert vc.root_is_btrfs()
 gs["partitions"] = [{"mountPoint": "/", "fs": "ext4"}]
 assert not vc.root_is_btrfs()
+mk("etc/ly/config.ini", "animation = doom\nbox_title = null\nfg = 0x00FFFFFF\n")
+vc.setup_ly(root)
+ly = read("etc/ly/config.ini")
+assert "box_title = Nateli Linux" in ly and "animation = none" in ly and "fg = 0x00FFFFFF" in ly and "bigclock = none" in ly, ly
 print("void-config: all checks passed")

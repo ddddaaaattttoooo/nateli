@@ -101,14 +101,18 @@ def setup_grub(root, params):
     write(root, "/etc/default/grub", text)
 
 
-def setup_greetd(root):
-    # Window manager installs log in through greetd + tuigreet (lists every installed session).
-    if not os.path.isdir(os.path.join(root, "etc/sv/greetd")):
+def setup_ly(root):
+    # Nateli look for the login screen; colors stay ly's defaults until nateli-theme drives them.
+    path = os.path.join(root, "etc/ly/config.ini")
+    if not os.path.exists(path):
         return
-    write(root, "/etc/greetd/config.toml",
-          '[terminal]\nvt = 7\n\n[default_session]\n'
-          'command = "tuigreet --time --remember --remember-session --asterisks"\n'
-          'user = "_greeter"\n')
+    text = open(path).read()
+    for key, val in (("box_title", "Nateli Linux"), ("animation", "none"), ("bigclock", "none")):
+        if re.search(r"^{} *=".format(key), text, re.M):
+            text = re.sub(r"^{} *=.*$".format(key), "{} = {}".format(key, val), text, flags=re.M)
+        else:
+            text += "{} = {}\n".format(key, val)
+    write(root, "/etc/ly/config.ini", text)
 
 
 def root_is_btrfs():
@@ -162,7 +166,7 @@ def run():
     setup_keymap(root)
     if not setup_drivers(root):
         return ("GPU driver install failed", "nateli-hw could not install the drivers; see the install log.")
-    setup_greetd(root)
+    setup_ly(root)
     setup_snapshots(root, cfg)
     setup_services(root, cfg)
     setup_grub(root, cfg.get("kernel_params", ""))
