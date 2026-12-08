@@ -1,0 +1,34 @@
+# Template file for 'ly'
+# ly needs zig >= 0.17; Void ships 0.13, so the official zig release is fetched as a build tool only.
+pkgname=ly
+version=1.5.0
+revision=1
+_zigver=0.17.1
+archs="x86_64"
+create_wrksrc=yes
+build_wrksrc=ly
+makedepends="pam-devel libxcb-devel"
+short_desc="Lightweight TUI display manager"
+maintainer="Nateli Linux <nateli@invalid>"
+license="WTFPL"
+homepage="https://codeberg.org/fairyglade/ly"
+distfiles="https://codeberg.org/fairyglade/ly/archive/v${version}.tar.gz
+ https://ziglang.org/download/${_zigver}/zig-x86_64-linux-${_zigver}.tar.xz"
+checksum="115a7f7fb281803ca7f9e0ddbdf76834a53f7fa6bc702d766d03772ce1976dc3
+ 3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a"
+conf_files="/etc/ly/config.ini"
+
+_zig() {
+	ZIG_GLOBAL_CACHE_DIR="${wrksrc}/.zig-cache" \
+		"${wrksrc}/zig-x86_64-linux-${_zigver}/zig" build -Doptimize=ReleaseSafe \
+		-Dinit_system=runit -Dprefix_directory=/usr "$@"
+}
+
+do_build() {
+	_zig
+}
+
+do_install() {
+	_zig installexe -Ddest_directory="${DESTDIR}"
+	vlicense license.md
+}
