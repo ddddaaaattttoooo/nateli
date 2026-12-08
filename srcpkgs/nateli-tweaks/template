@@ -3,7 +3,7 @@
 pkgname=nateli-tweaks
 version=0.1.0
 revision=1
-depends="zramen earlyoom irqbalance power-profiles-daemon"
+depends="zramen earlyoom irqbalance power-profiles-daemon xmirror curl"
 short_desc="Nateli Linux performance tweaks (zram, sysctl, I/O schedulers, ntsync)"
 maintainer="Nateli Linux <nateli@invalid>"
 license="GPL-3.0-or-later"
@@ -21,6 +21,7 @@ do_install() {
 	vinstall ${FILESDIR}/20-audio.conf 644 etc/security/limits.d
 	vinstall ${FILESDIR}/60-nateli-tweaks.sh 644 etc/runit/core-services
 	vbin ${FILESDIR}/game-performance
+	vbin ${FILESDIR}/nateli-mirrors
 
 	vsv nateli-zram
 }
