@@ -20,7 +20,7 @@ Void Linux (glibc, runit) with the speed and tools of CachyOS and Garuda, and no
 - **Minimal:** no preinstalled apps. You pick one environment and the apps you want in the installer; everything else is opt-in later.
 - **Easy install:** graphical installer (Calamares) with dual boot, Btrfs with snapshots you can boot into, optional disk encryption.
 - **Any GPU:** detects AMD, Intel and Nvidia (RTX 20 and newer, GTX 750 to 10 series) and installs the right drivers, including hybrid laptops.
-- **Your environment:** driftwm, River, Sway, Niri, XFCE, LXQt or KDE Plasma. The window managers get the Nateli shell, rofi menus and themes.
+- **Your environment:** driftwm, River, Sway, Niri, XFCE, LXQt, Cinnamon or KDE Plasma. Every environment logs in through the ly login screen. The window managers get the Nateli shell, rofi menus and themes.
 - **Tools:** `nateli-update` (snapshot, update, driver check), `nateli-mirrors` (fastest mirror), `nateli-theme`, a settings app, and opt-in extras like a gaming pack.
 
 ## Status

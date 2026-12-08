@@ -56,6 +56,9 @@ Packages marked **Void** come straight from Void Linux's repositories; Nateli do
 | [Quickshell](https://quickshell.org) | Base of the Nateli shell | LGPL-3.0-only | Void |
 | [rofi](https://github.com/davatorium/rofi) | Launcher and menus | MIT | Void |
 | [kitty](https://github.com/kovidgoyal/kitty) | Default terminal on the window managers | GPL-3.0-only | Void |
+| [ly](https://codeberg.org/fairyglade/ly) | Login screen | WTFPL | Nateli |
+| [Zig](https://ziglang.org) | Compiler used to build ly (not installed) | MIT | Build tool |
+| [Cinnamon](https://github.com/linuxmint/cinnamon) | Optional desktop | GPL-2.0-or-later, LGPL-2.0-or-later | Void |
 | [Calamares](https://calamares.io) | Installer | GPL-3.0-or-later | Nateli |
 | [fcitx5](https://github.com/fcitx/fcitx5) | Input methods | LGPL-2.1-or-later | Void |
 | [Hack](https://github.com/source-foundry/Hack) | Interface font | MIT | Void |
