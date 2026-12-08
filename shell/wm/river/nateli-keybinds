@@ -1,5 +1,6 @@
 #!/bin/sh
 riverctl map normal Super return spawn "kitty"
+riverctl map normal Control+Alt t spawn "kitty"
 riverctl map normal Super space spawn "rofi -show drun"
 riverctl map normal Super x spawn "rofi-power-menu"
 riverctl map normal Super+Control w spawn "rofi-wifi-menu"
