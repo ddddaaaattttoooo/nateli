@@ -128,7 +128,9 @@ def setup_ly(root):
     if not os.path.exists(path):
         return
     text = open(path).read()
-    for key, val in (("box_title", "Nateli Linux"), ("animation", "none"), ("bigclock", "none")):
+    # Nateli Mono colors (0xSSRRGGBB): black background, white text, grey border.
+    for key, val in (("box_title", "Nateli Linux"), ("animation", "none"), ("bigclock", "none"),
+                     ("bg", "0x00000000"), ("fg", "0x00FFFFFF"), ("border_fg", "0x00333333")):
         if re.search(r"^{} *=".format(key), text, re.M):
             text = re.sub(r"^{} *=.*$".format(key), "{} = {}".format(key, val), text, flags=re.M)
         else:
