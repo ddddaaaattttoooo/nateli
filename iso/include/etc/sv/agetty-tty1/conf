@@ -1,0 +1,13 @@
+if [ -x /sbin/agetty -o -x /bin/agetty ]; then
+	# util-linux specific settings
+	if [ "${tty}" = "tty1" ]; then
+		GETTY_ARGS="--noclear"
+	fi
+fi
+
+BAUD_RATE=38400
+TERM_NAME=linux
+
+# Nateli live ISO: auto-login only once elogind runs, otherwise pam_elogind is skipped and the
+# session gets no /run/user/<uid> and no seat (KDE can't start). Up to 30 s, then go on anyway.
+sv -w 30 check elogind >/dev/null 2>&1 || true
