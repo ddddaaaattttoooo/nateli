@@ -13,11 +13,14 @@ Window {
     title: "Nateli Settings"
 
     property int selectedIndex: 0
-    readonly property var pages: [
+    // true in the standalone app (desktops): hide pages that only make sense on the window managers
+    property bool nateliOnly: false
+    readonly property var pages: allPages.filter(p => !(nateliOnly && p.wmOnly))
+    readonly property var allPages: [
         {name: "Appearance", source: "SettingsAppearance.qml"},
-        {name: "Displays", source: "SettingsDisplays.qml"},
+        {name: "Displays", source: "SettingsDisplays.qml", wmOnly: true},
         {name: "Language and input", source: "SettingsLanguage.qml"},
-        {name: "Keybinds", source: "SettingsKeybinds.qml"},
+        {name: "Keybinds", source: "SettingsKeybinds.qml", wmOnly: true},
         {name: "Performance", source: "SettingsPerformance.qml"},
         {name: "Boot", source: "SettingsBoot.qml"},
         {name: "Snapshots", source: "SettingsSnapshots.qml"},

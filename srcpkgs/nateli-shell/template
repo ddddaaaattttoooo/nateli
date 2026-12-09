@@ -3,7 +3,7 @@
 pkgname=nateli-shell
 version=0.1.0
 revision=1
-depends="quickshell nateli-theme NetworkManager pipewire wireplumber upower brightnessctl polkit-gnome wlr-randr swaylock swayidle wlopm grim slurp wl-clipboard cliphist wlsunset libnotify"
+depends="nateli-shell-ui-${version}_${revision} NetworkManager pipewire wireplumber upower brightnessctl polkit-gnome wlr-randr swaylock swayidle wlopm grim slurp wl-clipboard cliphist wlsunset libnotify"
 short_desc="Nateli Linux shell for window managers (Quickshell)"
 maintainer="Nateli Linux <nateli@invalid>"
 license="GPL-3.0-or-later"
@@ -28,4 +28,14 @@ do_install() {
 	vinstall ${wm}/sway/nateli-keybinds 644 etc/skel/.config/sway
 	vinstall ${wm}/river/nateli-keybinds 755 etc/skel/.config/river
 	vinstall ${wm}/niri/nateli-keybinds.kdl 644 etc/skel/.config/niri
+}
+
+nateli-shell-ui_package() {
+	short_desc+=" - settings window and shell UI files"
+	depends="quickshell nateli-theme nateli-settings"
+	pkg_install() {
+		vmove usr/share/nateli/shell
+		vbin ${FILESDIR}/nateli-settings-app
+		vinstall ${FILESDIR}/nateli-settings.desktop 644 usr/share/applications
+	}
 }

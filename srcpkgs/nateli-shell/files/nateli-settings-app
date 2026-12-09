@@ -1,0 +1,3 @@
+#!/bin/sh
+# Nateli Settings as a normal window (desktops: KDE, XFCE, LXQt, Cinnamon).
+exec quickshell -p /usr/share/nateli/shell/settings-app.qml "$@"
