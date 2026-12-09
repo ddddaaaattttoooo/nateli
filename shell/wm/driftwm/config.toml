@@ -86,7 +86,7 @@ app_id = "kitty"
 decoration = "server"
 
 [[window_rules]]
-app_id = "*dolphin*"
+app_id = "org.gnome.Nautilus"
 decoration = "server"
 
 [[window_rules]]

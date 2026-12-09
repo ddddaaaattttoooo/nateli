@@ -48,14 +48,14 @@ pack_pkgs() {
 	firmware) echo "fwupd" ;;   # firmware updates (BIOS, SSD, docks); starts only when used
 	printing) echo "cups cups-filters gutenprint hplip system-config-printer" ;;
 	# Extra environments: same package sets as the installer's environment page.
-	driftwm) echo "driftwm kitty nateli-theme nateli-shell ly" ;;
-	river) echo "river kitty nateli-theme nateli-shell xdg-desktop-portal-wlr xdg-desktop-portal-gtk ly" ;;
-	sway) echo "sway kitty nateli-theme nateli-shell xdg-desktop-portal-wlr xdg-desktop-portal-gtk ly" ;;
-	niri) echo "niri kitty nateli-theme nateli-shell xdg-desktop-portal-gtk xwayland-satellite ly" ;;
+	driftwm) echo "driftwm kitty nautilus nateli-theme nateli-shell ly" ;;
+	river) echo "river kitty nautilus nateli-theme nateli-shell xdg-desktop-portal-wlr xdg-desktop-portal-gtk ly" ;;
+	sway) echo "sway kitty nautilus nateli-theme nateli-shell xdg-desktop-portal-wlr xdg-desktop-portal-gtk ly" ;;
+	niri) echo "niri kitty nautilus nateli-theme nateli-shell xdg-desktop-portal-gtk xwayland-satellite ly" ;;
 	xfce) echo "xfce4 nateli-shell-ui network-manager-applet blueman xfce4-pulseaudio-plugin pavucontrol ly" ;;
 	lxqt) echo "lxqt nateli-shell-ui nm-tray blueman pavucontrol-qt ly" ;;
 	cinnamon) echo "cinnamon nateli-shell-ui gnome-terminal blueman ly" ;;
-	kde) echo "kde-plasma-base plasma-desktop nateli-shell-ui konsole xdg-desktop-portal-kde plasma-nm bluedevil plasma-pa ly" ;;
+	kde) echo "kde-plasma-base plasma-desktop nateli-shell-ui kitty xdg-desktop-portal-kde plasma-nm bluedevil plasma-pa ly" ;;
 	*) return 1 ;;
 	esac
 }
