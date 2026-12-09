@@ -24,4 +24,7 @@ do_install() {
 		# Calamares reads module settings from /etc/calamares/modules, not from the module folder.
 		vinstall ${src}/modules/${m}/${m}.conf 644 etc/calamares/modules
 	done
+	# Limine step: no settings file.
+	vmkdir usr/share/nateli/installer/modules/nateli-limine
+	vcopy "${src}/modules/nateli-limine/*" usr/share/nateli/installer/modules/nateli-limine
 }

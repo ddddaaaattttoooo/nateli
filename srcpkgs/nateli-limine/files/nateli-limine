@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""Generate Limine entries for kernels and Snapper snapshots on an ESP."""
+import glob
+import hashlib
+import os
+import re
+import shutil
+import subprocess
+
+
+def config(kernels, snapshots=(), windows=False, cmdline="preempt=full",
+           root_uuid="", rootflags="", luks_uuid="", hashes=None):
+    hashes = hashes or {}
+    options = [cmdline.strip(), "root=UUID={}".format(root_uuid) if root_uuid else ""]
+    if luks_uuid:
+        options.append("rd.luks.uuid={}".format(luks_uuid))
+    common = " ".join(x for x in options if x)
+    lines = ["timeout: 5", "default_entry: 0", "editor_enabled: no", ""]
+
+    def version_key(kernel):
+        return tuple(int(x) for x in re.findall(r"\d+", kernel[0]))
+
+    ordered = sorted(kernels, key=version_key, reverse=True)
+    for version, image, initrd in ordered:
+        lines += ["/Nateli Linux ({})".format(version), "    protocol: linux",
+                  "    kernel_path: boot():/nateli/vmlinuz-{}#{}".format(version, hashes.get("vmlinuz-" + version, "")),
+                  "    module_path: boot():/nateli/initramfs-{}.img#{}".format(version, hashes.get("initramfs-" + version + ".img", "")),
+                  "    cmdline: {} {}".format(common, rootflags).strip(), ""]
+    for name, subvol in snapshots:
+        for version, _image, _initrd in ordered:
+            snapshot_flags = "rootflags=subvol={} ro".format(subvol)
+            lines += ["/Snapshot {} ({})".format(name, version), "    protocol: linux",
+                      "    kernel_path: boot():/nateli/vmlinuz-{}#{}".format(version, hashes.get("vmlinuz-" + version, "")),
+                      "    module_path: boot():/nateli/initramfs-{}.img#{}".format(version, hashes.get("initramfs-" + version + ".img", "")),
+                      "    cmdline: {} {}".format(common, snapshot_flags).strip(), ""]
+    if windows:
+        lines += ["/Windows", "    protocol: efi", "    image_path: boot():/EFI/Microsoft/Boot/bootmgfw.efi", ""]
+    return "\n".join(lines)
+
+
+def _uuid(device):
+    try:
+        return subprocess.run(["blkid", "-s", "UUID", "-o", "value", device],
+                              check=True, capture_output=True, text=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return ""
+
+
+def root_info():
+    source = subprocess.run(["findmnt", "-nro", "SOURCE", "/"], check=True,
+                            capture_output=True, text=True).stdout.strip().split("[", 1)[0]
+    fstype = subprocess.run(["findmnt", "-nro", "FSTYPE", "/"], check=True,
+                            capture_output=True, text=True).stdout.strip()
+    root_uuid = _uuid(source)
+    luks_uuid = ""
+    if source.startswith("/dev/mapper/"):
+        mapper = os.path.basename(source)
+        try:
+            for line in open("/etc/crypttab", encoding="utf-8"):
+                fields = line.split()
+                if len(fields) >= 2 and fields[0] == mapper:
+                    device = fields[1].removeprefix("UUID=")
+                    luks_uuid = device if fields[1].startswith("UUID=") else _uuid(device)
+                    break
+        except OSError:
+            pass
+    rootflags = "rootflags=subvol=@" if fstype == "btrfs" else ""
+    return root_uuid, rootflags, luks_uuid
+
+
+def main():
+    esp = next((p for p in ("/boot/efi", "/efi", "/boot") if os.path.ismount(p)), None)
+    if not esp:
+        raise SystemExit("nateli-limine: no mounted EFI system partition found")
+    target = os.path.join(esp, "nateli")
+    os.makedirs(target, exist_ok=True)
+    kernels = []
+    versions = {os.path.basename(p)[8:] for p in glob.glob("/boot/vmlinuz-*")}
+    for version in versions:
+        image = "/boot/vmlinuz-" + version
+        initrd = "/boot/initramfs-" + version + ".img"
+        if os.path.isfile(initrd):
+            shutil.copy2(image, os.path.join(target, "vmlinuz-" + version))
+            shutil.copy2(initrd, os.path.join(target, "initramfs-" + version + ".img"))
+            kernels.append((version, image, initrd))
+    active = {"vmlinuz-" + k[0] for k in kernels} | {"initramfs-" + k[0] + ".img" for k in kernels}
+    for path in glob.glob(os.path.join(target, "vmlinuz-*")) + glob.glob(os.path.join(target, "initramfs-*.img")):
+        if os.path.basename(path) not in active:
+            os.unlink(path)
+    cmdline = "preempt=full"
+    # Same kernel options as GRUB (void-config and nateli-hw write them there).
+    for conf in ("/etc/default/grub", "/etc/default/nateli-cmdline"):
+        try:
+            for line in open(conf, encoding="utf-8"):
+                match = re.match(r"^\s*(?:CMDLINE|GRUB_CMDLINE_LINUX_DEFAULT)=(.*)$", line)
+                if match:
+                    cmdline = match.group(1).strip().strip("\"'") or cmdline
+        except OSError:
+            pass
+    snapshots = []
+    try:
+        out = subprocess.run(["snapper", "-c", "root", "list", "--columns", "number,description"],
+                             check=True, capture_output=True, text=True).stdout
+        for row in out.splitlines()[2:]:
+            fields = row.split(None, 1)
+            if fields and fields[0].isdigit():
+                snapshots.append((fields[0], "@/.snapshots/{}/snapshot".format(fields[0])))
+    except (OSError, subprocess.CalledProcessError):
+        pass
+    root_uuid, rootflags, luks_uuid = root_info()
+    windows = os.path.exists(os.path.join(esp, "EFI/Microsoft/Boot/bootmgfw.efi"))
+    hashes = {}
+    for name in active:
+        with open(os.path.join(target, name), "rb") as image_file:
+            hashes[name] = hashlib.blake2b(image_file.read()).hexdigest()
+    if any(not hashes.get("vmlinuz-" + version) or
+           not hashes.get("initramfs-" + version + ".img") for version, _image, _initrd in kernels):
+        raise SystemExit("nateli-limine: refusing to write entries without kernel and initramfs BLAKE2b hashes")
+    # Limine reads <its EFI folder>/limine.conf first; boot():/ is then the ESP itself.
+    loader = os.path.join(esp, "EFI/limine")
+    os.makedirs(loader, exist_ok=True)
+    shutil.copy2("/usr/share/limine/BOOTX64.EFI", os.path.join(loader, "BOOTX64.EFI"))   # keep it current
+    with open(os.path.join(loader, "limine.conf"), "w", encoding="utf-8") as stream:
+        stream.write(config(kernels, snapshots, windows, cmdline, root_uuid, rootflags, luks_uuid, hashes))
+
+
+if __name__ == "__main__":
+    main()
