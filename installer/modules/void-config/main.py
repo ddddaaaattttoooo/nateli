@@ -143,7 +143,10 @@ def setup_ly(root):
     # Nateli Mono colors (0xSSRRGGBB): black background, white text, grey border.
     lang = (libcalamares.globalstorage.value("localeConf") or {}).get("LANG", "")
     title = "ნათელი" if lang.startswith("ka") else "Nateli Linux"
-    for key, val in (("box_title", title), ("animation", "none"), ("bigclock", "none"),
+    # Night landscape animation (theme/ly/nateli-night.lua, from nateli-theme).
+    anim = "/usr/share/nateli/ly/nateli-night.lua"
+    lua = ("animation", "lua") if os.path.exists(os.path.join(root, anim.lstrip("/"))) else ("animation", "none")
+    for key, val in (("box_title", title), lua, ("lua_animation_file", anim), ("bigclock", "none"),
                      ("bg", "0x00000000"), ("fg", "0x00FFFFFF"), ("border_fg", "0x00333333")):
         if re.search(r"^{} *=".format(key), text, re.M):
             text = re.sub(r"^{} *=.*$".format(key), "{} = {}".format(key, val), text, flags=re.M)
