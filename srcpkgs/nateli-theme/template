@@ -35,12 +35,16 @@ do_install() {
 	vinstall ${src}/autostart/nateli-first-login.desktop 644 etc/xdg/autostart
 	vinstall ${src}/skel/.config/fastfetch/config.jsonc 644 etc/skel/.config/fastfetch
 	vinstall ${src}/logo/nateli-round-64.png 644 usr/share/icons/hicolor/64x64/apps nateli.png
+	# Start-button icon for the desktops (white N, transparent).
+	vinstall ${src}/logo/nateli-logo-64.png 644 usr/share/icons/hicolor/64x64/apps nateli-start.png
+	vinstall ${src}/logo/nateli-logo-128.png 644 usr/share/icons/hicolor/128x128/apps nateli-start.png
 	vinstall ${src}/kde/Nateli.colors 644 usr/share/color-schemes
 	vinstall ${src}/kde/kdeglobals 644 etc/xdg
 	vinstall ${src}/kde/baloofilerc 644 etc/xdg
 	vmkdir usr/share/plasma/look-and-feel/org.nateli.desktop/contents
 	vinstall ${src}/kde/look-and-feel-metadata.json 644 usr/share/plasma/look-and-feel/org.nateli.desktop
 	vinstall ${src}/kde/look-and-feel-defaults 644 usr/share/plasma/look-and-feel/org.nateli.desktop/contents defaults
+	vinstall ${src}/kde/look-and-feel-layout.js 644 usr/share/plasma/look-and-feel/org.nateli.desktop/contents/layouts org.kde.plasma.desktop-layout.js
 	for f in ${src}/templates/*; do
 		vinstall "$f" 644 usr/share/nateli/theme-templates
 	done

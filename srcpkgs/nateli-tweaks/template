@@ -38,6 +38,10 @@ do_install() {
 	# Default terminal = nateli-terminal (the one picked in the installer) in XFCE, LXQt, Cinnamon; KDE via kdeglobals.
 	vinstall ${d}/xfce4-helpers.rc 644 etc/skel/.config/xfce4 helpers.rc
 	vinstall ${d}/lxqt-session.conf 644 etc/skel/.config/lxqt session.conf
+	# Nateli logo on the start button (panel defaults copied from each desktop, one line changed).
+	vinstall ${d}/xfce4-panel.xml 644 etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml
+	vinstall ${d}/lxqt-panel.conf 644 etc/skel/.config/lxqt panel.conf
+	vinstall ${d}/cinnamon-menu-0.json 644 etc/skel/.config/cinnamon/spices/menu@cinnamon.org 0.json
 	vinstall ${FILESDIR}/30-nateli-one-terminal.conf 644 etc/xbps.d
 	vinstall ${FILESDIR}/doas.conf 400 etc
 }
