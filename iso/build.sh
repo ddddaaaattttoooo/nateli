@@ -40,7 +40,7 @@ pkgs="driftwm calamares nateli-installer nateli-hw nateli-repo nateli-theme nate
 # Packages are downloaded once into a cache that survives builds; NATELI_MIRROR picks the mirror.
 cache=${NATELI_CACHE:-$(dirname "$out")/xbps-cache}
 mkdir -p "$cache"
-mirror=${NATELI_MIRROR:-https://repo-fastly.voidlinux.org}
+mirror=${NATELI_MIRROR:-https://mirrors.cicku.me/voidlinux}
 
 cd "$work/mklive"
 ./mklive.sh -a x86_64 \
