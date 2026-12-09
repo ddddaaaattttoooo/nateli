@@ -52,9 +52,9 @@ pack_pkgs() {
 	river) echo "river nautilus nateli-theme nateli-shell xdg-desktop-portal-wlr xdg-desktop-portal-gtk ly" ;;
 	sway) echo "sway nautilus nateli-theme nateli-shell xdg-desktop-portal-wlr xdg-desktop-portal-gtk ly" ;;
 	niri) echo "niri nautilus nateli-theme nateli-shell xdg-desktop-portal-gtk xwayland-satellite ly" ;;
-	xfce) echo "xfce4 nateli-shell-ui network-manager-applet blueman xfce4-pulseaudio-plugin pavucontrol ly" ;;
-	lxqt) echo "lxqt nateli-shell-ui nm-tray blueman pavucontrol-qt ly" ;;
-	cinnamon) echo "cinnamon nateli-shell-ui blueman ly" ;;
+	xfce) echo "xfce4 xorg-minimal xauth nateli-shell-ui network-manager-applet blueman xfce4-pulseaudio-plugin pavucontrol ly" ;;
+	lxqt) echo "lxqt xorg-minimal xauth nateli-shell-ui nm-tray blueman pavucontrol-qt ly" ;;
+	cinnamon) echo "cinnamon xorg-minimal xauth nateli-shell-ui blueman ly" ;;
 	kde) echo "kde-plasma-base plasma-desktop nateli-shell-ui xdg-desktop-portal-kde plasma-nm bluedevil plasma-pa ly" ;;
 	*) return 1 ;;
 	esac
