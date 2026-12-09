@@ -19,7 +19,7 @@ Scope {
             // Critical ones stay until clicked; others go after their timeout (default 5 s).
             if (n.urgency !== NotificationUrgency.Critical) {
                 const t = Qt.createQmlObject('import QtQuick; Timer {}', root)
-                t.interval = n.expireTimeout > 0 ? n.expireTimeout : 5000
+                t.interval = n.expireTimeout > 0 ? n.expireTimeout * 1000 : 5000
                 t.triggered.connect(() => { if (n.tracked) n.expire(); t.destroy() })
                 t.start()
             }

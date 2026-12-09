@@ -215,6 +215,25 @@ def remove_install_repo(root):
         os.remove(conf)
 
 
+def setup_fastfetch(root):
+    """Seed the fastfetch config after environment packages add the Nateli skel file."""
+    source = os.path.join(root, "etc/skel/.config/fastfetch/config.jsonc")
+    homes = os.path.join(root, "home")
+    if not os.path.isfile(source) or not os.path.isdir(homes):
+        return
+    for name in os.listdir(homes):
+        home = os.path.join(homes, name)
+        if not os.path.isdir(home):
+            continue
+        destination = os.path.join(home, ".config/fastfetch/config.jsonc")
+        if os.path.exists(destination):
+            continue
+        os.makedirs(os.path.dirname(destination), exist_ok=True)
+        shutil.copy2(source, destination)
+        owner = os.stat(home)
+        os.chown(destination, owner.st_uid, owner.st_gid)
+
+
 def run():
     root = libcalamares.globalstorage.value("rootMountPoint")
     if not root or not os.path.isdir(root):
@@ -239,5 +258,6 @@ def run():
         cfg.setdefault("services", []).append("bluetoothd")
     setup_services(root, cfg)
     setup_grub(root, cfg.get("kernel_params", ""))
+    setup_fastfetch(root)
     remove_install_repo(root)
     return None

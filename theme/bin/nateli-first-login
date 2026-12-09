@@ -1,7 +1,12 @@
 #!/bin/sh
-# Once per user, at the first desktop login: Nateli colors and wallpaper. Change them freely afterwards.
+set -eu
+# Set defaults once, before the desktop session finishes starting. Users can change them afterwards.
 done="$HOME/.config/nateli/first-login-done"
 [ -e "$done" ] && exit 0
-nateli-theme set mono >/dev/null 2>&1
-command -v plasma-apply-wallpaperimage >/dev/null && plasma-apply-wallpaperimage /usr/share/backgrounds/nateli/nateli-eclipse.png >/dev/null 2>&1
+nateli-theme set mono >/dev/null
+if command -v plasma-apply-lookandfeel >/dev/null 2>&1; then
+	plasma-apply-lookandfeel -a org.nateli.desktop >/dev/null
+elif command -v plasma-apply-wallpaperimage >/dev/null 2>&1; then
+	plasma-apply-wallpaperimage /usr/share/backgrounds/nateli/nateli-eclipse.png >/dev/null
+fi
 mkdir -p "$(dirname "$done")" && touch "$done"

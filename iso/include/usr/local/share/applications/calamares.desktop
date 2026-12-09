@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Install Nateli
+GenericName=System Installer
+Comment=Install Nateli Linux on this computer
+Exec=/usr/local/bin/nateli-live-installer
+Icon=nateli
+Terminal=false
+Categories=System;
+StartupNotify=true

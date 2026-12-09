@@ -1,0 +1,5 @@
+---
+type:       "job"
+name:       "void-packages"
+interface:  "python"
+script:     "main.py"

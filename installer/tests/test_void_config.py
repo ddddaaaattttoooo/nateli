@@ -90,4 +90,11 @@ mk("usr/share/nateli/ly/nateli-night.lua", "-- test")
 vc.setup_ly(root)
 assert "animation = lua" in read("etc/ly/config.ini")
 assert "box_title = Nateli Linux" in read("etc/ly/config.ini")
+mk("etc/skel/.config/fastfetch/config.jsonc", '{"logo":{"type":"file"}}\n')
+mk("home/dato/.profile")
+vc.setup_fastfetch(root)
+assert open(os.path.join(root, "home/dato/.config/fastfetch/config.jsonc")).read() == '{"logo":{"type":"file"}}\n'
+mk("home/dato/.config/fastfetch/config.jsonc", '{"custom":true}\n')
+vc.setup_fastfetch(root)
+assert open(os.path.join(root, "home/dato/.config/fastfetch/config.jsonc")).read() == '{"custom":true}\n'
 print("void-config: all checks passed")

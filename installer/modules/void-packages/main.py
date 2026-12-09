@@ -1,0 +1,89 @@
+"""Install the environment and optional apps, retrying transient mirror failures."""
+import subprocess
+
+import libcalamares
+
+
+def pretty_name():
+    return "Installing the selected environment and apps"
+
+
+def line_cb(line):
+    libcalamares.utils.debug(line.rstrip())
+
+
+def run_xbps(command, retries):
+    for attempt in range(1, retries + 1):
+        try:
+            libcalamares.utils.target_env_process_output(command, line_cb)
+            return
+        except subprocess.CalledProcessError as error:
+            libcalamares.utils.warning(
+                "void-packages: command failed (attempt {}/{}): {}".format(
+                    attempt, retries, error
+                )
+            )
+            if attempt == retries:
+                raise
+
+
+def run():
+    cfg = libcalamares.job.configuration or {}
+    retries = max(1, int(cfg.get("retries", 3)))
+    operations = list(cfg.get("operations", []))
+    if libcalamares.globalstorage.contains("packageOperations"):
+        operations.extend(libcalamares.globalstorage.value("packageOperations"))
+
+    try:
+        if cfg.get("update_db", True):
+            run_xbps(["xbps-install", "-S"], retries)
+
+        total = sum(
+            len(packages)
+            for operation in operations
+            for packages in operation.values()
+            if isinstance(packages, list)
+        )
+        completed = 0
+        for operation in operations:
+            for action, packages in operation.items():
+                if action == "source":
+                    continue
+                if not isinstance(packages, list):
+                    raise ValueError("invalid package operation: {}".format(action))
+                if action in ("install", "try_install"):
+                    if action == "install":
+                        run_xbps(["xbps-install", "-Sy"] + packages, retries)
+                        completed += len(packages)
+                    else:
+                        for package in packages:
+                            try:
+                                run_xbps(["xbps-install", "-Sy", package], retries)
+                            except subprocess.CalledProcessError:
+                                libcalamares.utils.warning(
+                                    "void-packages: could not install optional package {}".format(package)
+                                )
+                            completed += 1
+                elif action in ("remove", "try_remove"):
+                    for package in packages:
+                        try:
+                            run_xbps(["xbps-remove", "-Ry", package], retries)
+                        except subprocess.CalledProcessError:
+                            if action == "remove":
+                                raise
+                            libcalamares.utils.warning(
+                                "void-packages: could not remove optional package {}".format(package)
+                            )
+                        completed += 1
+                else:
+                    raise ValueError("unsupported package operation: {}".format(action))
+                if total:
+                    libcalamares.job.setprogress(min(0.99, completed / total))
+    except (ValueError, subprocess.CalledProcessError) as error:
+        return (
+            "Environment installation failed",
+            "Package installation failed after {} attempts. Check the network connection and the log.\n{}".format(
+                retries, error
+            ),
+        )
+    return None

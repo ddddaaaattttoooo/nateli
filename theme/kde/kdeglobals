@@ -1,0 +1,5 @@
+[General]
+ColorScheme=Nateli
+
+[KDE]
+LookAndFeelPackage=org.nateli.desktop

@@ -18,7 +18,7 @@ do_install() {
 	vinstall ${src}/netinstall-apps.yaml 644 usr/share/nateli/installer
 	vmkdir usr/share/calamares/branding/nateli
 	vcopy "${src}/branding/nateli/*" usr/share/calamares/branding/nateli
-	for m in void-bootstrap void-config; do
+	for m in void-bootstrap void-config void-packages; do
 		vmkdir usr/share/nateli/installer/modules/${m}
 		vcopy "${src}/modules/${m}/*" usr/share/nateli/installer/modules/${m}
 		# Calamares reads module settings from /etc/calamares/modules, not from the module folder.

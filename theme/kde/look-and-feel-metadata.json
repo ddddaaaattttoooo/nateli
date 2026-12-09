@@ -1,0 +1,16 @@
+{
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "Nateli Linux"
+      }
+    ],
+    "Category": "Global Theme",
+    "Description": "Nateli monochrome colors and eclipse wallpaper",
+    "Id": "org.nateli.desktop",
+    "License": "GPL-3.0-or-later",
+    "Name": "Nateli",
+    "Version": "1.0"
+  },
+  "KPackageStructure": "Plasma/LookAndFeel"
+}

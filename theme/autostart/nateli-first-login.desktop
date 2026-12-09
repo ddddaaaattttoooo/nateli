@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
 Name=Nateli first login
-Comment=Once per user: Nateli colors and wallpaper (change them freely afterwards)
-Exec=nateli-first-login
-OnlyShowIn=KDE;
-X-KDE-autostart-phase=2
+Comment=Set the default Nateli colors and wallpaper
+Exec=/usr/bin/nateli-first-login
+X-KDE-autostart-phase=0
+X-KDE-StartupNotify=false
 NoDisplay=true

@@ -3,7 +3,7 @@ import Quickshell.Services.UPower
 
 BarText {
     readonly property var dev: UPower.displayDevice
-    readonly property int percent: Math.round((dev?.percentage ?? 0) * 100)
+    readonly property int percent: Math.round(dev?.percentage ?? 0)
     readonly property bool charging: dev?.state === UPowerDeviceState.Charging
 
     visible: dev?.isLaptopBattery ?? false
