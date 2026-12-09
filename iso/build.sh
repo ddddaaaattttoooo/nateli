@@ -30,7 +30,7 @@ grep -q '^echo nateli-live > ' "$work/mklive/dracut/vmklive/adduser.sh" || { ech
 inc="$work/include"
 cp -a "$here/include" "$inc"
 
-pkgs="driftwm calamares nateli-installer nateli-hw nateli-repo nateli-theme nateli-shell nateli-tweaks kitty rofi
+pkgs="driftwm calamares nateli-installer nateli-hw nateli-repo nateli-theme nateli-shell nateli-tweaks kitty rofi qt6ct
  noto-fonts-ttf noto-fonts-cjk
  font-hack-ttf nerd-fonts-symbols-ttf libnotify swaylock NetworkManager dbus elogind polkit
  pipewire wireplumber mesa-dri mesa-vulkan-radeon mesa-vulkan-intel mesa-vulkan-nouveau

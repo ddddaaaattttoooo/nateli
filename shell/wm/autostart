@@ -1,5 +1,7 @@
 #!/bin/sh
 # Started by every Nateli window-manager config: audio, then the shell. Each part only if not running.
+# First login: write the theme files (rofi, kitty, shell, Qt, GTK) for the default theme.
+[ -e "$HOME/.config/nateli/theme" ] || nateli-theme set mono >/dev/null 2>&1
 # pipewire starts wireplumber and the PulseAudio bridge itself (links set up by the installer).
 pgrep -x pipewire >/dev/null || pipewire &
 pgrep -f "quickshell -p /usr/share/nateli/shell" >/dev/null || nateli-shell &

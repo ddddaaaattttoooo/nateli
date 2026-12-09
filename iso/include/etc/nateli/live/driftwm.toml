@@ -6,11 +6,14 @@ autostart = [
     "[ -S /run/user/$(id -u)/bus ] || dbus-daemon --session --address=unix:path=/run/user/$(id -u)/bus --fork",
     "pipewire",
     "wireplumber",
+    "nateli-theme set mono",
     "nateli-shell",
     "nm-online -q -t 30; sudo -E calamares",
 ]
 
 [env]
+QT_QPA_PLATFORMTHEME = "qt6ct"
+QT_WAYLAND_DISABLE_WINDOWDECORATION = "1"
 GDK_BACKEND = "wayland"
 QT_QPA_PLATFORM = "wayland"
 XDG_CURRENT_DESKTOP = "driftwm"
