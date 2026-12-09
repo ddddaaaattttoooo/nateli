@@ -55,7 +55,7 @@ pack_pkgs() {
 	xfce) echo "xfce4 nateli-shell-ui network-manager-applet blueman xfce4-pulseaudio-plugin pavucontrol ly" ;;
 	lxqt) echo "lxqt nateli-shell-ui nm-tray blueman pavucontrol-qt ly" ;;
 	cinnamon) echo "cinnamon nateli-shell-ui gnome-terminal blueman ly" ;;
-	kde) echo "kde-plasma-base nateli-shell-ui konsole xdg-desktop-portal-kde plasma-nm bluedevil plasma-pa ly" ;;
+	kde) echo "kde-plasma-base plasma-desktop nateli-shell-ui konsole xdg-desktop-portal-kde plasma-nm bluedevil plasma-pa ly" ;;
 	*) return 1 ;;
 	esac
 }

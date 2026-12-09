@@ -34,7 +34,7 @@ inc="$work/include"
 cp -a "$here/include" "$inc"
 
 pkgs="calamares nateli-installer nateli-hw nateli-repo nateli-theme nateli-shell-ui nateli-tweaks
- kde-plasma-base konsole plasma-nm bluedevil plasma-pa xdg-desktop-portal-kde dolphin
+ kde-plasma-base plasma-desktop konsole plasma-nm bluedevil plasma-pa xdg-desktop-portal-kde dolphin
  noto-fonts-ttf noto-fonts-cjk font-hack-ttf nerd-fonts-symbols-ttf NetworkManager dbus elogind polkit
  pipewire wireplumber mesa-dri mesa-vulkan-radeon mesa-vulkan-intel mesa-vulkan-nouveau
  xmirror curl btrfs-progs cryptsetup ntfs-3g os-prober
