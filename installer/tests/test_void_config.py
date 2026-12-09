@@ -97,4 +97,13 @@ assert open(os.path.join(root, "home/dato/.config/fastfetch/config.jsonc")).read
 mk("home/dato/.config/fastfetch/config.jsonc", '{"custom":true}\n')
 vc.setup_fastfetch(root)
 assert open(os.path.join(root, "home/dato/.config/fastfetch/config.jsonc")).read() == '{"custom":true}\n'
+
+# ly: session log directly in home (ly 1.5 can't create ~/.local/state itself).
+assert "session_log = .ly-session.log" in ly, ly
+# Terminal: first installed one from the apps page wins; written for nateli-terminal.
+assert vc.pick_terminal(root) is None
+mk("usr/bin/ghostty"); mk("usr/bin/foot")
+assert vc.pick_terminal(root) == "foot"
+vc.setup_terminal(root)
+assert read("etc/nateli/terminal") == "foot\n"
 print("void-config: all checks passed")

@@ -1,4 +1,28 @@
 # Apps page. Untick everything for no apps.
+- name: "Terminal"
+  description: "Pick one; the first ticked becomes the default (kitty if none)"
+  expanded: true
+  subgroups:
+    - name: "kitty"
+      description: "Fast, GPU-accelerated, Nateli themed"
+      selected: true
+      packages: [ kitty ]
+    - name: "foot"
+      description: "Tiny and fast (Wayland only)"
+      selected: false
+      packages: [ foot ]
+    - name: "Ghostty"
+      description: "Modern, GPU-accelerated"
+      selected: false
+      packages: [ ghostty ]
+    - name: "Alacritty"
+      description: "Simple, GPU-accelerated"
+      selected: false
+      packages: [ alacritty ]
+    - name: "WezTerm"
+      description: "Tabs and splits built in"
+      selected: false
+      packages: [ wezterm ]
 - name: "Browsers"
   description: "Web browsers"
   expanded: true

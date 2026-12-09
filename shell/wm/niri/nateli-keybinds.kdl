@@ -1,6 +1,6 @@
 binds {
-    Mod+return { spawn "kitty"; }
-    Ctrl+Alt+t { spawn "kitty"; }
+    Mod+return { spawn "nateli-terminal"; }
+    Ctrl+Alt+t { spawn "nateli-terminal"; }
     Mod+space { spawn "rofi" "-show" "drun"; }
     Mod+x { spawn "rofi-power-menu"; }
     Mod+Ctrl+w { spawn "rofi-wifi-menu"; }

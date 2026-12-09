@@ -149,7 +149,10 @@ def setup_ly(root):
     anim = "/usr/share/nateli/ly/nateli-night.lua"
     lua = ("animation", "lua") if os.path.exists(os.path.join(root, anim.lstrip("/"))) else ("animation", "none")
     for key, val in (("box_title", title), lua, ("lua_animation_file", anim), ("bigclock", "none"),
-                     ("bg", "0x00000000"), ("fg", "0x00FFFFFF"), ("border_fg", "0x00333333")):
+                     ("bg", "0x00000000"), ("fg", "0x00FFFFFF"), ("border_fg", "0x00333333"),
+                     # ly 1.5 resolves the log's folder before creating it: ~/.local/state missing on a
+                     # new user = "FileNotFound" at login. A file directly in home always works.
+                     ("session_log", ".ly-session.log")):
         if re.search(r"^{} *=".format(key), text, re.M):
             text = re.sub(r"^{} *=.*$".format(key), "{} = {}".format(key, val), text, flags=re.M)
         else:
@@ -234,6 +237,30 @@ def setup_fastfetch(root):
         os.chown(destination, owner.st_uid, owner.st_gid)
 
 
+TERMINALS = ("kitty", "foot", "ghostty", "alacritty", "wezterm")   # order = apps page order
+
+
+def pick_terminal(root):
+    """First terminal from the apps page that got installed, else None."""
+    for t in TERMINALS:
+        if os.path.exists(os.path.join(root, "usr/bin", t)):
+            return t
+    return None
+
+
+def setup_terminal(root):
+    # The terminal picked on the apps page is the default (nateli-terminal reads this file).
+    # None ticked: install kitty so there is always a terminal.
+    t = pick_terminal(root)
+    if t is None:
+        r = subprocess.run(["xbps-install", "-y", "-r", root, "kitty"], capture_output=True, text=True)
+        if r.returncode != 0:
+            libcalamares.utils.warning("void-config: kitty install failed: " + r.stderr[-500:])
+            return
+        t = "kitty"
+    write(root, "/etc/nateli/terminal", t + "\n")
+
+
 def run():
     root = libcalamares.globalstorage.value("rootMountPoint")
     if not root or not os.path.isdir(root):
@@ -259,5 +286,6 @@ def run():
     setup_services(root, cfg)
     setup_grub(root, cfg.get("kernel_params", ""))
     setup_fastfetch(root)
+    setup_terminal(root)
     remove_install_repo(root)
     return None

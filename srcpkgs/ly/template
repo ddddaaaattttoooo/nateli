@@ -2,7 +2,7 @@
 # ly needs zig >= 0.17; Void ships 0.13, so the official zig release is fetched as a build tool only.
 pkgname=ly
 version=1.5.0
-revision=1
+revision=2
 _zigver=0.17.1
 archs="x86_64"
 create_wrksrc=yes
@@ -33,4 +33,6 @@ do_build() {
 do_install() {
 	_zig installexe -Ddest_directory="${DESTDIR}"
 	vlicense license.md
+	# ly 1.5 fails login ("FileNotFound") when ~/.local/state doesn't exist yet: log to a file in home.
+	vsed -i 's|^session_log = .local/state/ly-session.log|session_log = .ly-session.log|' ${DESTDIR}/etc/ly/config.ini
 }

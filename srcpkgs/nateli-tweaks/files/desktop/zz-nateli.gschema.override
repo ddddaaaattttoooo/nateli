@@ -8,9 +8,9 @@ desktop-effects-on-menus=false
 desktop-effects-workspace=false
 
 [org.cinnamon.desktop.default-applications.terminal]
-exec='kitty'
+exec='nateli-terminal'
 exec-arg='--'
 
 [org.gnome.desktop.default-applications.terminal]
-exec='kitty'
+exec='nateli-terminal'
 exec-arg='--'

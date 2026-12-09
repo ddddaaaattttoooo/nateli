@@ -77,7 +77,7 @@ def chords(key, wm):
     return "+".join(names.get(p, p.upper() if p.startswith("xf86") else p) for p in parts)
 
 def command(action):
-    table = {"terminal": "kitty", "launcher": "rofi -show drun", "power-menu": "rofi-power-menu",
+    table = {"terminal": "nateli-terminal", "launcher": "rofi -show drun", "power-menu": "rofi-power-menu",
              "wifi-menu": "rofi-wifi-menu", "bluetooth-menu": "rofi-bluetooth-menu",
              "settings": "quickshell -p /usr/share/nateli/shell ipc call settings toggle",
              "lock": "nateli-lock", "screenshot-area": "nateli-screenshot area",

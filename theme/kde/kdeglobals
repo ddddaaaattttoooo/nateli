@@ -1,7 +1,6 @@
 [General]
 ColorScheme=Nateli
-TerminalApplication=kitty
-TerminalService=kitty.desktop
+TerminalApplication=nateli-terminal
 
 [KDE]
 LookAndFeelPackage=org.nateli.desktop

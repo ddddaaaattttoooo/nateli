@@ -1,0 +1,8 @@
+#!/bin/sh
+# Start the terminal picked during install (/etc/nateli/terminal), else the first one found.
+t=$(cat /etc/nateli/terminal 2>/dev/null)
+for c in $t kitty foot ghostty alacritty wezterm; do
+	command -v "$c" >/dev/null 2>&1 && exec "$c" "$@"
+done
+echo "nateli-terminal: no terminal installed" >&2
+exit 1

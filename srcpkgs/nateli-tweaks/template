@@ -35,8 +35,8 @@ do_install() {
 	vinstall ${d}/gtk-settings.ini 644 etc/gtk-4.0 settings.ini
 	vinstall ${d}/zz-nateli.gschema.override 644 usr/share/glib-2.0/schemas
 	vinstall ${d}/xfwm4.xml 644 etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml
-	# kitty is the only terminal (default in XFCE and LXQt; KDE in nateli-theme's kdeglobals, Cinnamon in the gschema override).
+	# Default terminal = nateli-terminal (the one picked in the installer) in XFCE, LXQt, Cinnamon; KDE via kdeglobals.
 	vinstall ${d}/xfce4-helpers.rc 644 etc/skel/.config/xfce4 helpers.rc
 	vinstall ${d}/lxqt-session.conf 644 etc/skel/.config/lxqt session.conf
-	vinstall ${FILESDIR}/30-nateli-kitty-only.conf 644 etc/xbps.d
+	vinstall ${FILESDIR}/30-nateli-one-terminal.conf 644 etc/xbps.d
 }

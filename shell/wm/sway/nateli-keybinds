@@ -1,5 +1,5 @@
-bindsym Mod4+return exec kitty
-bindsym Ctrl+Alt+t exec kitty
+bindsym Mod4+return exec nateli-terminal
+bindsym Ctrl+Alt+t exec nateli-terminal
 bindsym Mod4+space exec rofi -show drun
 bindsym Mod4+x exec rofi-power-menu
 bindsym Mod4+Ctrl+w exec rofi-wifi-menu
