@@ -116,4 +116,14 @@ rc=0; out=$(NATELI_ROOT=$t NATELI_INSTALLED="linux7.3 linux6.18" sh "$here/bin/n
 [ "$rc" = 0 ] || fail "NATELI_INSTALLED exited $rc"
 line 'ok kernel: linux7.3 and linux6.18 installed'
 
+# Firmware: only reported when fwupd is installed.
+base
+echo updates > "$t/fake/fwupdmgr"
+run
+line 'warn firmware: updates available: run fwupdmgr update'
+base
+echo none > "$t/fake/fwupdmgr"
+run
+line 'ok firmware: up to date'
+
 echo 'nateli-health: all checks passed'

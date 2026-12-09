@@ -177,4 +177,18 @@ else
 	fi
 fi
 
+# Firmware (only when the opt-in "firmware" pack, fwupd, is installed).
+# fwupdmgr get-updates: exit 0 = updates available, 2 = none. Tests: $FAKE/fwupdmgr holds "updates" or "none".
+if [ -n "$FAKE" ]; then
+	fw=$(cat "$FAKE/fwupdmgr" 2>/dev/null || true)
+elif command -v fwupdmgr >/dev/null 2>&1; then
+	if fwupdmgr get-updates --no-unreported-check >/dev/null 2>&1; then fw=updates; else fw=none; fi
+else
+	fw=""
+fi
+case $fw in
+updates) warn firmware "updates available: run fwupdmgr update" ;;
+none) ok firmware "up to date" ;;
+esac
+
 exit "$sev"
