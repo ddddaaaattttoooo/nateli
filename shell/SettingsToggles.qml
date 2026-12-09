@@ -51,4 +51,28 @@ SettingsPage {
             onClicked: page.run(["nateli-nightlight"])
         }
     }
+
+    // Battery charge limit (only on laptops whose firmware supports it).
+    property string battery: "unsupported"
+    Process {
+        id: batState
+        command: ["nateli-ctl", "battery", "get"]
+        stdout: StdioCollector { onStreamFinished: page.battery = text.trim().replace("battery=", "") }
+    }
+    Component.onCompleted: batState.running = true
+    onMessageChanged: if (message === "") batState.running = true
+
+    Text { Layout.topMargin: 16; visible: page.battery !== "unsupported"; text: "Battery charge limit"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
+    Text {
+        Layout.fillWidth: true
+        visible: page.battery !== "unsupported"
+        wrapMode: Text.Wrap
+        color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
+        text: "Stop charging at 80% to keep the battery healthy longer. Now: " + page.battery + "%"
+    }
+    RowLayout {
+        visible: page.battery !== "unsupported"
+        SettingsButton { label: "80%"; selected: page.battery === "80"; onClicked: page.run(["nateli-ctl", "battery", "limit", "80"]) }
+        SettingsButton { label: "100%"; selected: page.battery === "100"; onClicked: page.run(["nateli-ctl", "battery", "limit", "100"]) }
+    }
 }

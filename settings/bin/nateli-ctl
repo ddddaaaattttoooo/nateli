@@ -9,6 +9,7 @@
 #   nateli-ctl locale <ll_CC.UTF-8>                     (system language, e.g. ka_GE.UTF-8)
 #   nateli-ctl inputmethod add|remove <zh|ja|ko|vi|m17n>
 #   nateli-ctl kernel list | default <linuxX.Y|newest> | apply   (apply: run by the kernel hook)
+#   nateli-ctl battery get | limit <60-100> | apply   (charge limit on laptops that support it; apply: at boot)
 #   nateli-ctl boot get | set timeout <0-30> | set cmdline <params>   (then update-grub)
 #   nateli-ctl snapshots list|create <description>|delete <number>    (snapper -c root)
 # Test hooks: NATELI_ROOT (file prefix), NATELI_DRY=1 (skip sv/pkexec/scxctl/powerprofilesctl/xbps),
@@ -22,7 +23,7 @@ MODES="Auto Gaming PowerSave LowLatency Server"
 SUDO_FILE=$R/etc/sudoers.d/90-nateli-nopasswd
 SVDIR=$R/var/service
 
-PACKS="gaming browsers flatpak terminal firmware driftwm river sway niri xfce lxqt cinnamon kde"
+PACKS="gaming browsers flatpak terminal firmware printing driftwm river sway niri xfce lxqt cinnamon kde"
 GRUB=$R/etc/default/grub
 
 installed() { # pkg -> 0 if installed
@@ -45,6 +46,7 @@ pack_pkgs() {
 	flatpak) echo "flatpak" ;;
 	terminal) echo "fish-shell starship fastfetch" ;;
 	firmware) echo "fwupd" ;;   # firmware updates (BIOS, SSD, docks); starts only when used
+	printing) echo "cups cups-filters gutenprint hplip system-config-printer" ;;
 	# Extra environments: same package sets as the installer's environment page.
 	driftwm) echo "driftwm kitty nateli-theme nateli-shell ly" ;;
 	river) echo "river kitty nateli-theme nateli-shell xdg-desktop-portal-wlr xdg-desktop-portal-gtk ly" ;;
@@ -78,6 +80,13 @@ installed_series() {
 series_image() {
 	v=${1#linux}
 	ls -1 "$R"/boot/vmlinuz-"$v".* 2>/dev/null | sed "s|^$R||" | sort -V | tail -n 1
+}
+
+battery_file() { # charge limit control of the first battery that has one
+	for f in "$R"/sys/class/power_supply/BAT*/charge_control_end_threshold; do
+		[ -e "$f" ] && { echo "$f"; return 0; }
+	done
+	return 1
 }
 
 die() { echo "nateli-ctl: $*" >&2; exit 1; }
@@ -187,6 +196,8 @@ extras)
 		if [ "$1" = install ]; then
 			# shellcheck disable=SC2086
 			run xbps-install -Sy $pkgs
+			# Printing needs its service; nothing else runs until a pack asks for it.
+			if [ "$2" = printing ]; then svc on cupsd; fi
 			if [ "$2" = flatpak ]; then
 				run flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 			fi
@@ -337,7 +348,30 @@ snapshots)
 	*) die "usage: nateli-ctl snapshots list|create <description>|delete <number>" ;;
 	esac
 	;;
+battery)
+	case ${1:-} in
+	get)
+		f=$(battery_file) || { echo "battery=unsupported"; exit 0; }
+		echo "battery=$(cat "$f")" ;;
+	limit)
+		[ $# = 2 ] || die "usage: nateli-ctl battery limit <60-100>"
+		case $2 in ''|*[!0-9]*) die "limit must be a number 60-100" ;; esac
+		[ "$2" -ge 60 ] && [ "$2" -le 100 ] || die "limit must be 60-100"
+		f=$(battery_file) || die "this laptop has no charge limit control"
+		needroot battery "$@"
+		echo "LIMIT=$2" > "$R/etc/default/nateli-battery"
+		echo "$2" > "$f"
+		echo "battery charges up to $2%" ;;
+	apply)
+		# At boot: firmware forgets the limit on power loss, so set it again from the saved value.
+		lim=$(sed -n 's/^LIMIT=\([0-9]*\)$/\1/p' "$R/etc/default/nateli-battery" 2>/dev/null)
+		[ -n "$lim" ] || exit 0
+		f=$(battery_file) || exit 0
+		echo "$lim" > "$f" ;;
+	*) die "usage: nateli-ctl battery get|limit <60-100>|apply" ;;
+	esac
+	;;
 *)
-	sed -n '2,13p' "$0"; exit 2
+	sed -n '2,14p' "$0"; exit 2
 	;;
 esac

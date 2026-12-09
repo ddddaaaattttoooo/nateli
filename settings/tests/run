@@ -101,4 +101,16 @@ $ctl snapshots delete 0 2>/dev/null && fail "snapshot 0 delete accepted"
 $ctl snapshots frobnicate 2>/dev/null && fail "unknown snapshots action accepted"
 NATELI_INSTALLED="" $ctl extras install kde | grep -q "plasma-nm" || fail "kde pack"
 NATELI_INSTALLED="" $ctl extras list | grep -qx "niri=available" || fail "niri pack listed"
+$ctl battery get | grep -qx "battery=unsupported" || fail "battery unsupported"
+mkdir -p "$t/sys/class/power_supply/BAT0"; echo 100 > "$t/sys/class/power_supply/BAT0/charge_control_end_threshold"
+$ctl battery limit 80 >/dev/null
+[ "$(cat "$t/sys/class/power_supply/BAT0/charge_control_end_threshold")" = 80 ] || fail "battery limit"
+grep -qx "LIMIT=80" "$t/etc/default/nateli-battery" || fail "battery saved"
+echo 100 > "$t/sys/class/power_supply/BAT0/charge_control_end_threshold"; $ctl battery apply
+[ "$(cat "$t/sys/class/power_supply/BAT0/charge_control_end_threshold")" = 80 ] || fail "battery apply at boot"
+$ctl battery limit 30 2>/dev/null && fail "too low limit accepted"
+$ctl battery limit '80; rm -rf /' 2>/dev/null && fail "bad limit accepted"
+mkdir -p "$t/etc/sv/cupsd"
+NATELI_INSTALLED="" $ctl extras install printing >/dev/null
+[ -L "$t/var/service/cupsd" ] || fail "printing did not enable cupsd"
 echo "nateli-ctl: all checks passed"

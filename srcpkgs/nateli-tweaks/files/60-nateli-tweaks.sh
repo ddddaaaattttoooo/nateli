@@ -12,3 +12,5 @@ printf 'Nateli Linux \\r (\\l)\n\n' > /etc/issue
 # Boot message: runit-void prints "Welcome to Void!" from /etc/runit/1; show Nateli from the next boot on
 # (re-applied after runit-void updates).
 [ -w /etc/runit/1 ] && sed -i 's/^msg "Welcome to Void!"$/msg "Welcome to Nateli!"/' /etc/runit/1
+# Battery charge limit chosen in Nateli Settings (laptops that support it): firmware forgets it on power loss.
+command -v nateli-ctl >/dev/null && nateli-ctl battery apply 2>/dev/null
