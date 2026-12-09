@@ -26,7 +26,7 @@ strings:
 images:
     productLogo:    "logo.png"
     productIcon:    "icon.png"
-    productWelcome: "welcome.png"
+    productWelcome: "welcome.png"   # transparent on purpose: the sidebar logo is the only one
 
 slideshow: "show.qml"
 slideshowAPI: 2
