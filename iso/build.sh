@@ -32,6 +32,9 @@ grep -q 'USERNAME:nateli' "$work/mklive/dracut/vmklive/adduser.sh" || { echo "mk
 # Live root extras: live session config (theme, rofi menus come from nateli-theme).
 inc="$work/include"
 cp -a "$here/include" "$inc"
+# The Nateli packages ride along as a local repo, so installs work before (and without) the online repo.
+mkdir -p "$inc/usr/share/nateli/repo"
+cp "$repo"/*.xbps "$repo"/x86_64-repodata "$inc/usr/share/nateli/repo/"
 
 pkgs="calamares nateli-installer nateli-hw nateli-repo nateli-theme nateli-shell-ui nateli-tweaks
  kde-plasma-base plasma-desktop konsole plasma-nm bluedevil plasma-pa xdg-desktop-portal-kde dolphin

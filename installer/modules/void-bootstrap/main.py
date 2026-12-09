@@ -11,10 +11,25 @@ def pretty_name():
     return "Installing the base system"
 
 
+LOCAL_REPO = "/usr/share/nateli/repo"   # Nateli packages carried on the ISO
+
+
 def live_repos():
-    """Repository URLs the live system uses (mirror picked by nateli-mirrors, nonfree, multilib, nateli)."""
+    """Repositories for the install: the ISO's own Nateli packages first, then the live system's
+    repos, plus nonfree and multilib next to every Void main repo (drivers, microcode, 32-bit)."""
     out = subprocess.run(["xbps-query", "-L"], capture_output=True, text=True, check=True).stdout
-    return [line.split()[1] for line in out.splitlines() if len(line.split()) > 1]
+    repos = [line.split()[1] for line in out.splitlines() if len(line.split()) > 1]
+    extra = []
+    for r in repos:
+        if r.rstrip("/").endswith("/current"):
+            base = r.rstrip("/")
+            extra += [base + "/nonfree", base + "/multilib", base + "/multilib/nonfree"]
+    local = [LOCAL_REPO] if os.path.exists(os.path.join(LOCAL_REPO, "x86_64-repodata")) else []
+    seen, ordered = set(), []
+    for r in local + repos + extra:
+        if r not in seen:
+            seen.add(r); ordered.append(r)
+    return ordered
 
 
 def run():
@@ -23,6 +38,8 @@ def run():
         return ("No target root", "rootMountPoint is not set.")
     cfg = libcalamares.job.configuration or {}
     pkgs = list(cfg.get("packages", []))
+    if not pkgs:
+        return ("No packages to install", "void-bootstrap.conf was not found or lists no packages.")
 
     # Trust the same repo keys as the live system, so xbps never asks.
     keys = os.path.join(root, "var/db/xbps/keys")

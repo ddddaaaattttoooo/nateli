@@ -21,5 +21,7 @@ do_install() {
 	for m in void-bootstrap void-config; do
 		vmkdir usr/share/nateli/installer/modules/${m}
 		vcopy "${src}/modules/${m}/*" usr/share/nateli/installer/modules/${m}
+		# Calamares reads module settings from /etc/calamares/modules, not from the module folder.
+		vinstall ${src}/modules/${m}/${m}.conf 644 etc/calamares/modules
 	done
 }
