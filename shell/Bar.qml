@@ -32,6 +32,7 @@ PanelWindow {
         anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
         spacing: 14
         Tray {}
+        Updates {}
         Network {}
         Volume {}
         Battery {}
