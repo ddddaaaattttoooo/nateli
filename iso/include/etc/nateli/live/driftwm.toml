@@ -6,8 +6,8 @@ autostart = [
     "[ -S /run/user/$(id -u)/bus ] || dbus-daemon --session --address=unix:path=/run/user/$(id -u)/bus --fork",
     "pipewire",
     "wireplumber",
-    "kitty",
-    "sudo -E calamares",
+    "nateli-shell",
+    "nm-online -q -t 30; sudo -E calamares",
 ]
 
 [env]

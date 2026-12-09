@@ -20,6 +20,7 @@ do_install() {
 	vinstall ${FILESDIR}/ntsync.conf 644 usr/lib/modules-load.d
 	vinstall ${FILESDIR}/20-audio.conf 644 etc/security/limits.d
 	vinstall ${FILESDIR}/60-nateli-tweaks.sh 644 etc/runit/core-services
+	vinstall ${FILESDIR}/os-release 644 usr/share/nateli
 	vbin ${FILESDIR}/game-performance
 	vbin ${FILESDIR}/nateli-mirrors
 

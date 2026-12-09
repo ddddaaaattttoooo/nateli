@@ -3,3 +3,9 @@
 [ -w /sys/kernel/mm/transparent_hugepage/defrag ] && echo defer+madvise > /sys/kernel/mm/transparent_hugepage/defrag
 # Passwordless sudo from the settings app never survives a reboot.
 rm -f /etc/sudoers.d/90-nateli-nopasswd
+# System name: Nateli. Void's base-files owns /usr/lib/os-release and links /etc/os-release to it,
+# and /etc/os-release wins over /usr/lib (os-release spec), so replace the link with our file.
+if ! cmp -s /usr/share/nateli/os-release /etc/os-release 2>/dev/null; then
+	rm -f /etc/os-release && cp /usr/share/nateli/os-release /etc/os-release
+fi
+printf 'Nateli Linux \\r (\\l)\n\n' > /etc/issue

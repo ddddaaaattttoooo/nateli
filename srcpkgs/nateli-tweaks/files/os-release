@@ -1,0 +1,6 @@
+NAME="Nateli Linux"
+PRETTY_NAME="Nateli Linux"
+ID=nateli
+ID_LIKE=void
+HOME_URL="https://github.com/ddddaaaattttoooo/nateli"
+ANSI_COLOR="0;37"

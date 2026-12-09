@@ -22,11 +22,16 @@ git -C "$work/mklive" apply "$patch" || {
 	exit 1
 }
 
+# Live session hostname: nateli-live instead of void-live (stop if the line moved upstream).
+sed -i 's/^echo void-live > /echo nateli-live > /' "$work/mklive/dracut/vmklive/adduser.sh"
+grep -q '^echo nateli-live > ' "$work/mklive/dracut/vmklive/adduser.sh" || { echo "mklive adduser.sh changed: update the hostname patch" >&2; exit 1; }
+
 # Live root extras: live session config (theme, rofi menus come from nateli-theme).
 inc="$work/include"
 cp -a "$here/include" "$inc"
 
-pkgs="driftwm calamares nateli-installer nateli-hw nateli-repo nateli-theme kitty rofi
+pkgs="driftwm calamares nateli-installer nateli-hw nateli-repo nateli-theme nateli-shell nateli-tweaks kitty rofi
+ noto-fonts-ttf noto-fonts-cjk
  font-hack-ttf nerd-fonts-symbols-ttf libnotify swaylock NetworkManager dbus elogind polkit
  pipewire wireplumber mesa-dri mesa-vulkan-radeon mesa-vulkan-intel mesa-vulkan-nouveau
  xmirror curl btrfs-progs cryptsetup ntfs-3g os-prober

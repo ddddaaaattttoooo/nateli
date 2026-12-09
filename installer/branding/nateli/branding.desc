@@ -1,0 +1,39 @@
+# Nateli Linux installer branding. Logo images: placeholder until the real logo exists.
+---
+componentName: nateli
+welcomeStyleCalamares: false
+welcomeExpandingLogo: false
+windowExpanding: normal
+windowSize: 900px,620px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+
+strings:
+    productName:         "Nateli Linux"
+    shortProductName:    "Nateli"
+    version:             "0.1"
+    shortVersion:        "0.1"
+    versionedName:       "Nateli Linux"
+    shortVersionedName:  "Nateli"
+    bootloaderEntryName: "Nateli"
+    productUrl:          "https://github.com/ddddaaaattttoooo/nateli"
+    supportUrl:          "https://discord.gg/gr4uwUyYTG"
+    knownIssuesUrl:      "https://github.com/ddddaaaattttoooo/nateli/issues"
+    releaseNotesUrl:     "https://github.com/ddddaaaattttoooo/nateli"
+    donateUrl:           "https://ko-fi.com/ddddaaaattttoooo"
+
+images:
+    productLogo:    "placeholder.png"
+    productIcon:    "placeholder.png"
+    productWelcome: "placeholder.png"
+
+slideshow: "show.qml"
+slideshowAPI: 2
+
+# Nateli Mono
+style:
+    SidebarBackground:        "#000000"
+    SidebarText:              "#888888"
+    SidebarTextCurrent:       "#ffffff"
+    SidebarBackgroundCurrent: "#1a1a1a"
