@@ -2,6 +2,6 @@
 Type=Application
 Name=Nateli installer
 Comment=Live ISO: start the installer once the network is up (colors + wallpaper come from nateli-first-login)
-Exec=sh -c "nm-online -q -t 30; sudo -E calamares"
+Exec=/usr/local/bin/nateli-live-installer
 X-KDE-autostart-phase=2
 NoDisplay=true

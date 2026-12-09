@@ -1,0 +1,5 @@
+#!/bin/sh
+# Live ISO: start the installer once the network is up, as root but with the live user's
+# settings (Qt/KDE colors), so it uses the Nateli look instead of the light default.
+nm-online -q -t 30
+exec sudo -E HOME="$HOME" XDG_CONFIG_HOME="$HOME/.config" XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" calamares
