@@ -4,6 +4,7 @@
 import glob
 import os
 import re
+import shutil
 import subprocess
 
 import libcalamares
@@ -198,6 +199,14 @@ def rebuild_initramfs(root):
         target_env_call(["xbps-reconfigure", "-f"] + kernels)
 
 
+def remove_install_repo(root):
+    # The ISO's packages were only needed during the install (copied in by void-bootstrap).
+    shutil.rmtree(os.path.join(root, "var/cache/nateli-install-repo"), ignore_errors=True)
+    conf = os.path.join(root, "etc/xbps.d/00-nateli-install-repo.conf")
+    if os.path.exists(conf):
+        os.remove(conf)
+
+
 def run():
     root = libcalamares.globalstorage.value("rootMountPoint")
     cfg = libcalamares.job.configuration or {}
@@ -214,4 +223,5 @@ def run():
     setup_services(root, cfg)
     setup_grub(root, cfg.get("kernel_params", ""))
     rebuild_initramfs(root)
+    remove_install_repo(root)
     return None

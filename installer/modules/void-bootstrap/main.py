@@ -51,6 +51,14 @@ def run():
     for c in glob.glob("/etc/xbps.d/*.conf"):
         shutil.copy2(c, os.path.join(root, "etc/xbps.d"))
 
+    # Later steps install the environment and apps inside the target (chroot), where the ISO's
+    # local repo isn't visible: copy it in for the install; void-config removes it at the end.
+    if os.path.exists(os.path.join(LOCAL_REPO, "x86_64-repodata")):
+        tgt = os.path.join(root, "var/cache/nateli-install-repo")
+        shutil.copytree(LOCAL_REPO, tgt, dirs_exist_ok=True)
+        with open(os.path.join(root, "etc/xbps.d/00-nateli-install-repo.conf"), "w") as f:
+            f.write("repository=/var/cache/nateli-install-repo\n")
+
     cmd = ["xbps-install", "-Sy", "-r", root]
     for r in live_repos():
         cmd += ["-R", r]
@@ -63,7 +71,13 @@ def run():
         if line.startswith(("Downloading", "Unpacking", "Configuring")):
             done += 1
             libcalamares.job.setprogress(min(0.99, done / (3.0 * max(len(pkgs) * 8, 1))))
-    if proc.wait() != 0:
+    rc = proc.wait()
+    # Environment/app installs run inside the target and need DNS there.
+    try:
+        shutil.copy2("/etc/resolv.conf", os.path.join(root, "etc/resolv.conf"), follow_symlinks=True)
+    except OSError as e:
+        libcalamares.utils.debug("void-bootstrap: resolv.conf not copied: {}".format(e))
+    if rc != 0:
         return ("Base system install failed",
-                "xbps-install exited with code {}. Check the internet connection and the log.".format(proc.returncode))
+                "xbps-install exited with code {}. Check the internet connection and the log.".format(rc))
     return None
