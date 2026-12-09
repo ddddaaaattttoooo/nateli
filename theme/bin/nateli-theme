@@ -110,6 +110,16 @@ ForegroundNormal=$fg
 [Colors:Complementary]
 BackgroundNormal=$bg
 ForegroundNormal=$fg
+
+[WM]
+activeBackground=$bg
+activeForeground=$fg
+activeBlend=$bg
+inactiveBackground=$bg
+inactiveForeground=$dim
+inactiveBlend=$bg
+frame=$border
+inactiveFrame=$border
 EOF
 	} > "$tmp"
 	mkdir -p "$(dirname "$2")"; mv "$tmp" "$2"
