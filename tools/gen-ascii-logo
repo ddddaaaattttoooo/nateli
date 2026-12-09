@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+# Regenerate theme/logo/nateli-ascii.txt: run from theme/logo/.
+# Nateli N drawn from its geometry (not scaled from the picture): even strokes, constant-width
+# diagonal, point-symmetric. W x H "pixels"; two pixel rows make one text line (▀ ▄ █).
+W, H = 35, 32      # W - S = H - 1: the diagonal moves exactly 1 column per pixel row (2 per line)
+S = 4            # stroke width (columns)
+B = 4            # bracket bar height (pixel rows)
+HOOK = 16        # bracket width (columns)
+GAP = 3          # gap between bracket hook and diagonal (columns)
+k = (W - S) / (H - 1)          # diagonal: x-offset per pixel row
+
+def base(x, y):
+    left = x < S
+    bottom = y >= H - B and x < HOOK
+    d = x - y * k                       # 0..S = on the diagonal band
+    diag = 0 <= d < S
+    hook = HOOK - S <= x < HOOK and d <= -GAP and y >= H // 2 - 2
+    return left or bottom or diag or hook
+
+on = [[base(x, y) or base(W - 1 - x, H - 1 - y) for x in range(W)] for y in range(H)]
+lines = ["".join("█" if t and b else "▀" if t else "▄" if b else " " for t, b in zip(on[y], on[y + 1])).rstrip()
+         for y in range(0, H, 2)]
+sw = {"▀": "▄", "▄": "▀"}
+full = [l.ljust(W) for l in lines]
+assert ["".join(sw.get(c, c) for c in reversed(l)) for l in reversed(full)] == full, "not symmetric"
+open("nateli-ascii.txt", "w").write("\n".join(lines) + "\n")
+print("\n".join(lines))
