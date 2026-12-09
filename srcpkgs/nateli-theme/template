@@ -22,6 +22,12 @@ do_install() {
 	for f in ${src}/themes/*.theme; do
 		vinstall "$f" 644 usr/share/nateli/themes
 	done
+	# Nateli logo (white N, transparent): UI, menu icon.
+	for s in 512 128 64; do
+		vinstall ${src}/logo/nateli-logo-${s}.png 644 usr/share/nateli
+	done
+	vinstall ${src}/logo/nateli-logo-128.png 644 usr/share/icons/hicolor/128x128/apps nateli.png
+	vinstall ${src}/logo/nateli-logo-64.png 644 usr/share/icons/hicolor/64x64/apps nateli.png
 	for f in ${src}/templates/*; do
 		vinstall "$f" 644 usr/share/nateli/theme-templates
 	done

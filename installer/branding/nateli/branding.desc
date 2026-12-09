@@ -1,4 +1,4 @@
-# Nateli Linux installer branding. Logo images: placeholder until the real logo exists.
+# Nateli Linux installer branding.
 ---
 componentName: nateli
 welcomeStyleCalamares: false
@@ -24,9 +24,9 @@ strings:
     donateUrl:           "https://ko-fi.com/ddddaaaattttoooo"
 
 images:
-    productLogo:    "placeholder.png"
-    productIcon:    "placeholder.png"
-    productWelcome: "placeholder.png"
+    productLogo:    "logo.png"
+    productIcon:    "icon.png"
+    productWelcome: "welcome.png"
 
 slideshow: "show.qml"
 slideshowAPI: 2

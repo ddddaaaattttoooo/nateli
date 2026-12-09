@@ -3,5 +3,5 @@ Type=Application
 Name=Nateli Settings
 Comment=Performance, extras, kernel, boot, snapshots and system health
 Exec=nateli-settings-app
-Icon=preferences-system
+Icon=nateli
 Categories=Settings;System;

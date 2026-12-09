@@ -49,6 +49,12 @@ FloatingWindow {
         anchors.margins: 28
         spacing: 14
 
+        Image {
+            Layout.alignment: Qt.AlignHCenter
+            source: "file:///usr/share/nateli/nateli-logo-128.png"
+            sourceSize.width: 80; sourceSize.height: 80
+            fillMode: Image.PreserveAspectFit
+        }
         Text {
             text: (Theme.productName === "ნათელი" ? "კეთილი იყოს თქვენი მობრძანება · " : "Welcome to ") + Theme.productName
             color: Theme.fg
