@@ -25,7 +25,7 @@ Void Linux (glibc, runit) with the speed and tools of CachyOS and Garuda, and no
 
 ## Status
 
-Designed and partly built: packages, installer setup, live ISO build. Next: first bootable ISO and testing.
+All packages build. Installer, live ISO, shell and settings app are written; the first ISO is being built. Next: testing in a VM and on real hardware.
 
 ## Credits
 
