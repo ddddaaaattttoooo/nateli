@@ -70,7 +70,7 @@ assert not vc.root_is_btrfs()
 mk("etc/ly/config.ini", "animation = doom\nbox_title = null\nfg = 0x00FFFFFF\n")
 vc.setup_ly(root)
 ly = read("etc/ly/config.ini")
-assert "box_title = Nateli Linux" in ly and "animation = none" in ly and "fg = 0x00FFFFFF" in ly and "bigclock = none" in ly and "border_fg = 0x00333333" in ly and "bg = 0x00000000" in ly, ly
+assert "box_title = ნათელი" in ly and "animation = none" in ly and "fg = 0x00FFFFFF" in ly and "bigclock = none" in ly and "border_fg = 0x00333333" in ly and "bg = 0x00000000" in ly, ly
 bt = os.path.join(root, "fake-bt")
 os.makedirs(bt)
 assert not vc.has_bluetooth(bt)
@@ -80,4 +80,7 @@ mk("usr/share/examples/wireplumber/10-wireplumber.conf"); mk("usr/share/examples
 vc.setup_pipewire(root); vc.setup_pipewire(root)  # twice: must not fail on existing links
 assert os.readlink(os.path.join(root, "etc/pipewire/pipewire.conf.d/20-pipewire-pulse.conf")) == "/usr/share/examples/pipewire/20-pipewire-pulse.conf"
 assert os.readlink(os.path.join(root, "etc/xdg/autostart/pipewire.desktop")) == "/usr/share/applications/pipewire.desktop"
+gs["localeConf"] = {"LANG": "en_US.UTF-8"}
+vc.setup_ly(root)
+assert "box_title = Nateli Linux" in read("etc/ly/config.ini")
 print("void-config: all checks passed")

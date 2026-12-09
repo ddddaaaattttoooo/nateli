@@ -12,6 +12,8 @@ Singleton {
     readonly property color border: colors.border
     readonly property color accent: colors.accent
     readonly property color red: colors.red
+    // ნათელი when the system language is Georgian (LANG=ka_GE...), otherwise Nateli Linux.
+    readonly property string productName: (Quickshell.env("LANG") || "").startsWith("ka") ? "ნათელი" : "Nateli Linux"
     readonly property string font: "Hack"
     readonly property int fontSize: 11
 

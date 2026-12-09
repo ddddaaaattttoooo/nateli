@@ -139,7 +139,9 @@ def setup_ly(root):
         return
     text = open(path).read()
     # Nateli Mono colors (0xSSRRGGBB): black background, white text, grey border.
-    for key, val in (("box_title", "Nateli Linux"), ("animation", "none"), ("bigclock", "none"),
+    lang = (libcalamares.globalstorage.value("localeConf") or {}).get("LANG", "")
+    title = "ნათელი" if lang.startswith("ka") else "Nateli Linux"
+    for key, val in (("box_title", title), ("animation", "none"), ("bigclock", "none"),
                      ("bg", "0x00000000"), ("fg", "0x00FFFFFF"), ("border_fg", "0x00333333")):
         if re.search(r"^{} *=".format(key), text, re.M):
             text = re.sub(r"^{} *=.*$".format(key), "{} = {}".format(key, val), text, flags=re.M)

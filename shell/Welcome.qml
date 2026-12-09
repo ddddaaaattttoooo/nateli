@@ -17,7 +17,7 @@ FloatingWindow {
     width: 560
     height: 440
     color: Theme.bg
-    title: "Welcome to Nateli Linux"
+    title: "Welcome to " + Theme.productName
 
     // Closed once per user unless "Show at every login" is ticked. The marker is
     // written first: shell.qml unloads this window as soon as closed() arrives.
@@ -50,7 +50,7 @@ FloatingWindow {
         spacing: 14
 
         Text {
-            text: "Welcome to Nateli Linux"
+            text: (Theme.productName === "ნათელი" ? "კეთილი იყოს თქვენი მობრძანება · " : "Welcome to ") + Theme.productName
             color: Theme.fg
             font.family: Theme.font
             font.pixelSize: 24
