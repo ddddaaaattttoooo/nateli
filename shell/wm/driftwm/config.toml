@@ -75,7 +75,8 @@ corner_radius = 0
 animation_speed = 1.0
 
 [background]
-type = "none"
+type = "wallpaper"
+path = "/usr/share/backgrounds/nateli/nateli-eclipse.png"
 
 # Same black titlebar for every window: driftwm draws it for apps that honor xdg-decoration
 # or draw none of their own (kitty, Qt/KDE apps, the installer, Nateli Settings). GTK apps keep

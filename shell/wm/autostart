@@ -21,3 +21,5 @@ pgrep -af 'wl-paste --watch cliphist store' >/dev/null || wl-paste --watch cliph
 if [ -e "$HOME/.config/nateli/nightlight" ]; then
 	pgrep -x wlsunset >/dev/null || wlsunset &
 fi
+# Wallpaper on River and Niri (driftwm and Sway draw their own).
+case "${XDG_CURRENT_DESKTOP:-}" in river|River|niri|Niri) pgrep -x swaybg >/dev/null || swaybg -m fill -i /usr/share/backgrounds/nateli/nateli-eclipse.png & ;; esac

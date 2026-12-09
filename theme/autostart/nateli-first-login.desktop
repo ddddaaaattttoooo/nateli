@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Nateli first login
+Comment=Once per user: Nateli colors and wallpaper (change them freely afterwards)
+Exec=sh -c '[ -e "$HOME/.config/nateli/first-login-done" ] || { nateli-theme set mono; plasma-apply-wallpaperimage /usr/share/backgrounds/nateli/nateli-eclipse.png; mkdir -p "$HOME/.config/nateli" && touch "$HOME/.config/nateli/first-login-done"; }'
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2
+NoDisplay=true

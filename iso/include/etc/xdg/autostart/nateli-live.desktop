@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Nateli installer
-Comment=Live ISO: Nateli colors, then the installer once the network is up
-Exec=sh -c "nateli-theme set mono; nm-online -q -t 30; sudo -E calamares"
+Comment=Live ISO: start the installer once the network is up (colors + wallpaper come from nateli-first-login)
+Exec=sh -c "nm-online -q -t 30; sudo -E calamares"
 X-KDE-autostart-phase=2
 NoDisplay=true
