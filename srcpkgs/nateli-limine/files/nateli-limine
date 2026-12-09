@@ -15,7 +15,10 @@ def config(kernels, snapshots=(), windows=False, cmdline="preempt=full",
     if luks_uuid:
         options.append("rd.luks.uuid={}".format(luks_uuid))
     common = " ".join(x for x in options if x)
-    lines = ["timeout: 5", "default_entry: 0", "editor_enabled: no", ""]
+    lines = ["timeout: 5", "default_entry: 0", "editor_enabled: no",
+             # Nateli look: white on black, "Nateli Linux" on top.
+             "interface_branding: Nateli Linux", "interface_branding_colour: ffffff",
+             "term_background: 000000", "term_foreground: ffffff", ""]
 
     def version_key(kernel):
         return tuple(int(x) for x in re.findall(r"\d+", kernel[0]))

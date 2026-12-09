@@ -133,6 +133,10 @@ def setup_grub(root, params):
     text = re.sub(r'^GRUB_DISTRIBUTOR=.*$', 'GRUB_DISTRIBUTOR="Nateli"', text, flags=re.M) if re.search(r"^GRUB_DISTRIBUTOR=", text, re.M) else text.rstrip("\n") + '\nGRUB_DISTRIBUTOR="Nateli"\n'
     # Dual boot: let os-prober find Windows and other systems.
     text = re.sub(r"^GRUB_DISABLE_OS_PROBER=.*$", "GRUB_DISABLE_OS_PROBER=false", text, flags=re.M) if re.search(r"^GRUB_DISABLE_OS_PROBER=", text, re.M) else text.rstrip("\n") + "\nGRUB_DISABLE_OS_PROBER=false\n"
+    # Nateli look: white on black, selected entry inverted.
+    for key, val in (("GRUB_COLOR_NORMAL", '"white/black"'), ("GRUB_COLOR_HIGHLIGHT", '"black/white"')):
+        line = "{}={}".format(key, val)
+        text = re.sub(r"^#?{}=.*$".format(key), line, text, flags=re.M) if re.search(r"^#?{}=".format(key), text, re.M) else text.rstrip("\n") + "\n" + line + "\n"
     write(root, "/etc/default/grub", text)
 
 

@@ -106,4 +106,6 @@ mk("usr/bin/ghostty"); mk("usr/bin/foot")
 assert vc.pick_terminal(root) == "foot"
 vc.setup_terminal(root)
 assert read("etc/nateli/terminal") == "foot\n"
+grub = read("etc/default/grub")
+assert 'GRUB_COLOR_NORMAL="white/black"' in grub and grub.count("GRUB_COLOR_HIGHLIGHT") == 1, grub
 print("void-config: all checks passed")
