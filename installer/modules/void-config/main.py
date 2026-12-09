@@ -126,6 +126,8 @@ def setup_grub(root, params):
             cur.append(p)
     line = 'GRUB_CMDLINE_LINUX_DEFAULT="{}"'.format(" ".join(cur))
     text = re.sub(r"^GRUB_CMDLINE_LINUX_DEFAULT=.*$", line, text, flags=re.M) if m else text.rstrip("\n") + "\n" + line + "\n"
+    # Boot menu entries say "Nateli", not "Void".
+    text = re.sub(r'^GRUB_DISTRIBUTOR=.*$', 'GRUB_DISTRIBUTOR="Nateli"', text, flags=re.M) if re.search(r"^GRUB_DISTRIBUTOR=", text, re.M) else text + 'GRUB_DISTRIBUTOR="Nateli"\n'
     # Dual boot: let os-prober find Windows and other systems.
     if not re.search(r"^GRUB_DISABLE_OS_PROBER=", text, re.M):
         text += "GRUB_DISABLE_OS_PROBER=false\n"

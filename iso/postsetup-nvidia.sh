@@ -49,4 +49,7 @@ done
 echo "postsetup: removing build-only packages:$pkgs"
 chroot "$ROOTFS" env -i PATH="$PATH" xbps-remove -F -R -y $pkgs
 
+# Boot message: Nateli, not Void (installed systems get this from nateli-tweaks at boot).
+sed -i 's/^msg "Welcome to Void!"$/msg "Welcome to Nateli!"/' "$ROOTFS/etc/runit/1"
+
 echo "postsetup: nvidia module built, /usr $before MB -> $(du -sm "$ROOTFS/usr" | cut -f1) MB (uncompressed)"

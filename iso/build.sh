@@ -30,9 +30,9 @@ grep -q '^echo nateli-live > ' "$work/mklive/dracut/vmklive/adduser.sh" || { ech
 inc="$work/include"
 cp -a "$here/include" "$inc"
 
-pkgs="driftwm calamares nateli-installer nateli-hw nateli-repo nateli-theme nateli-shell nateli-tweaks kitty rofi qt6ct
- noto-fonts-ttf noto-fonts-cjk
- font-hack-ttf nerd-fonts-symbols-ttf libnotify swaylock NetworkManager dbus elogind polkit
+pkgs="calamares nateli-installer nateli-hw nateli-repo nateli-theme nateli-shell-ui nateli-tweaks
+ kde-plasma-base konsole plasma-nm bluedevil plasma-pa xdg-desktop-portal-kde dolphin
+ noto-fonts-ttf noto-fonts-cjk font-hack-ttf nerd-fonts-symbols-ttf NetworkManager dbus elogind polkit
  pipewire wireplumber mesa-dri mesa-vulkan-radeon mesa-vulkan-intel mesa-vulkan-nouveau
  xmirror curl btrfs-progs cryptsetup ntfs-3g os-prober
  nvidia linux7.3-headers"
@@ -41,6 +41,9 @@ pkgs="driftwm calamares nateli-installer nateli-hw nateli-repo nateli-theme nate
 cache=${NATELI_CACHE:-$(dirname "$out")/xbps-cache}
 mkdir -p "$cache"
 mirror=${NATELI_MIRROR:-https://mirrors.cicku.me/voidlinux}
+
+# Boot menu background: plain black until the Nateli logo exists.
+export SPLASH_IMAGE="$here/splash.png"
 
 cd "$work/mklive"
 ./mklive.sh -a x86_64 \

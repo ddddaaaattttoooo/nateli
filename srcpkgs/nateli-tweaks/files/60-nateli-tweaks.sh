@@ -9,3 +9,6 @@ if ! cmp -s /usr/share/nateli/os-release /etc/os-release 2>/dev/null; then
 	rm -f /etc/os-release && cp /usr/share/nateli/os-release /etc/os-release
 fi
 printf 'Nateli Linux \\r (\\l)\n\n' > /etc/issue
+# Boot message: runit-void prints "Welcome to Void!" from /etc/runit/1; show Nateli from the next boot on
+# (re-applied after runit-void updates).
+[ -w /etc/runit/1 ] && sed -i 's/^msg "Welcome to Void!"$/msg "Welcome to Nateli!"/' /etc/runit/1

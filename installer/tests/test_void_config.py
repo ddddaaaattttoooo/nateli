@@ -33,7 +33,7 @@ mk("etc/default/libc-locales", "#en_US.UTF-8 UTF-8\n#ka_GE.UTF-8 UTF-8\n#de_DE.U
 mk("etc/rc.conf", '#KEYMAP="es"\nHARDWARECLOCK="UTC"\n')
 mk("usr/share/kbd/keymaps/i386/qwerty/us.map.gz")
 mk("usr/share/zoneinfo/Asia/Tbilisi")
-mk("etc/default/grub", 'GRUB_TIMEOUT=5\nGRUB_CMDLINE_LINUX_DEFAULT="loglevel=4"\n')
+mk("etc/default/grub", 'GRUB_TIMEOUT=5\nGRUB_DISTRIBUTOR="Void"\nGRUB_CMDLINE_LINUX_DEFAULT="loglevel=4"\n')
 for sv in ("dbus", "NetworkManager", "sddm"):
     os.makedirs(os.path.join(root, "etc/sv", sv))
 os.makedirs(os.path.join(root, "etc/runit/runsvdir/default"))
@@ -58,6 +58,7 @@ assert 'KEYMAP="us"' in rc and "es" not in rc and 'HARDWARECLOCK="UTC"' in rc, r
 sv = sorted(os.listdir(os.path.join(root, "etc/runit/runsvdir/default")))
 assert sv == ["NetworkManager", "dbus", "sddm"], sv
 grub = read("etc/default/grub")
+assert 'GRUB_DISTRIBUTOR="Nateli"' in grub and "Void" not in grub, grub
 assert 'GRUB_CMDLINE_LINUX_DEFAULT="loglevel=4 preempt=full"' in grub and grub.count("GRUB_DISABLE_OS_PROBER") == 1, grub
 mk("etc/snapper/configs/root", 'SUBVOLUME="/"\nTIMELINE_CREATE="yes"\nNUMBER_LIMIT="50"\n')
 assert vc.tune_snapper_config(root)
