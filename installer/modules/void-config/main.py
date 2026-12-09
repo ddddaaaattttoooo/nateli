@@ -44,7 +44,9 @@ def setup_locales(root):
             m = re.match(r"#\s*(\S+)\s+(\S+)\s*$", line)
             out.append("{} {}".format(m.group(1), m.group(2)) if m and m.group(1) in wanted else line)
         write(root, "/etc/default/libc-locales", "\n".join(out) + "\n")
-        target_env_call(["xbps-reconfigure", "-f", "glibc-locales"])
+        rc = target_env_call(["xbps-reconfigure", "-f", "glibc-locales"])
+        if rc:
+            raise RuntimeError("xbps-reconfigure -f glibc-locales failed ({})".format(rc))
     write(root, "/etc/locale.conf", "".join("{}={}\n".format(k, v) for k, v in sorted(conf.items()) if v) or "LANG={}\n".format(lang))
 
 
@@ -128,10 +130,9 @@ def setup_grub(root, params):
     line = 'GRUB_CMDLINE_LINUX_DEFAULT="{}"'.format(" ".join(cur))
     text = re.sub(r"^GRUB_CMDLINE_LINUX_DEFAULT=.*$", line, text, flags=re.M) if m else text.rstrip("\n") + "\n" + line + "\n"
     # Boot menu entries say "Nateli", not "Void".
-    text = re.sub(r'^GRUB_DISTRIBUTOR=.*$', 'GRUB_DISTRIBUTOR="Nateli"', text, flags=re.M) if re.search(r"^GRUB_DISTRIBUTOR=", text, re.M) else text + 'GRUB_DISTRIBUTOR="Nateli"\n'
+    text = re.sub(r'^GRUB_DISTRIBUTOR=.*$', 'GRUB_DISTRIBUTOR="Nateli"', text, flags=re.M) if re.search(r"^GRUB_DISTRIBUTOR=", text, re.M) else text.rstrip("\n") + '\nGRUB_DISTRIBUTOR="Nateli"\n'
     # Dual boot: let os-prober find Windows and other systems.
-    if not re.search(r"^GRUB_DISABLE_OS_PROBER=", text, re.M):
-        text += "GRUB_DISABLE_OS_PROBER=false\n"
+    text = re.sub(r"^GRUB_DISABLE_OS_PROBER=.*$", "GRUB_DISABLE_OS_PROBER=false", text, flags=re.M) if re.search(r"^GRUB_DISABLE_OS_PROBER=", text, re.M) else text.rstrip("\n") + "\nGRUB_DISABLE_OS_PROBER=false\n"
     write(root, "/etc/default/grub", text)
 
 
@@ -184,19 +185,26 @@ def setup_snapshots(root, cfg):
                        capture_output=True, text=True)
     debug(r.stdout + r.stderr)
     if r.returncode != 0:
-        debug("void-config: snapper install failed, no snapshots")
-        return
-    target_env_call(["snapper", "--no-dbus", "-c", "root", "create-config", "/"])
+        raise RuntimeError("snapper package installation failed ({})".format(r.returncode))
+    rc = target_env_call(["snapper", "--no-dbus", "-c", "root", "create-config", "/"])
+    if rc:
+        raise RuntimeError("snapper create-config failed ({})".format(rc))
     if tune_snapper_config(root):
         cfg.setdefault("services", []).append("grub-btrfs")
 
 
 def rebuild_initramfs(root):
     # Kernels were configured during bootstrap, before fstab/crypttab existed.
-    out = subprocess.run(["xbps-query", "-r", root, "-l"], capture_output=True, text=True).stdout
+    result = subprocess.run(["xbps-query", "-r", root, "-l"], capture_output=True, text=True)
+    if result.returncode != 0:
+        raise RuntimeError("could not query installed target packages ({})".format(result.returncode))
+    out = result.stdout
     kernels = sorted({m.group(1) for m in re.finditer(r"^ii (linux[0-9][0-9.]*)-[0-9]", out, re.M)})
-    if kernels:
-        target_env_call(["xbps-reconfigure", "-f"] + kernels)
+    if not kernels:
+        raise RuntimeError("no versioned Linux kernel packages are installed in the target")
+    rc = target_env_call(["xbps-reconfigure", "-f"] + kernels)
+    if rc:
+        raise RuntimeError("kernel reconfiguration failed ({})".format(rc))
 
 
 def remove_install_repo(root):
@@ -209,19 +217,27 @@ def remove_install_repo(root):
 
 def run():
     root = libcalamares.globalstorage.value("rootMountPoint")
+    if not root or not os.path.isdir(root):
+        return ("No target root", "rootMountPoint is not set.")
     cfg = libcalamares.job.configuration or {}
-    setup_locales(root)
+    try:
+        setup_locales(root)
+    except (OSError, RuntimeError) as e:
+        return ("Locale setup failed", str(e))
     setup_timezone(root)
     setup_keymap(root)
     if not setup_drivers(root):
         return ("GPU driver install failed", "nateli-hw could not install the drivers; see the install log.")
     setup_ly(root)
     setup_pipewire(root)
-    setup_snapshots(root, cfg)
+    try:
+        setup_snapshots(root, cfg)
+        rebuild_initramfs(root)
+    except (OSError, RuntimeError) as e:
+        return ("Target configuration failed", str(e))
     if has_bluetooth():
         cfg.setdefault("services", []).append("bluetoothd")
     setup_services(root, cfg)
     setup_grub(root, cfg.get("kernel_params", ""))
-    rebuild_initramfs(root)
     remove_install_repo(root)
     return None

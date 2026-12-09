@@ -60,6 +60,10 @@ assert sv == ["NetworkManager", "dbus", "sddm"], sv
 grub = read("etc/default/grub")
 assert 'GRUB_DISTRIBUTOR="Nateli"' in grub and "Void" not in grub, grub
 assert 'GRUB_CMDLINE_LINUX_DEFAULT="loglevel=4 preempt=full"' in grub and grub.count("GRUB_DISABLE_OS_PROBER") == 1, grub
+mk("etc/default/grub", 'GRUB_DISTRIBUTOR="Void"\nGRUB_DISABLE_OS_PROBER=true\n')
+vc.setup_grub(root, "")
+grub = read("etc/default/grub")
+assert 'GRUB_DISABLE_OS_PROBER=false' in grub and 'GRUB_DISTRIBUTOR="Nateli"' in grub, grub
 mk("etc/snapper/configs/root", 'SUBVOLUME="/"\nTIMELINE_CREATE="yes"\nNUMBER_LIMIT="50"\n')
 assert vc.tune_snapper_config(root)
 snap = read("etc/snapper/configs/root")
