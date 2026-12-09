@@ -2,7 +2,7 @@
 # Turn on passwordless sudo for 30 minutes: opens a terminal and asks for the user's password first.
 # The settings app's toggle runs this. Turning it off needs no password: nateli-ctl sudo-nopasswd off
 if [ "${1:-}" != --in-terminal ]; then
-	term=${TERMINAL:-kitty}
+	term=${TERMINAL:-nateli-terminal}
 	exec "$term" -e "$0" --in-terminal
 fi
 cat <<'MSG'

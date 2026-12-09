@@ -85,12 +85,12 @@ FloatingWindow {
             SettingsButton {
                 Layout.fillWidth: true
                 label: "Update"
-                onClicked: Quickshell.execDetached(["kitty", "-e", "nateli-update"])
+                onClicked: Quickshell.execDetached(["nateli-terminal", "-e", "nateli-update"])
             }
             SettingsButton {
                 Layout.fillWidth: true
                 label: "Drivers"
-                onClicked: Quickshell.execDetached(["kitty", "-e", "sudo", "nateli-hw", "install"])
+                onClicked: Quickshell.execDetached(["nateli-terminal", "-e", "sudo", "nateli-hw", "install"])
             }
         }
         RowLayout {

@@ -39,4 +39,5 @@ do_install() {
 	vinstall ${d}/xfce4-helpers.rc 644 etc/skel/.config/xfce4 helpers.rc
 	vinstall ${d}/lxqt-session.conf 644 etc/skel/.config/lxqt session.conf
 	vinstall ${FILESDIR}/30-nateli-one-terminal.conf 644 etc/xbps.d
+	vinstall ${FILESDIR}/doas.conf 400 etc
 }

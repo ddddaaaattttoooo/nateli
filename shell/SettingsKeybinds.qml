@@ -28,13 +28,13 @@ SettingsPage {
     Process {
         id: ensureFile
         command: ["nateli-keybinds", "reset"]
-        onExited: Quickshell.execDetached(["kitty", "-e", Quickshell.env("EDITOR") || "nano", page.file])
+        onExited: Quickshell.execDetached(["nateli-terminal", "-e", Quickshell.env("EDITOR") || "nano", page.file])
     }
     Process {
         id: checkFile
         command: ["test", "-e", page.file]
         onExited: exitCode => exitCode === 0
-            ? Quickshell.execDetached(["kitty", "-e", Quickshell.env("EDITOR") || "nano", page.file])
+            ? Quickshell.execDetached(["nateli-terminal", "-e", Quickshell.env("EDITOR") || "nano", page.file])
             : ensureFile.running = true
     }
     Component.onCompleted: list.running = true

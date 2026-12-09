@@ -23,7 +23,7 @@ BarText {
     MouseArea {
         anchors.fill: parent
         onClicked: {
-            Quickshell.execDetached(["kitty", "-e", "nateli-update"])
+            Quickshell.execDetached(["nateli-terminal", "-e", "nateli-update"])
             root.count = 0
         }
     }
