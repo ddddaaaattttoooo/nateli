@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+state=$HOME/.config/nateli/nightlight
+mkdir -p "$(dirname "$state")"
+if [ -e "$state" ]; then
+	rm "$state"
+	pkill -x wlsunset 2>/dev/null || true
+	notify-send "Night light" "Disabled"
+else
+	: > "$state"
+	pgrep -x wlsunset >/dev/null || wlsunset >/dev/null 2>&1 &
+	notify-send "Night light" "Enabled"
+fi

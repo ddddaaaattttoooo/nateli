@@ -19,7 +19,8 @@ KEYS.update({"xf86audioraisevolume", "xf86audiolowervolume", "xf86audiomute",
 ACTIONS = {"terminal", "launcher", "power-menu", "wifi-menu", "bluetooth-menu", "close",
            "fullscreen", "float", "quit", "focus-left", "focus-right", "focus-up", "focus-down",
            "move-left", "move-right", "move-up", "move-down", "volume-up", "volume-down",
-           "volume-mute", "brightness-up", "brightness-down", "settings"}
+           "volume-mute", "brightness-up", "brightness-down", "settings", "lock",
+           "screenshot-area", "screenshot-screen", "clipboard", "nightlight"}
 ACTIONS.update(f"workspace-{n}" for n in range(1, 10))
 ACTIONS.update(f"move-to-workspace-{n}" for n in range(1, 10))
 MARK_OPEN, MARK_CLOSE = "# >>> nateli keybinds", "# <<< nateli keybinds"
@@ -78,6 +79,9 @@ def command(action):
     table = {"terminal": "kitty", "launcher": "rofi -show drun", "power-menu": "rofi-power-menu",
              "wifi-menu": "rofi-wifi-menu", "bluetooth-menu": "rofi-bluetooth-menu",
              "settings": "quickshell -p /usr/share/nateli/shell ipc call settings toggle",
+             "lock": "nateli-lock", "screenshot-area": "nateli-screenshot area",
+             "screenshot-screen": "nateli-screenshot screen", "clipboard": "nateli-clipboard",
+             "nightlight": "nateli-nightlight",
              "volume-up": "wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+",
              "volume-down": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-",
              "volume-mute": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",

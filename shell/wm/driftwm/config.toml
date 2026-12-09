@@ -55,6 +55,11 @@ natural_scroll = true
 "xf86monbrightnessup" = "exec brightnessctl set 5%+"
 "xf86monbrightnessdown" = "exec brightnessctl set 5%-"
 "mod+comma" = "exec quickshell -p /usr/share/nateli/shell ipc call settings toggle"
+"mod+escape" = "exec nateli-lock"
+"print" = "exec nateli-screenshot area"
+"shift+print" = "exec nateli-screenshot screen"
+"mod+c" = "exec nateli-clipboard"
+"mod+shift+n" = "exec nateli-nightlight"
 # <<< nateli keybinds
 
 [decorations]
