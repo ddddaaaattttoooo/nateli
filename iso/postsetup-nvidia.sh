@@ -17,7 +17,8 @@ missing=
 for dir in "$ROOTFS"/usr/lib/modules/*; do
 	[ -d "$dir" ] || continue
 	kver=${dir##*/}
-	if ! ls "$dir"/updates/dkms/nvidia*.ko* >/dev/null 2>&1; then
+	# Void installs DKMS modules under kernel/, extra/ or updates/ depending on version: search them all.
+	if [ -z "$(find "$dir" -name 'nvidia.ko*' -print -quit)" ]; then
 		missing="$missing $kver"
 		continue
 	fi
