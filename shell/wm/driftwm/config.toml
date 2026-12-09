@@ -76,3 +76,26 @@ animation_speed = 1.0
 
 [background]
 type = "none"
+
+# Same black titlebar for every window: driftwm draws it for apps that honor xdg-decoration
+# or draw none of their own (kitty, Qt/KDE apps, the installer, Nateli Settings). GTK apps keep
+# their own (themed) headerbar, so they don't get two.
+[[window_rules]]
+app_id = "kitty"
+decoration = "server"
+
+[[window_rules]]
+app_id = "*dolphin*"
+decoration = "server"
+
+[[window_rules]]
+app_id = "org.kde.*"
+decoration = "server"
+
+[[window_rules]]
+app_id = "*calamares*"
+decoration = "server"
+
+[[window_rules]]
+app_id = "*quickshell*"
+decoration = "server"
