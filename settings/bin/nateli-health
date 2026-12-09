@@ -159,7 +159,7 @@ if [ -f "$R/etc/snapper/configs/root" ]; then
 	elif [ -n "$sl" ]; then
 		ok snapshots "no snapshots yet"
 	else
-		warn snapshots "snapper set up, list failed"
+		if [ "$(id -u)" = 0 ]; then warn snapshots "snapper set up, list failed"; else ok snapshots "snapper set up (listing needs root)"; fi
 	fi
 else
 	ok snapshots "snapper not set up"

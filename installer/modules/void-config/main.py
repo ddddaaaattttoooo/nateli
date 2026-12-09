@@ -176,7 +176,7 @@ def tune_snapper_config(root):
         return False
     text = open(path).read()
     for key, val in (("TIMELINE_CREATE", "no"), ("NUMBER_CLEANUP", "yes"), ("NUMBER_LIMIT", "10"),
-                     ("NUMBER_LIMIT_IMPORTANT", "5"), ("ALLOW_GROUPS", "wheel")):
+                     ("NUMBER_LIMIT_IMPORTANT", "5")):
         if re.search(r"^{}=".format(key), text, re.M):
             text = re.sub(r"^{}=.*$".format(key), '{}="{}"'.format(key, val), text, flags=re.M)
         else:
