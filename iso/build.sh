@@ -9,7 +9,8 @@ out=${2:-$PWD/nateli-live-x86_64-$(date +%Y%m%d).iso}
 [ "$(id -u)" = 0 ] || { echo "run as root" >&2; exit 1; }
 [ -e "$repo/x86_64-repodata" ] || { echo "$repo has no x86_64-repodata" >&2; exit 1; }
 
-work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+# Build on disk, not /tmp: /tmp is often RAM and too small for the root filesystem + squashfs.
+work=$(mktemp -d "${NATELI_WORKDIR:-$(dirname "$out")}/nateli-iso-work.XXXXXX"); trap 'rm -rf "$work"' EXIT
 git clone --depth 1 https://github.com/void-linux/void-mklive.git "$work/mklive"
 
 # Nvidia boot entry: normal entries blacklist the proprietary driver, the extra
