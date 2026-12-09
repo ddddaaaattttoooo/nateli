@@ -33,7 +33,7 @@ A Void Linux (glibc) distro with the speed and tweaks of CachyOS / Garuda, but m
 - glibc only (Steam needs it).
 - Repos enabled on installed systems: Void main, `nonfree` (Nvidia), `multilib` (32-bit for Steam), and the distro's own repo.
 - Void uses runit, not systemd: every installer step must be done the Void way.
-- Dato's laptop does no building or testing. Only GitHub, SourceForge and the homelab (i3 4th gen, 2 cores, 16 GB RAM, 250 GB disk) do work.
+- Dato's laptop is never the host or main source of the package repo (that is GitHub). Building and testing on the laptop is fine; GitHub and the homelab (i3 4th gen, 2 cores, 16 GB RAM, 250 GB disk) also build.
 
 ## Approaches considered
 
