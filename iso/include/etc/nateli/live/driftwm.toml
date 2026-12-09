@@ -39,6 +39,9 @@ natural_scroll = true
 
 # Lowest GPU use: no shadows or rounded corners, instant animations, plain black background.
 [decorations]
+bg_color = "#000000"
+fg_color = "#FFFFFF"
+font = "Hack"
 shadow = false
 corner_radius = 0
 

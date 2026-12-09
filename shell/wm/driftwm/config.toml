@@ -65,6 +65,9 @@ natural_scroll = true
 # <<< nateli keybinds
 
 [decorations]
+bg_color = "#000000"
+fg_color = "#FFFFFF"
+font = "Hack"
 shadow = false
 corner_radius = 0
 
