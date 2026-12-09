@@ -1,0 +1,9 @@
+// Nateli defaults: the Nateli logo instead of the Void one fastfetch picks from ID_LIKE=void.
+{
+  "logo": {
+    "type": "file",
+    "source": "/usr/share/nateli/nateli-ascii.txt",
+    "color": { "1": "white" },
+    "padding": { "right": 2 }
+  }
+}
