@@ -3,7 +3,7 @@
 pkgname=nateli-settings
 version=0.1.0
 revision=1
-depends="polkit sudo python3"
+depends="polkit sudo python3 nano"
 short_desc="Nateli Linux settings backend"
 maintainer="Nateli Linux <nateli@invalid>"
 license="GPL-3.0-or-later"

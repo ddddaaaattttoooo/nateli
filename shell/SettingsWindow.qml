@@ -17,7 +17,7 @@ Window {
         {name: "Appearance", source: "SettingsAppearance.qml"},
         {name: "Displays", source: "SettingsDisplays.qml"},
         {name: "Language and input", source: "SettingsLanguage.qml"},
-        {name: "Keybinds", source: "SettingsComingSoon.qml"},
+        {name: "Keybinds", source: "SettingsKeybinds.qml"},
         {name: "Performance", source: "SettingsPerformance.qml"},
         {name: "Boot", source: "SettingsBoot.qml"},
         {name: "Snapshots", source: "SettingsSnapshots.qml"},
