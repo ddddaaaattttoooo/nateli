@@ -7,7 +7,7 @@ binds {
     Mod+Ctrl+b { spawn "rofi-bluetooth-menu"; }
     Mod+w { close-window; }
     Mod+f { fullscreen-window; }
-    Mod+v { toggle-window-floating; }
+    Mod+Shift+space { toggle-window-floating; }
     Mod+Shift+e { quit; }
     Mod+h { focus-column-left; }
     Mod+l { focus-column-right; }
@@ -44,6 +44,6 @@ binds {
     Mod+escape { spawn "nateli-lock"; }
     print { spawn "nateli-screenshot" "area"; }
     Shift+print { spawn "nateli-screenshot" "screen"; }
-    Mod+c { spawn "nateli-clipboard"; }
-    Mod+Shift+n { spawn "nateli-nightlight"; }
+    Mod+v { spawn "nateli-clipboard"; }
+    Mod+Shift+s { spawn "nateli-screenshot" "area"; }
 }

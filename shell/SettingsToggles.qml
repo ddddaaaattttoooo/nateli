@@ -1,5 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
+import Quickshell.Io
 
 SettingsPage {
     id: page
@@ -23,5 +25,30 @@ SettingsPage {
             }
         }
         Text { text: "Current: " + page.value("sudo-nopasswd", "off"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+    }
+
+    // Night light (wlsunset): on while ~/.config/nateli/nightlight exists; nateli-nightlight toggles it.
+    property bool nightOn: false
+    Process {
+        id: nightState
+        command: ["test", "-e", Quickshell.env("HOME") + "/.config/nateli/nightlight"]
+        onExited: exitCode => page.nightOn = exitCode === 0
+    }
+    Component.onCompleted: nightState.running = true
+    onMessageChanged: if (message === "") nightState.running = true
+
+    Text { Layout.topMargin: 16; text: "Night light"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
+    Text {
+        Layout.fillWidth: true
+        wrapMode: Text.Wrap
+        color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
+        text: "Warmer colors in the evening, easier on the eyes. Window managers only."
+    }
+    RowLayout {
+        SettingsButton {
+            label: page.nightOn ? "Turn off" : "Turn on"
+            selected: page.nightOn
+            onClicked: page.run(["nateli-nightlight"])
+        }
     }
 }

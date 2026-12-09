@@ -20,7 +20,8 @@ ACTIONS = {"terminal", "launcher", "power-menu", "wifi-menu", "bluetooth-menu", 
            "fullscreen", "float", "quit", "focus-left", "focus-right", "focus-up", "focus-down",
            "move-left", "move-right", "move-up", "move-down", "volume-up", "volume-down",
            "volume-mute", "brightness-up", "brightness-down", "settings", "lock",
-           "screenshot-area", "screenshot-screen", "clipboard", "nightlight"}
+           "screenshot-area", "screenshot-screen", "clipboard", "nightlight",
+           "scratchpad", "to-scratchpad"}
 ACTIONS.update(f"workspace-{n}" for n in range(1, 10))
 ACTIONS.update(f"move-to-workspace-{n}" for n in range(1, 10))
 MARK_OPEN, MARK_CLOSE = "# >>> nateli keybinds", "# <<< nateli keybinds"
@@ -95,6 +96,16 @@ def render(wm, binds):
     lines = []
     for key, action in binds.items():
         chord = chords(key, wm)
+        # Scratchpad: Sway has one, River uses hidden tag 21; Niri and driftwm have no equivalent.
+        if action in ("scratchpad", "to-scratchpad"):
+            if wm == "sway":
+                lines.append(f"bindsym {chord} " + ("scratchpad show" if action == "scratchpad" else "move scratchpad"))
+            elif wm == "river":
+                keybits = " ".join(p for p in key.split('+') if p not in MODS)
+                mods = "+".join({"super":"Super","shift":"Shift","ctrl":"Control","alt":"Alt"}[p] for p in key.split('+') if p in MODS) or "None"
+                verb = "toggle-focused-tags" if action == "scratchpad" else "set-view-tags"
+                lines.append(f"riverctl map normal {mods} {keybits} {verb} {1 << 20}")
+            continue
         if wm == "sway":
             val = {"close":"kill", "fullscreen":"fullscreen toggle", "float":"floating toggle", "quit":"exit"}.get(action)
             val = val or {"focus-left":"focus left", "focus-right":"focus right", "focus-up":"focus up", "focus-down":"focus down",

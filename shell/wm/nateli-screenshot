@@ -1,4 +1,6 @@
 #!/bin/sh
+# Screenshot to the clipboard. Click the notification to also save it to ~/Pictures/Screenshots.
+#   nateli-screenshot area|screen|window
 set -eu
 
 mode=${1:-}
@@ -15,9 +17,20 @@ case "$mode" in
 	*) echo "usage: nateli-screenshot area|screen|window" >&2; exit 2 ;;
 esac
 
-directory=$HOME/Pictures/Screenshots
-mkdir -p "$directory"
-file=$directory/$(date '+%Y-%m-%d_%H-%M-%S').png
-"$@" "$file"
-wl-copy < "$file"
-notify-send "Screenshot saved" "$file"
+tmp=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/nateli-shot-XXXXXX.png")
+"$@" "$tmp"
+wl-copy --type image/png < "$tmp"
+
+# notify-send waits until the notification is clicked or closed and prints the chosen action.
+(
+	choice=$(notify-send --app-name=Screenshot --action=default=Save --wait "Screenshot copied" "Click to save it" 2>/dev/null || true)
+	if [ "$choice" = default ]; then
+		dir=$HOME/Pictures/Screenshots
+		mkdir -p "$dir"
+		file=$dir/$(date '+%Y-%m-%d_%H-%M-%S').png
+		mv "$tmp" "$file"
+		notify-send --app-name=Screenshot "Screenshot saved" "$file"
+	else
+		rm -f "$tmp"
+	fi
+) &

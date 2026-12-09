@@ -58,8 +58,8 @@ natural_scroll = true
 "mod+escape" = "exec nateli-lock"
 "print" = "exec nateli-screenshot area"
 "shift+print" = "exec nateli-screenshot screen"
-"mod+c" = "exec nateli-clipboard"
-"mod+shift+n" = "exec nateli-nightlight"
+"mod+v" = "exec nateli-clipboard"
+"mod+shift+s" = "exec nateli-screenshot area"
 # <<< nateli keybinds
 
 [decorations]

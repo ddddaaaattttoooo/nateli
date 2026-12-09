@@ -10,6 +10,8 @@ riverctl background-color 0x000000
 riverctl border-color-focused 0xffffff
 riverctl border-color-unfocused 0x333333
 riverctl border-width 1
+# Tag 21 is the scratchpad: new windows never open there.
+riverctl spawn-tagmask $(( ((1 << 32) - 1) ^ (1 << 20) ))
 riverctl default-layout rivertile
 rivertile -view-padding 4 -outer-padding 4 &
 /usr/share/nateli/wm/autostart
