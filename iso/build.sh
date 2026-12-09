@@ -37,11 +37,17 @@ pkgs="driftwm calamares nateli-installer nateli-hw nateli-repo nateli-theme nate
  xmirror curl btrfs-progs cryptsetup ntfs-3g os-prober
  nvidia linux7.3-headers"
 
+# Packages are downloaded once into a cache that survives builds; NATELI_MIRROR picks the mirror.
+cache=${NATELI_CACHE:-$(dirname "$out")/xbps-cache}
+mkdir -p "$cache"
+mirror=${NATELI_MIRROR:-https://repo-fastly.voidlinux.org}
+
 cd "$work/mklive"
 ./mklive.sh -a x86_64 \
 	-r "$repo" \
-	-r https://repo-default.voidlinux.org/current \
-	-r https://repo-default.voidlinux.org/current/nonfree \
+	-r "$mirror/current" \
+	-r "$mirror/current/nonfree" \
+	-c "$cache" \
 	-v linux7.3 \
 	-p "$(echo $pkgs)" \
 	-S "dbus elogind NetworkManager" \
