@@ -34,8 +34,8 @@ SettingsPage {
         command: ["test", "-e", Quickshell.env("HOME") + "/.config/nateli/nightlight"]
         onExited: exitCode => page.nightOn = exitCode === 0
     }
-    Component.onCompleted: nightState.running = true
-    onMessageChanged: if (message === "") nightState.running = true
+    Component.onCompleted: { nightState.running = true; batState.running = true }
+    onMessageChanged: if (message === "") { nightState.running = true; batState.running = true }
 
     Text { Layout.topMargin: 16; text: "Night light"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
     Text {
@@ -59,8 +59,6 @@ SettingsPage {
         command: ["nateli-ctl", "battery", "get"]
         stdout: StdioCollector { onStreamFinished: page.battery = text.trim().replace("battery=", "") }
     }
-    Component.onCompleted: batState.running = true
-    onMessageChanged: if (message === "") batState.running = true
 
     Text { Layout.topMargin: 16; visible: page.battery !== "unsupported"; text: "Battery charge limit"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
     Text {
