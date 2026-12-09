@@ -16,6 +16,7 @@ do_check() {
 do_install() {
 	local src=${FILESDIR}/src
 	vbin ${src}/bin/nateli-theme
+	vbin ${src}/bin/nateli-first-login
 	for m in ${src}/rofi/bin/*; do
 		vbin "$m"
 	done
