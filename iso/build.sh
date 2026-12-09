@@ -26,7 +26,7 @@ git -C "$work/mklive" apply "$patch" || {
 sed -i 's/^echo void-live > /echo nateli-live > /' "$work/mklive/dracut/vmklive/adduser.sh"
 grep -q '^echo nateli-live > ' "$work/mklive/dracut/vmklive/adduser.sh" || { echo "mklive adduser.sh changed: update the hostname patch" >&2; exit 1; }
 # Live user password: nateli instead of voidlinux.
-sed -i 's/\$USERNAME:voidlinux/$USERNAME:nateli/' "$work/mklive/dracut/vmklive/adduser.sh"
+sed -i 's/\$USERNAME:voidlinux/$USERNAME:nateli/; s/root:voidlinux/root:nateli/' "$work/mklive/dracut/vmklive/adduser.sh"
 grep -q 'USERNAME:nateli' "$work/mklive/dracut/vmklive/adduser.sh" || { echo "mklive adduser.sh changed: update the password patch" >&2; exit 1; }
 
 # Live root extras: live session config (theme, rofi menus come from nateli-theme).
