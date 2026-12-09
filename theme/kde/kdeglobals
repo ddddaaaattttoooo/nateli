@@ -3,3 +3,5 @@ ColorScheme=Nateli
 
 [KDE]
 LookAndFeelPackage=org.nateli.desktop
+# Lowest CPU/GPU: no animations (was in nateli-tweaks; one owner per file)
+AnimationDurationFactor=0

@@ -28,7 +28,7 @@ do_install() {
 
 	# Lowest RAM/CPU/GPU defaults for the desktops (users can still change them).
 	local d=${FILESDIR}/desktop
-	for f in kdeglobals kwinrc baloofilerc kwalletrc; do
+	for f in kwinrc kwalletrc; do   # kdeglobals + baloofilerc come from nateli-theme
 		vinstall ${d}/${f} 644 etc/xdg
 	done
 	vinstall ${d}/gtk-settings.ini 644 etc/gtk-3.0 settings.ini
