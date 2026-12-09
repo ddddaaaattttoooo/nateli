@@ -9,7 +9,8 @@ license="GPL-3.0-or-later"
 homepage="https://github.com/ddddaaaattttoooo/nateli"
 
 do_install() {
-	vmkdir etc/kernel.d/post-install etc/kernel.d/post-remove
+	vmkdir etc/kernel.d/post-install
+	vmkdir etc/kernel.d/post-remove
 	vinstall ${FILESDIR}/nateli-limine 755 usr/bin
 	for hook in post-install post-remove; do
 		vinstall ${FILESDIR}/kernel-hook 755 etc/kernel.d/${hook}/50-nateli-limine
