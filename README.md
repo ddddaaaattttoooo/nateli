@@ -1,3 +1,5 @@
+<p align="center"><img src="art/nateli-logo-256.png" alt="Nateli Linux logo" width="160"></p>
+
 <h1 align="center">Nateli Linux</h1>
 
 <p align="center"><b>იყოს ნათელი</b> · <i>Let there be light</i></p>
