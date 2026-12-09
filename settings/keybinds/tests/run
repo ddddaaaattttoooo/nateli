@@ -24,7 +24,9 @@ grep -q 'nateli-lock' "$tmp/.config/sway/nateli-keybinds"
 grep -q 'nateli-screenshot' "$tmp/.config/river/nateli-keybinds"
 grep -q 'nateli-screenshot' "$tmp/.config/niri/nateli-keybinds.kdl"
 grep -q 'nateli-clipboard' "$tmp/.config/driftwm/config.toml"
-grep -q 'nateli-nightlight' "$tmp/.config/sway/nateli-keybinds"
+grep -q 'scratchpad show' "$tmp/.config/sway/nateli-keybinds"
+grep -q 'toggle-focused-tags 1048576' "$tmp/.config/river/nateli-keybinds"
+! grep -q scratchpad "$tmp/.config/niri/nateli-keybinds.kdl"
 
 # Shipped default key files must match what the generator makes from default.conf.
 cmp -s "$tmp/.config/sway/nateli-keybinds" "$wm/sway/nateli-keybinds" || { echo "shell/wm/sway/nateli-keybinds out of date: run tools/gen-wm-keybinds" >&2; exit 1; }
