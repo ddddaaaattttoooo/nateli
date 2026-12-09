@@ -36,7 +36,7 @@ cp -a "$here/include" "$inc"
 mkdir -p "$inc/usr/share/nateli/repo"
 cp "$repo"/*.xbps "$repo"/x86_64-repodata "$inc/usr/share/nateli/repo/"
 
-pkgs="calamares opendoas nateli-installer nateli-hw nateli-repo nateli-theme nateli-shell-ui nateli-tweaks
+pkgs="calamares opendoas gparted nateli-installer nateli-hw nateli-repo nateli-theme nateli-shell-ui nateli-tweaks
 	 kde-plasma-base plasma-desktop kitty fastfetch plasma-nm bluedevil plasma-pa xdg-desktop-portal-kde
  noto-fonts-ttf noto-fonts-cjk font-hack-ttf nerd-fonts-symbols-ttf NetworkManager dbus elogind polkit
  pipewire wireplumber mesa-dri mesa-vulkan-radeon mesa-vulkan-intel mesa-vulkan-nouveau
