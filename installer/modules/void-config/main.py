@@ -11,7 +11,17 @@ from libcalamares.utils import target_env_call, debug
 
 
 def pretty_name():
-    return "Configuring Void Linux"
+    # Shown in the installer while this step runs: name the drivers nateli-hw picked for this machine.
+    try:
+        pkgs = subprocess.run(["nateli-hw"], capture_output=True, text=True, timeout=10).stdout.split()
+    except (OSError, subprocess.SubprocessError):
+        pkgs = []
+    drivers = [p for p in pkgs if p in ("nvidia", "nvidia580", "mesa-dri", "intel-ucode", "linux-firmware-amd")]
+    names = {"nvidia": "Nvidia", "nvidia580": "Nvidia (580)", "mesa-dri": "Mesa (AMD/Intel)",
+             "intel-ucode": "Intel microcode", "linux-firmware-amd": "AMD microcode"}
+    if drivers:
+        return "Configuring Nateli Linux (drivers: {})".format(", ".join(names[d] for d in drivers))
+    return "Configuring Nateli Linux"
 
 
 def write(root, path, text):
