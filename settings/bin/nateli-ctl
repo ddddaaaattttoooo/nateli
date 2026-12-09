@@ -22,7 +22,7 @@ MODES="Auto Gaming PowerSave LowLatency Server"
 SUDO_FILE=$R/etc/sudoers.d/90-nateli-nopasswd
 SVDIR=$R/var/service
 
-PACKS="gaming browsers flatpak terminal"
+PACKS="gaming browsers flatpak terminal driftwm river sway niri xfce lxqt cinnamon kde"
 GRUB=$R/etc/default/grub
 
 installed() { # pkg -> 0 if installed
@@ -44,6 +44,15 @@ pack_pkgs() {
 	browsers) echo "helium-bin zen-browser-bin firefox chromium" ;;
 	flatpak) echo "flatpak" ;;
 	terminal) echo "fish-shell starship fastfetch" ;;
+	# Extra environments: same package sets as the installer's environment page.
+	driftwm) echo "driftwm kitty nateli-theme nateli-shell ly" ;;
+	river) echo "river kitty nateli-theme nateli-shell xdg-desktop-portal-wlr xdg-desktop-portal-gtk ly" ;;
+	sway) echo "sway kitty nateli-theme nateli-shell xdg-desktop-portal-wlr xdg-desktop-portal-gtk ly" ;;
+	niri) echo "niri kitty nateli-theme nateli-shell xdg-desktop-portal-gtk xwayland-satellite ly" ;;
+	xfce) echo "xfce4 network-manager-applet blueman xfce4-pulseaudio-plugin pavucontrol ly" ;;
+	lxqt) echo "lxqt nm-tray blueman pavucontrol-qt ly" ;;
+	cinnamon) echo "cinnamon gnome-terminal blueman ly" ;;
+	kde) echo "kde-plasma-base konsole xdg-desktop-portal-kde plasma-nm bluedevil plasma-pa ly" ;;
 	*) return 1 ;;
 	esac
 }
