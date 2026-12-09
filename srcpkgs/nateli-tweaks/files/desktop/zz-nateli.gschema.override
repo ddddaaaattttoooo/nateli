@@ -6,3 +6,11 @@ desktop-effects=false
 desktop-effects-on-dialogs=false
 desktop-effects-on-menus=false
 desktop-effects-workspace=false
+
+[org.cinnamon.desktop.default-applications.terminal]
+exec='kitty'
+exec-arg='--'
+
+[org.gnome.desktop.default-applications.terminal]
+exec='kitty'
+exec-arg='--'
