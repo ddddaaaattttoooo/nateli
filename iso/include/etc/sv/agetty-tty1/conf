@@ -8,6 +8,9 @@ fi
 BAUD_RATE=38400
 TERM_NAME=linux
 
-# Nateli live ISO: auto-login only once elogind runs, otherwise pam_elogind is skipped and the
-# session gets no /run/user/<uid> and no seat (KDE can't start). Up to 30 s, then go on anyway.
-sv -w 30 check elogind >/dev/null 2>&1 || true
+# Nateli live ISO: auto-login only once elogind really runs (runit's "up" comes before that), so
+# pam_elogind registers the session properly. Up to 30 s, then go on anyway.
+i=0
+while [ "$i" -lt 30 ] && ! pgrep -x elogind-daemon >/dev/null 2>&1 && ! pgrep -x elogind >/dev/null 2>&1; do
+	sleep 1; i=$((i + 1))
+done

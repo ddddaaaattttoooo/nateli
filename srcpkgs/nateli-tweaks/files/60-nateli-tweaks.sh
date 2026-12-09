@@ -14,3 +14,10 @@ printf 'Nateli Linux \\r (\\l)\n\n' > /etc/issue
 [ -w /etc/runit/1 ] && sed -i 's/^msg "Welcome to Void!"$/msg "Welcome to Nateli!"/' /etc/runit/1
 # Battery charge limit chosen in Nateli Settings (laptops that support it): firmware forgets it on power loss.
 command -v nateli-ctl >/dev/null && nateli-ctl battery apply 2>/dev/null
+# elogind race fix: elogind's runit wrapper mounts a fresh tmpfs on /run/user if it isn't a mount yet.
+# When D-Bus starts elogind first (at an early login), that mount hides /run/user/<uid> and graphical
+# sessions can't start. Mount both here, in stage 1, so the wrapper finds them in place.
+for d in /run/systemd /run/user; do
+	mountpoint -q "$d" && continue
+	mkdir -p "$d" && mount -t tmpfs -o nosuid,nodev,noexec,mode=0755 none "$d"
+done
