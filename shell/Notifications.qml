@@ -15,6 +15,9 @@ Scope {
         actionsSupported: true
         keepOnReload: false
         onNotification: n => {
+            ShellState.remember(n)
+            // Do not disturb: only critical ones pop up; the rest wait in the dashboard.
+            if (ShellState.dnd && n.urgency !== NotificationUrgency.Critical) return
             n.tracked = true
             // Critical ones stay until clicked; others go after their timeout (default 5 s).
             if (n.urgency !== NotificationUrgency.Critical) {

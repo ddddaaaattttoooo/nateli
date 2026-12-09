@@ -1,0 +1,120 @@
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Io
+import Quickshell.Bluetooth
+import Quickshell.Services.Pipewire
+import Quickshell.Services.UPower
+
+// Control center (top right): quick toggles, volume + brightness, media, themes, power.
+Overlay {
+    id: cc
+    onDismissed: ShellState.controlOpen = false
+
+    property bool wifiOn: false
+    property bool nightOn: false
+    property real brightness: -1          // -1 = no backlight (desktop PC): row hidden
+    readonly property var sink: Pipewire.defaultAudioSink
+    readonly property var bt: Bluetooth.defaultAdapter
+
+    PwObjectTracker { objects: [cc.sink] }
+
+    Process { id: wifiState; running: true; command: ["nmcli", "radio", "wifi"]
+        stdout: StdioCollector { onStreamFinished: cc.wifiOn = text.trim() === "enabled" } }
+    Process { id: nightState; running: true; command: ["test", "-e", Quickshell.env("HOME") + "/.config/nateli/nightlight"]
+        onExited: code => cc.nightOn = code === 0 }
+    Process { id: lightState; running: true; command: ["sh", "-c", "echo $(brightnessctl -c backlight get) $(brightnessctl -c backlight max)"]
+        stdout: StdioCollector { onStreamFinished: { const p = text.trim().split(" "); if (p.length === 2 && +p[1] > 0) cc.brightness = p[0] / p[1] } } }
+
+    function run(cmd, after) {
+        const p = Qt.createQmlObject('import Quickshell.Io; Process {}', cc)
+        p.command = cmd
+        p.exited.connect(() => { if (after) after.running = true; p.destroy() })
+        p.running = true
+    }
+    function profileName(p) {
+        return p === PowerProfile.Performance ? "Performance" : p === PowerProfile.PowerSaver ? "Power saver" : "Balanced"
+    }
+
+    Card {
+        anchors { top: parent.top; right: parent.right; topMargin: 34; rightMargin: 10 }
+        width: 380
+        height: col.implicitHeight + 32
+
+        ColumnLayout {
+            id: col
+            anchors { fill: parent; margins: 16 }
+            spacing: 14
+
+            GridLayout {
+                Layout.fillWidth: true
+                columns: 2
+                columnSpacing: 8; rowSpacing: 8
+                Tile { icon: cc.wifiOn ? "󰤨" : "󰤭"; label: "Wi-Fi"; detail: cc.wifiOn ? "On" : "Off"; on: cc.wifiOn
+                       onClicked: cc.run(["nmcli", "radio", "wifi", cc.wifiOn ? "off" : "on"], wifiState) }
+                Tile { icon: "󰂯"; label: "Bluetooth"; detail: cc.bt ? (cc.bt.enabled ? "On" : "Off") : "No adapter"; on: cc.bt?.enabled ?? false
+                       onClicked: if (cc.bt) cc.bt.enabled = !cc.bt.enabled }
+                Tile { icon: "󰖔"; label: "Night light"; detail: cc.nightOn ? "On" : "Off"; on: cc.nightOn
+                       onClicked: cc.run(["nateli-nightlight"], nightState) }
+                Tile { icon: ShellState.dnd ? "󰂛" : "󰂚"; label: "Do not disturb"; detail: ShellState.dnd ? "Silenced" : "Off"; on: ShellState.dnd
+                       onClicked: ShellState.dnd = !ShellState.dnd }
+                Tile { icon: "󰓅"; label: "Power"; detail: cc.profileName(PowerProfiles.profile); on: PowerProfiles.profile === PowerProfile.Performance
+                       onClicked: PowerProfiles.profile = PowerProfiles.profile === PowerProfile.Balanced
+                                  ? (PowerProfiles.hasPerformanceProfile ? PowerProfile.Performance : PowerProfile.PowerSaver)
+                                  : PowerProfiles.profile === PowerProfile.Performance ? PowerProfile.PowerSaver : PowerProfile.Balanced }
+                Tile { icon: "󰅶"; label: "Stay awake"; detail: ShellState.caffeine ? "Screen stays on" : "Off"; on: ShellState.caffeine
+                       onClicked: ShellState.caffeine = !ShellState.caffeine }
+            }
+
+            SliderRow {
+                Layout.fillWidth: true
+                icon: (cc.sink?.audio?.muted ?? false) ? "󰝟" : "󰕾"
+                value: cc.sink?.audio?.volume ?? 0
+                onMoved: v => { if (cc.sink?.audio) { cc.sink.audio.muted = false; cc.sink.audio.volume = v } }
+            }
+            SliderRow {
+                Layout.fillWidth: true
+                visible: cc.brightness >= 0
+                icon: "󰃟"
+                value: Math.max(0, cc.brightness)
+                onMoved: v => { cc.brightness = Math.max(0.01, v); cc.run(["brightnessctl", "-c", "backlight", "set", Math.round(Math.max(1, v * 100)) + "%"]) }
+            }
+
+            MediaCard {}
+
+            ThemePicker { Layout.fillWidth: true }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+                Repeater {
+                    model: [
+                        { icon: "󰒓", tip: "Settings", cmd: [] },
+                        { icon: "󰌾", tip: "Lock", cmd: ["nateli-lock"] },
+                        { icon: "󰤄", tip: "Sleep", cmd: ["loginctl", "suspend"] },
+                        { icon: "󰜉", tip: "Restart", cmd: ["loginctl", "reboot"] },
+                        { icon: "󰐥", tip: "Shut down", cmd: ["loginctl", "poweroff"] }
+                    ]
+                    Rectangle {
+                        required property var modelData
+                        Layout.fillWidth: true
+                        implicitHeight: 40
+                        radius: 10
+                        color: btn.containsMouse ? Theme.border : Theme.bgAlt
+                        Text { anchors.centerIn: parent; text: modelData.icon; font.family: Theme.font; font.pixelSize: 18; color: Theme.fg }
+                        MouseArea {
+                            id: btn
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: {
+                                ShellState.closeAll()
+                                if (parent.modelData.cmd.length) Quickshell.execDetached(parent.modelData.cmd)
+                                else ShellState.openSettings()
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

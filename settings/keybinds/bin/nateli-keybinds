@@ -16,7 +16,7 @@ KEYS.update("0123456789")
 KEYS.update(f"f{n}" for n in range(1, 13))
 KEYS.update({"xf86audioraisevolume", "xf86audiolowervolume", "xf86audiomute",
              "xf86monbrightnessup", "xf86monbrightnessdown"})
-ACTIONS = {"terminal", "launcher", "power-menu", "wifi-menu", "bluetooth-menu", "close",
+ACTIONS = {"terminal", "dashboard", "control-center", "launcher", "power-menu", "wifi-menu", "bluetooth-menu", "close",
            "fullscreen", "float", "quit", "focus-left", "focus-right", "focus-up", "focus-down",
            "move-left", "move-right", "move-up", "move-down", "volume-up", "volume-down",
            "volume-mute", "brightness-up", "brightness-down", "settings", "lock",
@@ -80,6 +80,8 @@ def command(action):
     table = {"terminal": "nateli-terminal", "launcher": "rofi -show drun", "power-menu": "rofi-power-menu",
              "wifi-menu": "rofi-wifi-menu", "bluetooth-menu": "rofi-bluetooth-menu",
              "settings": "quickshell -p /usr/share/nateli/shell ipc call settings toggle",
+             "dashboard": "quickshell -p /usr/share/nateli/shell ipc call dashboard toggle",
+             "control-center": "quickshell -p /usr/share/nateli/shell ipc call controlcenter toggle",
              "lock": "nateli-lock", "screenshot-area": "nateli-screenshot area",
              "screenshot-screen": "nateli-screenshot screen", "clipboard": "nateli-clipboard",
              "nightlight": "nateli-nightlight",

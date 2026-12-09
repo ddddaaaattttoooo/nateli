@@ -19,6 +19,25 @@ ShellRoot {
     }
 
     IpcHandler {
+        target: "dashboard"
+        function toggle(): void { ShellState.toggleDashboard() }
+    }
+
+    IpcHandler {
+        target: "controlcenter"
+        function toggle(): void { ShellState.toggleControl() }
+    }
+
+    Connections {
+        target: ShellState
+        function onOpenSettings(): void { shellRoot.settingsOpen = true }
+    }
+
+    // Pop-out panels: loaded only while open (no RAM/CPU when closed).
+    LazyLoader { active: ShellState.dashboardOpen; Dashboard {} }
+    LazyLoader { active: ShellState.controlOpen; ControlCenter {} }
+
+    IpcHandler {
         target: "welcome"
         function show(): void { shellRoot.welcomeForced = true }
     }
@@ -33,7 +52,7 @@ ShellRoot {
         id: welcomeLoader
         active: shellRoot.welcomeShown || shellRoot.welcomeForced
         source: "Welcome.qml"
-        onLoaded: item.closed.connect(() => {
+        onLoaded: item.done.connect(() => {
             shellRoot.welcomeShown = false
             shellRoot.welcomeForced = false
         })
@@ -52,6 +71,6 @@ ShellRoot {
 
     Variants {
         model: Quickshell.screens
-        Bar { settingsToggle: () => shellRoot.toggleSettings() }
+        Bar {}
     }
 }

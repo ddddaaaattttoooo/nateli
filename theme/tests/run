@@ -27,7 +27,7 @@ EOF
 chmod +x "$t/bin/plasma-apply-colorscheme" "$t/bin/lxqt-session" "$t/bin/gsettings"
 nt="sh $here/bin/nateli-theme"
 
-[ "$($nt list | wc -l)" -eq 6 ] || { echo "FAIL: expected 6 themes"; $nt list; exit 1; }
+[ "$($nt list | wc -l)" -eq 10 ] || { echo "FAIL: expected 10 themes"; $nt list; exit 1; }
 $nt set nord >/dev/null
 grep -q "background #2e3440" "$XDG_CONFIG_HOME/kitty/nateli-theme.conf"
 grep -q "bg: #2e3440;" "$XDG_CONFIG_HOME/rofi/nateli-colors.rasi"

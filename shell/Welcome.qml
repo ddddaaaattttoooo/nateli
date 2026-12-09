@@ -1,47 +1,48 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Io
 
 // First-boot welcome (CachyOS Hello style). Opened by shell.qml only while
 // ~/.config/nateli/welcome-done is missing, or on demand: qs ipc call welcome show
 FloatingWindow {
     id: win
-    required property var settingsToggle
+
     property bool remember: false
     property bool finished: false
-    signal closed()
+    signal done()
 
     readonly property string doneFile: Quickshell.env("HOME") + "/.config/nateli/welcome-done"
 
     visible: true
-    width: 560
-    height: 440
+    implicitWidth: 560
+    implicitHeight: 440
     color: Theme.bg
     title: "Welcome to " + Theme.productName
 
     // Closed once per user unless "Show at every login" is ticked. The marker is
-    // written first: shell.qml unloads this window as soon as closed() arrives.
+    // written first: shell.qml unloads this window as soon as done() arrives.
     function finish(): void {
         if (win.finished) return
         win.finished = true
         win.visible = false
-        if (win.remember) win.closed()
+        if (win.remember) win.done()
         else mkdir.running = true
     }
-    onClosing: win.finish()
+    onClosed: win.finish()
 
     Process {
         id: mkdir
         command: ["mkdir", "-p", Quickshell.env("HOME") + "/.config/nateli"]
         onExited: exitCode => {
             if (exitCode === 0) mark.running = true
-            else win.closed()
+            else win.done()
         }
     }
     Process {
         id: mark
         command: ["touch", win.doneFile]
-        onExited: win.closed()
+        onExited: win.done()
     }
 
     ColumnLayout {
@@ -99,12 +100,12 @@ FloatingWindow {
             SettingsButton {
                 Layout.fillWidth: true
                 label: "Extras and settings"
-                onClicked: win.settingsToggle()
+                onClicked: ShellState.openSettings()
             }
             SettingsButton {
                 Layout.fillWidth: true
                 label: "Health"
-                onClicked: win.settingsToggle()
+                onClicked: ShellState.openSettings()
             }
         }
         RowLayout {
