@@ -47,6 +47,8 @@ ShellRoot {
         onExited: exitCode => { if (exitCode !== 0) shellRoot.welcomeShown = true }
     }
 
+    Osd {}
+
     Variants {
         model: Quickshell.screens
         Bar { settingsToggle: () => shellRoot.toggleSettings() }
