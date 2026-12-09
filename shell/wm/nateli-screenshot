@@ -7,7 +7,7 @@ case "$mode" in
 	screen) set -- grim ;;
 	window)
 		if [ "${XDG_CURRENT_DESKTOP:-}" = driftwm ] || pgrep -x driftwm >/dev/null 2>&1; then
-			set -- driftwm msg screenshot window
+			set -- driftwm msg screenshot window -o
 		else
 			geometry=$(slurp) || exit 0; set -- grim -g "$geometry"
 		fi

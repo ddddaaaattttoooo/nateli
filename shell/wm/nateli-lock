@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-exec swaylock -c 000000 \
+exec swaylock -f -c 000000 \
 	--inside-color 000000 --inside-clear-color 000000 --inside-ver-color 000000 \
 	--ring-color ffffff --ring-clear-color ffffff --ring-ver-color ffffff \
 	--key-hl-color ffffff --bs-hl-color ffffff \
