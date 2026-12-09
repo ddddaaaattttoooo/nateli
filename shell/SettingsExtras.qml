@@ -24,7 +24,7 @@ SettingsPage {
     ColumnLayout {
         Layout.fillWidth: true
         Repeater {
-            model: ["gaming", "browsers", "flatpak", "terminal"]
+            model: Object.keys(page.extras)   // every pack nateli-ctl offers, environments included
             RowLayout {
                 required property string modelData
                 Layout.fillWidth: true
