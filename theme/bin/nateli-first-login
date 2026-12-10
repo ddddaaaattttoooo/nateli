@@ -1,12 +1,35 @@
 #!/bin/sh
 set -eu
-# Set defaults once, before the desktop session finishes starting. Users can change them afterwards.
-done="$HOME/.config/nateli/first-login-done"
-[ -e "$done" ] && exit 0
-nateli-theme set mono >/dev/null
-if command -v plasma-apply-lookandfeel >/dev/null 2>&1; then
-	plasma-apply-lookandfeel -a org.nateli.desktop >/dev/null
-elif command -v plasma-apply-wallpaperimage >/dev/null 2>&1; then
-	plasma-apply-wallpaperimage /usr/share/backgrounds/nateli/nateli-eclipse.png >/dev/null
+# Defaults for a new user: colors once, the wallpaper once per desktop (the first time each
+# desktop is opened; users who log into Sway first still get it in XFCE later). Users can change them.
+dir="$HOME/.config/nateli"
+wall=/usr/share/backgrounds/nateli/nateli-eclipse.png
+mkdir -p "$dir"
+if [ ! -e "$dir/first-login-done" ]; then
+	nateli-theme set mono >/dev/null
+	touch "$dir/first-login-done"
 fi
-mkdir -p "$(dirname "$done")" && touch "$done"
+desk=$(printf %s "${XDG_CURRENT_DESKTOP:-}" | tr 'A-Z:' 'a-z-')
+[ -n "$desk" ] || exit 0
+[ -e "$dir/first-login-$desk" ] && exit 0
+case "$desk" in
+kde*)
+	if command -v plasma-apply-lookandfeel >/dev/null 2>&1; then
+		plasma-apply-lookandfeel -a org.nateli.desktop >/dev/null
+	elif command -v plasma-apply-wallpaperimage >/dev/null 2>&1; then
+		plasma-apply-wallpaperimage "$wall" >/dev/null
+	fi ;;
+xfce)
+	# xfdesktop keeps one image per monitor and has no default for all; set every connected one.
+	if [ -n "${WAYLAND_DISPLAY:-}" ] && command -v wlr-randr >/dev/null 2>&1; then
+		mons=$(wlr-randr | sed -n 's/^\([^ ]\+\) .*/\1/p')
+	else
+		mons=$(xrandr --listmonitors 2>/dev/null | awk 'NR > 1 { print $NF }')
+	fi
+	for m in $mons; do
+		p=/backdrop/screen0/monitor$m/workspace0
+		xfconf-query -c xfce4-desktop -p "$p/last-image" -n -t string -s "$wall"
+		xfconf-query -c xfce4-desktop -p "$p/image-style" -n -t int -s 5   # zoomed
+	done ;;
+esac
+touch "$dir/first-login-$desk"

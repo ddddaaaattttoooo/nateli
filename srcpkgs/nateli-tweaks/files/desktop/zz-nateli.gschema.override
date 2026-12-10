@@ -17,3 +17,7 @@ exec-arg='--'
 [org.gnome.desktop.default-applications.terminal]
 exec='nateli-terminal'
 exec-arg='--'
+
+[org.cinnamon.desktop.background]
+picture-uri='file:///usr/share/backgrounds/nateli/nateli-eclipse.png'
+picture-options='zoom'

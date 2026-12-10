@@ -1,0 +1,11 @@
+[Desktop Entry]
+# Nateli: XFCE's network icon only; LXQt uses nm-tray, Cinnamon and KDE have their own.
+Name=NetworkManager Applet
+Comment=Manage your network connections
+Icon=nm-device-wireless
+Exec=nm-applet
+Terminal=false
+Type=Application
+NoDisplay=true
+OnlyShowIn=XFCE;
+X-GNOME-UsesNotifications=true

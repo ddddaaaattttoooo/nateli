@@ -1,0 +1,8 @@
+[Desktop Entry]
+# Nateli: LXQt's network icon only; XFCE uses nm-applet, Cinnamon and KDE have their own.
+Type=Application
+Name=nm-tray
+TryExec=nm-tray
+Exec=nm-tray
+OnlyShowIn=LXQt;
+X-LXQt-Need-Tray=true

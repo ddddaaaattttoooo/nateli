@@ -44,6 +44,9 @@ do_install() {
 	vinstall ${d}/xfce4-panel.xml 644 etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml
 	vinstall ${d}/lxqt-panel.conf 644 etc/skel/.config/lxqt panel.conf
 	vinstall ${d}/cinnamon-menu-0.json 644 etc/skel/.config/cinnamon/spices/menu@cinnamon.org 0.json
+	# One network icon per desktop when several are installed (these override /etc/xdg/autostart).
+	vinstall ${d}/nm-tray-autostart.desktop 644 etc/skel/.config/autostart
+	vinstall ${d}/nm-applet.desktop 644 etc/skel/.config/autostart
 	vinstall ${FILESDIR}/30-nateli-one-terminal.conf 644 etc/xbps.d
 	vinstall ${FILESDIR}/30-nateli-sessions.conf 644 etc/xbps.d
 	vinstall ${FILESDIR}/doas.conf 400 etc
