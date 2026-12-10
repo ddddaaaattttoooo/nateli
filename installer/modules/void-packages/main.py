@@ -34,6 +34,14 @@ def run():
     if libcalamares.globalstorage.contains("packageOperations"):
         operations.extend(libcalamares.globalstorage.value("packageOperations"))
 
+    # "nateli-ai:<tool>" entries (apps page) are not xbps packages: nateli-ai installs them afterwards.
+    ai_tools = []
+    for operation in operations:
+        for action, packages in operation.items():
+            if isinstance(packages, list):
+                ai_tools += [p.split(":", 1)[1] for p in packages if isinstance(p, str) and p.startswith("nateli-ai:")]
+                operation[action] = [p for p in packages if not (isinstance(p, str) and p.startswith("nateli-ai:"))]
+
     try:
         if cfg.get("update_db", True):
             run_xbps(["xbps-install", "-S"], retries)
@@ -86,4 +94,8 @@ def run():
                 retries, error
             ),
         )
+    user = libcalamares.globalstorage.value("username") or ""
+    for tool in ai_tools:
+        if libcalamares.utils.target_env_call(["nateli-ai", "install", tool, user]) != 0:
+            libcalamares.utils.warning("void-packages: could not install {} (it can be installed later with nateli-ai)".format(tool))
     return None

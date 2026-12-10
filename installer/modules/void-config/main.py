@@ -161,7 +161,10 @@ def setup_ly(root):
                      ("bg", "0x00000000"), ("fg", "0x00FFFFFF"), ("border_fg", "0x00333333"),
                      # ly 1.5 resolves the log's folder before creating it: ~/.local/state missing on a
                      # new user = "FileNotFound" at login. A file directly in home always works.
-                     ("session_log", ".ly-session.log")):
+                     ("session_log", ".ly-session.log")) + (
+                     # Session bus for every session (wrapper from nateli-tweaks).
+                     (("setup_cmd", "/usr/share/nateli/ly/ly-setup.sh"),)
+                     if os.path.exists(os.path.join(root, "usr/share/nateli/ly/ly-setup.sh")) else ()):
         if re.search(r"^{} *=".format(key), text, re.M):
             text = re.sub(r"^{} *=.*$".format(key), "{} = {}".format(key, val), text, flags=re.M)
         else:

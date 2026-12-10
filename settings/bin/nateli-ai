@@ -1,0 +1,25 @@
+#!/bin/sh
+# nateli-ai install <tool> [user]: AI coding tools from their official sources (none are in Void's repos).
+#   claude-code, codex, opencode, freebuff: npm, system-wide (needs root).
+#   antigravity: Google's installer, into ~/.local/bin of <user> (default: the calling user).
+set -e
+tool=$2
+npm_install() {
+	command -v npm >/dev/null || xbps-install -Sy nodejs
+	npm install -g "$1"
+}
+case "$1:$tool" in
+	install:claude-code) npm_install @anthropic-ai/claude-code ;;
+	install:codex) npm_install @openai/codex ;;
+	install:opencode) npm_install opencode-ai ;;
+	install:freebuff) npm_install freebuff ;;
+	install:antigravity)
+		u=${3:-$(id -un)}
+		command -v curl >/dev/null || xbps-install -Sy curl
+		if [ "$(id -un)" = "$u" ]; then
+			curl -fsSL https://antigravity.google/cli/install.sh | bash
+		else
+			su - "$u" -c 'curl -fsSL https://antigravity.google/cli/install.sh | bash'
+		fi ;;
+	*) echo "usage: nateli-ai install claude-code|codex|opencode|freebuff|antigravity [user]" >&2; exit 2 ;;
+esac
