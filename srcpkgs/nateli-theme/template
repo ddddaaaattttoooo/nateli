@@ -50,7 +50,7 @@ do_install() {
 	vinstall ${src}/kde/kdeglobals 644 etc/xdg
 	vinstall ${src}/kde/baloofilerc 644 etc/xdg
 	vmkdir usr/share/plasma/look-and-feel/org.nateli.desktop/contents
-	vinstall ${src}/kde/look-and-feel-metadata.json 644 usr/share/plasma/look-and-feel/org.nateli.desktop
+	vinstall ${src}/kde/look-and-feel-metadata.json 644 usr/share/plasma/look-and-feel/org.nateli.desktop metadata.json
 	vinstall ${src}/kde/look-and-feel-defaults 644 usr/share/plasma/look-and-feel/org.nateli.desktop/contents defaults
 	vinstall ${src}/kde/look-and-feel-layout.js 644 usr/share/plasma/look-and-feel/org.nateli.desktop/contents/layouts org.kde.plasma.desktop-layout.js
 	for f in ${src}/templates/*; do

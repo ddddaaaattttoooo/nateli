@@ -15,9 +15,9 @@ desk=$(printf %s "${XDG_CURRENT_DESKTOP:-}" | tr 'A-Z:' 'a-z-')
 case "$desk" in
 kde*)
 	if command -v plasma-apply-lookandfeel >/dev/null 2>&1; then
-		plasma-apply-lookandfeel -a org.nateli.desktop >/dev/null
+		plasma-apply-lookandfeel -a org.nateli.desktop >/dev/null || true
 	elif command -v plasma-apply-wallpaperimage >/dev/null 2>&1; then
-		plasma-apply-wallpaperimage "$wall" >/dev/null
+		plasma-apply-wallpaperimage "$wall" >/dev/null || true
 	fi ;;
 xfce)
 	# xfdesktop keeps one image per monitor and has no default for all; set every connected one.
@@ -28,8 +28,9 @@ xfce)
 	fi
 	for m in $mons; do
 		p=/backdrop/screen0/monitor$m/workspace0
-		xfconf-query -c xfce4-desktop -p "$p/last-image" -n -t string -s "$wall"
-		xfconf-query -c xfce4-desktop -p "$p/image-style" -n -t int -s 5   # zoomed
+		xfconf-query -c xfce4-desktop -p "$p/last-image" -n -t string -s "$wall" || true
+		xfconf-query -c xfce4-desktop -p "$p/image-style" -n -t int -s 5 || true   # zoomed
 	done ;;
 esac
+# A failed step above must not make this run again (and reset settings) at every login.
 touch "$dir/first-login-$desk"
