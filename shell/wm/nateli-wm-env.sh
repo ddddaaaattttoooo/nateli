@@ -5,5 +5,8 @@ case "${XDG_CURRENT_DESKTOP:-}" in
 	*)
 		export QT_QPA_PLATFORMTHEME=qt6ct
 		export QT_WAYLAND_DISABLE_WINDOWDECORATION=1
+		# No accessibility bus (at-spi) started by every GTK/Qt app: less RAM. Screen readers need it;
+		# remove these two lines to use one.
+		export NO_AT_BRIDGE=1 GTK_A11Y=none
 		;;
 esac

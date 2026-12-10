@@ -19,6 +19,7 @@ do_install() {
 	vinstall ${FILESDIR}/blacklist-watchdog.conf 644 usr/lib/modprobe.d
 	vinstall ${FILESDIR}/ntsync.conf 644 usr/lib/modules-load.d
 	vinstall ${FILESDIR}/20-audio.conf 644 etc/security/limits.d
+	vinstall ${FILESDIR}/30-nateli-no-x11-bell.conf 644 usr/share/pipewire/pipewire.conf.d
 	vinstall ${FILESDIR}/60-nateli-tweaks.sh 644 etc/runit/core-services
 	vinstall ${FILESDIR}/os-release 644 usr/share/nateli
 	vinstall ${FILESDIR}/nateli-local-bin.sh 644 etc/profile.d
@@ -49,6 +50,7 @@ do_install() {
 	# One network icon per desktop when several are installed (these override /etc/xdg/autostart).
 	vinstall ${d}/nm-tray-autostart.desktop 644 etc/skel/.config/autostart
 	vinstall ${d}/nm-applet.desktop 644 etc/skel/.config/autostart
+	vinstall ${d}/blueman.desktop 644 etc/skel/.config/autostart
 	vinstall ${FILESDIR}/30-nateli-one-terminal.conf 644 etc/xbps.d
 	vinstall ${FILESDIR}/30-nateli-sessions.conf 644 etc/xbps.d
 	vinstall ${FILESDIR}/doas.conf 400 etc

@@ -1,0 +1,10 @@
+[Desktop Entry]
+# Nateli: the Bluetooth icon only on PCs that have Bluetooth (saves about 60 MB of RAM otherwise).
+Name=Blueman Applet
+Comment=Blueman Bluetooth Manager
+Icon=blueman
+TryExec=blueman-applet
+Exec=sh -c 'ls /sys/class/bluetooth/* >/dev/null 2>&1 && exec blueman-applet'
+Terminal=false
+Type=Application
+NotShowIn=KDE;

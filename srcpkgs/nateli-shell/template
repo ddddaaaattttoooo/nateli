@@ -17,6 +17,8 @@ do_install() {
 	local wm=${FILESDIR}/src/wm
 	vinstall ${wm}/autostart 755 usr/share/nateli/wm
 	vinstall ${wm}/nateli-wm-env.sh 644 etc/profile.d
+	vinstall ${wm}/sway/sway-portals.conf 644 usr/share/xdg-desktop-portal
+	vinstall ${wm}/river/river-portals.conf 644 usr/share/xdg-desktop-portal
 	vbin ${wm}/nateli-lock
 	vbin ${wm}/nateli-idle
 	vbin ${wm}/nateli-screenshot
