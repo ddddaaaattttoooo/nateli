@@ -6,10 +6,11 @@ import os
 import re
 import shutil
 import subprocess
+import tempfile
 
 
-def config(kernels, snapshots=(), windows=False, cmdline="preempt=full",
-           root_uuid="", rootflags="", luks_uuid="", hashes=None):
+def config(kernels, snapshots=(), others=(), cmdline="preempt=full",
+           root_uuid="", rootflags="", luks_uuid="", hashes=None, wallpaper=False):
     hashes = hashes or {}
     options = [cmdline.strip(), "root=UUID={}".format(root_uuid) if root_uuid else ""]
     if luks_uuid:
@@ -18,7 +19,12 @@ def config(kernels, snapshots=(), windows=False, cmdline="preempt=full",
     lines = ["timeout: 5", "default_entry: 0", "editor_enabled: no",
              # Nateli look: white on black, "Nateli Linux" on top.
              "interface_branding: Nateli Linux", "interface_branding_colour: ffffff",
-             "term_background: 000000", "term_foreground: ffffff", ""]
+             "term_background: 000000", "term_foreground: ffffff"]
+    if wallpaper:
+        # Dimmed eclipse behind the menu; transparent terminal so it shows through.
+        lines += ["wallpaper: boot():/EFI/limine/nateli-wallpaper.png", "wallpaper_style: stretched",
+                  "term_background: ff000000", "term_foreground: d0d0d0", "term_margin: 120"]
+    lines.append("")
 
     def version_key(kernel):
         return tuple(int(x) for x in re.findall(r"\d+", kernel[0]))
@@ -36,9 +42,62 @@ def config(kernels, snapshots=(), windows=False, cmdline="preempt=full",
                       "    kernel_path: boot():/nateli/vmlinuz-{}#{}".format(version, hashes.get("vmlinuz-" + version, "")),
                       "    module_path: boot():/nateli/initramfs-{}.img#{}".format(version, hashes.get("initramfs-" + version + ".img", "")),
                       "    cmdline: {} {}".format(common, snapshot_flags).strip(), ""]
-    if windows:
-        lines += ["/Windows", "    protocol: efi", "    image_path: boot():/EFI/Microsoft/Boot/bootmgfw.efi", ""]
+    for name, path in others:
+        lines += ["/" + name, "    protocol: efi", "    image_path: " + path, ""]
     return "\n".join(lines)
+
+
+# Bootloaders of other systems on any EFI partition: (folder, file, name). First match per folder wins.
+KNOWN = [("Microsoft", "Boot/bootmgfw.efi", "Windows")]
+SKIP = {"boot", "limine", "nateli"}   # fallback loader and our own
+
+
+def other_systems(esps):
+    """esps: [(partuuid, mountpoint)]. Returns [(menu name, limine path)]."""
+    found = []
+    for partuuid, mnt in esps:
+        efi = next((os.path.join(mnt, d) for d in os.listdir(mnt) if d.lower() == "efi"), None) if os.path.isdir(mnt) else None
+        if not efi:
+            continue
+        for folder in sorted(os.listdir(efi)):
+            if folder.lower() in SKIP or not os.path.isdir(os.path.join(efi, folder)):
+                continue
+            rel = None
+            for kfolder, kfile, kname in KNOWN:
+                if folder.lower() == kfolder.lower() and os.path.isfile(os.path.join(efi, folder, kfile)):
+                    rel, name = kfile, kname
+            if rel is None:
+                for f in ("shimx64.efi", "grubx64.efi", "systemd-bootx64.efi", "refind_x64.efi"):
+                    if os.path.isfile(os.path.join(efi, folder, f)):
+                        rel, name = f, folder.capitalize()
+                        break
+            if rel:
+                found.append((name, "guid({}):/{}/{}/{}".format(partuuid, os.path.basename(efi), folder, rel)))
+    return found
+
+
+def scan_esps(own_esp):
+    """Every vfat partition, mounted read-only for a moment when needed."""
+    out = subprocess.run(["lsblk", "-rno", "PATH,FSTYPE,PARTUUID,MOUNTPOINT"], capture_output=True, text=True).stdout
+    esps, temps = [], []
+    for row in out.splitlines():
+        f = row.split(" ")
+        if len(f) < 3 or f[1] != "vfat" or not f[2]:
+            continue
+        mnt = f[3].replace("\\x20", " ") if len(f) > 3 and f[3] else ""
+        if not mnt:
+            mnt = tempfile.mkdtemp(prefix="nateli-esp-")
+            if subprocess.run(["mount", "-o", "ro", f[0], mnt], capture_output=True).returncode != 0:
+                os.rmdir(mnt)
+                continue
+            temps.append(mnt)
+        esps.append((f[2], mnt))
+    try:
+        return other_systems(esps)
+    finally:
+        for mnt in temps:
+            subprocess.run(["umount", mnt], capture_output=True)
+            os.rmdir(mnt)
 
 
 def _uuid(device):
@@ -111,7 +170,7 @@ def main():
     except (OSError, subprocess.CalledProcessError):
         pass
     root_uuid, rootflags, luks_uuid = root_info()
-    windows = os.path.exists(os.path.join(esp, "EFI/Microsoft/Boot/bootmgfw.efi"))
+    others = scan_esps(esp)
     hashes = {}
     for name in active:
         with open(os.path.join(target, name), "rb") as image_file:
@@ -123,8 +182,12 @@ def main():
     loader = os.path.join(esp, "EFI/limine")
     os.makedirs(loader, exist_ok=True)
     shutil.copy2("/usr/share/limine/BOOTX64.EFI", os.path.join(loader, "BOOTX64.EFI"))   # keep it current
+    wall = "/usr/share/nateli/limine-wallpaper.png"
+    if os.path.isfile(wall):
+        shutil.copy2(wall, os.path.join(loader, "nateli-wallpaper.png"))
     with open(os.path.join(loader, "limine.conf"), "w", encoding="utf-8") as stream:
-        stream.write(config(kernels, snapshots, windows, cmdline, root_uuid, rootflags, luks_uuid, hashes))
+        stream.write(config(kernels, snapshots, others, cmdline, root_uuid, rootflags, luks_uuid, hashes,
+                            wallpaper=os.path.isfile(wall)))
 
 
 if __name__ == "__main__":

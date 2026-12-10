@@ -8,10 +8,10 @@ module = importlib.machinery.SourceFileLoader("nateli_limine", path).load_module
 text = module.config(
     [("6.18.2", "/boot/vmlinuz-6.18.2", "/boot/initramfs-6.18.2.img"),
      ("7.3.1", "/boot/vmlinuz-7.3.1", "/boot/initramfs-7.3.1.img")],
-    [("42", "@/.snapshots/42/snapshot")], True, "preempt=full quiet",
+    [("42", "@/.snapshots/42/snapshot")], [("Windows", "guid(1111):/EFI/Microsoft/Boot/bootmgfw.efi")], "preempt=full quiet",
     "abc-123", "rootflags=subvol=@", "dead-beef",
     {"vmlinuz-6.18.2": "a" * 128, "initramfs-6.18.2.img": "b" * 128,
-     "vmlinuz-7.3.1": "c" * 128, "initramfs-7.3.1.img": "d" * 128})
+     "vmlinuz-7.3.1": "c" * 128, "initramfs-7.3.1.img": "d" * 128}, wallpaper=True)
 assert text.index("Nateli Linux (7.3.1)") < text.index("Nateli Linux (6.18.2)")
 assert "root=UUID=abc-123" in text
 assert "rootflags=subvol=@" in text
@@ -23,4 +23,16 @@ assert "boot():/nateli/vmlinuz-7.3.1" in text
 assert "boot():/nateli/vmlinuz-7.3.1#" + "c" * 128 in text
 assert "boot():/nateli/initramfs-7.3.1.img#" + "d" * 128 in text
 assert "EFI/Microsoft/Boot/bootmgfw.efi" in text
+assert "wallpaper: boot():/EFI/limine/nateli-wallpaper.png" in text
+
+# Other systems on EFI partitions: Windows by its known loader, other distros by grub/shim, ours skipped.
+import tempfile
+esp = tempfile.mkdtemp()
+for rel in ("EFI/Microsoft/Boot/bootmgfw.efi", "EFI/ubuntu/shimx64.efi", "EFI/ubuntu/grubx64.efi",
+            "EFI/nateli/grubx64.efi", "EFI/BOOT/BOOTX64.EFI", "EFI/limine/BOOTX64.EFI"):
+    os.makedirs(os.path.join(esp, os.path.dirname(rel)), exist_ok=True)
+    open(os.path.join(esp, rel), "w").close()
+found = module.other_systems([("aaaa-bbbb", esp)])
+assert found == [("Windows", "guid(aaaa-bbbb):/EFI/Microsoft/Boot/bootmgfw.efi"),
+                 ("Ubuntu", "guid(aaaa-bbbb):/EFI/ubuntu/shimx64.efi")], found
 print("nateli-limine: all checks passed")

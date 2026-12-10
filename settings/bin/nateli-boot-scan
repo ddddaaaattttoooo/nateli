@@ -1,0 +1,8 @@
+#!/bin/sh
+# nateli-boot-scan: find other systems (Windows, other Linux) on all disks and add them to the boot menu.
+[ "$(id -u)" = 0 ] || exec sudo "$0" "$@"
+if [ "$(cat /etc/nateli/bootloader 2>/dev/null)" = limine ]; then
+	nateli-limine && echo "Limine menu updated."
+else
+	grub-mkconfig -o /boot/grub/grub.cfg && echo "GRUB menu updated."
+fi

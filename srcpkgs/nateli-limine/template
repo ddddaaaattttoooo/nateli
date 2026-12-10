@@ -12,6 +12,7 @@ do_install() {
 	vmkdir etc/kernel.d/post-install
 	vmkdir etc/kernel.d/post-remove
 	vinstall ${FILESDIR}/nateli-limine 755 usr/bin
+	vinstall ${FILESDIR}/limine-wallpaper.png 644 usr/share/nateli
 	for hook in post-install post-remove; do
 		vinstall ${FILESDIR}/kernel-hook 755 etc/kernel.d/${hook}/50-nateli-limine
 	done
