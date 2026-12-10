@@ -28,7 +28,9 @@ esac
 set -- -w
 [ "$lock" -gt 0 ] && set -- "$@" timeout "$lock" 'nateli-lock'
 [ "$screen" -gt 0 ] && set -- "$@" timeout "$screen" 'wlopm --off "*"' resume 'wlopm --on "*"'
-[ "$sleep" -gt 0 ] && set -- "$@" timeout "$sleep" 'loginctl suspend'
+# Straight to elogind: "loginctl suspend" refuses whenever another user is logged in (even a
+# forgotten text console), so the computer would never go to sleep.
+[ "$sleep" -gt 0 ] && set -- "$@" timeout "$sleep" 'dbus-send --system --print-reply --dest=org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager.Suspend boolean:false'
 set -- "$@" before-sleep 'nateli-lock'
 pkill -u "$(id -u)" -x swayidle 2>/dev/null || true
 # In the background with no open pipes, so "set" from Settings returns at once.
