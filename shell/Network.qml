@@ -28,7 +28,8 @@ BarText {
 
     Process {
         running: true
-        command: ["nmcli", "monitor"]
+        // Ends with the shell; otherwise every logout left one nmcli running.
+        command: ["setpriv", "--pdeathsig", "TERM", "nmcli", "monitor"]
         stdout: SplitParser { onRead: query.running = true }
     }
 
