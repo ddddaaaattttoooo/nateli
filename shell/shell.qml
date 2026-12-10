@@ -66,6 +66,7 @@ ShellRoot {
         onExited: exitCode => { if (exitCode !== 0) shellRoot.welcomeShown = true }
     }
 
+    DesktopWidgets {}
     Osd {}
     Notifications {}
 

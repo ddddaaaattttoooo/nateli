@@ -35,7 +35,7 @@ Window {
         {name: "Boot", desc: "Menu timeout, kernel options", source: "SettingsBoot.qml"},
         {name: "Snapshots", desc: "Restore points before updates", source: "SettingsSnapshots.qml", btrfsOnly: true},
         {name: "Health", desc: "Quick check of the system", source: "SettingsHealth.qml"},
-        {name: "Toggles", desc: "Passwordless sudo, night light", source: "SettingsToggles.qml"},
+        {name: "Toggles", desc: "Night light, desktop widgets, sudo", source: "SettingsToggles.qml"},
         {name: "About", desc: "Version", source: "SettingsAbout.qml"}
     ]
     Process {

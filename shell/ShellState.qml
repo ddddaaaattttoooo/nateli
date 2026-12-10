@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
 
 // Shared shell state: which panel is open, Do Not Disturb, caffeine, notification history.
 Singleton {
@@ -15,6 +16,21 @@ Singleton {
     function toggleControl(): void { dashboardOpen = false; controlOpen = !controlOpen }
     function closeAll(): void { dashboardOpen = false; controlOpen = false }
     signal openSettings()
+    // Desktop widgets on the wallpaper (Settings > Toggles), saved in ~/.config/nateli/widgets.json.
+    property alias widgetClock: widgets.clock
+    property alias widgetMedia: widgets.media
+    FileView {
+        path: Quickshell.env("HOME") + "/.config/nateli/widgets.json"
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onAdapterUpdated: writeAdapter()
+        JsonAdapter {
+            id: widgets
+            property bool clock: true
+            property bool media: true
+        }
+    }
     // Page the settings window opens on ("Health", ...); empty = home. Read once when it opens.
     property string settingsPage: ""
     function remember(n): void {

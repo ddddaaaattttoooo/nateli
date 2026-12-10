@@ -52,6 +52,19 @@ SettingsPage {
         }
     }
 
+    // Desktop widgets on the wallpaper (DesktopWidgets.qml); saved by ShellState.
+    Text { Layout.topMargin: 16; text: "Desktop widgets"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
+    Text {
+        Layout.fillWidth: true
+        wrapMode: Text.Wrap
+        color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
+        text: "On the wallpaper, behind your windows. The music player shows only while something plays. Window managers only."
+    }
+    RowLayout {
+        SettingsButton { label: "Clock"; selected: ShellState.widgetClock; onClicked: ShellState.widgetClock = !ShellState.widgetClock }
+        SettingsButton { label: "Music player"; selected: ShellState.widgetMedia; onClicked: ShellState.widgetMedia = !ShellState.widgetMedia }
+    }
+
     // Battery charge limit (only on laptops whose firmware supports it).
     property string battery: "unsupported"
     Process {
