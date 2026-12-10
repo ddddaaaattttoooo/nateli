@@ -82,7 +82,7 @@ SettingsPage {
                 spacing: 8
                 Text { Layout.preferredWidth: 90; text: "Position"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
                 Repeater {
-                    model: [{id: "top", n: "Top"}, {id: "bottom", n: "Bottom"}]
+                    model: [{id: "top", n: "Top"}, {id: "bottom", n: "Bottom"}, {id: "left", n: "Left"}, {id: "right", n: "Right"}]
                     SettingsButton { required property var modelData; label: modelData.n; selected: ShellState.barPosition === modelData.id; onClicked: ShellState.barPosition = modelData.id }
                 }
             }

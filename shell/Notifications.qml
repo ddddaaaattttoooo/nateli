@@ -33,7 +33,7 @@ Scope {
         active: server.trackedNotifications.values.length > 0
         PanelWindow {
             anchors { top: true; right: true }
-            margins { top: 36; right: 12 }
+            margins { top: ShellState.edgeTop; right: ShellState.edgeRight }
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.namespace: "nateli-notifications"

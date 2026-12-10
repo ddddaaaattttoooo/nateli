@@ -35,7 +35,7 @@ Overlay {
     }
 
     Card {
-        anchors { top: parent.top; horizontalCenter: parent.horizontalCenter; topMargin: 34 }
+        anchors { top: parent.top; horizontalCenter: parent.horizontalCenter; topMargin: ShellState.edgeTop }
         width: 780
         height: grid.implicitHeight + 28
         radius: 24

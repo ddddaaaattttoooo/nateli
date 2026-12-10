@@ -7,7 +7,7 @@ BarText {
     id: root
     property int count: 0
     visible: count > 0
-    text: "󰚰 " + count
+    text: "󰚰" + ShellState.barSep + count
 
     Process {
         id: check

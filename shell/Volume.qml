@@ -7,7 +7,7 @@ BarText {
     readonly property bool muted: sink?.audio?.muted ?? false
     readonly property int percent: Math.round((sink?.audio?.volume ?? 0) * 100)
 
-    text: muted ? "󰝟" : "󰕾 " + percent + "%"
+    text: muted ? "󰝟" : "󰕾" + ShellState.barSep + percent + "%"
 
     PwObjectTracker { objects: [sink] }
 

@@ -7,6 +7,6 @@ BarText {
     readonly property bool charging: dev?.state === UPowerDeviceState.Charging
 
     visible: dev?.isLaptopBattery ?? false
-    text: (charging ? "󰂄 " : "󰁹 ") + percent + "%"
+    text: (charging ? "󰂄" : "󰁹") + ShellState.barSep + percent + "%"
     color: !charging && percent <= 15 ? Theme.red : Theme.dim
 }

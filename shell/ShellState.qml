@@ -26,6 +26,11 @@ Singleton {
     property alias barHidden: widgets.barHidden
     property alias barPosition: widgets.barPosition
     property alias barStyle: widgets.barStyle
+    // Room pop-out panels leave for the bar.
+    readonly property int edgeTop: !barHidden && barPosition === "top" ? 40 : 10
+    readonly property int edgeRight: !barHidden && barPosition === "right" ? 56 : 10
+    readonly property bool barVertical: barPosition === "left" || barPosition === "right"
+    readonly property string barSep: barVertical ? "\n" : " "   // icon over number on a side bar
     FileView {
         path: Quickshell.env("HOME") + "/.config/nateli/widgets.json"
         watchChanges: true
@@ -40,7 +45,7 @@ Singleton {
             property bool system: false
             property bool calendar: false
             property bool barHidden: false
-            property string barPosition: "top"      // top | bottom
+            property string barPosition: "top"      // top | bottom | left | right
             property string barStyle: "solid"       // solid | floating | clear
         }
     }

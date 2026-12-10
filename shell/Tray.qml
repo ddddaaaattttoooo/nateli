@@ -4,8 +4,11 @@ import Quickshell
 import Quickshell.Services.SystemTray
 import Quickshell.Widgets
 
-RowLayout {
-    spacing: 6
+// Stacks icons when the bar is on the left or right.
+GridLayout {
+    property bool vertical: false
+    columns: vertical ? 1 : -1
+    rowSpacing: 6; columnSpacing: 6
     Repeater {
         model: SystemTray.items
         IconImage {

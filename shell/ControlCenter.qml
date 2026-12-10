@@ -37,7 +37,7 @@ Overlay {
     }
 
     Card {
-        anchors { top: parent.top; right: parent.right; topMargin: 34; rightMargin: 10 }
+        anchors { top: parent.top; right: parent.right; topMargin: ShellState.edgeTop; rightMargin: ShellState.edgeRight }
         width: 380
         height: col.implicitHeight + 32
 
