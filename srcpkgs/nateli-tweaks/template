@@ -45,5 +45,6 @@ do_install() {
 	vinstall ${d}/lxqt-panel.conf 644 etc/skel/.config/lxqt panel.conf
 	vinstall ${d}/cinnamon-menu-0.json 644 etc/skel/.config/cinnamon/spices/menu@cinnamon.org 0.json
 	vinstall ${FILESDIR}/30-nateli-one-terminal.conf 644 etc/xbps.d
+	vinstall ${FILESDIR}/30-nateli-sessions.conf 644 etc/xbps.d
 	vinstall ${FILESDIR}/doas.conf 400 etc
 }
