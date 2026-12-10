@@ -1,0 +1,35 @@
+#!/bin/sh
+# nateli-idle: lock, screen-off and sleep timers for the window managers (swayidle).
+#   nateli-idle               start swayidle with the saved times (replaces a running one)
+#   nateli-idle get           print lock=, screen=, sleep= (seconds, 0 = never)
+#   nateli-idle set KEY SECS  save one time and restart; KEY is lock, screen or sleep
+# Saved in ~/.config/nateli/idle. Defaults: lock 10 min, screen off 15 min, never sleep.
+set -eu
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}/nateli/idle"
+lock=600 screen=900 sleep=0
+if [ -r "$CONF" ]; then
+	while IFS='=' read -r k v; do
+		case "$v" in ''|*[!0-9]*) continue ;; esac
+		case "$k" in lock) lock=$v ;; screen) screen=$v ;; sleep) sleep=$v ;; esac
+	done < "$CONF"
+fi
+case "${1:-}" in
+get) echo "lock=$lock"; echo "screen=$screen"; echo "sleep=$sleep"; exit 0 ;;
+set)
+	case "${2:-}" in lock|screen|sleep) ;; *) echo "usage: nateli-idle set lock|screen|sleep SECONDS" >&2; exit 2 ;; esac
+	case "${3:-}" in ''|*[!0-9]*) echo "seconds must be a whole number (0 = never)" >&2; exit 2 ;; esac
+	eval "$2=$3"
+	mkdir -p "${CONF%/*}"
+	printf 'lock=%s\nscreen=%s\nsleep=%s\n' "$lock" "$screen" "$sleep" > "$CONF"
+	;;
+'') ;;
+*) echo "usage: nateli-idle [get | set KEY SECONDS]" >&2; exit 2 ;;
+esac
+set -- -w
+[ "$lock" -gt 0 ] && set -- "$@" timeout "$lock" 'nateli-lock'
+[ "$screen" -gt 0 ] && set -- "$@" timeout "$screen" 'wlopm --off "*"' resume 'wlopm --on "*"'
+[ "$sleep" -gt 0 ] && set -- "$@" timeout "$sleep" 'loginctl suspend'
+set -- "$@" before-sleep 'nateli-lock'
+pkill -u "$(id -u)" -x swayidle 2>/dev/null || true
+# In the background with no open pipes, so "set" from Settings returns at once.
+swayidle "$@" >/dev/null 2>&1 < /dev/null &

@@ -9,12 +9,8 @@ pgrep -u "$USER" -f "quickshell -p /usr/share/nateli/shell" >/dev/null || nateli
 command -v fcitx5 >/dev/null && { pgrep -u "$USER" -x fcitx5 >/dev/null || fcitx5 -d; }
 # Password prompts for settings changes (polkit); desktops bring their own agent.
 pgrep -u "$USER" -f polkit-gnome-authentication-agent-1 >/dev/null || /usr/libexec/polkit-gnome-authentication-agent-1 &
-# Lock on idle, then turn the displays off. Restore them on activity.
-pgrep -u "$USER" -x swayidle >/dev/null || swayidle -w \
-	timeout 600 'nateli-lock' \
-	timeout 900 'wlopm --off "*"' \
-	resume 'wlopm --on "*"' \
-	before-sleep 'nateli-lock' &
+# Lock, screen off and sleep after the times set in Settings > Screen and sleep.
+pgrep -u "$USER" -x swayidle >/dev/null || nateli-idle
 # Clipboard history is kept in cliphist's user data directory.
 pgrep -u "$USER" -f 'wl-paste --watch cliphist store' >/dev/null || wl-paste --watch cliphist store &
 # Night light starts only after the user enables it.
