@@ -50,17 +50,23 @@ def config(kernels, snapshots=(), others=(), cmdline="preempt=full",
 # Bootloaders of other systems on any EFI partition: (folder, file, name). First match per folder wins.
 KNOWN = [("Microsoft", "Boot/bootmgfw.efi", "Windows")]
 SKIP = {"boot", "limine", "nateli"}   # fallback loader and our own
+SAFE = re.compile(r"[A-Za-z0-9._-]{1,64}")
+GUID = re.compile(r"[0-9A-Fa-f-]{1,64}")
+ESP_TYPE = "c12a7328-f81f-11d2-ba4b-00a0c93ec93b"
 
 
 def other_systems(esps):
     """esps: [(partuuid, mountpoint)]. Returns [(menu name, limine path)]."""
     found = []
     for partuuid, mnt in esps:
+        if not GUID.fullmatch(partuuid):
+            continue
         efi = next((os.path.join(mnt, d) for d in os.listdir(mnt) if d.lower() == "efi"), None) if os.path.isdir(mnt) else None
         if not efi:
             continue
         for folder in sorted(os.listdir(efi)):
-            if folder.lower() in SKIP or not os.path.isdir(os.path.join(efi, folder)):
+            # Names go into limine.conf: only plain folder names, nothing that could add lines or options.
+            if not SAFE.fullmatch(folder) or folder.lower() in SKIP or not os.path.isdir(os.path.join(efi, folder)):
                 continue
             rel = None
             for kfolder, kfile, kname in KNOWN:
@@ -77,17 +83,18 @@ def other_systems(esps):
 
 
 def scan_esps(own_esp):
-    """Every vfat partition, mounted read-only for a moment when needed."""
-    out = subprocess.run(["lsblk", "-rno", "PATH,FSTYPE,PARTUUID,MOUNTPOINT"], capture_output=True, text=True).stdout
+    """EFI system partitions on internal disks (no USB sticks), mounted read-only for a moment when needed."""
+    out = subprocess.run(["lsblk", "-rno", "PATH,FSTYPE,PARTUUID,PARTTYPE,RM,HOTPLUG,MOUNTPOINT"],
+                         capture_output=True, text=True).stdout
     esps, temps = [], []
     for row in out.splitlines():
         f = row.split(" ")
-        if len(f) < 3 or f[1] != "vfat" or not f[2]:
+        if len(f) < 6 or f[1] != "vfat" or not f[2] or f[3].lower() != ESP_TYPE or f[4] != "0" or f[5] != "0":
             continue
-        mnt = f[3].replace("\\x20", " ") if len(f) > 3 and f[3] else ""
+        mnt = f[6].replace("\\x20", " ") if len(f) > 6 and f[6] else ""
         if not mnt:
             mnt = tempfile.mkdtemp(prefix="nateli-esp-")
-            if subprocess.run(["mount", "-o", "ro", f[0], mnt], capture_output=True).returncode != 0:
+            if subprocess.run(["mount", "-o", "ro,nosuid,nodev,noexec", f[0], mnt], capture_output=True).returncode != 0:
                 os.rmdir(mnt)
                 continue
             temps.append(mnt)

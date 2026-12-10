@@ -29,10 +29,11 @@ assert "wallpaper: boot():/EFI/limine/nateli-wallpaper.png" in text
 import tempfile
 esp = tempfile.mkdtemp()
 for rel in ("EFI/Microsoft/Boot/bootmgfw.efi", "EFI/ubuntu/shimx64.efi", "EFI/ubuntu/grubx64.efi",
-            "EFI/nateli/grubx64.efi", "EFI/BOOT/BOOTX64.EFI", "EFI/limine/BOOTX64.EFI"):
+            "EFI/nateli/grubx64.efi", "EFI/BOOT/BOOTX64.EFI", "EFI/limine/BOOTX64.EFI",
+            "EFI/evil\nprotocol: linux/grubx64.efi"):
     os.makedirs(os.path.join(esp, os.path.dirname(rel)), exist_ok=True)
     open(os.path.join(esp, rel), "w").close()
-found = module.other_systems([("aaaa-bbbb", esp)])
+found = module.other_systems([("aaaa-bbbb", esp), ("bad)\nx", esp)])
 assert found == [("Windows", "guid(aaaa-bbbb):/EFI/Microsoft/Boot/bootmgfw.efi"),
                  ("Ubuntu", "guid(aaaa-bbbb):/EFI/ubuntu/shimx64.efi")], found
 print("nateli-limine: all checks passed")

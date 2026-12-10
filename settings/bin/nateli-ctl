@@ -120,6 +120,7 @@ status)
 	sched=$(sed -n 's/^default_sched *= *"scx_\(.*\)"/\1/p' "$R/etc/scx_loader.toml" 2>/dev/null | head -1)
 	echo "scheduler=${sched:-off}"
 	[ -f "$SUDO_FILE" ] && echo "sudo-nopasswd=on" || echo "sudo-nopasswd=off"
+	echo "locale=$(sed -n 's/^LANG=//p' "$R/etc/locale.conf" 2>/dev/null | head -n 1)"
 	if [ -f "$GRUB" ]; then
 		echo "boot.timeout=$(sed -n 's/^GRUB_TIMEOUT=//p' "$GRUB" | head -1 | tr -d '"' | sed 's/^$/5/')"
 		echo "boot.cmdline=$(sed -n 's/^GRUB_CMDLINE_LINUX_DEFAULT=//p' "$GRUB" | head -1 | sed 's/^"//; s/"$//')"
