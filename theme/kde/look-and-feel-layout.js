@@ -8,3 +8,10 @@ for (var i = 0; i < all.length; i++) {
         launchers[j].writeConfig("icon", "nateli-start")
     }
 }
+// Eclipse wallpaper on every desktop (Plasma 6 ignores the [Wallpaper] default in the look-and-feel package).
+var desks = desktops()
+for (var k = 0; k < desks.length; k++) {
+    desks[k].wallpaperPlugin = "org.kde.image"
+    desks[k].currentConfigGroup = ["Wallpaper", "org.kde.image", "General"]
+    desks[k].writeConfig("Image", "file:///usr/share/backgrounds/nateli/nateli-eclipse.png")
+}
