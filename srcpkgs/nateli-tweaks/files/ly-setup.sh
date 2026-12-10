@@ -18,6 +18,16 @@ rc=$?
 # Logout: end what the session started (pipewire, swayidle, shell, ...). They detach from the
 # window manager but keep ly's session id; left running, the next login found pipewire "already
 # running" without its socket and had no sound. Only this user's processes; ly runs as root.
+# elogind gives each login its own cgroup; everything the session started stays in it, also what
+# Sway/River start with a new session id. Fallback without cgroups: ly's session id.
 trap '' TERM
-pkill -TERM -u "$(id -u)" -s "$(ps -o sid= -p $$ | tr -d ' ')"
+cg=$(sed -n 's/^0:://p' /proc/self/cgroup)
+if [ -n "$cg" ] && [ "$cg" != / ] && [ -r "/sys/fs/cgroup$cg/cgroup.procs" ]; then
+	# ly itself (root) is in there too; kill fails for it, which is what we want.
+	for p in $(cat "/sys/fs/cgroup$cg/cgroup.procs"); do
+		[ "$p" = $$ ] || kill -TERM "$p" 2>/dev/null
+	done
+else
+	pkill -TERM -u "$(id -u)" -s "$(ps -o sid= -p $$ | tr -d ' ')"
+fi
 exit $rc
