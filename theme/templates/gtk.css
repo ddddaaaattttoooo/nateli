@@ -13,3 +13,7 @@
 @define-color warning_color {{yellow}};
 @define-color link_color {{blue}};
 * { font-family: "Hack"; }
+
+/* XFCE desktop icon labels: always light with a shadow, readable on the wallpaper in every theme. */
+XfdesktopIconView.view, .xfdesktop-icon-view.view { color: #ffffff; background-color: transparent; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); }
+XfdesktopIconView.view:selected, .xfdesktop-icon-view.view:selected { color: #000000; background-color: rgba(255, 255, 255, 0.85); text-shadow: none; }
