@@ -137,6 +137,8 @@ def setup_grub(root, params):
     for key, val in (("GRUB_COLOR_NORMAL", '"white/black"'), ("GRUB_COLOR_HIGHLIGHT", '"black/white"')):
         line = "{}={}".format(key, val)
         text = re.sub(r"^#?{}=.*$".format(key), line, text, flags=re.M) if re.search(r"^#?{}=".format(key), text, re.M) else text.rstrip("\n") + "\n" + line + "\n"
+    # No Void splash behind the menu.
+    text = re.sub(r"^GRUB_BACKGROUND=", "#GRUB_BACKGROUND=", text, flags=re.M)
     # Graphical Nateli theme (from nateli-theme); the colors above stay as the text-mode fallback.
     if os.path.exists(os.path.join(root, "usr/share/grub/themes/nateli/theme.txt")):
         for key, val in (("GRUB_THEME", '"/usr/share/grub/themes/nateli/theme.txt"'), ("GRUB_GFXMODE", "auto")):
