@@ -230,15 +230,19 @@ def setup_skel(root):
         return
     for name in os.listdir(homes):
         home = os.path.join(homes, name)
-        if not os.path.isdir(home):
+        if os.path.islink(home) or not os.path.isdir(home):
             continue
         owner = os.stat(home)
+        real_home = os.path.realpath(home)
         for dirpath, dirnames, filenames in os.walk(skel):
             rel = os.path.relpath(dirpath, skel)
             target_dir = os.path.normpath(os.path.join(home, rel))
             if not os.path.isdir(target_dir):
                 os.makedirs(target_dir)
                 os.chown(target_dir, owner.st_uid, owner.st_gid)
+            # never write through a symlink that leads out of the home
+            if os.path.realpath(target_dir) != os.path.normpath(os.path.join(real_home, rel)):
+                continue
             for f in filenames:
                 destination = os.path.join(target_dir, f)
                 if os.path.lexists(destination):
