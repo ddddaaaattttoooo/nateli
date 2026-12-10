@@ -24,6 +24,11 @@ ShellRoot {
     }
 
     IpcHandler {
+        target: "bar"
+        function toggle(): void { ShellState.barHidden = !ShellState.barHidden }
+    }
+
+    IpcHandler {
         target: "controlcenter"
         function toggle(): void { ShellState.toggleControl() }
     }

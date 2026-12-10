@@ -53,4 +53,12 @@ printf 'super+; = terminal\n' > "$tmp/.config/nateli/keybinds.conf"
 if "$cmd" check >/dev/null 2>&1; then echo 'unknown key accepted' >&2; exit 1; fi
 "$cmd" reset >/dev/null
 "$cmd" check | grep -q 'valid'
+# set/unset from the Settings page: rebind, move a key, refuse junk, remove.
+"$cmd" set super+t terminal >/dev/null && "$cmd" list | grep -qx 'super+t = terminal'
+"$cmd" set super+y terminal super+t >/dev/null && ! "$cmd" list | grep -q '^super+t ' && "$cmd" list | grep -qx 'super+y = terminal'
+if "$cmd" set 'super+;' terminal 2>/dev/null; then echo 'bad key set' >&2; exit 1; fi
+if "$cmd" set super+u 'rm -rf' 2>/dev/null; then echo 'bad action set' >&2; exit 1; fi
+"$cmd" unset super+y >/dev/null && ! "$cmd" list | grep -q '^super+y '
+"$cmd" check | grep -q 'valid'
+"$cmd" actions | grep -qx toggle-bar
 echo 'nateli-keybinds: all checks passed'

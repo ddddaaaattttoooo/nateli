@@ -42,6 +42,7 @@ bindsym XF86MONBRIGHTNESSDOWN exec brightnessctl set 5%-
 bindsym Mod4+comma exec quickshell -p /usr/share/nateli/shell ipc call settings toggle
 bindsym Mod4+d exec quickshell -p /usr/share/nateli/shell ipc call dashboard toggle
 bindsym Mod4+a exec quickshell -p /usr/share/nateli/shell ipc call controlcenter toggle
+bindsym Mod4+b exec quickshell -p /usr/share/nateli/shell ipc call bar toggle
 bindsym Mod4+escape exec nateli-lock
 bindsym print exec nateli-screenshot area
 bindsym Shift+print exec nateli-screenshot screen

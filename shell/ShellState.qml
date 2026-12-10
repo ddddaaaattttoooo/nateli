@@ -22,6 +22,8 @@ Singleton {
     property alias widgetClockStyle: widgets.clockStyle
     property alias widgetSystem: widgets.system
     property alias widgetCalendar: widgets.calendar
+    // Bar hidden with Super+B (kept across logins, same file).
+    property alias barHidden: widgets.barHidden
     FileView {
         path: Quickshell.env("HOME") + "/.config/nateli/widgets.json"
         watchChanges: true
@@ -35,6 +37,7 @@ Singleton {
             property string clockStyle: "stacked"   // stacked | line | small
             property bool system: false
             property bool calendar: false
+            property bool barHidden: false
         }
     }
     // Page the settings window opens on ("Health", ...); empty = home. Read once when it opens.

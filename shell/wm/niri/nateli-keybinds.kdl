@@ -43,6 +43,7 @@ binds {
     Mod+comma { spawn "quickshell" "-p" "/usr/share/nateli/shell" "ipc" "call" "settings" "toggle"; }
     Mod+d { spawn "quickshell" "-p" "/usr/share/nateli/shell" "ipc" "call" "dashboard" "toggle"; }
     Mod+a { spawn "quickshell" "-p" "/usr/share/nateli/shell" "ipc" "call" "controlcenter" "toggle"; }
+    Mod+b { spawn "quickshell" "-p" "/usr/share/nateli/shell" "ipc" "call" "bar" "toggle"; }
     Mod+escape { spawn "nateli-lock"; }
     print { spawn "nateli-screenshot" "area"; }
     Shift+print { spawn "nateli-screenshot" "screen"; }

@@ -9,6 +9,7 @@ PanelWindow {
     id: bar
     required property var modelData
     screen: modelData
+    visible: !ShellState.barHidden
 
     anchors { top: true; left: true; right: true }
     implicitHeight: 28

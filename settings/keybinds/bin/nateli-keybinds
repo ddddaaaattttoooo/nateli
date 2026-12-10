@@ -21,7 +21,7 @@ ACTIONS = {"terminal", "dashboard", "control-center", "launcher", "power-menu", 
            "move-left", "move-right", "move-up", "move-down", "volume-up", "volume-down",
            "volume-mute", "brightness-up", "brightness-down", "settings", "lock",
            "screenshot-area", "screenshot-screen", "clipboard", "nightlight",
-           "scratchpad", "to-scratchpad"}
+           "scratchpad", "to-scratchpad", "toggle-bar"}
 ACTIONS.update(f"workspace-{n}" for n in range(1, 10))
 ACTIONS.update(f"move-to-workspace-{n}" for n in range(1, 10))
 MARK_OPEN, MARK_CLOSE = "# >>> nateli keybinds", "# <<< nateli keybinds"
@@ -29,6 +29,17 @@ MARK_OPEN, MARK_CLOSE = "# >>> nateli keybinds", "# <<< nateli keybinds"
 def fail(message):
     print(f"nateli-keybinds: {message}", file=sys.stderr)
     raise SystemExit(1)
+
+def valid_key(key):
+    pieces = key.split("+")
+    valid = bool(pieces) and all(pieces) and len(set(pieces)) == len(pieces)
+    valid = valid and all(p in MODS for p in pieces[:-1]) and pieces[-1] in KEYS
+    return valid and len(set(pieces[:-1]) & MODS) == len(pieces[:-1])
+
+def save(binds):
+    USER_FILE.parent.mkdir(parents=True, exist_ok=True)
+    rows = "".join(f"{k} = {a}\n" for k, a in binds.items())
+    USER_FILE.write_text("# Nateli keys: key = action. Edited by Settings > Keybinds or by hand.\n" + rows)
 
 def parse(path):
     binds, errors = {}, []
@@ -40,11 +51,7 @@ def parse(path):
             errors.append(f"line {number}: expected key = action")
             continue
         key, action = (part.strip().lower() for part in line.split("=", 1))
-        pieces = key.split("+")
-        valid = bool(pieces) and all(pieces) and len(set(pieces)) == len(pieces)
-        valid = valid and all(p in MODS for p in pieces[:-1]) and pieces[-1] in KEYS
-        valid = valid and len(set(pieces[:-1]) & MODS) == len(pieces[:-1])
-        if not valid:
+        if not valid_key(key):
             errors.append(f"line {number}: unknown or malformed key '{key}'")
             continue
         if action not in ACTIONS:
@@ -82,6 +89,7 @@ def command(action):
              "settings": "quickshell -p /usr/share/nateli/shell ipc call settings toggle",
              "dashboard": "quickshell -p /usr/share/nateli/shell ipc call dashboard toggle",
              "control-center": "quickshell -p /usr/share/nateli/shell ipc call controlcenter toggle",
+             "toggle-bar": "quickshell -p /usr/share/nateli/shell ipc call bar toggle",
              "lock": "nateli-lock", "screenshot-area": "nateli-screenshot area",
              "screenshot-screen": "nateli-screenshot screen", "clipboard": "nateli-clipboard",
              "nightlight": "nateli-nightlight",
@@ -205,13 +213,34 @@ def apply(binds):
             config.write_text(old)
 
 def main():
-    if len(sys.argv) != 2 or sys.argv[1] not in {"apply","check","reset","list"}:
-        fail("usage: nateli-keybinds apply|check|reset|list")
-    cmd = sys.argv[1]
+    args = sys.argv[1:]
+    usage = "usage: nateli-keybinds apply|check|reset|list|actions | set KEY ACTION [OLD-KEY] | unset KEY"
+    if not args: fail(usage)
+    cmd = args[0]
+    if cmd in {"apply", "check", "reset", "list", "actions"} and len(args) == 1:
+        pass
+    elif not ((cmd == "set" and len(args) in (3, 4)) or (cmd == "unset" and len(args) == 2)):
+        fail(usage)
     binds = defaults() if cmd == "reset" else current()
     if cmd == "check": print(f"{len(binds)} bindings valid")
     elif cmd == "list":
         for key, action in binds.items(): print(f"{key} = {action}")
+    elif cmd == "actions":
+        for action in sorted(ACTIONS): print(action)
+    elif cmd in {"set", "unset"}:
+        # set: bind KEY to ACTION (taking KEY from whatever had it), dropping OLD-KEY when the key was changed.
+        key = args[1].strip().lower()
+        if cmd == "set":
+            action = args[2].strip().lower()
+            if not valid_key(key): fail(f"unknown or malformed key '{key}'")
+            if action not in ACTIONS: fail(f"unknown action '{action}'")
+            if len(args) == 4 and args[3].lower() != key: binds.pop(args[3].lower(), None)
+            binds[key] = action
+        elif binds.pop(key, None) is None:
+            fail(f"no binding for '{key}'")
+        save(binds)
+        apply(binds)
+        print(f"Applied {len(binds)} bindings")
     elif cmd in {"apply","reset"}:
         if cmd == "reset":
             USER_FILE.parent.mkdir(parents=True, exist_ok=True)
