@@ -24,6 +24,8 @@ Singleton {
     property alias widgetCalendar: widgets.calendar
     // Bar hidden with Super+B (kept across logins, same file).
     property alias barHidden: widgets.barHidden
+    property alias barPosition: widgets.barPosition
+    property alias barStyle: widgets.barStyle
     FileView {
         path: Quickshell.env("HOME") + "/.config/nateli/widgets.json"
         watchChanges: true
@@ -38,6 +40,8 @@ Singleton {
             property bool system: false
             property bool calendar: false
             property bool barHidden: false
+            property string barPosition: "top"      // top | bottom
+            property string barStyle: "solid"       // solid | floating | clear
         }
     }
     // Page the settings window opens on ("Health", ...); empty = home. Read once when it opens.

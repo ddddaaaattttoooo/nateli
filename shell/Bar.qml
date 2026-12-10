@@ -11,9 +11,20 @@ PanelWindow {
     screen: modelData
     visible: !ShellState.barHidden
 
-    anchors { top: true; left: true; right: true }
+    // Settings > Look: top or bottom; solid, floating (inset with round corners) or clear.
+    readonly property bool bottom: ShellState.barPosition === "bottom"
+    readonly property bool floating: ShellState.barStyle === "floating"
+    anchors { top: !bottom; bottom: bottom; left: true; right: true }
+    margins { top: floating && !bottom ? 6 : 0; bottom: floating && bottom ? 6 : 0; left: floating ? 8 : 0; right: floating ? 8 : 0 }
     implicitHeight: 28
-    color: Theme.bg
+    color: "transparent"
+    Rectangle {
+        anchors.fill: parent
+        radius: bar.floating ? 10 : 0
+        color: ShellState.barStyle === "clear" ? Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, 0.35) : Theme.bg
+        border.width: bar.floating ? 1 : 0
+        border.color: Theme.border
+    }
 
     SystemClock { id: clock; precision: SystemClock.Minutes }
     // "Stay awake" in the control center: no screen-off/lock while on.

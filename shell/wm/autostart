@@ -21,3 +21,5 @@ if [ -e "$HOME/.config/nateli/nightlight" ]; then
 fi
 # Wallpaper on River and Niri (driftwm and Sway draw their own).
 case "${XDG_CURRENT_DESKTOP:-}" in river|River|niri|Niri) pgrep -u "$USER" -x swaybg >/dev/null || swaybg -m fill -i /usr/share/backgrounds/nateli/nateli-eclipse.png & ;; esac
+# Wallpaper, gaps and borders picked in Settings > Look (after the default wallpaper above).
+nateli-look apply >/dev/null 2>&1 || true

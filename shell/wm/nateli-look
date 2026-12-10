@@ -1,0 +1,88 @@
+#!/bin/sh
+# nateli-look: wallpaper, window gaps and border width on the window managers (Settings > Look).
+#   nateli-look get | set wallpaper FILE | set gaps 0-40 | set border 0-10 | apply
+# Saved in ~/.config/nateli/look; `apply` runs at login from the autostart.
+set -eu
+CFG=${XDG_CONFIG_HOME:-$HOME/.config}
+F=$CFG/nateli/look
+DEF_WALL=/usr/share/backgrounds/nateli/nateli-eclipse.png
+
+die() { echo "nateli-look: $*" >&2; exit 1; }
+val() { v=$(sed -n "s/^$1=//p" "$F" 2>/dev/null | tail -1); echo "${v:-$2}"; }
+wm() { case "${XDG_CURRENT_DESKTOP:-}" in *[Ss]way*) echo sway ;; *[Rr]iver*) echo river ;; *[Nn]iri*) echo niri ;; *driftwm*) echo driftwm ;; esac; }   # may be "sway:wlroots"
+
+wall() {
+	case $(wm) in
+	sway) swaymsg -q output '*' bg "$1" fill '#000000' ;;
+	river | niri)
+		pkill -u "$(id -u)" -x swaybg 2>/dev/null || true
+		swaybg -m fill -i "$1" >/dev/null 2>&1 </dev/null &
+		;;
+	driftwm)
+		# driftwm draws the wallpaper itself; it reloads its config file when it changes.
+		c=$CFG/driftwm/config.toml
+		if [ ! -f "$c" ]; then mkdir -p "${c%/*}"; cp /etc/skel/.config/driftwm/config.toml "$c" 2>/dev/null || return 0; fi
+		esc=$(printf '%s' "$1" | sed 's/[\\&|]/\\&/g')
+		sed -i "/^\[background\]/,/^\[/ s|^path = .*|path = \"$esc\"|" "$c"
+		;;
+	esac
+}
+gaps() {
+	case $(wm) in
+	sway) swaymsg -q gaps inner all set "$1"; swaymsg -q gaps outer all set 0 ;;
+	river)
+		pkill -u "$(id -u)" -x rivertile 2>/dev/null || true
+		rivertile -view-padding "$1" -outer-padding "$1" >/dev/null 2>&1 </dev/null &
+		;;
+	niri) c=$CFG/niri/config.kdl; [ -f "$c" ] && sed -i "0,/^    gaps [0-9]*/ s//    gaps $1/" "$c" || true ;;
+	esac
+}
+border() {
+	case $(wm) in
+	sway) swaymsg -q default_border pixel "$1"; swaymsg -q '[all]' border pixel "$1" || true ;;   # fails when no window is open
+	river) riverctl border-width "$1" ;;
+	niri) c=$CFG/niri/config.kdl; [ -f "$c" ] && sed -i "/focus-ring {/,/}/ s/^        width [0-9]*/        width $1/" "$c" || true ;;
+	esac
+}
+
+save() { # key value
+	mkdir -p "$(dirname "$F")"
+	{ grep -v "^$1=" "$F" 2>/dev/null || true; echo "$1=$2"; } > "$F.tmp"
+	mv "$F.tmp" "$F"
+}
+
+case ${1:-} in
+get)
+	echo "wallpaper=$(val wallpaper "$DEF_WALL")"
+	echo "gaps=$(val gaps 4)"
+	echo "border=$(val border 1)"
+	;;
+set)
+	[ $# -eq 3 ] || die "usage: nateli-look set wallpaper FILE | gaps N | border N"
+	case $2 in
+	wallpaper)
+		[ -f "$3" ] && [ -r "$3" ] || die "no such picture: $3"
+		case $3 in *"
+"* | *'"'*) die "bad file name" ;; esac
+		save wallpaper "$3"; wall "$3" ;;
+	gaps)
+		case $3 in '' | *[!0-9]*) die "gaps: a number from 0 to 40" ;; esac
+		[ "$3" -le 40 ] || die "gaps: a number from 0 to 40"
+		save gaps "$3"; gaps "$3" ;;
+	border)
+		case $3 in '' | *[!0-9]*) die "border: a number from 0 to 10" ;; esac
+		[ "$3" -le 10 ] || die "border: a number from 0 to 10"
+		save border "$3"; border "$3" ;;
+	*) die "unknown setting $2" ;;
+	esac
+	;;
+apply)
+	# Only what was changed from the defaults; the WM configs already start with those.
+	[ -f "$F" ] || exit 0
+	w=$(val wallpaper "") ; [ -n "$w" ] && [ -f "$w" ] && wall "$w"
+	g=$(val gaps "") ; [ -n "$g" ] && gaps "$g"
+	b=$(val border "") ; [ -n "$b" ] && border "$b"
+	exit 0
+	;;
+*) sed -n '2,4p' "$0"; exit 2 ;;
+esac

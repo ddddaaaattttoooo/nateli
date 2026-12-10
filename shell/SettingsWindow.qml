@@ -27,6 +27,7 @@ Window {
     readonly property var pages: allPages.filter(p => !(nateliOnly && p.wmOnly) && !(p.btrfsOnly && !btrfs))
     readonly property var allPages: [
         {name: "Themes", desc: "Colors, make your own", source: "SettingsThemes.qml"},
+        {name: "Look", desc: "Wallpaper, bar, gaps, borders", source: "SettingsLook.qml", wmOnly: true},
         {name: "Displays", desc: "Resolution, scale, arrangement", source: "SettingsDisplays.qml", wmOnly: true},
         {name: "Keybinds", desc: "Keyboard shortcuts", source: "SettingsKeybinds.qml", wmOnly: true},
         {name: "Screen and sleep", desc: "Lock, screen off, sleep timers", source: "SettingsIdle.qml", wmOnly: true},
