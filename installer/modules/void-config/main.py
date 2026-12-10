@@ -222,23 +222,29 @@ def remove_install_repo(root):
         os.remove(conf)
 
 
-def setup_fastfetch(root):
-    """Seed the fastfetch config after environment packages add the Nateli skel file."""
-    source = os.path.join(root, "etc/skel/.config/fastfetch/config.jsonc")
+def setup_skel(root):
+    """Copy /etc/skel files that arrived after the user was created (environment packages), owned by the user."""
+    skel = os.path.join(root, "etc/skel")
     homes = os.path.join(root, "home")
-    if not os.path.isfile(source) or not os.path.isdir(homes):
+    if not os.path.isdir(skel) or not os.path.isdir(homes):
         return
     for name in os.listdir(homes):
         home = os.path.join(homes, name)
         if not os.path.isdir(home):
             continue
-        destination = os.path.join(home, ".config/fastfetch/config.jsonc")
-        if os.path.exists(destination):
-            continue
-        os.makedirs(os.path.dirname(destination), exist_ok=True)
-        shutil.copy2(source, destination)
         owner = os.stat(home)
-        os.chown(destination, owner.st_uid, owner.st_gid)
+        for dirpath, dirnames, filenames in os.walk(skel):
+            rel = os.path.relpath(dirpath, skel)
+            target_dir = os.path.normpath(os.path.join(home, rel))
+            if not os.path.isdir(target_dir):
+                os.makedirs(target_dir)
+                os.chown(target_dir, owner.st_uid, owner.st_gid)
+            for f in filenames:
+                destination = os.path.join(target_dir, f)
+                if os.path.lexists(destination):
+                    continue   # never overwrite what the user already has
+                shutil.copy2(os.path.join(dirpath, f), destination, follow_symlinks=False)
+                os.chown(destination, owner.st_uid, owner.st_gid, follow_symlinks=False)
 
 
 TERMINALS = ("kitty", "foot", "ghostty", "alacritty", "wezterm")   # order = apps page order
@@ -289,7 +295,7 @@ def run():
         cfg.setdefault("services", []).append("bluetoothd")
     setup_services(root, cfg)
     setup_grub(root, cfg.get("kernel_params", ""))
-    setup_fastfetch(root)
+    setup_skel(root)
     setup_terminal(root)
     remove_install_repo(root)
     return None

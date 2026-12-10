@@ -63,6 +63,6 @@ cd "$work/mklive"
 	-I "$inc" \
 	-x "$here/postsetup-nvidia.sh" \
 	-T "Nateli Linux" \
-	-C "live.autologin live.user=nateli console=ttyS0,115200 console=tty0" \
+	-C "live.autologin live.user=nateli quiet loglevel=3" \
 	-o "$out"
 echo "ISO: $out"

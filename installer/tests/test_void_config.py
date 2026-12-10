@@ -92,10 +92,14 @@ assert "animation = lua" in read("etc/ly/config.ini")
 assert "box_title = Nateli Linux" in read("etc/ly/config.ini")
 mk("etc/skel/.config/fastfetch/config.jsonc", '{"logo":{"type":"file"}}\n')
 mk("home/dato/.profile")
-vc.setup_fastfetch(root)
+vc.setup_skel(root)
 assert open(os.path.join(root, "home/dato/.config/fastfetch/config.jsonc")).read() == '{"logo":{"type":"file"}}\n'
+mk("etc/skel/.config/kitty/kitty.conf", "font_size 11\n")
+vc.setup_skel(root)
+assert read("home/dato/.config/kitty/kitty.conf") == "font_size 11\n"
+assert os.stat(os.path.join(root, "home/dato/.config")).st_uid == os.stat(os.path.join(root, "home/dato")).st_uid
 mk("home/dato/.config/fastfetch/config.jsonc", '{"custom":true}\n')
-vc.setup_fastfetch(root)
+vc.setup_skel(root)
 assert open(os.path.join(root, "home/dato/.config/fastfetch/config.jsonc")).read() == '{"custom":true}\n'
 
 # ly: session log directly in home (ly 1.5 can't create ~/.local/state itself).
