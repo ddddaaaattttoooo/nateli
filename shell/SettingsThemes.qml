@@ -1,0 +1,173 @@
+import QtQuick
+import QtQuick.Layouts
+import Quickshell.Io
+
+// Themes: pick one, or make your own from any theme (saved in ~/.local/share/nateli/themes by
+// `nateli-theme save`, which checks every value). Works on every desktop nateli-theme supports.
+SettingsPage {
+    id: page
+    title: "Themes"
+    readonly property var keys: [
+        {k: "bg", n: "Background"}, {k: "bg_alt", n: "Surface"}, {k: "fg", n: "Text"}, {k: "dim", n: "Muted text"},
+        {k: "border", n: "Border"}, {k: "accent", n: "Accent"}, {k: "red", n: "Red"}, {k: "green", n: "Green"},
+        {k: "yellow", n: "Yellow"}, {k: "blue", n: "Blue"}, {k: "magenta", n: "Magenta"}, {k: "cyan", n: "Cyan"}
+    ]
+    property var colors: ({})       // key -> "#rrggbb", being edited
+    property string baseId: ""
+    property bool baseIsOwn: false
+    readonly property string newId: nameInput.text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
+    function c(k) { return colors[k] || "#000000" }
+    function setColor(k, v) { const o = Object.assign({}, colors); o[k] = v; colors = o }
+
+    // Load a theme's colors into the editor.
+    Process {
+        id: load
+        command: ["sh", "-c", "for d in \"${XDG_DATA_HOME:-$HOME/.local/share}/nateli/themes\" /usr/share/nateli/themes; do " +
+                  "[ -f \"$d/$1.theme\" ] && { case $d in /usr/*) echo own=0 ;; *) echo own=1 ;; esac; exec cat \"$d/$1.theme\"; }; done", "sh", page.baseId]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const o = ({})
+                let name = page.baseId
+                for (const line of text.split("\n")) {
+                    const m = line.match(/^([a-z_]+)=(#[0-9A-Fa-f]{6})$/)
+                    if (m) o[m[1]] = m[2].toLowerCase()
+                    const nm = line.match(/^name="(.*)"$/)
+                    if (nm) name = nm[1]
+                    if (line === "own=1") page.baseIsOwn = true
+                    if (line === "own=0") page.baseIsOwn = false
+                }
+                page.colors = o
+                nameInput.text = page.baseIsOwn ? name : name.replace(/^Nateli /, "") + " Custom"
+            }
+        }
+    }
+    function loadBase(id) { if (!id) return; baseId = id; load.running = false; load.running = true }
+    onMessageChanged: if (message === "") picker.reload()
+
+    ThemePicker {
+        id: picker
+        Layout.fillWidth: true
+        onCurrentChanged: page.loadBase(current)
+    }
+
+    Text { Layout.topMargin: 12; text: "Make your own"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
+    Text {
+        Layout.fillWidth: true
+        wrapMode: Text.Wrap
+        color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
+        text: "Starts from the theme picked above. Type a color as #rrggbb. Save applies it everywhere."
+    }
+
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: 20
+
+        // Colors: swatch, name, hex field.
+        GridLayout {
+            Layout.alignment: Qt.AlignTop
+            columns: 2
+            columnSpacing: 18; rowSpacing: 6
+            Repeater {
+                model: page.keys
+                RowLayout {
+                    id: row
+                    required property var modelData
+                    spacing: 8
+                    Rectangle { implicitWidth: 22; implicitHeight: 22; radius: 11; color: page.c(row.modelData.k); border.color: Theme.border }
+                    Text { Layout.preferredWidth: 82; text: row.modelData.n; color: Theme.fg; font.family: Theme.font; font.pixelSize: 11 }
+                    Rectangle {
+                        implicitWidth: 76; implicitHeight: 26; radius: 4
+                        color: Theme.bgAlt; border.color: hex.acceptableInput ? Theme.border : Theme.red
+                        TextInput {
+                            id: hex
+                            anchors { fill: parent; leftMargin: 8; rightMargin: 6 }
+                            verticalAlignment: TextInput.AlignVCenter
+                            color: Theme.fg; font.family: Theme.font; font.pixelSize: 11
+                            selectByMouse: true
+                            maximumLength: 7
+                            validator: RegularExpressionValidator { regularExpression: /#[0-9A-Fa-f]{6}/ }
+                            text: page.c(row.modelData.k)
+                            onTextEdited: if (acceptableInput) page.setColor(row.modelData.k, text.toLowerCase())
+                        }
+                    }
+                }
+            }
+        }
+
+        // Live preview: a bar, a window with text, accent and the terminal colors.
+        Rectangle {
+            Layout.alignment: Qt.AlignTop
+            Layout.fillWidth: true
+            implicitHeight: 220
+            radius: 10
+            color: page.c("bg")
+            border.color: page.c("border")
+            clip: true
+            Rectangle {
+                width: parent.width; height: 22; color: page.c("bg"); radius: 10
+                Text { anchors.centerIn: parent; text: "Thu 10 Dec  15:30"; font.family: Theme.font; font.pixelSize: 10; font.bold: true; color: page.c("fg") }
+                Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: page.c("border") }
+            }
+            Rectangle {
+                anchors { fill: parent; topMargin: 36; margins: 14 }
+                radius: 8
+                color: page.c("bg_alt")
+                border.color: page.c("border")
+                Column {
+                    anchors { fill: parent; margins: 12 }
+                    spacing: 6
+                    Text { text: nameInput.text || "My theme"; font.family: Theme.font; font.pixelSize: 13; font.bold: true; color: page.c("fg") }
+                    Text { text: "Muted text looks like this"; font.family: Theme.font; font.pixelSize: 10; color: page.c("dim") }
+                    Row {
+                        spacing: 6
+                        Rectangle { width: 64; height: 22; radius: 4; color: page.c("accent")
+                                    Text { anchors.centerIn: parent; text: "Button"; font.family: Theme.font; font.pixelSize: 10; color: page.c("bg") } }
+                        Rectangle { width: 64; height: 22; radius: 4; color: "transparent"; border.color: page.c("border")
+                                    Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.font; font.pixelSize: 10; color: page.c("fg") } }
+                    }
+                    Text { text: "$ fastfetch"; font.family: Theme.font; font.pixelSize: 10; color: page.c("green") }
+                    Row {
+                        spacing: 4
+                        Repeater {
+                            model: ["red", "green", "yellow", "blue", "magenta", "cyan"]
+                            Rectangle { required property string modelData; width: 18; height: 10; radius: 2; color: page.c(modelData) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    RowLayout {
+        spacing: 10
+        Text { text: "Name"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 11 }
+        Rectangle {
+            implicitWidth: 220; implicitHeight: 30; radius: 4
+            color: Theme.bgAlt; border.color: Theme.border
+            TextInput {
+                id: nameInput
+                anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
+                verticalAlignment: TextInput.AlignVCenter
+                color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize
+                selectByMouse: true
+                maximumLength: 40
+                validator: RegularExpressionValidator { regularExpression: /[A-Za-z0-9 ._-]{1,40}/ }
+            }
+        }
+        SettingsButton {
+            label: "Save and use"
+            selected: true
+            onClicked: {
+                if (!page.newId || page.keys.some(x => !/^#[0-9a-f]{6}$/.test(page.c(x.k)) || !page.colors[x.k])) { page.message = "Give it a name and fill every color"; return }
+                page.run(["sh", "-c", "nateli-theme save \"$@\" && nateli-theme set \"$1\"", "sh", page.newId, nameInput.text]
+                         .concat(page.keys.map(x => page.c(x.k))))
+            }
+        }
+        SettingsButton {
+            visible: page.baseIsOwn
+            label: "Delete"
+            onClicked: page.run(["nateli-theme", "remove", page.baseId])
+        }
+    }
+    Item { Layout.fillHeight: true }
+}

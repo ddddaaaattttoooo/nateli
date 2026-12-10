@@ -58,11 +58,29 @@ SettingsPage {
         Layout.fillWidth: true
         wrapMode: Text.Wrap
         color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
-        text: "On the wallpaper, behind your windows. The music player shows only while something plays. Window managers only."
+        text: "On the wallpaper, behind your windows. All off until you switch them on. The music player shows only while something plays. Window managers only."
     }
-    RowLayout {
+    Flow {
+        Layout.fillWidth: true
+        spacing: 8
         SettingsButton { label: "Clock"; selected: ShellState.widgetClock; onClicked: ShellState.widgetClock = !ShellState.widgetClock }
         SettingsButton { label: "Music player"; selected: ShellState.widgetMedia; onClicked: ShellState.widgetMedia = !ShellState.widgetMedia }
+        SettingsButton { label: "System"; selected: ShellState.widgetSystem; onClicked: ShellState.widgetSystem = !ShellState.widgetSystem }
+        SettingsButton { label: "Calendar"; selected: ShellState.widgetCalendar; onClicked: ShellState.widgetCalendar = !ShellState.widgetCalendar }
+    }
+    RowLayout {
+        visible: ShellState.widgetClock
+        spacing: 8
+        Text { text: "Clock style"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+        Repeater {
+            model: [{id: "stacked", n: "Stacked"}, {id: "line", n: "One line"}, {id: "small", n: "Small"}]
+            SettingsButton {
+                required property var modelData
+                label: modelData.n
+                selected: ShellState.widgetClockStyle === modelData.id
+                onClicked: ShellState.widgetClockStyle = modelData.id
+            }
+        }
     }
 
     // Battery charge limit (only on laptops whose firmware supports it).

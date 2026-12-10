@@ -11,7 +11,10 @@ ColumnLayout {
     property var themes: []      // [{ id, name, bg, fg, accent, red, green, blue }]
     spacing: 8
 
+    function reload(): void { scan.running = true }
+
     Process {
+        id: scan
         running: true
         command: ["sh", "-c", "for f in /usr/share/nateli/themes/*.theme \"${XDG_DATA_HOME:-$HOME/.local/share}\"/nateli/themes/*.theme; do [ -f \"$f\" ] || continue; " +
             "g() { sed -n \"s/^$1=\\\"\\{0,1\\}\\([^\\\"]*\\)\\\"\\{0,1\\}$/\\1/p\" \"$f\" | tail -1; }; " +

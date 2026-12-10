@@ -4,12 +4,16 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Services.Mpris
 
-// Widgets on the wallpaper of the first screen, below all windows: a big clock and, while
-// something plays, the music player. Text is always light: the wallpaper is dark in every theme.
+// Widgets on the wallpaper of the first screen, below all windows, each switched on in
+// Settings > Toggles (all off by default): clock (three styles), music player (only while
+// something plays), system rings, calendar. Text is always light: the wallpaper is dark in every theme.
+// Each one is loaded only while switched on.
 Scope {
     id: root
     readonly property var screen0: Quickshell.screens[0] ?? null
     readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null
+    readonly property color glass: "#99000000"
+    readonly property color edge: "#1fffffff"
 
     component Layer: PanelWindow {
         screen: root.screen0
@@ -18,26 +22,86 @@ Scope {
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
     }
+    // Dark glass card the system and calendar widgets sit on.
+    component Glass: Rectangle {
+        anchors.fill: parent
+        radius: 18
+        color: root.glass
+        border.width: 1; border.color: root.edge
+    }
 
     // --- clock ---
-    Layer {
-        visible: ShellState.widgetClock && root.screen0 !== null
-        anchors { top: true; left: true }
-        margins { top: 64; left: 56 }
-        implicitWidth: clockCol.implicitWidth + 24
-        implicitHeight: clockCol.implicitHeight + 24
-        SystemClock { id: clock; precision: SystemClock.Minutes }
-        ColumnLayout {
-            id: clockCol
-            anchors.centerIn: parent
-            spacing: -18
-            // Hours over minutes, minutes dimmed.
-            Text { text: Qt.formatTime(clock.date, "HH"); font.family: Theme.font; font.pixelSize: 112; font.bold: true; color: "#ffffff" }
-            Text { text: Qt.formatTime(clock.date, "mm"); font.family: Theme.font; font.pixelSize: 112; font.bold: true; color: "#59ffffff" }
-            Text {
-                Layout.topMargin: 22
-                text: Qt.formatDate(clock.date, "dddd · d MMM").toUpperCase()
-                font.family: Theme.font; font.pixelSize: 12; font.letterSpacing: 4; color: "#b0ffffff"
+    LazyLoader {
+        active: ShellState.widgetClock && root.screen0 !== null
+        Layer {
+            id: clockWin
+            anchors { top: true; left: true }
+            margins { top: 64; left: 56 }
+            implicitWidth: clockItem.implicitWidth + 24
+            implicitHeight: clockItem.implicitHeight + 24
+            SystemClock { id: clock; precision: SystemClock.Minutes }
+            readonly property string style: ShellState.widgetClockStyle
+            readonly property string dateText: Qt.formatDate(clock.date, "dddd · d MMM").toUpperCase()
+            ColumnLayout {
+                id: clockItem
+                anchors.centerIn: parent
+                spacing: clockWin.style === "stacked" ? -18 : 0
+                // stacked: hours over minutes, minutes dimmed
+                Text { visible: clockWin.style === "stacked"; text: Qt.formatTime(clock.date, "HH"); font.family: Theme.font; font.pixelSize: 112; font.bold: true; color: "#ffffff" }
+                Text { visible: clockWin.style === "stacked"; text: Qt.formatTime(clock.date, "mm"); font.family: Theme.font; font.pixelSize: 112; font.bold: true; color: "#59ffffff" }
+                // line: one big line; small: compact
+                Text { visible: clockWin.style !== "stacked"; text: Qt.formatTime(clock.date, "HH:mm"); font.family: Theme.font; font.bold: true; color: "#ffffff"
+                       font.pixelSize: clockWin.style === "small" ? 44 : 96 }
+                Text {
+                    Layout.topMargin: clockWin.style === "stacked" ? 22 : 2
+                    text: clockWin.dateText
+                    font.family: Theme.font; font.pixelSize: clockWin.style === "small" ? 10 : 12; font.letterSpacing: 4; color: "#b0ffffff"
+                }
+            }
+        }
+    }
+
+    // --- system rings ---
+    LazyLoader {
+        active: ShellState.widgetSystem && root.screen0 !== null
+        Layer {
+            anchors { top: true; right: true }
+            margins { top: 64; right: 56 }
+            implicitWidth: 300
+            implicitHeight: 150
+            SysInfo { id: sys }
+            Glass {
+                RowLayout {
+                    anchors { fill: parent; margins: 16 }
+                    Ring { label: "CPU"; value: sys.cpu; detail: sys.temp >= 0 ? sys.temp + "°C" : " "; fg: "#ffffff"; dim: "#a6ffffff"; track: "#26ffffff"; accent: "#ffffff" }
+                    Ring { label: "Memory"; value: sys.ram; detail: sys.ramText; fg: "#ffffff"; dim: "#a6ffffff"; track: "#26ffffff"; accent: "#ffffff" }
+                    Ring { label: "Disk"; value: sys.disk; detail: sys.diskText; fg: "#ffffff"; dim: "#a6ffffff"; track: "#26ffffff"; accent: "#ffffff" }
+                }
+            }
+        }
+    }
+
+    // --- calendar ---
+    LazyLoader {
+        active: ShellState.widgetCalendar && root.screen0 !== null
+        Layer {
+            anchors { bottom: true; right: true }
+            margins { bottom: 56; right: 56 }
+            implicitWidth: 260
+            implicitHeight: calCol.implicitHeight + 32
+            SystemClock { id: day; precision: SystemClock.Hours }
+            Glass {
+                ColumnLayout {
+                    id: calCol
+                    anchors { left: parent.left; right: parent.right; top: parent.top; margins: 16 }
+                    spacing: 8
+                    Text { text: Qt.formatDate(day.date, "MMMM yyyy"); font.family: Theme.font; font.pixelSize: 13; font.bold: true; color: "#ffffff" }
+                    MonthGrid {
+                        Layout.fillWidth: true
+                        month: day.date; today: day.date; cell: 26
+                        fg: "#ffffff"; dim: "#80ffffff"; faint: "#33ffffff"; accent: "#ffffff"; onAccent: "#000000"
+                    }
+                }
             }
         }
     }
@@ -53,8 +117,8 @@ Scope {
             MediaCard {
                 anchors.fill: parent
                 large: true
-                fg: "#ffffff"; dim: "#a6ffffff"; surface: "#99000000"
-                border.width: 1; border.color: "#1fffffff"
+                fg: "#ffffff"; dim: "#a6ffffff"; surface: root.glass
+                border.width: 1; border.color: root.edge
             }
         }
     }

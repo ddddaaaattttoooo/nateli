@@ -80,4 +80,15 @@ printf '/* my gtk choices */\n' > "$XDG_CONFIG_HOME/gtk-3.0/gtk.css"
 if $nt set mono 2>"$t/skip.log"; then :; fi
 grep -q 'my gtk choices' "$XDG_CONFIG_HOME/gtk-3.0/gtk.css"
 grep -q 'skipped .*gtk-3.0/gtk.css' "$t/skip.log"
+# Own themes: save, use, refuse bad input and built-in ids, remove (falls back to mono).
+c="#101010 #202020 #eeeeee #777777 #333333 #ff8800 #ff0000 #00ff00 #ffff00 #0000ff #ff00ff #00ffff"
+$nt save mine "My Theme" $c >/dev/null
+$nt set mine >/dev/null && grep -q ff8800 "$XDG_CONFIG_HOME/nateli/shell-colors.json"
+if $nt save nord "X" $c 2>/dev/null; then echo "FAIL: built-in id overwritten"; exit 1; fi
+if $nt save 'a;b' "X" $c 2>/dev/null; then echo "FAIL: bad id accepted"; exit 1; fi
+if $nt save bad 'X"; rm' $c 2>/dev/null; then echo "FAIL: bad name accepted"; exit 1; fi
+if $nt save bad "X" "#zzzzzz" ${c#* } 2>/dev/null; then echo "FAIL: bad color accepted"; exit 1; fi
+[ ! -e "$XDG_DATA_HOME/nateli/themes/bad.theme" ]
+$nt remove mine >/dev/null && [ "$($nt current)" = mono ] && [ ! -e "$XDG_DATA_HOME/nateli/themes/mine.theme" ]
+if $nt remove nord 2>/dev/null; then echo "FAIL: built-in removed"; exit 1; fi
 echo "nateli-theme: all checks passed"

@@ -19,6 +19,9 @@ Singleton {
     // Desktop widgets on the wallpaper (Settings > Toggles), saved in ~/.config/nateli/widgets.json.
     property alias widgetClock: widgets.clock
     property alias widgetMedia: widgets.media
+    property alias widgetClockStyle: widgets.clockStyle
+    property alias widgetSystem: widgets.system
+    property alias widgetCalendar: widgets.calendar
     FileView {
         path: Quickshell.env("HOME") + "/.config/nateli/widgets.json"
         watchChanges: true
@@ -27,8 +30,11 @@ Singleton {
         onAdapterUpdated: writeAdapter()
         JsonAdapter {
             id: widgets
-            property bool clock: true
-            property bool media: true
+            property bool clock: false   // off until switched on in Settings > Toggles
+            property bool media: false
+            property string clockStyle: "stacked"   // stacked | line | small
+            property bool system: false
+            property bool calendar: false
         }
     }
     // Page the settings window opens on ("Health", ...); empty = home. Read once when it opens.

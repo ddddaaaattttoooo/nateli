@@ -1,6 +1,7 @@
 #!/bin/sh
 # nateli-theme: switch Nateli colors across apps and desktop environments.
 #   nateli-theme list | current | set <name> | install <git-url>
+#   nateli-theme save <id> "<Name>" <12 colors in KEYS order> | remove <id>   (your own themes)
 set -eu
 SYS=${NATELI_THEME_SYS:-/usr/share/nateli/themes}
 TPL=${NATELI_THEME_TPL:-/usr/share/nateli/theme-templates}
@@ -211,7 +212,28 @@ install)
 	done
 	[ "$n" -gt 0 ] || die "no valid themes found"
 	;;
+save)
+	# Your own theme from the Settings theme maker: id, name, then one #rrggbb per key in KEYS order.
+	[ $# -eq 15 ] || die "usage: nateli-theme save <id> \"<Name>\" $KEYS"
+	id=$2; nm=$3; shift 3
+	case $id in ''|*[!a-z0-9_-]*) die "id: lowercase letters, digits, - and _ only" ;; esac
+	[ ! -f "$SYS/$id.theme" ] || die "'$id' is a built-in theme, pick another id"
+	mkdir -p "$USR"; tmp=$(mktemp)
+	printf 'name="%s"\n' "$nm" > "$tmp"
+	for k in $KEYS; do printf '%s=%s\n' "$k" "$1" >> "$tmp"; shift; done
+	check "$tmp" || { rm -f "$tmp"; die "invalid colors or name (name: letters, digits, space . _ -, up to 40)"; }
+	mv "$tmp" "$USR/$id.theme"; chmod 644 "$USR/$id.theme"
+	echo "saved $id"
+	;;
+remove)
+	[ -n "${2:-}" ] || die "usage: nateli-theme remove <id>"
+	case $2 in *[!a-z0-9_-]*) die "bad id" ;; esac
+	[ -f "$USR/$2.theme" ] || die "no theme of yours named '$2' (built-in themes can't be removed)"
+	rm -f "$USR/$2.theme"
+	[ "$(cat "$CFG/nateli/theme" 2>/dev/null)" != "$2" ] || "$0" set mono
+	echo "removed $2"
+	;;
 *)
-	sed -n '2,3p' "$0"; exit 2
+	sed -n '2,4p' "$0"; exit 2
 	;;
 esac
