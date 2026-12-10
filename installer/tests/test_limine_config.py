@@ -37,3 +37,12 @@ found = module.other_systems([("aaaa-bbbb", esp), ("bad)\nx", esp)])
 assert found == [("Windows", "guid(aaaa-bbbb):/EFI/Microsoft/Boot/bootmgfw.efi"),
                  ("Ubuntu", "guid(aaaa-bbbb):/EFI/ubuntu/shimx64.efi")], found
 print("nateli-limine: all checks passed")
+
+# Installer step: only GRUB's own "nateli" boot entries get removed (efibootmgr 17 and 18 formats).
+import importlib.util, sys, types
+sys.modules.setdefault("libcalamares", types.ModuleType("libcalamares"))
+_spec = importlib.util.spec_from_file_location("inst_limine", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../modules/nateli-limine/main.py"))
+_inst = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(_inst)
+_out = "BootOrder: 0003,0001\nBoot0001* nateli\tHD(1,GPT,x)/File(\\EFI\\nateli\\grubx64.efi)\nBoot0002* nateli-old\nBoot0003* Nateli Linux (Limine)\tHD(1)\nBoot000A  nateli\n"
+assert _inst.grub_entries(_out) == ["0001", "000A"], _inst.grub_entries(_out)
+print("installer limine step: grub entries ok")

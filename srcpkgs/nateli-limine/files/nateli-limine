@@ -192,9 +192,17 @@ def main():
     wall = "/usr/share/nateli/limine-wallpaper.png"
     if os.path.isfile(wall):
         shutil.copy2(wall, os.path.join(loader, "nateli-wallpaper.png"))
+    text = config(kernels, snapshots, others, cmdline, root_uuid, rootflags, luks_uuid, hashes,
+                  wallpaper=os.path.isfile(wall))
     with open(os.path.join(loader, "limine.conf"), "w", encoding="utf-8") as stream:
-        stream.write(config(kernels, snapshots, others, cmdline, root_uuid, rootflags, luks_uuid, hashes,
-                            wallpaper=os.path.isfile(wall)))
+        stream.write(text)
+    # The installer made Limine the fallback loader too (EFI/BOOT, for firmware that ignores boot
+    # entries); a limine.conf there marks that. Limine started from EFI/BOOT reads that copy.
+    fallback = os.path.join(esp, "EFI/BOOT")
+    if os.path.isfile(os.path.join(fallback, "limine.conf")):
+        shutil.copy2("/usr/share/limine/BOOTX64.EFI", os.path.join(fallback, "BOOTX64.EFI"))
+        with open(os.path.join(fallback, "limine.conf"), "w", encoding="utf-8") as stream:
+            stream.write(text)
 
 
 if __name__ == "__main__":
