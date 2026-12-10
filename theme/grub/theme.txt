@@ -1,7 +1,9 @@
 # Nateli GRUB theme: eclipse artwork, menu on the left with an icon per system.
 title-text: ""
 desktop-image: "background.png"
-desktop-image-scale-method: "stretch"
+desktop-image-scale-method: "crop"
+# Keep the left side (logo, name) on screens that are not 16:9; the eclipse on the right gets cut instead.
+desktop-image-h-align: "left"
 desktop-color: "#000000"
 terminal-font: "DejaVu Sans Regular 16"
 terminal-left: "8%"
@@ -10,9 +12,9 @@ terminal-width: "60%"
 terminal-height: "50%"
 
 + boot_menu {
-	left = 8.85%
+	left = 9%
 	top = 38%
-	width = 36%
+	width = 44%
 	height = 42%
 	item_font = "DejaVu Sans Regular 20"
 	item_color = "#9a9a9a"
@@ -29,16 +31,16 @@ terminal-height: "50%"
 
 + label {
 	id = "__timeout__"
-	left = 8.85%
+	left = 9%
 	top = 84%
-	width = 36%
+	width = 44%
 	color = "#6a6a6a"
 	font = "DejaVu Sans Regular 16"
 	text = "Starting in %d seconds"
 }
 
 + label {
-	left = 8.85%
+	left = 9%
 	top = 88%
 	width = 50%
 	color = "#4a4a4a"
