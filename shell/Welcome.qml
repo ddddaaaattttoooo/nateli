@@ -99,7 +99,7 @@ FloatingWindow {
             spacing: 10
             SettingsButton {
                 Layout.fillWidth: true
-                label: "Extras and settings"
+                label: "Settings"
                 onClicked: ShellState.openSettings()
             }
             SettingsButton {

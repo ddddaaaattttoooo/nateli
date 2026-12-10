@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Io
 
 Window {
     id: window
@@ -12,24 +13,30 @@ Window {
     color: Theme.bg
     title: "Nateli Settings"
 
-    property int selectedIndex: 0
+    // -1 = home (tile grid)
+    property int selectedIndex: -1
     // true in the standalone app (desktops): hide pages that only make sense on the window managers
     property bool nateliOnly: false
-    readonly property var pages: allPages.filter(p => !(nateliOnly && p.wmOnly))
+    // Snapshots exist only on Btrfs installs.
+    property bool btrfs: false
+    readonly property var pages: allPages.filter(p => !(nateliOnly && p.wmOnly) && !(p.btrfsOnly && !btrfs))
     readonly property var allPages: [
-        {name: "Appearance", source: "SettingsAppearance.qml"},
-        {name: "Displays", source: "SettingsDisplays.qml", wmOnly: true},
-        {name: "Language and input", source: "SettingsLanguage.qml"},
-        {name: "Keybinds", source: "SettingsKeybinds.qml", wmOnly: true},
-        {name: "Performance", source: "SettingsPerformance.qml"},
-        {name: "Boot", source: "SettingsBoot.qml"},
-        {name: "Snapshots", source: "SettingsSnapshots.qml"},
-        {name: "Health", source: "SettingsHealth.qml"},
-        {name: "Extras", source: "SettingsExtras.qml"},
-        {name: "Toggles", source: "SettingsToggles.qml"},
-        {name: "Kernel", source: "SettingsKernel.qml"},
-        {name: "About", source: "SettingsAbout.qml"}
+        {name: "Displays", desc: "Resolution, scale, arrangement", source: "SettingsDisplays.qml", wmOnly: true},
+        {name: "Keybinds", desc: "Keyboard shortcuts", source: "SettingsKeybinds.qml", wmOnly: true},
+        {name: "Language and input", desc: "System language, input methods", source: "SettingsLanguage.qml"},
+        {name: "Performance", desc: "Power profile, scheduler, services", source: "SettingsPerformance.qml"},
+        {name: "Kernel", desc: "Default kernel and fallback", source: "SettingsKernel.qml"},
+        {name: "Boot", desc: "Menu timeout, kernel options", source: "SettingsBoot.qml"},
+        {name: "Snapshots", desc: "Restore points before updates", source: "SettingsSnapshots.qml", btrfsOnly: true},
+        {name: "Health", desc: "Quick check of the system", source: "SettingsHealth.qml"},
+        {name: "Toggles", desc: "Passwordless sudo, night light", source: "SettingsToggles.qml"},
+        {name: "About", desc: "Version", source: "SettingsAbout.qml"}
     ]
+    Process {
+        running: true
+        command: ["findmnt", "-no", "FSTYPE", "/"]
+        stdout: StdioCollector { onStreamFinished: window.btrfs = text.trim() === "btrfs" }
+    }
 
     RowLayout {
         anchors.fill: parent
@@ -50,6 +57,14 @@ Window {
                         text: "×"; color: Theme.dim; font.family: Theme.font; font.pixelSize: 20
                         MouseArea { anchors.fill: parent; onClicked: window.close() }
                     }
+                }
+                Rectangle {
+                    Layout.fillWidth: true
+                    height: 36
+                    radius: 4
+                    color: window.selectedIndex === -1 ? Theme.bg : "transparent"
+                    Text { anchors.left: parent.left; anchors.leftMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: "Home"; color: window.selectedIndex === -1 ? Theme.fg : Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                    MouseArea { anchors.fill: parent; onClicked: window.selectedIndex = -1 }
                 }
                 ListView {
                     Layout.fillWidth: true
@@ -76,8 +91,49 @@ Window {
                 id: pageLoader
                 anchors.fill: parent
                 anchors.margins: 28
-                source: window.pages[window.selectedIndex].source
+                active: window.selectedIndex >= 0
+                source: active ? window.pages[window.selectedIndex].source : ""
                 onLoaded: if (item && item.pageTitle !== undefined) item.pageTitle = window.pages[window.selectedIndex].name
+            }
+            // Home: one tile per page.
+            Flickable {
+                anchors.fill: parent
+                anchors.margins: 28
+                visible: window.selectedIndex === -1
+                contentHeight: home.implicitHeight
+                clip: true
+                ColumnLayout {
+                    id: home
+                    width: parent.width
+                    spacing: 18
+                    Text { text: "Nateli Settings"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 24; font.bold: true }
+                    GridLayout {
+                        Layout.fillWidth: true
+                        columns: Math.max(1, Math.floor(width / 230))
+                        columnSpacing: 12
+                        rowSpacing: 12
+                        Repeater {
+                            model: window.pages
+                            Rectangle {
+                                required property int index
+                                required property var modelData
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: 84
+                                radius: 6
+                                color: tileMouse.containsMouse ? Theme.bgAlt : Theme.bg
+                                border.color: Theme.border
+                                ColumnLayout {
+                                    anchors.fill: parent
+                                    anchors.margins: 14
+                                    spacing: 4
+                                    Text { text: modelData.name; color: Theme.fg; font.family: Theme.font; font.pixelSize: 15; font.bold: true }
+                                    Text { Layout.fillWidth: true; text: modelData.desc; color: Theme.dim; elide: Text.ElideRight; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                                }
+                                MouseArea { id: tileMouse; anchors.fill: parent; hoverEnabled: true; onClicked: window.selectedIndex = index }
+                            }
+                        }
+                    }
+                }
             }
         }
     }
