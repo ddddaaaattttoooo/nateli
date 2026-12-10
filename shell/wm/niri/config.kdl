@@ -14,6 +14,11 @@ layout {
     }
 }
 prefer-no-csd
+
+// Nateli shows its own welcome; no hotkey popup on every login.
+hotkey-overlay {
+    skip-at-startup
+}
 animations {
     off
 }
