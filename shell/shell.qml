@@ -42,10 +42,10 @@ ShellRoot {
         function show(): void { shellRoot.welcomeForced = true }
     }
 
-    Loader {
+    // A window needs LazyLoader: a plain Loader never showed it (Extras/Settings did nothing).
+    LazyLoader {
         active: shellRoot.settingsOpen
-        source: "SettingsWindow.qml"
-        onLoaded: item.closing.connect(() => shellRoot.settingsOpen = false)
+        SettingsWindow { onClosing: shellRoot.settingsOpen = false }
     }
 
     Loader {

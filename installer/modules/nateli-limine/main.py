@@ -52,7 +52,7 @@ def run():
     root = libcalamares.globalstorage.value("rootMountPoint")
     if not root or not os.path.exists(os.path.join(root, "usr/bin/nateli-limine")):
         return None   # GRUB picked
-    if libcalamares.globalstorage.value("firmware") != "efi":
+    if not os.path.isdir("/sys/firmware/efi"):   # UEFI boot (the live system runs the same way the PC will)
         libcalamares.utils.warning("nateli-limine: BIOS machine, keeping GRUB")
         return None
     esp_part = esp_partition()

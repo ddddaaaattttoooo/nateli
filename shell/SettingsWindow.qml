@@ -15,6 +15,11 @@ Window {
 
     // -1 = home (tile grid)
     property int selectedIndex: -1
+    Component.onCompleted: {
+        const i = pages.findIndex(p => p.name === ShellState.settingsPage)
+        if (i >= 0) selectedIndex = i
+        ShellState.settingsPage = ""
+    }
     // true in the standalone app (desktops): hide pages that only make sense on the window managers
     property bool nateliOnly: false
     // Snapshots exist only on Btrfs installs.

@@ -16,9 +16,11 @@ def config(kernels, snapshots=(), others=(), cmdline="preempt=full",
     if luks_uuid:
         options.append("rd.luks.uuid={}".format(luks_uuid))
     common = " ".join(x for x in options if x)
-    lines = ["timeout: 5", "default_entry: 0", "editor_enabled: no",
+    # default_entry is 1-based: 0 matched nothing and the countdown never ran.
+    lines = ["timeout: 5", "default_entry: 1", "editor_enabled: no",
              # Nateli look: white on black, "Nateli Linux" on top.
              "interface_branding: Nateli Linux", "interface_branding_colour: ffffff",
+             "interface_help_colour: 9a9a9a", "interface_help_colour_bright: ffffff",
              "term_background: 000000", "term_foreground: ffffff"]
     if wallpaper:
         # Dimmed eclipse behind the menu; transparent terminal so it shows through.
@@ -172,7 +174,7 @@ def main():
                              check=True, capture_output=True, text=True).stdout
         for row in out.splitlines()[2:]:
             fields = row.split(None, 1)
-            if fields and fields[0].isdigit():
+            if fields and fields[0].isdigit() and fields[0] != "0":   # 0 is snapper's "current", not a snapshot
                 snapshots.append((fields[0], "@/.snapshots/{}/snapshot".format(fields[0])))
     except (OSError, subprocess.CalledProcessError):
         pass

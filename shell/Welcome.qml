@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
@@ -50,11 +51,12 @@ FloatingWindow {
         anchors.margins: 28
         spacing: 14
 
-        Image {
+        // White logo file, drawn in the theme's text color so light themes show it too.
+        Item {
             Layout.alignment: Qt.AlignHCenter
-            source: "file:///usr/share/nateli/nateli-logo-128.png"
-            sourceSize.width: 80; sourceSize.height: 80
-            fillMode: Image.PreserveAspectFit
+            implicitWidth: 80; implicitHeight: 80
+            Image { id: logo; anchors.fill: parent; source: "file:///usr/share/nateli/nateli-logo-128.png"; sourceSize.width: 80; sourceSize.height: 80; fillMode: Image.PreserveAspectFit; visible: false }
+            MultiEffect { anchors.fill: parent; source: logo; colorization: 1; colorizationColor: Theme.fg }
         }
         Text {
             text: (Theme.productName === "ნათელი" ? "კეთილი იყოს თქვენი მობრძანება · " : "Welcome to ") + Theme.productName
@@ -85,11 +87,13 @@ FloatingWindow {
             spacing: 10
             SettingsButton {
                 Layout.fillWidth: true
+                Layout.preferredWidth: 1   // same weight: equal halves whatever the label length
                 label: "Update"
                 onClicked: Quickshell.execDetached(["nateli-terminal", "-e", "nateli-update"])
             }
             SettingsButton {
                 Layout.fillWidth: true
+                Layout.preferredWidth: 1   // same weight: equal halves whatever the label length
                 label: "Drivers"
                 onClicked: Quickshell.execDetached(["nateli-terminal", "-e", "sudo", "nateli-hw", "install"])
             }
@@ -99,13 +103,15 @@ FloatingWindow {
             spacing: 10
             SettingsButton {
                 Layout.fillWidth: true
+                Layout.preferredWidth: 1   // same weight: equal halves whatever the label length
                 label: "Settings"
                 onClicked: ShellState.openSettings()
             }
             SettingsButton {
                 Layout.fillWidth: true
+                Layout.preferredWidth: 1   // same weight: equal halves whatever the label length
                 label: "Health"
-                onClicked: ShellState.openSettings()
+                onClicked: { ShellState.settingsPage = "Health"; ShellState.openSettings() }
             }
         }
         RowLayout {
@@ -113,6 +119,7 @@ FloatingWindow {
             spacing: 10
             SettingsButton {
                 Layout.fillWidth: true
+                Layout.preferredWidth: 1   // same weight: equal halves whatever the label length
                 label: "Help"
                 onClicked: Quickshell.execDetached(["xdg-open", "https://github.com/ddddaaaattttoooo/nateli"])
             }

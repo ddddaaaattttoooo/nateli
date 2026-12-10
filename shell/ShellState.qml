@@ -15,6 +15,8 @@ Singleton {
     function toggleControl(): void { dashboardOpen = false; controlOpen = !controlOpen }
     function closeAll(): void { dashboardOpen = false; controlOpen = false }
     signal openSettings()
+    // Page the settings window opens on ("Health", ...); empty = home. Read once when it opens.
+    property string settingsPage: ""
     function remember(n): void {
         history.insert(0, { app: n.appName || "", summary: n.summary || "", body: n.body || "",
                             time: Qt.formatTime(new Date(), "HH:mm") })
