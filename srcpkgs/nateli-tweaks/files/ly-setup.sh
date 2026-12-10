@@ -10,6 +10,14 @@ if [ -z "$XDG_CURRENT_DESKTOP" ]; then
 	esac
 fi
 if [ -z "$DBUS_SESSION_BUS_ADDRESS" ] && command -v dbus-run-session >/dev/null; then
-	exec dbus-run-session /etc/ly/setup.sh "$@"
+	dbus-run-session /etc/ly/setup.sh "$@"
+else
+	/etc/ly/setup.sh "$@"
 fi
-exec /etc/ly/setup.sh "$@"
+rc=$?
+# Logout: end what the session started (pipewire, swayidle, shell, ...). They detach from the
+# window manager but keep ly's session id; left running, the next login found pipewire "already
+# running" without its socket and had no sound. Only this user's processes; ly runs as root.
+trap '' TERM
+pkill -TERM -u "$(id -u)" -s "$(ps -o sid= -p $$ | tr -d ' ')"
+exit $rc

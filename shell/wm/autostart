@@ -3,23 +3,23 @@
 # First login: write the theme files (rofi, kitty, shell, Qt, GTK) for the default theme.
 [ -e "$HOME/.config/nateli/theme" ] || nateli-theme set mono >/dev/null 2>&1
 # pipewire starts wireplumber and the PulseAudio bridge itself (links set up by the installer).
-pgrep -x pipewire >/dev/null || pipewire &
-pgrep -f "quickshell -p /usr/share/nateli/shell" >/dev/null || nateli-shell &
+pgrep -u "$USER" -x pipewire >/dev/null || pipewire &
+pgrep -u "$USER" -f "quickshell -p /usr/share/nateli/shell" >/dev/null || nateli-shell &
 # Input methods (only once one was added in settings).
-command -v fcitx5 >/dev/null && { pgrep -x fcitx5 >/dev/null || fcitx5 -d; }
+command -v fcitx5 >/dev/null && { pgrep -u "$USER" -x fcitx5 >/dev/null || fcitx5 -d; }
 # Password prompts for settings changes (polkit); desktops bring their own agent.
-pgrep -f polkit-gnome-authentication-agent-1 >/dev/null || /usr/libexec/polkit-gnome-authentication-agent-1 &
+pgrep -u "$USER" -f polkit-gnome-authentication-agent-1 >/dev/null || /usr/libexec/polkit-gnome-authentication-agent-1 &
 # Lock on idle, then turn the displays off. Restore them on activity.
-pgrep -x swayidle >/dev/null || swayidle -w \
+pgrep -u "$USER" -x swayidle >/dev/null || swayidle -w \
 	timeout 600 'nateli-lock' \
 	timeout 900 'wlopm --off "*"' \
 	resume 'wlopm --on "*"' \
 	before-sleep 'nateli-lock' &
 # Clipboard history is kept in cliphist's user data directory.
-pgrep -af 'wl-paste --watch cliphist store' >/dev/null || wl-paste --watch cliphist store &
+pgrep -u "$USER" -f 'wl-paste --watch cliphist store' >/dev/null || wl-paste --watch cliphist store &
 # Night light starts only after the user enables it.
 if [ -e "$HOME/.config/nateli/nightlight" ]; then
-	pgrep -x wlsunset >/dev/null || wlsunset &
+	pgrep -u "$USER" -x wlsunset >/dev/null || wlsunset &
 fi
 # Wallpaper on River and Niri (driftwm and Sway draw their own).
-case "${XDG_CURRENT_DESKTOP:-}" in river|River|niri|Niri) pgrep -x swaybg >/dev/null || swaybg -m fill -i /usr/share/backgrounds/nateli/nateli-eclipse.png & ;; esac
+case "${XDG_CURRENT_DESKTOP:-}" in river|River|niri|Niri) pgrep -u "$USER" -x swaybg >/dev/null || swaybg -m fill -i /usr/share/backgrounds/nateli/nateli-eclipse.png & ;; esac
