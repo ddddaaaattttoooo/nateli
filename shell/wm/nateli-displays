@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""nateli-displays: change screens on the window managers and keep the change across logins.
+
+  nateli-displays set OUTPUT OPTION...   apply wlr-randr options to one screen, then save its state
+  nateli-displays restore                re-apply the saved state of every connected screen (autostart)
+
+Saved in ~/.config/nateli/displays, one line per screen: OUTPUT then wlr-randr options.
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+SAVE = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "nateli/displays"
+NAME = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
+TRANSFORMS = {"normal", "90", "180", "270", "flipped", "flipped-90", "flipped-180", "flipped-270"}
+MODE = re.compile(r"^\d{3,5}x\d{3,5}(@\d{1,3}(\.\d{1,6})?Hz)?$")
+
+
+def fail(msg):
+    print(f"nateli-displays: {msg}", file=sys.stderr)
+    raise SystemExit(1)
+
+
+def check(opts):
+    """Only known wlr-randr options with sane values get through."""
+    i = 0
+    while i < len(opts):
+        o = opts[i]
+        if o in ("--on", "--off", "--preferred"):
+            i += 1
+            continue
+        if i + 1 >= len(opts):
+            fail(f"{o} needs a value")
+        v = opts[i + 1]
+        ok = {"--mode": MODE.match(v), "--custom-mode": MODE.match(v),
+              "--pos": re.match(r"^-?\d{1,5},-?\d{1,5}$", v),
+              "--transform": v in TRANSFORMS,
+              "--scale": re.match(r"^\d(\.\d{1,3})?$", v) and 0.5 <= float(v) <= 4,
+              "--adaptive-sync": v in ("enabled", "disabled"),
+              "--left-of": NAME.match(v), "--right-of": NAME.match(v),
+              "--above": NAME.match(v), "--below": NAME.match(v)}.get(o)
+        if not ok:
+            fail(f"bad option {o} {v}")
+        i += 2
+
+
+def heads():
+    out = subprocess.run(["wlr-randr", "--json"], capture_output=True, text=True)
+    if out.returncode != 0:
+        fail(out.stderr.strip() or "wlr-randr failed (needs a Wayland window manager)")
+    return json.loads(out.stdout)
+
+
+def state(h):
+    """Options that recreate this screen as it is now."""
+    if not h.get("enabled"):
+        return ["--off"]
+    cur = next((m for m in h.get("modes", []) if m.get("current")), None)
+    opts = ["--on"]
+    if cur:
+        opts += ["--mode", f"{cur['width']}x{cur['height']}@{cur['refresh']:.6f}Hz"]
+    pos = h.get("position") or {}
+    opts += ["--pos", f"{pos.get('x', 0)},{pos.get('y', 0)}",
+             "--transform", h.get("transform", "normal"),
+             "--scale", f"{h.get('scale', 1):g}"]
+    if "adaptive_sync" in h:
+        opts += ["--adaptive-sync", "enabled" if h["adaptive_sync"] else "disabled"]
+    return opts
+
+
+def load():
+    saved = {}
+    if SAVE.exists():
+        for line in SAVE.read_text().splitlines():
+            parts = line.split()
+            if len(parts) > 1 and NAME.match(parts[0]):
+                saved[parts[0]] = parts[1:]
+    return saved
+
+
+def main():
+    a = sys.argv[1:]
+    if len(a) >= 3 and a[0] == "set":
+        name, opts = a[1], a[2:]
+        if not NAME.match(name):
+            fail("bad output name")
+        check(opts)
+        now = heads()
+        if not any(h["name"] == name for h in now):
+            fail(f"no screen called {name}")
+        if "--off" in opts and sum(1 for h in now if h.get("enabled")) <= 1:
+            fail("that is the only screen that is on")
+        r = subprocess.run(["wlr-randr", "--output", name] + opts, capture_output=True, text=True)
+        if r.returncode != 0:
+            fail(r.stderr.strip() or "the screen refused that setting")
+        # A custom mode (not in the screen's list) has to be saved as --custom-mode to come back.
+        # Some screens ignore one without an error: say so instead of keeping it.
+        saved = load()
+        for h in heads():
+            if h["name"] == name:
+                st = state(h)
+                if "--custom-mode" in opts:
+                    want = opts[opts.index("--custom-mode") + 1]
+                    cur = next((m for m in h.get("modes", []) if m.get("current")), None)
+                    w, _, hz = want.partition("@")
+                    if not cur or f"{cur['width']}x{cur['height']}" != w or (hz and abs(cur["refresh"] - float(hz[:-2])) > 0.5):
+                        fail(f"the screen did not take {want} (it stays at its current mode)")
+                    st[st.index("--mode")] = "--custom-mode"
+                saved[name] = st
+        SAVE.parent.mkdir(parents=True, exist_ok=True)
+        SAVE.write_text("".join(f"{n} {' '.join(o)}\n" for n, o in saved.items()))
+    elif a == ["restore"]:
+        connected = {h["name"] for h in heads()}
+        for name, opts in load().items():
+            if name in connected:
+                try:
+                    check(opts)
+                except SystemExit:
+                    continue
+                subprocess.run(["wlr-randr", "--output", name] + opts)
+    else:
+        fail("usage: nateli-displays set OUTPUT OPTION... | restore")
+
+
+if __name__ == "__main__":
+    main()

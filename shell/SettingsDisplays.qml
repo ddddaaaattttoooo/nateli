@@ -2,62 +2,29 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Io
 
+// Screens on the window managers: resolution, refresh rate (or a custom one), scale, rotation,
+// placement, on/off. Changes go through nateli-displays, which checks them and keeps them across
+// logins. Resolution and refresh changes ask "keep?" and go back by themselves after 15 s.
 SettingsPage {
     id: page
     title: "Displays"
     property var outputs: []
     property string error: ""
     property var pendingCmd: []
-    readonly property var scaleChoices: ["1", "1.25", "1.5", "2"]
+    property var undo: null        // {name, opts} to go back to if not kept
+    property int countdown: 0
+    readonly property var scaleChoices: ["1", "1.25", "1.5", "1.75", "2"]
+    readonly property var rotations: [{id: "normal", n: "Normal"}, {id: "90", n: "90°"}, {id: "180", n: "180°"},
+                                      {id: "270", n: "270°"}, {id: "flipped", n: "Mirrored"}]
 
-    // wlr-randr prints one unindented header line per output, then indented fields.
-    function parse(txt) {
-        const outs = []
-        let out = null
-        let inModes = false
-        for (const raw of txt.split("\n")) {
-            if (raw.length === 0) continue
-            if (!raw.startsWith(" ")) {
-                const sp = raw.indexOf(" ")
-                out = {
-                    name: sp > 0 ? raw.slice(0, sp) : raw,
-                    modes: [],
-                    scale: "1",
-                    enabled: true
-                }
-                outs.push(out)
-                inModes = false
-                continue
-            }
-            if (!out) continue
-            const line = raw.trim()
-            if (line === "Modes:") {
-                inModes = true
-                continue
-            }
-            if (inModes) {
-                const m = line.match(/^(\d+x\d+) px, ([\d.]+) Hz(.*)$/)
-                if (m) {
-                    out.modes.push({
-                        id: m[1] + "@" + m[2] + "Hz",
-                        label: m[1] + " @ " + Math.round(parseFloat(m[2]) * 10) / 10 + " Hz",
-                        current: m[3].indexOf("current") >= 0
-                    })
-                    continue
-                }
-                inModes = false
-            }
-            const sc = line.match(/^Scale: ([\d.]+)$/)
-            if (sc) out.scale = sc[1]
-            const en = line.match(/^Enabled: (\w+)$/)
-            if (en) out.enabled = en[1] === "yes"
-        }
-        return outs
-    }
-
-    function apply(args) {
+    function hz(r) { return Math.round(r * 100) / 100 }
+    function modeOf(o) { return o.modes.find(m => m.current) ?? null }
+    function apply(name, opts, askKeep) {
         if (action.running) return
-        pendingCmd = args
+        const o = outputs.find(x => x.name === name)
+        const cur = o ? modeOf(o) : null
+        undo = askKeep && cur ? {name: name, opts: ["--mode", cur.width + "x" + cur.height + "@" + cur.refresh.toFixed(6) + "Hz"]} : null
+        pendingCmd = ["nateli-displays", "set", name].concat(opts)
         error = ""
         action.running = true
     }
@@ -65,11 +32,11 @@ SettingsPage {
     Process {
         id: list
         running: true
-        command: ["wlr-randr"]
-        stdout: StdioCollector { onStreamFinished: page.outputs = page.parse(text) }
+        command: ["wlr-randr", "--json"]
+        stdout: StdioCollector { onStreamFinished: { try { page.outputs = JSON.parse(text) } catch (e) { page.outputs = [] } } }
         stderr: StdioCollector { id: listErr }
         onExited: exitCode => {
-            page.error = exitCode === 0 ? "" : (listErr.text.trim() || "Could not read the displays. This needs a Wayland session.")
+            page.error = exitCode === 0 ? "" : (listErr.text.trim() || "Could not read the displays. This needs a Wayland window manager.")
         }
     }
     Process {
@@ -78,7 +45,50 @@ SettingsPage {
         stderr: StdioCollector { id: actionErr }
         onExited: exitCode => {
             page.error = exitCode === 0 ? "" : (actionErr.text.trim() || "Failed (exit code " + exitCode + ")")
+            if (exitCode === 0 && page.undo) page.countdown = 15
+            else page.undo = null
             list.running = true
+        }
+    }
+    // "Keep these settings?" countdown; going back is just another set.
+    Timer {
+        interval: 1000; repeat: true; running: page.countdown > 0
+        onTriggered: {
+            page.countdown--
+            if (page.countdown === 0 && page.undo) { const u = page.undo; page.undo = null; page.apply(u.name, u.opts, false) }
+        }
+    }
+
+    component Label: Text { color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize; Layout.topMargin: 6 }
+    component Field: Rectangle {
+        property alias text: input.text
+        property alias hint: hintText.text
+        property alias validator: input.validator
+        signal accepted()
+        implicitWidth: 110; implicitHeight: 34; radius: 4
+        color: Theme.bgAlt; border.color: input.activeFocus ? Theme.accent : Theme.border
+        TextInput {
+            id: input
+            anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
+            verticalAlignment: TextInput.AlignVCenter
+            color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize
+            selectByMouse: true
+            onAccepted: parent.accepted()
+            Text { id: hintText; visible: !parent.text; color: Theme.dim; font: parent.font; anchors.verticalCenter: parent.verticalCenter }
+        }
+    }
+
+    // Keep / go back banner
+    Rectangle {
+        visible: page.countdown > 0
+        Layout.fillWidth: true
+        implicitHeight: 54; radius: 8
+        color: Theme.bgAlt; border.color: Theme.accent
+        RowLayout {
+            anchors { fill: parent; margins: 10 }
+            Text { Layout.fillWidth: true; text: "Keep this screen setting? Going back in " + page.countdown + " s."; color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+            SettingsButton { label: "Keep"; selected: true; onClicked: { page.undo = null; page.countdown = 0 } }
+            SettingsButton { label: "Go back"; onClicked: page.countdown = 1 }
         }
     }
 
@@ -86,73 +96,162 @@ SettingsPage {
         Layout.fillWidth: true
         Text {
             Layout.fillWidth: true
-            text: "Changes apply right away. This only changes the current session."
-            color: Theme.dim
-            font.family: Theme.font
-            font.pixelSize: Theme.fontSize
+            text: "Changes apply right away and are kept for your next login."
+            color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
         }
-        SettingsButton {
-            label: "Refresh"
-            onClicked: list.running = true
-        }
+        SettingsButton { label: "Refresh"; onClicked: list.running = true }
     }
     Text {
         visible: page.error.length > 0
         Layout.fillWidth: true
         wrapMode: Text.Wrap
         text: page.error
-        color: Theme.dim
-        font.family: Theme.font
-        font.pixelSize: Theme.fontSize
+        color: Theme.red; font.family: Theme.font; font.pixelSize: Theme.fontSize
     }
-    Text {
-        visible: page.outputs.length === 0 && page.error.length === 0
-        text: "Looking for displays…"
-        color: Theme.dim
-        font.family: Theme.font
-        font.pixelSize: Theme.fontSize
-    }
-    ColumnLayout {
+
+    Flickable {
         Layout.fillWidth: true
-        spacing: 14
-        Repeater {
-            model: page.outputs
-            ColumnLayout {
-                id: out
-                required property var modelData
-                Layout.fillWidth: true
-                spacing: 6
-                Text {
-                    text: out.modelData.name + (out.modelData.enabled ? "" : " (turned off)")
-                    color: Theme.fg
-                    font.family: Theme.font
-                    font.pixelSize: 15
-                }
-                Text { text: "Resolution"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
-                Flow {
+        Layout.fillHeight: true
+        clip: true
+        contentHeight: outsCol.implicitHeight
+        boundsBehavior: Flickable.StopAtBounds
+        ColumnLayout {
+            id: outsCol
+            width: parent.width
+            spacing: 22
+            Repeater {
+                model: page.outputs
+                ColumnLayout {
+                    id: out
+                    required property var modelData
+                    readonly property var cur: page.modeOf(modelData)
+                    // Unique resolutions, largest first; refresh rates for the chosen one.
+                    readonly property var sizes: [...new Set(modelData.modes.map(m => m.width + "x" + m.height))]
+                        .sort((a, b) => b.split("x")[0] * b.split("x")[1] - a.split("x")[0] * a.split("x")[1])
+                    property string size: cur ? cur.width + "x" + cur.height : (sizes[0] ?? "")
+                    readonly property var rates: modelData.modes.filter(m => m.width + "x" + m.height === size).map(m => m.refresh).sort((a, b) => b - a)
+                    readonly property var others: page.outputs.filter(o => o.name !== modelData.name && o.enabled)
                     Layout.fillWidth: true
                     spacing: 6
-                    Repeater {
-                        model: out.modelData.modes
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text { text: out.modelData.name; color: Theme.fg; font.family: Theme.font; font.pixelSize: 15; font.bold: true }
+                        Text { Layout.fillWidth: true; text: [out.modelData.make, out.modelData.model].filter(x => x).join(" "); color: Theme.dim; font.family: Theme.font; font.pixelSize: 11; elide: Text.ElideRight }
                         SettingsButton {
-                            required property var modelData
-                            label: modelData.label
-                            selected: modelData.current
-                            onClicked: page.apply(["wlr-randr", "--output", out.modelData.name, "--mode", modelData.id])
+                            visible: page.outputs.length > 1
+                            label: out.modelData.enabled ? "Turn off" : "Turn on"
+                            onClicked: page.apply(out.modelData.name, [out.modelData.enabled ? "--off" : "--on"], false)
                         }
                     }
-                }
-                Text { text: "Scale"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize; Layout.topMargin: 4 }
-                Flow {
-                    Layout.fillWidth: true
-                    spacing: 6
-                    Repeater {
-                        model: page.scaleChoices
-                        SettingsButton {
-                            required property string modelData
-                            label: modelData + "×"
-                            selected: Math.abs(parseFloat(out.modelData.scale) - parseFloat(modelData)) < 0.001
-                            onClicked: page.apply(["wlr-randr", "--output", out.modelData.name, "--scale", modelData])
+
+                    ColumnLayout {
+                        visible: out.modelData.enabled
+                        Layout.fillWidth: true
+                        spacing: 6
+
+                        Label { text: "Resolution" }
+                        Flow {
+                            Layout.fillWidth: true
+                            spacing: 6
+                            Repeater {
+                                model: out.sizes
+                                SettingsButton {
+                                    required property string modelData
+                                    label: modelData.replace("x", " × ")
+                                    selected: out.size === modelData
+                                    onClicked: {
+                                        out.size = modelData
+                                        const best = out.modelData.modes.filter(m => m.width + "x" + m.height === modelData).sort((a, b) => b.refresh - a.refresh)[0]
+                                        page.apply(out.modelData.name, ["--mode", modelData + "@" + best.refresh.toFixed(6) + "Hz"], true)
+                                    }
+                                }
+                            }
+                        }
+
+                        Label { text: "Refresh rate" }
+                        Flow {
+                            Layout.fillWidth: true
+                            spacing: 6
+                            Repeater {
+                                model: out.rates
+                                SettingsButton {
+                                    required property real modelData
+                                    label: page.hz(modelData) + " Hz"
+                                    selected: out.cur !== null && out.cur.width + "x" + out.cur.height === out.size && Math.abs(out.cur.refresh - modelData) < 0.01
+                                    onClicked: page.apply(out.modelData.name, ["--mode", out.size + "@" + modelData.toFixed(6) + "Hz"], true)
+                                }
+                            }
+                            // Custom refresh rate for the chosen resolution (the screen may refuse it).
+                            Field {
+                                id: customHz
+                                hint: "Custom Hz"
+                                validator: RegularExpressionValidator { regularExpression: /\d{2,3}(\.\d{1,3})?/ }
+                                onAccepted: if (text) page.apply(out.modelData.name, ["--custom-mode", out.size + "@" + text + "Hz"], true)
+                            }
+                            SettingsButton { visible: customHz.text !== ""; label: "Try"; onClicked: customHz.accepted() }
+                        }
+
+                        Label { text: "Scale" }
+                        Flow {
+                            Layout.fillWidth: true
+                            spacing: 6
+                            Repeater {
+                                model: page.scaleChoices
+                                SettingsButton {
+                                    required property string modelData
+                                    label: modelData + "×"
+                                    selected: Math.abs(out.modelData.scale - parseFloat(modelData)) < 0.001
+                                    onClicked: page.apply(out.modelData.name, ["--scale", modelData], false)
+                                }
+                            }
+                            Field {
+                                hint: "Custom"
+                                validator: RegularExpressionValidator { regularExpression: /[0-4](\.\d{1,2})?/ }
+                                onAccepted: if (text) page.apply(out.modelData.name, ["--scale", text], false)
+                            }
+                        }
+
+                        Label { text: "Rotation" }
+                        Flow {
+                            Layout.fillWidth: true
+                            spacing: 6
+                            Repeater {
+                                model: page.rotations
+                                SettingsButton {
+                                    required property var modelData
+                                    label: modelData.n
+                                    selected: out.modelData.transform === modelData.id
+                                    onClicked: page.apply(out.modelData.name, ["--transform", modelData.id], true)
+                                }
+                            }
+                        }
+
+                        Label { visible: out.modelData.adaptive_sync !== undefined; text: "Variable refresh (FreeSync / G-Sync)" }
+                        Flow {
+                            visible: out.modelData.adaptive_sync !== undefined
+                            spacing: 6
+                            SettingsButton { label: "On"; selected: out.modelData.adaptive_sync === true; onClicked: page.apply(out.modelData.name, ["--adaptive-sync", "enabled"], false) }
+                            SettingsButton { label: "Off"; selected: out.modelData.adaptive_sync === false; onClicked: page.apply(out.modelData.name, ["--adaptive-sync", "disabled"], false) }
+                        }
+
+                        // Placement next to another screen (only with two or more).
+                        Label { visible: out.others.length > 0; text: "Place it" }
+                        Repeater {
+                            model: out.others
+                            Flow {
+                                required property var modelData
+                                Layout.fillWidth: true
+                                spacing: 6
+                                Repeater {
+                                    model: [{f: "--left-of", n: "Left of"}, {f: "--right-of", n: "Right of"}, {f: "--above", n: "Above"}, {f: "--below", n: "Below"}]
+                                    SettingsButton {
+                                        required property var modelData
+                                        label: modelData.n + " " + parent.modelData.name
+                                        onClicked: page.apply(out.modelData.name, [modelData.f, parent.modelData.name], false)
+                                    }
+                                }
+                            }
                         }
                     }
                 }

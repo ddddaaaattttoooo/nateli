@@ -21,6 +21,7 @@ do_install() {
 	vinstall ${wm}/river/river-portals.conf 644 usr/share/xdg-desktop-portal
 	vbin ${wm}/nateli-lock
 	vbin ${wm}/nateli-idle
+	vbin ${wm}/nateli-displays
 	vbin ${wm}/nateli-screenshot
 	vbin ${wm}/nateli-clipboard
 	vbin ${wm}/nateli-nightlight
