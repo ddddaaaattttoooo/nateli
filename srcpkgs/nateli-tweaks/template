@@ -43,6 +43,8 @@ do_install() {
 	# Nateli logo on the start button (panel defaults copied from each desktop, one line changed).
 	vinstall ${d}/xfce4-panel.xml 644 etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml
 	vinstall ${d}/lxqt-panel.conf 644 etc/skel/.config/lxqt panel.conf
+	vinstall ${d}/lxqt-powermanagement.conf 644 etc/skel/.config/lxqt
+	vinstall ${d}/pcmanfm-qt-settings.conf 644 etc/skel/.config/pcmanfm-qt/lxqt settings.conf
 	vinstall ${d}/cinnamon-menu-0.json 644 etc/skel/.config/cinnamon/spices/menu@cinnamon.org 0.json
 	# One network icon per desktop when several are installed (these override /etc/xdg/autostart).
 	vinstall ${d}/nm-tray-autostart.desktop 644 etc/skel/.config/autostart

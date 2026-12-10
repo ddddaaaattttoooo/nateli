@@ -48,6 +48,25 @@ managed_render() { # theme template destination
 	rmdir "$tmpdir"
 }
 
+render_lxqt() { # theme destination
+	# LXQt rewrites lxqt.conf itself (our marker line gets lost), so only our parts are replaced:
+	# the [Palette] section, and the flat "system" look that follows it. Everything else is kept.
+	tmpdir=$(mktemp -d)
+	render "$1" "$TPL/lxqt.conf" "$tmpdir/palette"
+	[ -e "$2" ] && cp "$2" "$tmpdir/old" || : > "$tmpdir/old"
+	awk '
+		/^\[/ { sec = $0; if (sec == "[General]") { print; print "theme=system"; seen = 1; next } }
+		sec == "[Palette]" { next }
+		sec == "[General]" && /^theme=/ { next }
+		{ print }
+		END { if (!seen) { print ""; print "[General]"; print "theme=system" } }
+	' "$tmpdir/old" > "$tmpdir/out"
+	{ cat "$tmpdir/out"; echo; grep -v '^#' "$tmpdir/palette"; } > "$tmpdir/new"
+	mkdir -p "$(dirname "$2")"
+	mv "$tmpdir/new" "$2"
+	rm -rf "$tmpdir"
+}
+
 hex_rgb() { # convert a checked #rrggbb value to KDE's r,g,b format
 	printf '%d,%d,%d' "0x$(printf '%s' "$1" | cut -c2-3)" "0x$(printf '%s' "$1" | cut -c4-5)" "0x$(printf '%s' "$1" | cut -c6-7)"
 }
@@ -171,7 +190,7 @@ set)
 		fi
 	fi
 	if command -v lxqt-session >/dev/null 2>&1 || [ -f "$CFG/lxqt/lxqt.conf" ]; then
-		managed_render "$f" "$TPL/lxqt.conf" "$CFG/lxqt/lxqt.conf"
+		render_lxqt "$f" "$CFG/lxqt/lxqt.conf"
 	fi
 	set_cinnamon_color "$f"
 	mkdir -p "$CFG/nateli"; echo "$2" > "$CFG/nateli/theme"
