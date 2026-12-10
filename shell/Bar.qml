@@ -41,6 +41,7 @@ PanelWindow {
             MultiEffect { anchors.fill: parent; source: logo; colorization: 1; colorizationColor: ShellState.dashboardOpen ? Theme.accent : Theme.fg }
             MouseArea { anchors { fill: parent; margins: -6 } onClicked: ShellState.toggleDashboard() }
         }
+        Workspaces {}
         BarText {
             Layout.fillWidth: true
             elide: Text.ElideRight

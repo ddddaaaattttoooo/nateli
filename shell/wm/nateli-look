@@ -13,7 +13,8 @@ wm() { case "${XDG_CURRENT_DESKTOP:-}" in *[Ss]way*) echo sway ;; *[Rr]iver*) ec
 
 wall() {
 	case $(wm) in
-	sway) swaymsg -q output '*' bg "$1" fill '#000000' ;;
+	# Quoted for sway's command parser (a bare path with ; would run more sway commands); " and \ are refused in set.
+	sway) swaymsg -q output '*' bg "\"$1\"" fill '#000000' ;;
 	river | niri)
 		pkill -u "$(id -u)" -x swaybg 2>/dev/null || true
 		swaybg -m fill -i "$1" >/dev/null 2>&1 </dev/null &
@@ -63,8 +64,8 @@ set)
 	wallpaper)
 		[ -f "$3" ] && [ -r "$3" ] || die "no such picture: $3"
 		case $3 in *"
-"* | *'"'*) die "bad file name" ;; esac
-		save wallpaper "$3"; wall "$3" ;;
+"* | *'"'* | *\\*) die "bad file name" ;; esac
+		wall "$3"; save wallpaper "$3" ;;   # saved only once the window manager took it
 	gaps)
 		case $3 in '' | *[!0-9]*) die "gaps: a number from 0 to 40" ;; esac
 		[ "$3" -le 40 ] || die "gaps: a number from 0 to 40"
@@ -79,7 +80,7 @@ set)
 apply)
 	# Only what was changed from the defaults; the WM configs already start with those.
 	[ -f "$F" ] || exit 0
-	w=$(val wallpaper "") ; [ -n "$w" ] && [ -f "$w" ] && wall "$w"
+	w=$(val wallpaper "") ; case $w in *'"'* | *\\*) w= ;; esac ; [ -n "$w" ] && [ -f "$w" ] && wall "$w"
 	g=$(val gaps "") ; [ -n "$g" ] && gaps "$g"
 	b=$(val border "") ; [ -n "$b" ] && border "$b"
 	exit 0
