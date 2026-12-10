@@ -1,8 +1,9 @@
-<p align="center"><img src="art/nateli-logo-256.png" alt="Nateli Linux logo" width="140"></p>
-
-<h1 align="center">Nateli Linux</h1>
-
-<p align="center"><b>იყოს ნათელი</b> · <i>Let there be light</i></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="art/nateli-banner-dark.png">
+    <img src="art/nateli-banner-light.png" alt="Nateli Linux · იყოს ნათელი · Let there be light" width="540">
+  </picture>
+</p>
 
 <p align="center">A fast, minimal desktop built on Void Linux.<br>Nateli (ნათელი) is Georgian for "light".</p>
 
