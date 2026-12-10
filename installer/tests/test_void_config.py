@@ -64,6 +64,11 @@ mk("etc/default/grub", 'GRUB_DISTRIBUTOR="Void"\nGRUB_DISABLE_OS_PROBER=true\n')
 vc.setup_grub(root, "")
 grub = read("etc/default/grub")
 assert 'GRUB_DISABLE_OS_PROBER=false' in grub and 'GRUB_DISTRIBUTOR="Nateli"' in grub, grub
+assert "GRUB_THEME" not in grub, grub   # no theme installed: text mode only
+mk("usr/share/grub/themes/nateli/theme.txt", "title-text: \"\"\n")
+vc.setup_grub(root, ""); vc.setup_grub(root, "")
+grub = read("etc/default/grub")
+assert grub.count("GRUB_THEME=\"/usr/share/grub/themes/nateli/theme.txt\"") == 1 and "GRUB_GFXMODE=auto" in grub, grub
 mk("etc/snapper/configs/root", 'SUBVOLUME="/"\nTIMELINE_CREATE="yes"\nNUMBER_LIMIT="50"\n')
 assert vc.tune_snapper_config(root)
 snap = read("etc/snapper/configs/root")
