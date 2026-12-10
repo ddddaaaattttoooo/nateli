@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
@@ -21,32 +20,28 @@ Scope {
     }
 
     // --- clock ---
-    LazyLoader {
-        active: ShellState.widgetClock && root.screen0 !== null
-        Layer {
-            anchors { top: true; left: true }
-            margins { top: 64; left: 56 }
-            implicitWidth: clockCol.implicitWidth + 24
-            implicitHeight: clockCol.implicitHeight + 24
-            SystemClock { id: clock; precision: SystemClock.Minutes }
-            ColumnLayout {
-                id: clockCol
-                anchors.centerIn: parent
-                spacing: 0
-                layer.enabled: true
-                layer.effect: MultiEffect { shadowEnabled: true; shadowColor: "#c0000000"; shadowBlur: 0.6; shadowVerticalOffset: 2 }
-                Text {
-                    text: Qt.formatDate(clock.date, "dddd").toUpperCase()
-                    font.family: Theme.font; font.pixelSize: 13; font.letterSpacing: 6; color: "#b0ffffff"
-                }
-                Text {
-                    text: Qt.formatTime(clock.date, "HH:mm")
-                    font.family: Theme.font; font.pixelSize: 88; font.bold: true; color: "#ffffff"
-                }
-                Text {
-                    text: Qt.formatDate(clock.date, "d MMMM yyyy")
-                    font.family: Theme.font; font.pixelSize: 15; color: "#d0ffffff"
-                }
+    Layer {
+        visible: ShellState.widgetClock && root.screen0 !== null
+        anchors { top: true; left: true }
+        margins { top: 64; left: 56 }
+        implicitWidth: clockCol.implicitWidth + 24
+        implicitHeight: clockCol.implicitHeight + 24
+        SystemClock { id: clock; precision: SystemClock.Minutes }
+        ColumnLayout {
+            id: clockCol
+            anchors.centerIn: parent
+            spacing: 0
+            Text {
+                text: Qt.formatDate(clock.date, "dddd").toUpperCase()
+                font.family: Theme.font; font.pixelSize: 13; font.letterSpacing: 6; color: "#b0ffffff"
+            }
+            Text {
+                text: Qt.formatTime(clock.date, "HH:mm")
+                font.family: Theme.font; font.pixelSize: 88; font.bold: true; color: "#ffffff"
+            }
+            Text {
+                text: Qt.formatDate(clock.date, "d MMMM yyyy")
+                font.family: Theme.font; font.pixelSize: 15; color: "#d0ffffff"
             }
         }
     }
