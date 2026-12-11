@@ -1,0 +1,25 @@
+# Template file for 'shim-signed'
+# Microsoft-signed shim from Fedora, unchanged (Void has no signed shim). Used by nateli-secureboot:
+# shim checks GRUB and the kernels against the user's own key (MOK), so firmware keys are never touched.
+pkgname=shim-signed
+version=16.1.7
+revision=1
+_fedora=16.1-7
+archs="x86_64"
+hostmakedepends="bsdtar"
+short_desc="UEFI shim loader signed by Microsoft (Fedora build)"
+maintainer="Nateli Linux <nateli@invalid>"
+license="BSD-2-Clause"
+homepage="https://github.com/rhboot/shim"
+distfiles="https://kojipkgs.fedoraproject.org/packages/shim/16.1/7/x86_64/shim-x64-${_fedora}.x86_64.rpm"
+checksum=0a119f3488e5da27ca55c1864ee8e131afa5ecf27689385ba09b805eb00dd608
+skip_extraction="shim-x64-${_fedora}.x86_64.rpm"
+nostrip=yes   # stripping would break Microsoft's signature
+
+do_install() {
+	# Whole archive: shimx64.efi is a hard link to EFI/BOOT/BOOTX64.EFI inside it.
+	bsdtar -xf "${XBPS_SRCDISTDIR}/${pkgname}-${version}/shim-x64-${_fedora}.x86_64.rpm"
+	for f in shimx64.efi mmx64.efi; do
+		vinstall usr/lib/efi/shim/${_fedora}/EFI/fedora/$f 644 usr/share/shim-signed
+	done
+}

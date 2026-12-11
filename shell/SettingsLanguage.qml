@@ -66,4 +66,5 @@ SettingsPage {
             SettingsButton { label: "Remove"; onClicked: page.run(["nateli-ctl", "inputmethod", "remove", parent.modelData.code]) }
         }
     }
+    Item { Layout.fillHeight: true }   // keeps everything at the top
 }

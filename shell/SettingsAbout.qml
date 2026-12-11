@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Layouts
 import QtQuick.Effects
 
 SettingsPage {
@@ -11,4 +12,5 @@ SettingsPage {
     }
     Text { text: Theme.productName + "  0.1 \"Entrance\""; color: Theme.fg; font.family: Theme.font; font.pixelSize: 18; font.bold: true }
     Text { text: "A light, minimal Void Linux desktop."; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+    Item { Layout.fillHeight: true }   // keeps everything at the top
 }

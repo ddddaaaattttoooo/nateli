@@ -104,4 +104,5 @@ SettingsPage {
         SettingsButton { label: "80%"; selected: page.battery === "80"; onClicked: page.run(["nateli-ctl", "battery", "limit", "80"]) }
         SettingsButton { label: "100%"; selected: page.battery === "100"; onClicked: page.run(["nateli-ctl", "battery", "limit", "100"]) }
     }
+    Item { Layout.fillHeight: true }   // keeps everything at the top
 }

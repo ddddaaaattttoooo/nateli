@@ -3,7 +3,7 @@
 pkgname=nateli-settings
 version=0.1.0
 revision=1
-depends="polkit sudo python3 nano"
+depends="polkit sudo python3 nano mokutil sbsigntool efibootmgr openssl shim-signed"
 short_desc="Nateli Linux settings backend"
 maintainer="Nateli Linux <nateli@invalid>"
 license="GPL-3.0-or-later"
@@ -22,10 +22,12 @@ do_install() {
 	vbin ${src}/bin/nateli-terminal
 	vbin ${src}/bin/nateli-ai
 	vbin ${src}/bin/nateli-boot-scan
+	vbin ${src}/bin/nateli-secureboot
 	vinstall ${src}/xfce/nateli-terminal.desktop 644 usr/share/xfce4/helpers
 	vbin ${src}/bin/nateli-sudo-toggle
 	vbin ${src}/keybinds/bin/nateli-keybinds
 	vinstall ${src}/keybinds/default.conf 644 usr/share/nateli/keybinds
 	vinstall ${src}/polkit/org.nateli.ctl.policy 644 usr/share/polkit-1/actions
 	vinstall ${src}/hooks/45-nateli-default-kernel 755 etc/kernel.d/post-install
+	vinstall ${src}/hooks/55-nateli-secureboot 755 etc/kernel.d/post-install
 }

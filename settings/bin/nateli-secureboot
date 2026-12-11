@@ -1,0 +1,131 @@
+#!/bin/sh
+# nateli-secureboot: Secure Boot the Garuda way. Microsoft-signed shim (package shim-signed) starts GRUB,
+# GRUB and the kernels are signed with the user's own key (MOK). Firmware keys are never touched, so
+# Windows and GPU firmware keep working. GRUB only, UEFI only.
+#   nateli-secureboot status       secureboot=on|off|unsupported, set-up=yes|no, key=enrolled|waiting|none
+#   nateli-secureboot enable       key, signed GRUB + kernels, shim boot entry, queue the key (asks a one-time password)
+#   nateli-secureboot sign-kernel VERSION   (kernel hook) sign /boot/vmlinuz-VERSION when set up
+#   nateli-secureboot disable      boot GRUB directly again; the key stays enrolled (harmless)
+# Test hooks: NATELI_ROOT (file prefix), NATELI_DRY=1 (print grub-install/efibootmgr/mokutil instead of running).
+set -eu
+R=${NATELI_ROOT:-}
+KEYDIR=$R/etc/nateli/secureboot
+ESP=$R/boot/efi
+DIR=$ESP/EFI/nateli          # the installer's GRUB folder (efiBootloaderId "nateli")
+SHIM=$R/usr/share/shim-signed
+LABEL="Nateli Secure Boot"
+# Under Secure Boot GRUB cannot load modules from disk: everything grub.cfg uses is built in.
+MODULES="all_video boot btrfs cat configfile cryptodisk echo efi_gop efifwsetup ext2 fat font gcry_rijndael
+ gcry_sha256 gcry_sha512 gfxmenu gfxterm gzio halt jpeg linux loadenv ls luks luks2 lvm minicmd normal part_gpt
+ part_msdos pbkdf2 png reboot regexp search search_fs_file search_fs_uuid search_label sleep test true video zstd"
+
+die() { echo "nateli-secureboot: $*" >&2; exit 1; }
+run() { if [ "${NATELI_DRY:-}" = 1 ]; then echo "run: $*"; else "$@"; fi; }
+root() { [ "$(id -u)" = 0 ] || [ "${NATELI_DRY:-}" = 1 ] || exec sudo "$0" "$@"; }
+signed() { [ -f "$KEYDIR/MOK.crt" ] && sbverify --cert "$KEYDIR/MOK.crt" "$1" >/dev/null 2>&1; }
+sign() { # file: sign in place with the user's key (once)
+	signed "$1" && return 0
+	sbsign --key "$KEYDIR/MOK.key" --cert "$KEYDIR/MOK.crt" --output "$1.signed" "$1" >/dev/null
+	mv "$1.signed" "$1"
+}
+
+case ${1:-} in
+status)
+	sb=unsupported
+	if [ -d /sys/firmware/efi ] && command -v mokutil >/dev/null; then
+		mokutil --sb-state 2>/dev/null | grep -q enabled && sb=on || sb=off
+	fi
+	echo "secureboot=$sb"
+	[ -f "$DIR/shimx64.efi" ] && echo "set-up=yes" || echo "set-up=no"
+	key=none
+	if [ -f "$KEYDIR/MOK.cer" ] && command -v mokutil >/dev/null; then
+		if mokutil --test-key "$KEYDIR/MOK.cer" 2>&1 | grep -q "already enrolled"; then key=enrolled
+		elif mokutil --list-new 2>/dev/null | grep -q .; then key=waiting; fi
+	fi
+	echo "key=$key"
+	;;
+enable)
+	root "$@"
+	[ -d /sys/firmware/efi ] || [ "${NATELI_DRY:-}" = 1 ] || die "this PC starts in legacy BIOS mode; Secure Boot needs UEFI"
+	[ -f "$R/boot/grub/grub.cfg" ] || die "Secure Boot works with GRUB only (this system boots another way)"
+	# Checked before anything changes: mokutil cannot queue the key on firmware without Secure Boot.
+	if [ "${NATELI_DRY:-}" != 1 ] && mokutil --sb-state 2>&1 | grep -qi "doesn't support"; then
+		die "this PC's firmware has no Secure Boot; nothing was changed"
+	fi
+	[ -f "$SHIM/shimx64.efi" ] || die "shim-signed is missing (xbps-install shim-signed)"
+	mountpoint -q "$ESP" 2>/dev/null || [ "${NATELI_DRY:-}" = 1 ] || die "the EFI partition is not mounted on /boot/efi"
+
+	# 1. The user's own key, readable by root only.
+	if [ ! -f "$KEYDIR/MOK.key" ]; then
+		mkdir -p "$KEYDIR"; chmod 700 "$KEYDIR"
+		(umask 077; openssl req -new -x509 -newkey rsa:2048 -nodes -sha256 -days 36500 \
+			-subj "/CN=Nateli Secure Boot key ($(cat "$R/etc/hostname" 2>/dev/null || echo nateli))/" \
+			-keyout "$KEYDIR/MOK.key" -out "$KEYDIR/MOK.crt" 2>/dev/null)
+		openssl x509 -in "$KEYDIR/MOK.crt" -outform DER -out "$KEYDIR/MOK.cer"
+		echo ":: Created your Secure Boot key in /etc/nateli/secureboot"
+	fi
+
+	# 2. GRUB with everything built in and an SBAT entry (shim refuses GRUB without one).
+	# grub,4: Void's GRUB 2.12 has the fixes up to generation 4; claiming more would hide real revocations.
+	sbat=$KEYDIR/sbat.csv
+	printf '%s\n' "sbat,1,SBAT Version,sbat,1,https://github.com/rhboot/shim/blob/main/SBAT.md" \
+		"grub,4,Free Software Foundation,grub,2.12,https://www.gnu.org/software/grub/" > "$sbat"
+	# shellcheck disable=SC2086
+	run grub-install --target=x86_64-efi --efi-directory="$ESP" --bootloader-id=nateli --no-nvram \
+		--modules="$(echo $MODULES)" --sbat="$sbat"
+	[ -f "$DIR/grubx64.efi" ] || [ "${NATELI_DRY:-}" = 1 ] || die "grub-install made no grubx64.efi"
+	[ -f "$DIR/grubx64.efi" ] && sign "$DIR/grubx64.efi"
+
+	# 3. shim next to GRUB (shim starts grubx64.efi from its own folder) and the key manager.
+	install -m 644 "$SHIM/shimx64.efi" "$SHIM/mmx64.efi" "$DIR/"
+
+	# 4. Every installed kernel; new ones are signed by the kernel hook.
+	for k in "$R"/boot/vmlinuz-*; do [ -f "$k" ] && sign "$k"; done
+
+	# 5. Boot entry for shim, first in the boot order (efibootmgr -c puts it first).
+	dev=$(findmnt -no SOURCE "$ESP" 2>/dev/null || true)
+	if [ -n "$dev" ]; then
+		disk=/dev/$(lsblk -no PKNAME "$dev" | head -1)
+		part=$(cat "/sys/class/block/${dev##*/}/partition")
+		for n in $(efibootmgr | sed -n "s/^Boot\([0-9A-Fa-f]\{4\}\)\*\{0,1\} $LABEL.*/\1/p"); do
+			run efibootmgr -q -b "$n" -B
+		done
+		run efibootmgr -q -c -d "$disk" -p "$part" -L "$LABEL" -l '\EFI\nateli\shimx64.efi'
+	elif [ "${NATELI_DRY:-}" != 1 ]; then
+		die "could not find the EFI partition's disk"
+	fi
+
+	# 6. Queue the key for shim's key manager. mokutil asks for a one-time password, needed once after reboot.
+	if mokutil --test-key "$KEYDIR/MOK.cer" 2>&1 | grep -q "already enrolled"; then
+		echo ":: Your key is already enrolled. Turn on Secure Boot in the firmware settings and you are done."
+	else
+		echo ":: Pick a one-time password. After the restart a blue screen (MokManager) asks for it:"
+		run mokutil --import "$KEYDIR/MOK.cer"
+		cat <<'EOT'
+:: Next:
+   1. Restart and watch: a blue screen waits only 10 seconds, press any key there.
+      Then choose "Enroll MOK", "Continue", "Yes", type the password, "Reboot".
+      Missed it? Run nateli-secureboot enable again and restart.
+   2. Open the firmware settings (often F2 or Del while starting) and turn Secure Boot on.
+   If it does not start: turn Secure Boot off again, start Nateli and run: nateli-secureboot disable
+EOT
+	fi
+	;;
+sign-kernel)
+	[ $# -eq 2 ] || die "usage: nateli-secureboot sign-kernel VERSION"
+	case $2 in */* | "") die "bad kernel version" ;; esac
+	# Only when Secure Boot was set up here; quietly nothing otherwise.
+	[ -f "$KEYDIR/MOK.key" ] && [ -f "$DIR/shimx64.efi" ] || exit 0
+	k=$R/boot/vmlinuz-$2
+	[ -f "$k" ] && sign "$k"
+	;;
+disable)
+	root "$@"
+	for n in $(efibootmgr 2>/dev/null | sed -n "s/^Boot\([0-9A-Fa-f]\{4\}\)\*\{0,1\} $LABEL.*/\1/p"); do
+		run efibootmgr -q -b "$n" -B
+	done
+	rm -f "$DIR/shimx64.efi" "$DIR/mmx64.efi"
+	echo ":: Secure Boot setup removed: GRUB starts directly again. Turn Secure Boot off in the firmware settings."
+	;;
+*) sed -n '5,8p' "$0"; exit 2 ;;
+esac

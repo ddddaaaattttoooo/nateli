@@ -1,0 +1,5 @@
+#!/bin/sh
+# Kernel hook: sign a new kernel with the user's Secure Boot key when Secure Boot was set up
+# (nateli-secureboot enable). Does nothing otherwise; never fails the kernel install.
+# Arguments: $1 = package name, $2 = kernel version.
+[ -x /usr/bin/nateli-secureboot ] && /usr/bin/nateli-secureboot sign-kernel "$2" || true

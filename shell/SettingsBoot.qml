@@ -1,5 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
+import Quickshell.Io
 
 SettingsPage {
     id: page
@@ -67,4 +69,47 @@ SettingsPage {
             onClicked: page.run(["nateli-ctl", "boot", "set", "cmdline", cmdline.text])
         }
     }
+
+    // Secure Boot (nateli-secureboot): runs in a terminal because it asks for a one-time password.
+    property var sb: ({})
+    Process {
+        id: sbRead
+        running: true
+        command: ["nateli-secureboot", "status"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const t = ({})
+                for (const line of text.split("\n")) { const at = line.indexOf("="); if (at > 0) t[line.slice(0, at)] = line.slice(at + 1) }
+                page.sb = t
+            }
+        }
+    }
+    Text { text: "Secure Boot"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 15; Layout.topMargin: 8 }
+    Text {
+        Layout.fillWidth: true
+        wrapMode: Text.Wrap
+        text: page.sb.secureboot === "unsupported" ? "This PC starts without UEFI Secure Boot support."
+            : "Now " + (page.sb.secureboot === "on" ? "on" : "off") + ". "
+              + (page.sb["set-up"] === "yes"
+                 ? (page.sb.key === "enrolled" ? "Your key is enrolled; GRUB and kernels are signed, new kernels too."
+                    : "Set up, waiting for your key: restart and press a key on the blue screen within 10 seconds.")
+                 : "Setting it up signs GRUB and the kernels with your own key and adds Microsoft's signed shim. Firmware keys stay untouched, so Windows keeps working. GRUB only.")
+        color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
+    }
+    RowLayout {
+        visible: page.sb.secureboot !== undefined && page.sb.secureboot !== "unsupported"
+        spacing: 8
+        SettingsButton {
+            label: page.sb["set-up"] === "yes" ? "Set up again" : "Set up Secure Boot"
+            selected: page.sb["set-up"] !== "yes"
+            onClicked: Quickshell.execDetached(["nateli-terminal", "-e", "sh", "-c", "sudo nateli-secureboot enable; echo; read -p 'Press Enter to close' x"])
+        }
+        SettingsButton {
+            visible: page.sb["set-up"] === "yes"
+            label: "Remove"
+            onClicked: Quickshell.execDetached(["nateli-terminal", "-e", "sh", "-c", "sudo nateli-secureboot disable; echo; read -p 'Press Enter to close' x"])
+        }
+        SettingsButton { label: "Refresh"; onClicked: sbRead.running = true }
+    }
+    Item { Layout.fillHeight: true }   // keeps everything at the top
 }

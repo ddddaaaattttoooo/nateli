@@ -100,4 +100,5 @@ SettingsPage {
             }
         }
     }
+    Item { Layout.fillHeight: true }   // keeps everything at the top
 }
