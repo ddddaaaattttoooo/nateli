@@ -4,15 +4,17 @@ import os
 import re
 
 here = os.path.dirname(os.path.abspath(__file__))
-conf = open(os.path.join(here, "../modules/conf/packagechooser-environment.conf")).read()
+conf = open(os.path.join(here, "../netinstall-environment.yaml")).read()
 ctl = open(os.path.join(here, "../../settings/bin/nateli-ctl")).read()
 bad = []
-for item in re.finditer(r"- id: (\w+).*?packages: \[ ?(.*?) ?\]", conf, re.S):
-    if item.group(1) == "none":  # base system only, nothing to add later
-        continue
-    want = sorted(item.group(2).replace(",", "").split())
-    m = re.search(r"\t%s\) echo \"(.*?)\" ;;" % item.group(1), ctl)
+ids = {"driftwm": "driftwm", "River": "river", "Sway": "sway", "Niri": "niri", "XFCE": "xfce", "LXQt": "lxqt",
+       "Cinnamon": "cinnamon", "KDE Plasma": "kde"}
+found = re.findall(r'\n    - name: "(.*?)"\n.*?packages: \[ (.*?) \]', conf, re.S)
+assert sorted(n for n, _ in found) == sorted(ids), "environment list changed: update ids here"
+for name, pkgs in found:
+    want = sorted(pkgs.replace(",", "").split())
+    m = re.search(r"\t%s\) echo \"(.*?)\" ;;" % ids[name], ctl)
     if not m or sorted(m.group(1).split()) != want:
-        bad.append(item.group(1))
+        bad.append(name)
 assert not bad, "installer and nateli-ctl extras differ for: " + ", ".join(bad)
 print("environment packs: all checks passed")

@@ -1,0 +1,41 @@
+# Environment page: tick any number. Nothing ticked = base system only, boots to a text login.
+- name: "Window managers"
+  description: "Keyboard-driven, light, with the Nateli shell (bar, settings, widgets)"
+  expanded: true
+  subgroups:
+    - name: "driftwm"
+      description: "Trackpad-first infinite canvas window manager, with the Nateli shell. Lightest choice for laptops."
+      selected: false
+      packages: [ driftwm, nautilus, nateli-theme, nateli-shell, ly ]
+    - name: "River"
+      description: "Dynamic tiling window manager, with the Nateli shell."
+      selected: false
+      packages: [ river, nautilus, nateli-theme, nateli-shell, xdg-desktop-portal-wlr, xdg-desktop-portal-gtk, ly ]
+    - name: "Sway"
+      description: "Tiling window manager compatible with i3, with the Nateli shell."
+      selected: false
+      packages: [ sway, nautilus, nateli-theme, nateli-shell, xdg-desktop-portal-wlr, xdg-desktop-portal-gtk, ly ]
+    - name: "Niri"
+      description: "Scrollable tiling window manager, with the Nateli shell."
+      selected: false
+      packages: [ niri, nautilus, nateli-theme, nateli-shell, xdg-desktop-portal-gtk, xwayland-satellite, ly ]
+- name: "Desktops"
+  description: "Classic desktops with a taskbar and menu"
+  expanded: true
+  subgroups:
+    - name: "XFCE"
+      description: "Light, classic desktop."
+      selected: false
+      packages: [ xfce4, xorg-minimal, xauth, labwc, nateli-shell-ui, network-manager-applet, blueman, xfce4-pulseaudio-plugin, pavucontrol, ly ]
+    - name: "LXQt"
+      description: "Light Qt desktop."
+      selected: false
+      packages: [ lxqt, xorg-minimal, xauth, nateli-shell-ui, nm-tray, blueman, pavucontrol-qt, ly ]
+    - name: "Cinnamon"
+      description: "Modern, polished desktop with a classic taskbar and menu."
+      selected: false
+      packages: [ cinnamon, xorg-minimal, xauth, nateli-shell-ui, blueman, ly ]
+    - name: "KDE Plasma"
+      description: "Full-featured desktop, trimmed to the essentials."
+      selected: true
+      packages: [ kde-plasma-base, plasma-desktop, nateli-shell-ui, xdg-desktop-portal-kde, plasma-nm, bluedevil, plasma-pa, ly ]
