@@ -47,10 +47,10 @@ Scope {
                 anchors.centerIn: parent
                 spacing: clockWin.style === "stacked" ? -18 : 0
                 // stacked: hours over minutes, minutes dimmed
-                Text { visible: clockWin.style === "stacked"; text: Qt.formatTime(clock.date, "HH"); font.family: Theme.font; font.pixelSize: 112; font.bold: true; color: "#ffffff" }
+                Text { visible: clockWin.style === "stacked"; text: ShellState.hours(clock.date); font.family: Theme.font; font.pixelSize: 112; font.bold: true; color: "#ffffff" }
                 Text { visible: clockWin.style === "stacked"; text: Qt.formatTime(clock.date, "mm"); font.family: Theme.font; font.pixelSize: 112; font.bold: true; color: "#59ffffff" }
                 // line: one big line; small: compact
-                Text { visible: clockWin.style !== "stacked"; text: Qt.formatTime(clock.date, "HH:mm"); font.family: Theme.font; font.bold: true; color: "#ffffff"
+                Text { visible: clockWin.style !== "stacked"; text: ShellState.time(clock.date, false); font.family: Theme.font; font.bold: true; color: "#ffffff"
                        font.pixelSize: clockWin.style === "small" ? 44 : 96 }
                 Text {
                     Layout.topMargin: clockWin.style === "stacked" ? 22 : 2

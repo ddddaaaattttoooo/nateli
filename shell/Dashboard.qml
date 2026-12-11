@@ -54,8 +54,8 @@ Overlay {
                 Text { text: dash.greeting + (Quickshell.env("USER") ? ", " + Quickshell.env("USER") : ""); font.family: Theme.font; font.pixelSize: 12; color: Theme.dim }
                 Row {
                     spacing: 6
-                    Text { id: bigTime; text: Qt.formatTime(clock.date, "HH:mm"); font.family: Theme.font; font.pixelSize: 60; font.bold: true; color: Theme.fg }
-                    Text { anchors.baseline: bigTime.baseline; text: Qt.formatTime(clock.date, "ss"); font.family: Theme.font; font.pixelSize: 16; color: Theme.dim }
+                    Text { id: bigTime; text: ShellState.hours(clock.date) + Qt.formatTime(clock.date, ":mm"); font.family: Theme.font; font.pixelSize: 60; font.bold: true; color: Theme.fg }
+                    Text { anchors.baseline: bigTime.baseline; text: Qt.formatTime(clock.date, "ss") + (ShellState.clock12h ? " " + Qt.formatTime(clock.date, "AP") : ""); font.family: Theme.font; font.pixelSize: 16; color: Theme.dim }
                 }
                 Text { text: Qt.formatDate(clock.date, "dddd · d MMMM").toUpperCase(); font.family: Theme.font; font.pixelSize: 10; font.letterSpacing: 2; color: Theme.dim }
             }

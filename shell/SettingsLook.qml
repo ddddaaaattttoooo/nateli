@@ -96,6 +96,28 @@ SettingsPage {
             }
             Text { text: "Super+B hides or shows the bar."; color: Theme.dim; font.family: Theme.font; font.pixelSize: 10 }
 
+            Heading { text: "Clock" }
+            RowLayout {
+                spacing: 8
+                Text { Layout.preferredWidth: 90; text: "Format"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                SettingsButton { label: "24-hour (21:05)"; selected: !ShellState.clock12h; onClicked: ShellState.clock12h = false }
+                SettingsButton { label: "12-hour (9:05 PM)"; selected: ShellState.clock12h; onClicked: ShellState.clock12h = true }
+            }
+            RowLayout {
+                spacing: 8
+                Text { Layout.preferredWidth: 90; text: "Seconds"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                SettingsButton { label: "Hide"; selected: !ShellState.clockSeconds; onClicked: ShellState.clockSeconds = false }
+                SettingsButton { label: "Show in the bar"; selected: ShellState.clockSeconds; onClicked: ShellState.clockSeconds = true }
+            }
+            RowLayout {
+                spacing: 8
+                Text { Layout.preferredWidth: 90; text: "Date"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Repeater {
+                    model: [{id: "full", n: "Thu 10 Dec"}, {id: "short", n: "10/12"}, {id: "none", n: "Off"}]
+                    SettingsButton { required property var modelData; label: modelData.n; selected: ShellState.barDate === modelData.id; onClicked: ShellState.barDate = modelData.id }
+                }
+            }
+
             Heading { text: "Windows" }
             Text {
                 Layout.fillWidth: true; wrapMode: Text.Wrap

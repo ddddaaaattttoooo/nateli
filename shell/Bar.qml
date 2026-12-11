@@ -31,7 +31,7 @@ PanelWindow {
         border.color: Theme.border
     }
 
-    SystemClock { id: clock; precision: SystemClock.Minutes }
+    SystemClock { id: clock; precision: ShellState.clockSeconds ? SystemClock.Seconds : SystemClock.Minutes }
     // "Stay awake" in the control center: no screen-off/lock while on.
     IdleInhibitor { window: bar; enabled: ShellState.caffeine }
 
@@ -72,7 +72,10 @@ PanelWindow {
         font.bold: true
         horizontalAlignment: Text.AlignHCenter
         lineHeight: 0.9
-        text: bar.vertical ? Qt.formatDateTime(clock.date, "HH\nmm") : Qt.formatDateTime(clock.date, "ddd d MMM  HH:mm")
+        text: bar.vertical
+              ? ShellState.hours(clock.date) + "\n" + Qt.formatTime(clock.date, "mm") + (ShellState.clockSeconds ? "\n" + Qt.formatTime(clock.date, "ss") : "")
+              : (ShellState.barDate === "none" ? "" : Qt.formatDate(clock.date, ShellState.barDate === "short" ? "d/M" : "ddd d MMM") + "  ")
+                + ShellState.time(clock.date, ShellState.clockSeconds)
         MouseArea { anchors { fill: parent; margins: -6 } onClicked: ShellState.toggleDashboard() }
     }
 

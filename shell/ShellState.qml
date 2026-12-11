@@ -25,6 +25,14 @@ Singleton {
     // Bar hidden with Super+B (kept across logins, same file).
     property alias barHidden: widgets.barHidden
     property alias barPosition: widgets.barPosition
+    property alias clock12h: widgets.clock12h
+    property alias clockSeconds: widgets.clockSeconds
+    property alias barDate: widgets.barDate
+    // Time as the user wants it (Settings > Look > Clock): 21:05 or 9:05 PM, optionally with seconds.
+    function time(d, seconds) {
+        return Qt.formatTime(d, (clock12h ? "h:mm" : "HH:mm") + (seconds ? ":ss" : "") + (clock12h ? " AP" : ""))
+    }
+    function hours(d) { return clock12h ? String((d.getHours() + 11) % 12 + 1) : Qt.formatTime(d, "HH") }  // Qt's "h" is 24-hour without "AP"
     property alias barStyle: widgets.barStyle
     // Room pop-out panels leave for the bar.
     readonly property int edgeTop: !barHidden && barPosition === "top" ? 40 : 10
@@ -47,13 +55,16 @@ Singleton {
             property bool barHidden: false
             property string barPosition: "top"      // top | bottom | left | right
             property string barStyle: "solid"       // solid | floating | clear
+            property bool clock12h: false            // 12-hour with AM/PM, everywhere
+            property bool clockSeconds: false        // seconds in the bar
+            property string barDate: "full"          // full (Thu 10 Dec) | short (10/12) | none
         }
     }
     // Page the settings window opens on ("Health", ...); empty = home. Read once when it opens.
     property string settingsPage: ""
     function remember(n): void {
         history.insert(0, { app: n.appName || "", summary: n.summary || "", body: n.body || "",
-                            time: Qt.formatTime(new Date(), "HH:mm") })
+                            time: time(new Date(), false) })
         while (history.count > 50) history.remove(history.count - 1)
     }
 }
