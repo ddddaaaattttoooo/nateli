@@ -42,6 +42,7 @@ do_install() {
 	vinstall ${src}/autostart/nateli-first-login.desktop 644 etc/xdg/autostart
 	vinstall ${src}/skel/.config/fastfetch/config.jsonc 644 etc/skel/.config/fastfetch
 	vinstall ${src}/bash/nateli-fastfetch.sh 644 etc/bash/bashrc.d
+	vinstall ${src}/fish/nateli-fastfetch.fish 644 etc/fish/conf.d
 	vinstall ${src}/logo/nateli-round-64.png 644 usr/share/icons/hicolor/64x64/apps nateli.png
 	# Start-button icon for the desktops (white N, transparent).
 	vinstall ${src}/logo/nateli-logo-64.png 644 usr/share/icons/hicolor/64x64/apps nateli-start.png
