@@ -13,10 +13,13 @@ if [ -z "$NATELI_FASTFETCH" ] && [ -n "$WAYLAND_DISPLAY$DISPLAY" ] && [ -z "$SSH
 		_s=$_n; _i=$((_i + 1))
 	done
 	unset _s _n _i
-	# Logo next to the info needs about 120 columns; narrower windows get it on top if they are tall
-	# enough (about 45 lines), otherwise no logo, so nothing wraps or scrolls out of view.
-	if [ "$(tput cols 2>/dev/null || echo 200)" -ge 100 ]; then fastfetch
+	# Big logo next to the info needs 100 columns; a small one fits plain 80x24 terminals (76+ columns);
+	# narrower but tall windows get the big logo on top, otherwise no logo, so nothing wraps.
+	_c=$(tput cols 2>/dev/null || echo 200)
+	if [ "$_c" -ge 100 ]; then fastfetch
+	elif [ "$_c" -ge 76 ] && [ -r /usr/share/nateli/nateli-ascii-small.txt ]; then fastfetch --logo /usr/share/nateli/nateli-ascii-small.txt
 	elif [ "$(tput lines 2>/dev/null || echo 50)" -ge 38 ]; then fastfetch --logo-position top
 	else fastfetch --logo none
 	fi
+	unset _c
 fi

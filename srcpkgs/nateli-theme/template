@@ -30,6 +30,7 @@ do_install() {
 	vinstall ${src}/logo/nateli-round-128.png 644 usr/share/icons/hicolor/128x128/apps nateli.png
 	vinstall ${src}/logo/nateli-round-256.png 644 usr/share/icons/hicolor/256x256/apps nateli.png
 	vinstall ${src}/logo/nateli-ascii.txt 644 usr/share/nateli
+	vinstall ${src}/logo/nateli-ascii-small.txt 644 usr/share/nateli
 	# GRUB boot menu theme (enabled by the installer when GRUB is the bootloader).
 	for f in theme.txt background.png select_c.png select_w.png select_e.png dejavu-16.pf2 dejavu-20.pf2; do
 		vinstall ${src}/grub/$f 644 usr/share/grub/themes/nateli

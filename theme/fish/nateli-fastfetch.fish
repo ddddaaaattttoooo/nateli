@@ -10,8 +10,11 @@ if status is-interactive; and not set -q NATELI_FASTFETCH; and test -n "$WAYLAND
         test "$n" = "$s"; and break
         set s $n
     end
-    if test (tput cols 2>/dev/null; or echo 200) -ge 100
+    set c (tput cols 2>/dev/null; or echo 200)
+    if test $c -ge 100
         fastfetch
+    else if test $c -ge 76; and test -r /usr/share/nateli/nateli-ascii-small.txt
+        fastfetch --logo /usr/share/nateli/nateli-ascii-small.txt
     else if test (tput lines 2>/dev/null; or echo 50) -ge 38
         fastfetch --logo-position top
     else
