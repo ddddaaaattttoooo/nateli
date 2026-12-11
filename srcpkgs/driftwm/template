@@ -1,6 +1,6 @@
 # Template file for 'driftwm'
 pkgname=driftwm
-version=0.22.0
+version=0.22.1
 revision=1
 build_style=cargo
 hostmakedepends="pkg-config"
@@ -12,7 +12,7 @@ maintainer="Nateli Linux <nateli@invalid>"
 license="GPL-3.0-or-later"
 homepage="https://github.com/malbiruk/driftwm"
 distfiles="https://github.com/malbiruk/driftwm/archive/refs/tags/v${version}.tar.gz"
-checksum=9734332d4a38c687995dfdefd30571ec9320eb88b16c7394f01c3de0aad120f2
+checksum=99934fcea1c12b1dc95c6438fd21d3c0161193e65d22b9fdfb66b87f40836802
 
 post_install() {
 	# Same files as upstream's `make install`, minus the systemd user units

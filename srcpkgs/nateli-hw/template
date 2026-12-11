@@ -1,7 +1,7 @@
 # Template file for 'nateli-hw'
 pkgname=nateli-hw
 version=0.1.0
-revision=1
+revision=2
 short_desc="Nateli Linux GPU driver and microcode detection"
 maintainer="Nateli Linux <nateli@invalid>"
 license="GPL-3.0-or-later"

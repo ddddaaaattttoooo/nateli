@@ -1,7 +1,7 @@
 # Template file for 'zen-browser-bin'
 # Repackaged official release; the automatic builds bump version + checksum.
 pkgname=zen-browser-bin
-version=1.25.1b
+version=1.26b
 revision=1
 archs="x86_64"
 short_desc="Calm, privacy-focused web browser based on Firefox"
@@ -9,7 +9,7 @@ maintainer="Nateli Linux <nateli@invalid>"
 license="MPL-2.0"
 homepage="https://zen-browser.app"
 distfiles="https://github.com/zen-browser/desktop/releases/download/${version}/zen.linux-x86_64.tar.xz"
-checksum=366cc544f6b4b041815e7f4752edc2b491e6a8b0a943d2bcb04fe7cd945aff29
+checksum=2996c430c1d3e69cc0e18d562d42beaf10749a6b44c8f9104e145cee1e7f951d
 nostrip=yes
 noshlibprovides=yes
 
