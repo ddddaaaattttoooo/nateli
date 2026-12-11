@@ -69,7 +69,7 @@ The four window managers come with the **Nateli shell**: a black-and-white bar w
 **You need:** a 64-bit PC, 4 GB of RAM (8 GB is better), 30 GB of free disk space, a USB stick of 4 GB or more, and internet while installing.
 
 1. **Download** the ISO from the [releases page](https://github.com/ddddaaaattttoooo/nateli/releases/latest).
-2. **Write it to the USB stick** with [Ventoy](https://www.ventoy.net/) or [Fedora Media Writer](https://github.com/FedoraQt/MediaWriter). On Linux you can also use `dd`:
+2. **Write it to the USB stick** with [Ventoy](https://www.ventoy.net/) (copy the ISO onto the stick), [Rufus](https://rufus.ie/) on Windows (pick "DD Image mode" when it asks) or [balenaEtcher](https://etcher.balena.io/) on any system. On Linux you can also use `dd`:
    ```sh
    sudo dd if=nateli.iso of=/dev/sdX bs=4M status=progress oflag=sync
    ```
