@@ -22,4 +22,5 @@ do_install() {
 	for f in shimx64.efi mmx64.efi; do
 		vinstall usr/lib/efi/shim/${_fedora}/EFI/fedora/$f 644 usr/share/shim-signed
 	done
+	vlicense ${FILESDIR}/COPYRIGHT   # Fedora's RPM carries no license file; this is shim 16.1's own
 }
