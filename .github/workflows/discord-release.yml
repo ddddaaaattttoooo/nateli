@@ -1,0 +1,23 @@
+# Posts the release notes (the version's CHANGELOG.md section) to the Discord updates channel.
+name: Discord release notes
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post to Discord
+        env:
+          HOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          NAME: ${{ github.event.release.name || github.event.release.tag_name }}
+          BODY: ${{ github.event.release.body }}
+          URL: ${{ github.event.release.html_url }}
+        run: |
+          [ -n "$HOOK" ] || { echo "DISCORD_WEBHOOK secret not set"; exit 1; }
+          # Discord embeds take up to 4096 characters of description.
+          jq -n --arg t "Nateli $NAME is out" --arg d "${BODY:0:4000}" --arg u "$URL" \
+            '{username: "Nateli", embeds: [{title: $t, description: $d, url: $u, color: 16777215}]}' \
+          | curl -fsS -H 'Content-Type: application/json' -d @- "$HOOK"
