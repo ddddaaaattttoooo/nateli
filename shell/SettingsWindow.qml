@@ -32,6 +32,7 @@ Window {
         {name: "Keybinds", desc: "Keyboard shortcuts", source: "SettingsKeybinds.qml", wmOnly: true},
         {name: "Screen and sleep", desc: "Lock, screen off, sleep timers", source: "SettingsIdle.qml", wmOnly: true},
         {name: "Language and input", desc: "System language, input methods", source: "SettingsLanguage.qml"},
+        {name: "Extras", desc: "Gaming, browsers, Flatpak, more desktops", source: "SettingsExtras.qml"},
         {name: "Performance", desc: "Power profile, scheduler, services", source: "SettingsPerformance.qml"},
         {name: "Kernel", desc: "Default kernel and fallback", source: "SettingsKernel.qml"},
         {name: "Boot", desc: "Menu timeout, kernel options", source: "SettingsBoot.qml"},
