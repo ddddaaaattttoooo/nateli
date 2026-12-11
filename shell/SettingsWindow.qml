@@ -28,6 +28,7 @@ Window {
     readonly property var allPages: [
         {name: "Themes", desc: "Colors, make your own", source: "SettingsThemes.qml"},
         {name: "Look", desc: "Wallpaper, bar, gaps, borders", source: "SettingsLook.qml", wmOnly: true},
+        {name: "Bar and dock", desc: "Bar items and order, auto-hide, dock, weather", source: "SettingsBar.qml", wmOnly: true},
         {name: "Displays", desc: "Resolution, scale, arrangement", source: "SettingsDisplays.qml", wmOnly: true},
         {name: "Keybinds", desc: "Keyboard shortcuts", source: "SettingsKeybinds.qml", wmOnly: true},
         {name: "Keyboard and mouse", desc: "Layouts, key repeat, touchpad, pointer speed", source: "SettingsInput.qml", wmOnly: true},
@@ -77,7 +78,7 @@ Window {
                 Rectangle {
                     Layout.fillWidth: true
                     height: 36
-                    radius: 4
+                    radius: 4 * Theme.round
                     color: window.selectedIndex === -1 ? Theme.bg : "transparent"
                     Text { anchors.left: parent.left; anchors.leftMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: "Home"; color: window.selectedIndex === -1 ? Theme.fg : Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
                     MouseArea { anchors.fill: parent; onClicked: window.selectedIndex = -1 }
@@ -92,7 +93,7 @@ Window {
                         required property var modelData
                         width: ListView.view.width
                         height: 36
-                        radius: 4
+                        radius: 4 * Theme.round
                         color: window.selectedIndex === index ? Theme.bg : "transparent"
                         Text { anchors.left: parent.left; anchors.leftMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: modelData.name; color: window.selectedIndex === index ? Theme.fg : Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
                         MouseArea { anchors.fill: parent; onClicked: window.selectedIndex = index }
@@ -135,7 +136,7 @@ Window {
                                 required property var modelData
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 84
-                                radius: 6
+                                radius: 6 * Theme.round
                                 color: tileMouse.containsMouse ? Theme.bgAlt : Theme.bg
                                 border.color: Theme.border
                                 ColumnLayout {

@@ -133,7 +133,7 @@ FloatingWindow {
             Rectangle {
                 implicitWidth: 16
                 implicitHeight: 16
-                radius: 3
+                radius: 3 * Theme.round
                 color: "transparent"
                 border.width: 1
                 border.color: win.remember ? Theme.fg : Theme.border

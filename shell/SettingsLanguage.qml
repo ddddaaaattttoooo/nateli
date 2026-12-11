@@ -33,7 +33,7 @@ SettingsPage {
         color: Theme.fg
         placeholderTextColor: Theme.dim
         font.family: Theme.font
-        background: Rectangle { color: Theme.bgAlt; border.color: Theme.border; radius: 4 }
+        background: Rectangle { color: Theme.bgAlt; border.color: Theme.border; radius: 4 * Theme.round }
     }
     ListView {
         Layout.fillWidth: true
@@ -48,7 +48,7 @@ SettingsPage {
             required property var modelData
             width: ListView.view.width
             height: 34
-            radius: 4
+            radius: 4 * Theme.round
             color: rowMouse.containsMouse ? Theme.bgAlt : "transparent"
             Text { anchors.left: parent.left; anchors.leftMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: modelData.name + (modelData.native ? "  ·  " + modelData.native : ""); color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }
             Text { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: modelData.code; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }

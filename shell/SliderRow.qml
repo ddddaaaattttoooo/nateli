@@ -14,9 +14,9 @@ RowLayout {
         id: track
         Layout.fillWidth: true
         implicitHeight: 10
-        radius: 5
+        radius: 5 * Theme.round
         color: Theme.bgAlt
-        Rectangle { width: Math.max(10, track.width * Math.min(1, row.value)); height: parent.height; radius: 5; color: Theme.accent }
+        Rectangle { width: Math.max(10, track.width * Math.min(1, row.value)); height: parent.height; radius: 5 * Theme.round; color: Theme.accent }
         MouseArea {
             anchors { fill: parent; topMargin: -8; bottomMargin: -8 }
             function set(x) { row.moved(Math.max(0, Math.min(1, x / track.width))) }

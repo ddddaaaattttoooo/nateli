@@ -60,7 +60,7 @@ SettingsPage {
                 model: page.updates
                 Rectangle {
                     required property string modelData
-                    width: name.implicitWidth + 16; height: 24; radius: 6
+                    width: name.implicitWidth + 16; height: 24; radius: 6 * Theme.round
                     color: Theme.bgAlt
                     Text { id: name; anchors.centerIn: parent; text: parent.modelData; color: Theme.dim; font.family: Theme.font; font.pixelSize: 10 }
                 }

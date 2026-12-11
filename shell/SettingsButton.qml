@@ -7,7 +7,7 @@ Rectangle {
     signal clicked()
     implicitWidth: Math.max(100, text.implicitWidth + 28)
     implicitHeight: 34
-    radius: 4
+    radius: 4 * Theme.round
     color: selected ? Theme.fg : Theme.bgAlt
     border.color: Theme.border
     Text { id: text; anchors.centerIn: parent; text: root.label; color: root.selected ? Theme.bg : Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }

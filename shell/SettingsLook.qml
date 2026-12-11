@@ -60,7 +60,7 @@ SettingsPage {
                     Rectangle {
                         required property string modelData
                         readonly property bool current: page.look.wallpaper === modelData
-                        width: 176; height: 99; radius: 10
+                        width: 176; height: 99; radius: 10 * Theme.round
                         color: Theme.bgAlt
                         border.width: current ? 3 : 1
                         border.color: current ? Theme.accent : Theme.border
@@ -75,6 +75,19 @@ SettingsPage {
                         MouseArea { anchors.fill: parent; onClicked: page.run(["nateli-look", "set", "wallpaper", parent.modelData]) }
                     }
                 }
+            }
+
+            RowLayout {
+                spacing: 8
+                SettingsButton {
+                    label: "Colors from this wallpaper"
+                    enabled: (page.look.wallpaper ?? "") !== ""
+                    // matugen is optional: the first time, a terminal installs it (asks for your password).
+                    onClicked: Quickshell.execDetached(["sh", "-c",
+                        'if command -v matugen >/dev/null; then nateli-theme wallpaper "$1"; else nateli-terminal -e sh -c \'sudo xbps-install matugen && nateli-theme wallpaper "$1"; echo; read -p "Press Enter to close" x\' sh "$1"; fi',
+                        "sh", page.look.wallpaper])
+                }
+                Text { text: "Makes a theme from it (back to any other in Themes)."; color: Theme.dim; font.family: Theme.font; font.pixelSize: 10 }
             }
 
             Heading { text: "Bar" }
@@ -117,6 +130,52 @@ SettingsPage {
                     SettingsButton { required property var modelData; label: modelData.n; selected: ShellState.barDate === modelData.id; onClicked: ShellState.barDate = modelData.id }
                 }
             }
+
+            Heading { text: "Text and corners" }
+            RowLayout {
+                spacing: 8
+                Text { Layout.preferredWidth: 90; text: "Font"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Repeater {
+                    model: ["Hack", "JetBrains Mono", "Fira Code", "Inter", "Noto Sans", "DejaVu Sans", "Cantarell"].filter(f => f === "Hack" || Qt.fontFamilies().includes(f))
+                    SettingsButton { required property string modelData; label: modelData; selected: Theme.font === modelData; onClicked: ShellState.font = modelData === "Hack" ? "" : modelData }
+                }
+            }
+            RowLayout {
+                spacing: 8
+                Text { Layout.preferredWidth: 90; text: "Other font"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Rectangle {
+                    implicitWidth: 220; implicitHeight: 34; radius: 4 * Theme.round
+                    color: Theme.bg; border.color: Theme.border
+                    TextInput {
+                        id: fontName
+                        anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
+                        verticalAlignment: TextInput.AlignVCenter
+                        color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize
+                    }
+                }
+                SettingsButton {
+                    label: "Use"
+                    enabled: Qt.fontFamilies().includes(fontName.text.trim())
+                    onClicked: ShellState.font = fontName.text.trim()
+                }
+            }
+            RowLayout {
+                spacing: 8
+                Text { Layout.preferredWidth: 90; text: "Size"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Repeater {
+                    model: [10, 11, 12, 13, 14]
+                    SettingsButton { required property int modelData; implicitWidth: 56; label: String(modelData); selected: ShellState.fontSize === modelData; onClicked: ShellState.fontSize = modelData }
+                }
+            }
+            RowLayout {
+                spacing: 8
+                Text { Layout.preferredWidth: 90; text: "Corners"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Repeater {
+                    model: [{r: 0, n: "Sharp"}, {r: 0.5, n: "Slight"}, {r: 1, n: "Round"}, {r: 1.5, n: "Rounder"}]
+                    SettingsButton { required property var modelData; label: modelData.n; selected: ShellState.round === modelData.r; onClicked: ShellState.round = modelData.r }
+                }
+            }
+            Text { text: "For the shell: bar, panels, settings. Apps keep their own fonts."; color: Theme.dim; font.family: Theme.font; font.pixelSize: 10 }
 
             Heading { text: "Windows" }
             Text {

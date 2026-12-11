@@ -10,6 +10,10 @@ PanelWindow {
     required property var modelData
     screen: modelData
     visible: !ShellState.barHidden
+    // Settings > Bar and dock: auto-hide leaves a thin strip that brings the bar back under the pointer.
+    readonly property bool shown: !ShellState.barAutohide || hover.hovered || ShellState.dashboardOpen || ShellState.controlOpen
+    exclusiveZone: ShellState.barAutohide ? 0 : (vertical ? implicitWidth : implicitHeight)
+    HoverHandler { id: hover }
 
     // Settings > Look: top, bottom, left or right; solid, floating (inset with round corners) or see-through.
     readonly property string pos: ShellState.barPosition
@@ -20,12 +24,13 @@ PanelWindow {
         top: floating && pos !== "bottom" ? 6 : 0; bottom: floating && pos !== "top" ? 6 : 0
         left: floating && pos !== "right" ? 8 : 0; right: floating && pos !== "left" ? 8 : 0
     }
-    implicitHeight: vertical ? 0 : 28
-    implicitWidth: vertical ? 40 : 0
+    implicitHeight: vertical ? 0 : (shown ? 28 : 3)
+    implicitWidth: vertical ? (shown ? 40 : 3) : 0
     color: "transparent"
     Rectangle {
         anchors.fill: parent
-        radius: bar.floating ? 10 : 0
+        visible: bar.shown
+        radius: bar.floating ? 10 * Theme.round : 0
         color: ShellState.barStyle === "clear" ? Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, 0.35) : Theme.bg
         border.width: bar.floating ? 1 : 0
         border.color: Theme.border
@@ -48,6 +53,7 @@ PanelWindow {
         anchors.horizontalCenter: bar.vertical ? parent.horizontalCenter : undefined
         width: bar.vertical ? implicitWidth : parent.width / 3
         rowSpacing: 10; columnSpacing: 12
+        visible: bar.shown
         // Nateli logo: opens the dashboard.
         Item {
             Layout.alignment: Qt.AlignCenter
@@ -56,9 +62,9 @@ PanelWindow {
             MultiEffect { anchors.fill: parent; source: logo; colorization: 1; colorizationColor: ShellState.dashboardOpen ? Theme.accent : Theme.fg }
             MouseArea { anchors { fill: parent; margins: -6 } onClicked: ShellState.toggleDashboard() }
         }
-        Workspaces { vertical: bar.vertical; Layout.alignment: Qt.AlignCenter }
+        Workspaces { visible: ShellState.barWorkspaces; vertical: bar.vertical; Layout.alignment: Qt.AlignCenter }
         BarText {
-            visible: !bar.vertical
+            visible: !bar.vertical && ShellState.barTitle
             Layout.fillWidth: true
             elide: Text.ElideRight
             text: ToplevelManager.activeToplevel?.title ?? ""
@@ -67,6 +73,7 @@ PanelWindow {
 
     // Middle: date and time (hours over minutes when vertical).
     BarText {
+        visible: bar.shown
         anchors.centerIn: parent
         color: Theme.fg
         font.bold: true
@@ -79,8 +86,9 @@ PanelWindow {
         MouseArea { anchors { fill: parent; margins: -6 } onClicked: ShellState.toggleDashboard() }
     }
 
-    // End: now playing, tray, status, notifications, control center.
+    // End: the items picked in Settings > Bar and dock, in their order.
     GridLayout {
+        visible: bar.shown
         flow: bar.vertical ? GridLayout.TopToBottom : GridLayout.LeftToRight
         rows: bar.vertical ? -1 : 1
         columns: bar.vertical ? 1 : -1
@@ -91,28 +99,45 @@ PanelWindow {
         anchors.bottomMargin: 12
         anchors.horizontalCenter: bar.vertical ? parent.horizontalCenter : undefined
         rowSpacing: 12; columnSpacing: 14
-        // Now playing: title while something plays; click = play/pause, opens nothing.
+        Repeater {
+            model: ShellState.barRight
+            Loader {
+                required property string modelData
+                Layout.alignment: Qt.AlignCenter
+                sourceComponent: ({ media: media, tray: tray, updates: updates, network: network, volume: volume, battery: battery,
+                                    weather: weather, notifications: notifications, control: control })[modelData] ?? null
+            }
+        }
+    }
+    // Now playing: title while something plays; click = play/pause, opens nothing.
+    Component {
+        id: media
         BarText {
             readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? null
             visible: player !== null && !bar.vertical
-            Layout.maximumWidth: 220
+            width: Math.min(implicitWidth, 220)
             elide: Text.ElideRight
             text: "󰎆 " + (player?.trackTitle || player?.identity || "")
             MouseArea { anchors.fill: parent; onClicked: parent.player?.togglePlaying() }
         }
-        Tray { vertical: bar.vertical; Layout.alignment: Qt.AlignCenter }
-        Updates { Layout.alignment: Qt.AlignCenter; horizontalAlignment: Text.AlignHCenter }
-        Network { Layout.alignment: Qt.AlignCenter; horizontalAlignment: Text.AlignHCenter }
-        Volume { Layout.alignment: Qt.AlignCenter; horizontalAlignment: Text.AlignHCenter }
-        Battery { Layout.alignment: Qt.AlignCenter; horizontalAlignment: Text.AlignHCenter }
+    }
+    Component { id: tray; Tray { vertical: bar.vertical } }
+    Component { id: updates; Updates { horizontalAlignment: Text.AlignHCenter } }
+    Component { id: network; Network { horizontalAlignment: Text.AlignHCenter } }
+    Component { id: volume; Volume { horizontalAlignment: Text.AlignHCenter } }
+    Component { id: battery; Battery { horizontalAlignment: Text.AlignHCenter } }
+    Component { id: weather; Weather { horizontalAlignment: Text.AlignHCenter } }
+    Component {
+        id: notifications
         BarText {
-            Layout.alignment: Qt.AlignCenter
             text: ShellState.dnd ? "󰂛" : "󰂚"
             color: ShellState.history.count > 0 && !ShellState.dashboardOpen ? Theme.accent : Theme.dim
             MouseArea { anchors { fill: parent; margins: -4 } onClicked: ShellState.toggleDashboard() }
         }
+    }
+    Component {
+        id: control
         BarText {
-            Layout.alignment: Qt.AlignCenter
             text: "󰒓"
             color: ShellState.controlOpen ? Theme.accent : Theme.fg
             MouseArea { anchors { fill: parent; margins: -4 } onClicked: ShellState.toggleControl() }

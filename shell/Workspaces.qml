@@ -90,7 +90,7 @@ Item {
         required property var modelData
         width: root.vertical ? 20 : (modelData.focused ? 30 : 20)
         height: root.vertical ? (modelData.focused ? 30 : 20) : 20
-        radius: 10
+        radius: 10 * Theme.round
         color: modelData.focused ? Theme.accent : "transparent"
         Behavior on width { NumberAnimation { duration: 120 } }
         Behavior on height { NumberAnimation { duration: 120 } }

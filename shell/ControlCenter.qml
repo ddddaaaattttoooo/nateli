@@ -99,7 +99,7 @@ Overlay {
                         required property var modelData
                         Layout.fillWidth: true
                         implicitHeight: 40
-                        radius: 10
+                        radius: 10 * Theme.round
                         color: btn.containsMouse ? Theme.border : Theme.bgAlt
                         Text { anchors.centerIn: parent; text: modelData.icon; font.family: Theme.font; font.pixelSize: 18; color: Theme.fg }
                         MouseArea {

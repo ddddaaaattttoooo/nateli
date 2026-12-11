@@ -47,7 +47,7 @@ SettingsPage {
                 required property var modelData
                 readonly property bool active: sec.current === modelData
                 Layout.fillWidth: true
-                implicitHeight: 42; radius: 10
+                implicitHeight: 42; radius: 10 * Theme.round
                 color: active ? Theme.bgAlt : "transparent"
                 border.color: Theme.border; border.width: active ? 0 : 1
                 Text {

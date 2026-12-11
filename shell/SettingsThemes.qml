@@ -73,10 +73,10 @@ SettingsPage {
                     id: row
                     required property var modelData
                     spacing: 8
-                    Rectangle { implicitWidth: 22; implicitHeight: 22; radius: 11; color: page.c(row.modelData.k); border.color: Theme.border }
+                    Rectangle { implicitWidth: 22; implicitHeight: 22; radius: 11 * Theme.round; color: page.c(row.modelData.k); border.color: Theme.border }
                     Text { Layout.preferredWidth: 82; text: row.modelData.n; color: Theme.fg; font.family: Theme.font; font.pixelSize: 11 }
                     Rectangle {
-                        implicitWidth: 76; implicitHeight: 26; radius: 4
+                        implicitWidth: 76; implicitHeight: 26; radius: 4 * Theme.round
                         color: Theme.bgAlt; border.color: hex.acceptableInput ? Theme.border : Theme.red
                         TextInput {
                             id: hex
@@ -99,18 +99,18 @@ SettingsPage {
             Layout.alignment: Qt.AlignTop
             Layout.fillWidth: true
             implicitHeight: 220
-            radius: 10
+            radius: 10 * Theme.round
             color: page.c("bg")
             border.color: page.c("border")
             clip: true
             Rectangle {
-                width: parent.width; height: 22; color: page.c("bg"); radius: 10
+                width: parent.width; height: 22; color: page.c("bg"); radius: 10 * Theme.round
                 Text { anchors.centerIn: parent; text: "Thu 10 Dec  15:30"; font.family: Theme.font; font.pixelSize: 10; font.bold: true; color: page.c("fg") }
                 Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: page.c("border") }
             }
             Rectangle {
                 anchors { fill: parent; topMargin: 36; margins: 14 }
-                radius: 8
+                radius: 8 * Theme.round
                 color: page.c("bg_alt")
                 border.color: page.c("border")
                 Column {
@@ -120,9 +120,9 @@ SettingsPage {
                     Text { text: "Muted text looks like this"; font.family: Theme.font; font.pixelSize: 10; color: page.c("dim") }
                     Row {
                         spacing: 6
-                        Rectangle { width: 64; height: 22; radius: 4; color: page.c("accent")
+                        Rectangle { width: 64; height: 22; radius: 4 * Theme.round; color: page.c("accent")
                                     Text { anchors.centerIn: parent; text: "Button"; font.family: Theme.font; font.pixelSize: 10; color: page.c("bg") } }
-                        Rectangle { width: 64; height: 22; radius: 4; color: "transparent"; border.color: page.c("border")
+                        Rectangle { width: 64; height: 22; radius: 4 * Theme.round; color: "transparent"; border.color: page.c("border")
                                     Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.font; font.pixelSize: 10; color: page.c("fg") } }
                     }
                     Text { text: "$ fastfetch"; font.family: Theme.font; font.pixelSize: 10; color: page.c("green") }
@@ -130,7 +130,7 @@ SettingsPage {
                         spacing: 4
                         Repeater {
                             model: ["red", "green", "yellow", "blue", "magenta", "cyan"]
-                            Rectangle { required property string modelData; width: 18; height: 10; radius: 2; color: page.c(modelData) }
+                            Rectangle { required property string modelData; width: 18; height: 10; radius: 2 * Theme.round; color: page.c(modelData) }
                         }
                     }
                 }
@@ -142,7 +142,7 @@ SettingsPage {
         spacing: 10
         Text { text: "Name"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 11 }
         Rectangle {
-            implicitWidth: 220; implicitHeight: 30; radius: 4
+            implicitWidth: 220; implicitHeight: 30; radius: 4 * Theme.round
             color: Theme.bgAlt; border.color: Theme.border
             TextInput {
                 id: nameInput

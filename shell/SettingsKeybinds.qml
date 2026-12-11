@@ -78,7 +78,7 @@ SettingsPage {
             Text { text: ed.action ? "Does: " + KeyNames.label(ed.action) : "What should it do?"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 11; font.bold: true }
             Rectangle {
                 visible: !ed.action
-                Layout.fillWidth: true; implicitHeight: 30; radius: 6
+                Layout.fillWidth: true; implicitHeight: 30; radius: 6 * Theme.round
                 color: Theme.bg; border.color: Theme.border
                 TextInput {
                     id: actionSearch
@@ -113,7 +113,7 @@ SettingsPage {
             }
             Text { text: "+"; color: Theme.dim; font.family: Theme.font }
             Rectangle {
-                implicitWidth: 150; implicitHeight: 34; radius: 6
+                implicitWidth: 150; implicitHeight: 34; radius: 6 * Theme.round
                 color: Theme.bg
                 border.width: capture.activeFocus ? 2 : 1
                 border.color: capture.activeFocus ? Theme.accent : Theme.border
@@ -168,7 +168,7 @@ SettingsPage {
         Layout.fillWidth: true
         spacing: 8
         Rectangle {
-            Layout.fillWidth: true; implicitHeight: 34; radius: 8
+            Layout.fillWidth: true; implicitHeight: 34; radius: 8 * Theme.round
             color: Theme.bgAlt; border.color: Theme.border
             Text { anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter } text: "󰍉"; color: Theme.dim; font.family: Theme.font; font.pixelSize: 13 }
             TextInput {
@@ -188,7 +188,7 @@ SettingsPage {
         visible: page.editing === "+"
         Layout.fillWidth: true
         implicitHeight: addEd.implicitHeight + 28
-        radius: 12
+        radius: 12 * Theme.round
         color: Theme.bgAlt; border.color: Theme.accent
         Loader { id: addEd; active: page.editing === "+"; anchors { fill: parent; margins: 14 }
                  sourceComponent: Component { Editor {} } }
@@ -218,7 +218,7 @@ SettingsPage {
                     Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: rowsCol.implicitHeight
-                        radius: 12
+                        radius: 12 * Theme.round
                         color: Theme.bgAlt
                         clip: true
                         ColumnLayout {

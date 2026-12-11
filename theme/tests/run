@@ -91,4 +91,14 @@ if $nt save bad "X" "#zzzzzz" ${c#* } 2>/dev/null; then echo "FAIL: bad color ac
 [ ! -e "$XDG_DATA_HOME/nateli/themes/bad.theme" ]
 $nt remove mine >/dev/null && [ "$($nt current)" = mono ] && [ ! -e "$XDG_DATA_HOME/nateli/themes/mine.theme" ]
 if $nt remove nord 2>/dev/null; then echo "FAIL: built-in removed"; exit 1; fi
+
+# Colors from a wallpaper (only where matugen is installed).
+if command -v matugen >/dev/null && command -v python3 >/dev/null; then
+	python3 -I -c 'import zlib,struct,sys
+def ch(t,d): return struct.pack(">I",len(d))+t+d+struct.pack(">I",zlib.crc32(t+d))
+raw=b"".join(b"\0"+bytes([40,90,160])*8 for _ in range(8))
+open(sys.argv[1],"wb").write(b"\x89PNG\r\n\x1a\n"+ch(b"IHDR",struct.pack(">IIBBBBB",8,8,8,2,0,0,0))+ch(b"IDAT",zlib.compress(raw))+ch(b"IEND",b""))' "$t/wall.png"
+	$nt wallpaper "$t/wall.png" >/dev/null || { echo "FAIL: wallpaper"; exit 1; }
+	[ "$($nt current)" = wallpaper ] && grep -q '^accent=#' "$XDG_DATA_HOME/nateli/themes/wallpaper.theme" || { echo "FAIL: wallpaper theme"; exit 1; }
+fi
 echo "nateli-theme: all checks passed"

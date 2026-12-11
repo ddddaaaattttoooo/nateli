@@ -106,7 +106,10 @@ ShellRoot {
     Notifications {}
 
     Variants {
-        model: Quickshell.screens
+        // Settings > Bar and dock can leave screens without a bar.
+        model: Quickshell.screens.filter(s => !ShellState.barOffScreens.includes(s.name))
         Bar {}
     }
+    // Dock: off until switched on in Settings > Bar and dock.
+    LazyLoader { active: ShellState.dock; Dock {} }
 }

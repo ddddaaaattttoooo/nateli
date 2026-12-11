@@ -72,7 +72,7 @@ SettingsPage {
                     Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: rows.implicitHeight
-                        radius: 12
+                        radius: 12 * Theme.round
                         color: Theme.bgAlt
                         ColumnLayout {
                             id: rows

@@ -43,7 +43,7 @@ SettingsPage {
         spacing: 8
         Label { text: "Layouts" }
         Rectangle {
-            implicitWidth: 180; implicitHeight: 34; radius: 4
+            implicitWidth: 180; implicitHeight: 34; radius: 4 * Theme.round
             color: Theme.bg; border.color: Theme.border
             TextInput {
                 id: layouts

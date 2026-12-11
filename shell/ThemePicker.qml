@@ -45,11 +45,11 @@ ColumnLayout {
                 width: 58
                 Rectangle {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    width: 46; height: 46; radius: 23
+                    width: 46; height: 46; radius: 23 * Theme.round
                     color: modelData.bg
                     border.width: picker.current === modelData.id ? 3 : 1
                     border.color: picker.current === modelData.id ? Theme.accent : Theme.border
-                    Rectangle { anchors.centerIn: parent; width: 18; height: 18; radius: 9; color: modelData.accent }
+                    Rectangle { anchors.centerIn: parent; width: 18; height: 18; radius: 9 * Theme.round; color: modelData.accent }
                     Row {
                         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 5 }
                         spacing: 2

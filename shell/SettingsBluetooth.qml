@@ -55,7 +55,7 @@ SettingsPage {
                     required property var modelData
                     readonly property var d: modelData
                     Layout.fillWidth: true
-                    implicitHeight: 52; radius: 10
+                    implicitHeight: 52; radius: 10 * Theme.round
                     color: d.connected ? Theme.bgAlt : "transparent"
                     border.color: Theme.border; border.width: d.connected ? 0 : 1
                     ColumnLayout {

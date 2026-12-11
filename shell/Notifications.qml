@@ -51,7 +51,7 @@ Scope {
                         required property var modelData
                         Layout.fillWidth: true
                         implicitHeight: body.implicitHeight + 24
-                        radius: 10
+                        radius: 10 * Theme.round
                         color: Theme.bg
                         border.color: modelData.urgency === NotificationUrgency.Critical ? Theme.red : Theme.border
                         ColumnLayout {

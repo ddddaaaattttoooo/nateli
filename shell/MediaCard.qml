@@ -70,10 +70,10 @@ Rectangle {
             Rectangle {
                 visible: card.hasLength
                 Layout.fillWidth: true
-                implicitHeight: 3; radius: 2
+                implicitHeight: 3; radius: 2 * Theme.round
                 color: Qt.rgba(card.fg.r, card.fg.g, card.fg.b, 0.18)
                 Rectangle {
-                    height: parent.height; radius: 2; color: card.fg
+                    height: parent.height; radius: 2 * Theme.round; color: card.fg
                     width: parent.width * Math.min(1, (card.player?.position ?? 0) / Math.max(1, card.player?.length ?? 1))
                 }
             }

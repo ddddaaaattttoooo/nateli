@@ -62,7 +62,7 @@ SettingsPage {
         Rectangle {
             Layout.fillWidth: true
             implicitHeight: 34
-            radius: 4
+            radius: 4 * Theme.round
             color: Theme.bgAlt
             border.color: desc.activeFocus ? Theme.fg : Theme.border
             TextInput {

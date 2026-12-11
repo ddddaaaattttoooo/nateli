@@ -12,7 +12,7 @@ Rectangle {
 
     Layout.fillWidth: true
     implicitHeight: 54
-    radius: 12
+    radius: 12 * Theme.round
     color: on ? Theme.accent : (hover.containsMouse ? Theme.border : Theme.bgAlt)
 
     RowLayout {

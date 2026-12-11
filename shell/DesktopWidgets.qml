@@ -25,7 +25,7 @@ Scope {
     // Dark glass card the system and calendar widgets sit on.
     component Glass: Rectangle {
         anchors.fill: parent
-        radius: 18
+        radius: 18 * Theme.round
         color: root.glass
         border.width: 1; border.color: root.edge
     }

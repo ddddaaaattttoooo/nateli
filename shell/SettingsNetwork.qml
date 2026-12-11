@@ -126,7 +126,7 @@ SettingsPage {
                     readonly property bool isKnown: page.known.includes(n.ssid)
                     readonly property bool open: page.asking === n.ssid
                     Layout.fillWidth: true
-                    implicitHeight: open ? 96 : 48; radius: 10
+                    implicitHeight: open ? 96 : 48; radius: 10 * Theme.round
                     color: n.inUse ? Theme.bgAlt : "transparent"
                     border.color: Theme.border; border.width: n.inUse ? 0 : 1
                     RowLayout {
@@ -165,7 +165,7 @@ SettingsPage {
                         spacing: 8
                         Rectangle {
                             Layout.fillWidth: true
-                            implicitHeight: 34; radius: 6
+                            implicitHeight: 34; radius: 6 * Theme.round
                             color: Theme.bg; border.color: Theme.border
                             TextInput {
                                 id: pw

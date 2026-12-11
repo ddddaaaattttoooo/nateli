@@ -90,7 +90,7 @@ Scope {
 
             Rectangle {
                 anchors.fill: parent
-                radius: 10
+                radius: 10 * Theme.round
                 color: Theme.bg
                 border.color: Theme.border
                 RowLayout {
@@ -101,12 +101,12 @@ Scope {
                     Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: 6
-                        radius: 3
+                        radius: 3 * Theme.round
                         color: Theme.bgAlt
                         Rectangle {
                             width: parent.width * Math.min(1, osd.level)
                             height: parent.height
-                            radius: 3
+                            radius: 3 * Theme.round
                             color: osd.level > 1 ? Theme.red : Theme.fg
                         }
                     }

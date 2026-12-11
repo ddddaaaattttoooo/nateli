@@ -14,8 +14,10 @@ Singleton {
     readonly property color red: colors.red
     // ნათელი when the system language is Georgian (LANG=ka_GE...), otherwise Nateli Linux.
     readonly property string productName: (Quickshell.env("LANG") || "").startsWith("ka") ? "ნათელი" : "Nateli Linux"
-    readonly property string font: "Hack"
-    readonly property int fontSize: 11
+    // Settings > Look: font, size and corner roundness (radius values are multiplied by `round`).
+    readonly property string font: ShellState.font || "Hack"
+    readonly property int fontSize: ShellState.fontSize
+    readonly property real round: ShellState.round
 
     FileView {
         path: Quickshell.env("HOME") + "/.config/nateli/shell-colors.json"

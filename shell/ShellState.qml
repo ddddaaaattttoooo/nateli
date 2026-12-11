@@ -29,6 +29,21 @@ Singleton {
     property alias clockSeconds: widgets.clockSeconds
     property alias barDate: widgets.barDate
     property alias popupSeconds: widgets.popupSeconds
+    property alias barAutohide: widgets.barAutohide
+    property alias barRight: widgets.barRight
+    property alias barWorkspaces: widgets.barWorkspaces
+    property alias barTitle: widgets.barTitle
+    property alias barOffScreens: widgets.barOffScreens
+    property alias font: widgets.font
+    property alias fontSize: widgets.fontSize
+    property alias round: widgets.round
+    property alias dock: widgets.dock
+    property alias dockPinned: widgets.dockPinned
+    property alias dockAutohide: widgets.dockAutohide
+    property alias weatherPlace: widgets.weatherPlace
+    property alias weatherLat: widgets.weatherLat
+    property alias weatherLon: widgets.weatherLon
+    property alias weatherFahrenheit: widgets.weatherFahrenheit
     // Time as the user wants it (Settings > Look > Clock): 21:05 or 9:05 PM, optionally with seconds.
     function time(d, seconds) {
         return Qt.formatTime(d, (clock12h ? "h:mm" : "HH:mm") + (seconds ? ":ss" : "") + (clock12h ? " AP" : ""))
@@ -60,6 +75,22 @@ Singleton {
             property bool clockSeconds: false        // seconds in the bar
             property string barDate: "full"          // full (Thu 10 Dec) | short (10/12) | none
             property int popupSeconds: 5             // notification popups; 0 = stay until closed
+            // Optional extras, all off until switched on (Settings > Look / Bar / Dock / Weather).
+            property bool barAutohide: false         // bar slides in when the pointer touches its edge
+            property var barRight: ["media", "tray", "updates", "network", "volume", "battery", "notifications", "control"]
+            property bool barWorkspaces: true
+            property bool barTitle: true
+            property var barOffScreens: []           // screen names without a bar
+            property string font: ""                 // "" = Hack
+            property int fontSize: 11
+            property real round: 1                   // corner roundness: 0 sharp .. 1.5 round
+            property bool dock: false
+            property var dockPinned: []              // desktop entry ids
+            property bool dockAutohide: false
+            property string weatherPlace: ""         // shown name, e.g. "Tbilisi, Georgia"
+            property real weatherLat: 0
+            property real weatherLon: 0
+            property bool weatherFahrenheit: false
         }
     }
     // Page the settings window opens on ("Health", ...); empty = home. Read once when it opens.

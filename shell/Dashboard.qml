@@ -29,7 +29,7 @@ Overlay {
         property int pad: 16
         Layout.fillWidth: true
         implicitHeight: inner.implicitHeight + pad * 2
-        radius: 18
+        radius: 18 * Theme.round
         color: Theme.bgAlt
         ColumnLayout { id: inner; anchors { fill: parent; margins: parent.pad } spacing: 8 }
     }
@@ -38,7 +38,7 @@ Overlay {
         anchors { top: parent.top; horizontalCenter: parent.horizontalCenter; topMargin: ShellState.edgeTop }
         width: 780
         height: grid.implicitHeight + 28
-        radius: 24
+        radius: 24 * Theme.round
 
         GridLayout {
             id: grid
@@ -91,7 +91,7 @@ Overlay {
                         model: [{ t: "‹", d: -1 }, { t: "›", d: 1 }]
                         Rectangle {
                             required property var modelData
-                            implicitWidth: 24; implicitHeight: 24; radius: 12
+                            implicitWidth: 24; implicitHeight: 24; radius: 12 * Theme.round
                             color: arrowMouse.containsMouse ? Theme.border : "transparent"
                             Text { anchors.centerIn: parent; text: parent.modelData.t; font.pixelSize: 16; color: Theme.fg }
                             MouseArea { id: arrowMouse; anchors.fill: parent; hoverEnabled: true
@@ -139,7 +139,7 @@ Overlay {
                             required property string time
                             width: ListView.view.width
                             implicitHeight: nt.implicitHeight + 16
-                            radius: 12
+                            radius: 12 * Theme.round
                             color: Theme.bg
                             ColumnLayout {
                                 id: nt

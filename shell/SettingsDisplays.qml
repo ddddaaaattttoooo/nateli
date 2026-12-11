@@ -65,7 +65,7 @@ SettingsPage {
         property alias hint: hintText.text
         property alias validator: input.validator
         signal accepted()
-        implicitWidth: 110; implicitHeight: 34; radius: 4
+        implicitWidth: 110; implicitHeight: 34; radius: 4 * Theme.round
         color: Theme.bgAlt; border.color: input.activeFocus ? Theme.accent : Theme.border
         TextInput {
             id: input
@@ -82,7 +82,7 @@ SettingsPage {
     Rectangle {
         visible: page.countdown > 0
         Layout.fillWidth: true
-        implicitHeight: 54; radius: 8
+        implicitHeight: 54; radius: 8 * Theme.round
         color: Theme.bgAlt; border.color: Theme.accent
         RowLayout {
             anchors { fill: parent; margins: 10 }
