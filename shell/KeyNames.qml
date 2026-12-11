@@ -1,0 +1,41 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+
+// Friendly names for keybind actions and keys: Settings > Keybinds and the cheat sheet.
+Singleton {
+    function label(a) {
+        const names = {
+            "terminal": "Terminal", "launcher": "App launcher", "settings": "Settings", "dashboard": "Dashboard",
+            "control-center": "Control center", "toggle-bar": "Show or hide the bar", "clipboard": "Clipboard history",
+            "lock": "Lock screen", "power-menu": "Power menu", "wifi-menu": "Wi-Fi menu", "bluetooth-menu": "Bluetooth menu",
+            "nightlight": "Night light", "close": "Close window", "fullscreen": "Fullscreen", "float": "Float window",
+            "quit": "Log out", "scratchpad": "Show scratchpad", "to-scratchpad": "Send window to scratchpad",
+            "volume-up": "Volume up", "volume-down": "Volume down", "volume-mute": "Mute",
+            "brightness-up": "Brightness up", "brightness-down": "Brightness down",
+            "screenshot-area": "Screenshot of an area", "screenshot-screen": "Screenshot of the screen",
+            "cheatsheet": "Show this cheat sheet"
+        }
+        if (names[a]) return names[a]
+        let m = a.match(/^move-to-workspace-(\d)$/); if (m) return "Move window to workspace " + m[1]
+        m = a.match(/^workspace-(\d)$/); if (m) return "Workspace " + m[1]
+        m = a.match(/^focus-(\w+)$/); if (m) return "Focus " + m[1]
+        m = a.match(/^move-(\w+)$/); if (m) return "Move window " + m[1]
+        return a
+    }
+    function group(a) {
+        if (/workspace/.test(a)) return "Workspaces"
+        if (/^(close|fullscreen|float|quit|focus-|move-|scratchpad|to-scratchpad)/.test(a)) return "Windows"
+        if (/^(volume|brightness|screenshot)/.test(a)) return "Media and screenshots"
+        return "Apps and shell"
+    }
+    readonly property var groups: ["Apps and shell", "Windows", "Workspaces", "Media and screenshots"]
+    function chipName(p) {
+        const n = { "super": "Super", "shift": "Shift", "ctrl": "Ctrl", "alt": "Alt", "return": "Enter", "space": "Space",
+                    "escape": "Esc", "backspace": "Backspace", "delete": "Del", "comma": ",", "period": ".", "slash": "/", "print": "Print",
+                    "left": "←", "right": "→", "up": "↑", "down": "↓", "tab": "Tab",
+                    "xf86audioraisevolume": "Vol +", "xf86audiolowervolume": "Vol −", "xf86audiomute": "Mute",
+                    "xf86monbrightnessup": "Bright +", "xf86monbrightnessdown": "Bright −" }
+        return n[p] || p.toUpperCase()
+    }
+}

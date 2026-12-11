@@ -10,6 +10,10 @@ ShellRoot {
     property bool settingsOpen: false
     property bool welcomeShown: false
     property bool welcomeForced: false
+    property bool cheatOpen: false
+    property bool cheatFirst: false   // first login: opens by itself once the welcome is closed
+    // However it is closed (button, Esc, Super+/), the first time is then over.
+    onCheatOpenChanged: if (!cheatOpen && cheatFirst) { cheatFirst = false; cheatSeen.running = true }
 
     function toggleSettings(): void { settingsOpen = !settingsOpen }
 
@@ -26,6 +30,11 @@ ShellRoot {
     IpcHandler {
         target: "bar"
         function toggle(): void { ShellState.barHidden = !ShellState.barHidden }
+    }
+
+    IpcHandler {
+        target: "cheatsheet"
+        function toggle(): void { shellRoot.cheatOpen = !shellRoot.cheatOpen }
     }
 
     IpcHandler {
@@ -60,6 +69,7 @@ ShellRoot {
         onLoaded: item.done.connect(() => {
             shellRoot.welcomeShown = false
             shellRoot.welcomeForced = false
+            if (shellRoot.cheatFirst) shellRoot.cheatOpen = true
         })
     }
 
@@ -68,7 +78,27 @@ ShellRoot {
         id: welcomeCheck
         command: ["test", "-e", Quickshell.env("HOME") + "/.config/nateli/welcome-done"]
         running: true
-        onExited: exitCode => { if (exitCode !== 0) shellRoot.welcomeShown = true }
+        onExited: exitCode => { if (exitCode !== 0) shellRoot.welcomeShown = true; cheatCheck.running = true }
+    }
+
+    // Cheat sheet: ~/.config/nateli/cheatsheet-seen is written the first time it is closed.
+    readonly property string cheatSeenFile: Quickshell.env("HOME") + "/.config/nateli/cheatsheet-seen"
+    // Runs after the welcome check, so the two never open together.
+    Process {
+        id: cheatCheck
+        command: ["test", "-e", shellRoot.cheatSeenFile]
+        onExited: exitCode => {
+            shellRoot.cheatFirst = exitCode !== 0
+            if (shellRoot.cheatFirst && !welcomeLoader.active) shellRoot.cheatOpen = true
+        }
+    }
+    Process { id: cheatSeen; command: ["sh", "-c", 'mkdir -p "${1%/*}" && touch "$1"', "sh", shellRoot.cheatSeenFile] }
+    LazyLoader {
+        active: shellRoot.cheatOpen
+        Cheatsheet {
+            firstTime: shellRoot.cheatFirst
+            onDone: shellRoot.cheatOpen = false
+        }
     }
 
     DesktopWidgets {}

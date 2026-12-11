@@ -10,7 +10,7 @@ USER_FILE = ROOT / ".config/nateli/keybinds.conf"
 WMS = ("sway", "river", "niri", "driftwm")
 MODS = {"super", "shift", "ctrl", "alt"}
 KEYS = {"return", "space", "tab", "escape", "backspace", "delete", "comma", "period",
-        "left", "right", "up", "down", "print"}
+        "left", "right", "up", "down", "print", "slash"}
 KEYS.update("abcdefghijklmnopqrstuvwxyz")
 KEYS.update("0123456789")
 KEYS.update(f"f{n}" for n in range(1, 13))
@@ -21,7 +21,7 @@ ACTIONS = {"terminal", "dashboard", "control-center", "launcher", "power-menu", 
            "move-left", "move-right", "move-up", "move-down", "volume-up", "volume-down",
            "volume-mute", "brightness-up", "brightness-down", "settings", "lock",
            "screenshot-area", "screenshot-screen", "clipboard", "nightlight",
-           "scratchpad", "to-scratchpad", "toggle-bar"}
+           "scratchpad", "to-scratchpad", "toggle-bar", "cheatsheet"}
 ACTIONS.update(f"workspace-{n}" for n in range(1, 10))
 ACTIONS.update(f"move-to-workspace-{n}" for n in range(1, 10))
 MARK_OPEN, MARK_CLOSE = "# >>> nateli keybinds", "# <<< nateli keybinds"
@@ -90,6 +90,7 @@ def command(action):
              "dashboard": "quickshell -p /usr/share/nateli/shell ipc call dashboard toggle",
              "control-center": "quickshell -p /usr/share/nateli/shell ipc call controlcenter toggle",
              "toggle-bar": "quickshell -p /usr/share/nateli/shell ipc call bar toggle",
+             "cheatsheet": "quickshell -p /usr/share/nateli/shell ipc call cheatsheet toggle",
              "lock": "nateli-lock", "screenshot-area": "nateli-screenshot area",
              "screenshot-screen": "nateli-screenshot screen", "clipboard": "nateli-clipboard",
              "nightlight": "nateli-nightlight",

@@ -14,45 +14,10 @@ SettingsPage {
     property string editing: "" // key of the row being edited, "+" while adding
     readonly property string file: Quickshell.env("HOME") + "/.config/nateli/keybinds.conf"
 
-    // Friendly names and groups for actions.
-    function label(a) {
-        const names = {
-            "terminal": "Terminal", "launcher": "App launcher", "settings": "Settings", "dashboard": "Dashboard",
-            "control-center": "Control center", "toggle-bar": "Show or hide the bar", "clipboard": "Clipboard history",
-            "lock": "Lock screen", "power-menu": "Power menu", "wifi-menu": "Wi-Fi menu", "bluetooth-menu": "Bluetooth menu",
-            "nightlight": "Night light", "close": "Close window", "fullscreen": "Fullscreen", "float": "Float window",
-            "quit": "Log out", "scratchpad": "Show scratchpad", "to-scratchpad": "Send window to scratchpad",
-            "volume-up": "Volume up", "volume-down": "Volume down", "volume-mute": "Mute",
-            "brightness-up": "Brightness up", "brightness-down": "Brightness down",
-            "screenshot-area": "Screenshot of an area", "screenshot-screen": "Screenshot of the screen"
-        }
-        if (names[a]) return names[a]
-        let m = a.match(/^move-to-workspace-(\d)$/); if (m) return "Move window to workspace " + m[1]
-        m = a.match(/^workspace-(\d)$/); if (m) return "Workspace " + m[1]
-        m = a.match(/^focus-(\w+)$/); if (m) return "Focus " + m[1]
-        m = a.match(/^move-(\w+)$/); if (m) return "Move window " + m[1]
-        return a
-    }
-    function group(a) {
-        if (/workspace/.test(a)) return "Workspaces"
-        if (/^(close|fullscreen|float|quit|focus-|move-|scratchpad|to-scratchpad)/.test(a)) return "Windows"
-        if (/^(volume|brightness|screenshot)/.test(a)) return "Media and screenshots"
-        return "Apps and shell"
-    }
-    readonly property var groups: ["Apps and shell", "Windows", "Workspaces", "Media and screenshots"]
     function shown(b) {
         const q = search.text.toLowerCase().trim()
-        return !q || label(b.action).toLowerCase().includes(q) || b.key.includes(q) || b.action.includes(q)
+        return !q || KeyNames.label(b.action).toLowerCase().includes(q) || b.key.includes(q) || b.action.includes(q)
     }
-    function chipName(p) {
-        const n = { "super": "Super", "shift": "Shift", "ctrl": "Ctrl", "alt": "Alt", "return": "Enter", "space": "Space",
-                    "escape": "Esc", "backspace": "Backspace", "delete": "Del", "comma": ",", "period": ".", "print": "Print",
-                    "left": "←", "right": "→", "up": "↑", "down": "↓", "tab": "Tab",
-                    "xf86audioraisevolume": "Vol +", "xf86audiolowervolume": "Vol −", "xf86audiomute": "Mute",
-                    "xf86monbrightnessup": "Bright +", "xf86monbrightnessdown": "Bright −" }
-        return n[p] || p.toUpperCase()
-    }
-
     Process {
         id: list
         command: ["nateli-keybinds", "list"]
@@ -74,27 +39,6 @@ SettingsPage {
     }
     Component.onCompleted: { list.running = true; actionList.running = true }
     onMessageChanged: if (message === "") { list.running = true; page.editing = "" }
-
-    // Shortcut as key chips: [Super] + [Shift] + [Q]
-    component Chips: Row {
-        property string combo
-        spacing: 4
-        Repeater {
-            model: parent.combo ? parent.combo.split("+") : []
-            Row {
-                required property string modelData
-                required property int index
-                spacing: 4
-                Text { visible: index > 0; text: "+"; color: Theme.dim; font.family: Theme.font; font.pixelSize: 10; anchors.verticalCenter: parent.verticalCenter }
-                Rectangle {
-                    width: Math.max(24, chipText.implicitWidth + 14); height: 24; radius: 6
-                    color: Theme.bg; border.color: Theme.border
-                    Rectangle { anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 1 } height: 2; radius: 1; color: Theme.border }
-                    Text { id: chipText; anchors.centerIn: parent; anchors.verticalCenterOffset: -1; text: page.chipName(modelData); color: Theme.fg; font.family: Theme.font; font.pixelSize: 10; font.bold: true }
-                }
-            }
-        }
-    }
 
     // Editor: modifier toggles, a box that records the next key, action picker when adding.
     component Editor: ColumnLayout {
@@ -131,7 +75,7 @@ SettingsPage {
             visible: !ed.oldKey
             Layout.fillWidth: true
             spacing: 6
-            Text { text: ed.action ? "Does: " + page.label(ed.action) : "What should it do?"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 11; font.bold: true }
+            Text { text: ed.action ? "Does: " + KeyNames.label(ed.action) : "What should it do?"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 11; font.bold: true }
             Rectangle {
                 visible: !ed.action
                 Layout.fillWidth: true; implicitHeight: 30; radius: 6
@@ -149,8 +93,8 @@ SettingsPage {
                 Layout.fillWidth: true
                 spacing: 6
                 Repeater {
-                    model: page.actions.filter(a => { const q = actionSearch.text.toLowerCase(); return !q || page.label(a).toLowerCase().includes(q) || a.includes(q) }).slice(0, 16)
-                    SettingsButton { required property string modelData; label: page.label(modelData); onClicked: { ed.action = modelData; capture.forceActiveFocus() } }
+                    model: page.actions.filter(a => { const q = actionSearch.text.toLowerCase(); return !q || KeyNames.label(a).toLowerCase().includes(q) || a.includes(q) }).slice(0, 16)
+                    SettingsButton { required property string modelData; label: KeyNames.label(modelData); onClicked: { ed.action = modelData; capture.forceActiveFocus() } }
                 }
             }
         }
@@ -162,7 +106,7 @@ SettingsPage {
                 SettingsButton {
                     required property string modelData
                     implicitWidth: 64
-                    label: page.chipName(modelData)
+                    label: KeyNames.chipName(modelData)
                     selected: ed.mods.includes(modelData)
                     onClicked: { ed.toggle(modelData); capture.forceActiveFocus() }
                 }
@@ -192,7 +136,7 @@ SettingsPage {
                     }
                     MouseArea { anchors.fill: parent; onClicked: capture.forceActiveFocus() }
                 }
-                Text { anchors.centerIn: parent; text: ed.key ? page.chipName(ed.key) : "press a key"; color: ed.key ? Theme.fg : Theme.dim
+                Text { anchors.centerIn: parent; text: ed.key ? KeyNames.chipName(ed.key) : "press a key"; color: ed.key ? Theme.fg : Theme.dim
                        font.family: Theme.font; font.pixelSize: 11; font.bold: ed.key !== "" }
             }
         }
@@ -201,7 +145,7 @@ SettingsPage {
         Text {
             readonly property var clash: page.binds.find(b => b.key === ed.combo && b.key !== ed.oldKey)
             visible: ed.key !== "" && clash !== undefined
-            text: clash ? "Already used by \"" + page.label(clash.action) + "\": saving moves it here." : ""
+            text: clash ? "Already used by \"" + KeyNames.label(clash.action) + "\": saving moves it here." : ""
             color: Theme.red; font.family: Theme.font; font.pixelSize: 10
         }
 
@@ -262,11 +206,11 @@ SettingsPage {
             width: parent.width
             spacing: 18
             Repeater {
-                model: page.groups
+                model: KeyNames.groups
                 ColumnLayout {
                     id: grp
                     required property string modelData
-                    readonly property var rows: page.binds.filter(b => page.group(b.action) === modelData && page.shown(b))
+                    readonly property var rows: page.binds.filter(b => KeyNames.group(b.action) === modelData && page.shown(b))
                     visible: rows.length > 0
                     Layout.fillWidth: true
                     spacing: 0
@@ -296,8 +240,8 @@ SettingsPage {
                                     RowLayout {
                                         anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 14; rightMargin: 14 }
                                         height: 44
-                                        Text { Layout.fillWidth: true; text: page.label(row.modelData.action); color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize; elide: Text.ElideRight }
-                                        Chips { combo: row.modelData.key }
+                                        Text { Layout.fillWidth: true; text: KeyNames.label(row.modelData.action); color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize; elide: Text.ElideRight }
+                                        KeyChips { combo: row.modelData.key }
                                     }
                                     Loader {
                                         id: rowEd
