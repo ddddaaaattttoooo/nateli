@@ -15,7 +15,7 @@
 
 <p align="center"><img src="docs/screenshots/niri.png" alt="Nateli Linux with Niri and the Nateli shell" width="820"></p>
 
-> **Pre-release.** Nateli 0.1 "Entrance" is being tested. Expect rough edges until the first release is published.
+> **Pre-release.** Nateli 0.1 "Entrance" is being tested. Expect rough edges until the first release is published. What is new: [CHANGELOG.md](CHANGELOG.md).
 
 ## About
 
