@@ -30,6 +30,7 @@ Window {
         {name: "Look", desc: "Wallpaper, bar, gaps, borders", source: "SettingsLook.qml", wmOnly: true},
         {name: "Displays", desc: "Resolution, scale, arrangement", source: "SettingsDisplays.qml", wmOnly: true},
         {name: "Keybinds", desc: "Keyboard shortcuts", source: "SettingsKeybinds.qml", wmOnly: true},
+        {name: "Keyboard and mouse", desc: "Layouts, key repeat, touchpad, pointer speed", source: "SettingsInput.qml", wmOnly: true},
         {name: "Screen and sleep", desc: "Lock, screen off, sleep timers", source: "SettingsIdle.qml", wmOnly: true},
         {name: "Network", desc: "Wi-Fi, saved networks", source: "SettingsNetwork.qml", wmOnly: true},
         {name: "Bluetooth", desc: "Pair and connect devices", source: "SettingsBluetooth.qml", wmOnly: true},

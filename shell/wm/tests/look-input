@@ -1,0 +1,31 @@
+#!/bin/bash
+# nateli-look input settings: niri block rewrite, driftwm TOML keys, refusals. Run: bash shell/wm/tests/look-input
+set -eu
+here=$(cd "$(dirname "$0")/.." && pwd)
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+mkdir -p "$T/niri" "$T/driftwm"
+cp "$here/niri/config.kdl" "$T/niri/"; cp "$here/driftwm/config.toml" "$T/driftwm/"
+export XDG_CONFIG_HOME=$T
+fail() { echo "look-input: $*" >&2; exit 1; }
+n() { shift; XDG_CURRENT_DESKTOP=niri sh "$here/nateli-look" "$@"; }
+
+n x set layout us,ge; n x set tap off; n x set speed 0.3; n x set repeat "40 300"
+c=$T/niri/config.kdl
+grep -q 'layout "us,ge"' "$c" || fail "niri layout"
+grep -q '^        tap$' "$c" && fail "niri tap still on"
+grep -q 'accel-speed 0.3' "$c" || fail "niri speed"
+grep -q 'repeat-rate 40' "$c" || fail "niri repeat"
+[ "$(grep -c '^input {' "$c")" = 1 ] || fail "niri input block duplicated"
+diff <(sed -n '/^layout {/,$p' "$here/niri/config.kdl") <(sed -n '/^layout {/,$p' "$c") >/dev/null || fail "niri: rest of config changed"
+
+XDG_CURRENT_DESKTOP=driftwm sh "$here/nateli-look" apply
+d=$T/driftwm/config.toml
+grep -q '^layout = "us,ge"' "$d" || fail "driftwm layout"
+grep -q '^tap_to_click = false' "$d" || fail "driftwm tap"
+grep -q '^repeat_rate = 40' "$d" || fail "driftwm repeat"
+
+for bad in "us;reboot" "US" "us,ge,de,fr,it"; do n x set layout "$bad" 2>/dev/null && fail "layout $bad accepted"; done
+n x set repeat "5 100" 2>/dev/null && fail "repeat 5 100 accepted"
+n x set speed 2 2>/dev/null && fail "speed 2 accepted"
+n x set tap maybe 2>/dev/null && fail "tap maybe accepted"
+echo "nateli-look input: all checks passed"

@@ -1,6 +1,7 @@
 #!/bin/sh
-# nateli-look: wallpaper, window gaps and border width on the window managers (Settings > Look).
+# nateli-look: wallpaper, gaps, borders, and keyboard/touchpad/mouse on the window managers (Settings > Look, Keyboard and mouse).
 #   nateli-look get | set wallpaper FILE | set gaps 0-40 | set border 0-10 | apply
+#   nateli-look set tap on|off | natural on|off | speed -1..1 | repeat "RATE DELAY" | layout us,ge
 # Saved in ~/.config/nateli/look; `apply` runs at login from the autostart.
 set -eu
 CFG=${XDG_CONFIG_HOME:-$HOME/.config}
@@ -46,6 +47,52 @@ border() {
 	esac
 }
 
+# Keyboard, touchpad and mouse. Layouts switch with Alt+Shift when there are several.
+TAP_DEF=on NAT_DEF=on SPEED_DEF=0 REPEAT_DEF="25 600" LAYOUT_DEF=us
+onoff() { [ "$1" = on ] && echo enabled || echo disabled; }
+toml_set() { # file section key value: set key in [section], adding it when missing
+	grep -q "^\[$2\]" "$1" || printf '\n[%s]\n' "$2" >> "$1"
+	if sed -n "/^\[$2\]/,/^\[/p" "$1" | grep -q "^$3 *="; then
+		sed -i "/^\[$2\]/,/^\[/ s|^$3 *=.*|$3 = $4|" "$1"
+	else
+		sed -i "/^\[$2\]/a $3 = $4" "$1"
+	fi
+}
+input() {
+	tap=$(val tap $TAP_DEF) nat=$(val natural $NAT_DEF) speed=$(val speed $SPEED_DEF) layout=$(val layout $LAYOUT_DEF)
+	set -- $(val repeat "$REPEAT_DEF"); rate=$1 delay=$2
+	case $(wm) in
+	sway)
+		swaymsg -q input type:touchpad tap "$(onoff "$tap")"
+		swaymsg -q input type:touchpad natural_scroll "$(onoff "$nat")"
+		swaymsg -q input type:touchpad pointer_accel "$speed"; swaymsg -q input type:pointer pointer_accel "$speed"
+		swaymsg -q input type:keyboard repeat_rate "$rate"; swaymsg -q input type:keyboard repeat_delay "$delay"
+		swaymsg -q input type:keyboard xkb_layout "$layout"; swaymsg -q input type:keyboard xkb_options grp:alt_shift_toggle ;;
+	river)
+		riverctl input "*" tap "$(onoff "$tap")"; riverctl input "*" natural-scroll "$(onoff "$nat")"
+		riverctl input "*" pointer-accel "$speed"; riverctl set-repeat "$rate" "$delay"
+		riverctl keyboard-layout -options grp:alt_shift_toggle "$layout" ;;
+	niri)
+		# The input block is written whole from these settings (niri reloads its config when it changes).
+		c=$CFG/niri/config.kdl; [ -f "$c" ] || return 0
+		t= n=   # plain if: a false test inside $(...) would end the script under set -e
+		if [ "$tap" = on ]; then t="        tap"; fi
+		if [ "$nat" = on ]; then n="        natural-scroll"; fi
+		blk=$(printf 'input {\n    keyboard {\n        xkb {\n            layout "%s"\n            options "grp:alt_shift_toggle"\n        }\n        repeat-rate %s\n        repeat-delay %s\n    }\n    touchpad {\n%s\n%s\n        accel-speed %s\n    }\n    mouse {\n        accel-speed %s\n    }\n}' \
+			"$layout" "$rate" "$delay" "$t" "$n" "$speed" "$speed" | grep -v '^$')
+		awk -v blk="$blk" 'BEGIN{skip=0} /^input \{/ && !done {print blk; skip=1; done=1; next} skip && /^\}/ {skip=0; next} !skip' "$c" > "$c.tmp" && mv "$c.tmp" "$c" ;;
+	driftwm)
+		c=$CFG/driftwm/config.toml
+		if [ ! -f "$c" ]; then mkdir -p "${c%/*}"; cp /etc/skel/.config/driftwm/config.toml "$c" 2>/dev/null || return 0; fi
+		toml_set "$c" input.keyboard layout "\"$layout\""
+		toml_set "$c" input.keyboard options '"grp:alt_shift_toggle"'
+		toml_set "$c" input.keyboard repeat_rate "$rate"
+		toml_set "$c" input.keyboard repeat_delay "$delay"
+		toml_set "$c" input.trackpad tap_to_click "$([ "$tap" = on ] && echo true || echo false)"
+		toml_set "$c" input.trackpad natural_scroll "$([ "$nat" = on ] && echo true || echo false)" ;;
+	esac
+}
+
 save() { # key value
 	mkdir -p "$(dirname "$F")"
 	{ grep -v "^$1=" "$F" 2>/dev/null || true; echo "$1=$2"; } > "$F.tmp"
@@ -57,6 +104,11 @@ get)
 	echo "wallpaper=$(val wallpaper "$DEF_WALL")"
 	echo "gaps=$(val gaps 4)"
 	echo "border=$(val border 1)"
+	echo "tap=$(val tap $TAP_DEF)"
+	echo "natural=$(val natural $NAT_DEF)"
+	echo "speed=$(val speed $SPEED_DEF)"
+	echo "repeat=$(val repeat "$REPEAT_DEF")"
+	echo "layout=$(val layout $LAYOUT_DEF)"
 	;;
 set)
 	[ $# -eq 3 ] || die "usage: nateli-look set wallpaper FILE | gaps N | border N"
@@ -74,6 +126,22 @@ set)
 		case $3 in '' | *[!0-9]*) die "border: a number from 0 to 10" ;; esac
 		[ "$3" -le 10 ] || die "border: a number from 0 to 10"
 		save border "$3"; border "$3" ;;
+	tap | natural)
+		case $3 in on | off) ;; *) die "$2: on or off" ;; esac
+		save "$2" "$3"; input ;;
+	speed)
+		case $3 in -1 | -1.0 | 1 | 1.0 | 0 | -0.[0-9] | -0.[0-9][0-9] | 0.[0-9] | 0.[0-9][0-9]) ;; *) die "speed: a number from -1 to 1" ;; esac
+		save speed "$3"; input ;;
+	repeat)
+		set -- $3
+		[ $# -eq 2 ] || die "repeat: \"RATE DELAY\""
+		case $1$2 in *[!0-9]*) die "repeat: numbers" ;; esac
+		[ "$1" -ge 10 ] && [ "$1" -le 80 ] && [ "$2" -ge 150 ] && [ "$2" -le 1000 ] || die "repeat: rate 10-80, delay 150-1000 ms"
+		save repeat "$1 $2"; input ;;
+	layout)
+		# Up to four xkb layout codes, like us or us,ge.
+		printf '%s' "$3" | grep -Eqx '[a-z]{2,3}(,[a-z]{2,3}){0,3}' || die "layout: codes like us or us,ge"
+		save layout "$3"; input ;;
 	*) die "unknown setting $2" ;;
 	esac
 	;;
@@ -83,6 +151,7 @@ apply)
 	w=$(val wallpaper "") ; case $w in *'"'* | *\\*) w= ;; esac ; [ -n "$w" ] && [ -f "$w" ] && wall "$w"
 	g=$(val gaps "") ; [ -n "$g" ] && gaps "$g"
 	b=$(val border "") ; [ -n "$b" ] && border "$b"
+	grep -Eq '^(tap|natural|speed|repeat|layout)=' "$F" && input
 	exit 0
 	;;
 *) sed -n '2,4p' "$0"; exit 2 ;;
