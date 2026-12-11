@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="art/nateli-banner-dark.png">
-    <img src="art/nateli-banner-light.png" alt="Nateli Linux · იყოს ნათელი · Let there be light" width="540">
+    <source media="(prefers-color-scheme: dark)" srcset="art/nateli-wordmark-dark.png">
+    <img src="art/nateli-wordmark-light.png" alt="Nateli Linux · იყოს ნათელი · Let there be light" width="560">
   </picture>
 </p>
 
