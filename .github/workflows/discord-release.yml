@@ -7,6 +7,8 @@ permissions:
   contents: read
 jobs:
   post:
+    # The package repo lives in a release too (repo-x86_64); that one is not news.
+    if: github.event.release.tag_name != 'repo-x86_64'
     runs-on: ubuntu-latest
     steps:
       - name: Post to Discord
