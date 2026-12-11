@@ -1,0 +1,23 @@
+#!/bin/sh
+# nateli-defaults: lists apps per kind, sets a default, keeps other lines, refuses bad input.
+set -eu
+here=$(cd "$(dirname "$0")/.." && pwd)
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+fail() { echo "defaults: $*" >&2; exit 1; }
+mkdir -p "$T/share/applications" "$T/config"
+printf '[Desktop Entry]\nName=Firefox\nMimeType=text/html;x-scheme-handler/http;\n' > "$T/share/applications/firefox.desktop"
+printf '[Desktop Entry]\nName=Helium\nMimeType=text/html;x-scheme-handler/http;\n' > "$T/share/applications/helium.desktop"
+printf '[Desktop Entry]\nName=Hidden\nNoDisplay=true\nMimeType=x-scheme-handler/http;\n' > "$T/share/applications/hidden.desktop"
+printf '[Added Associations]\nimage/png=keep.desktop;\n' > "$T/config/mimeapps.list"
+export HOME=$T XDG_CONFIG_HOME=$T/config XDG_DATA_HOME=$T/none XDG_DATA_DIRS=$T/share
+d() { python3 "$here/nateli-defaults" "$@"; }
+d list | grep '"kind": "browser"' | grep -q '"Firefox"' || fail "browser list"
+d list | grep '"kind": "browser"' | grep -q Hidden && fail "hidden app listed"
+d set browser helium.desktop
+grep -q '^x-scheme-handler/https=helium.desktop' "$T/config/mimeapps.list" || fail "https not set"
+grep -q '^image/png=keep.desktop;' "$T/config/mimeapps.list" || fail "other section lost"
+d list | grep '"kind": "browser"' | grep -q '"current": "helium.desktop"' || fail "current"
+d set browser nope.desktop 2>/dev/null && fail "unknown app accepted"
+d set nope helium.desktop 2>/dev/null && fail "unknown kind accepted"
+d set files helium.desktop 2>/dev/null && fail "app for the wrong kind accepted"
+echo "nateli-defaults: all checks passed"

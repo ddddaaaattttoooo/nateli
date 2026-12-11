@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""nateli-defaults: default apps for links, folders and file types (Settings > Default apps).
+  nateli-defaults list            one JSON line per kind: {"kind", "current", "apps": [{"id", "name"}]}
+  nateli-defaults set KIND APP    APP = a .desktop id from the list, e.g. firefox.desktop
+Writes [Default Applications] in ~/.config/mimeapps.list, the file every app reads; other lines are kept."""
+import configparser, json, os, sys
+from pathlib import Path
+
+KINDS = {
+    "browser": ["x-scheme-handler/http", "x-scheme-handler/https", "text/html"],
+    "files": ["inode/directory"],
+    "text": ["text/plain"],
+    "images": ["image/png", "image/jpeg", "image/gif", "image/webp"],
+    "video": ["video/mp4", "video/x-matroska", "video/webm"],
+    "music": ["audio/mpeg", "audio/flac", "audio/ogg"],
+    "pdf": ["application/pdf"],
+}
+HOME = Path(os.environ.get("HOME", "~")).expanduser()
+CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
+MIMEAPPS = CONFIG / "mimeapps.list"
+DATA = [Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share")] + \
+       [Path(d) for d in (os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share").split(":") if d]
+
+
+def fail(msg):
+    print(f"nateli-defaults: {msg}", file=sys.stderr)
+    sys.exit(1)
+
+
+def apps():
+    """Installed apps: desktop id -> (name, mime types). The user's own files win over system ones."""
+    out = {}
+    for base in DATA:
+        d = base / "applications"
+        for f in sorted(d.glob("*.desktop")) if d.is_dir() else []:
+            if f.name in out:
+                continue
+            p = configparser.ConfigParser(interpolation=None, strict=False)
+            try:
+                p.read(f, encoding="utf-8")
+                e = p["Desktop Entry"]
+            except (configparser.Error, KeyError, UnicodeDecodeError):
+                continue
+            if e.get("NoDisplay", "false") == "true" or e.get("Hidden", "false") == "true":
+                continue
+            out[f.name] = (e.get("Name", f.stem), set(filter(None, e.get("MimeType", "").split(";"))))
+    return out
+
+
+def read_list():
+    p = configparser.ConfigParser(interpolation=None, strict=False, delimiters=("=",))
+    p.optionxform = str   # MIME types are case-sensitive keys
+    if MIMEAPPS.exists():
+        p.read(MIMEAPPS, encoding="utf-8")
+    return p
+
+
+def main(args):
+    found = apps()
+    if args == ["list"]:
+        cur = read_list()
+        for kind, mimes in KINDS.items():
+            have = [{"id": i, "name": n} for i, (n, m) in found.items() if mimes[0] in m]
+            now = cur.get("Default Applications", mimes[0], fallback="").split(";")[0]
+            print(json.dumps({"kind": kind, "current": now, "apps": sorted(have, key=lambda a: a["name"].lower())}))
+    elif len(args) == 3 and args[0] == "set":
+        kind, app = args[1], args[2]
+        if kind not in KINDS:
+            fail(f"unknown kind {kind}")
+        if app not in found or KINDS[kind][0] not in found[app][1]:
+            fail(f"{app} does not open {kind}")
+        p = read_list()
+        if not p.has_section("Default Applications"):
+            p.add_section("Default Applications")
+        for m in KINDS[kind]:
+            p.set("Default Applications", m, app)
+        MIMEAPPS.parent.mkdir(parents=True, exist_ok=True)
+        tmp = MIMEAPPS.with_suffix(".tmp")
+        with open(tmp, "w", encoding="utf-8") as fh:
+            p.write(fh, space_around_delimiters=False)
+        tmp.replace(MIMEAPPS)
+    else:
+        fail("usage: nateli-defaults list | set KIND APP")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

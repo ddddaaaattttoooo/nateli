@@ -23,6 +23,7 @@ do_install() {
 	vbin ${wm}/nateli-idle
 	vbin ${wm}/nateli-displays
 	vbin ${wm}/nateli-look
+	vbin ${wm}/nateli-defaults
 	vbin ${wm}/nateli-screenshot
 	vbin ${wm}/nateli-clipboard
 	vbin ${wm}/nateli-nightlight

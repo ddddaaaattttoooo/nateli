@@ -35,6 +35,8 @@ Window {
         {name: "Network", desc: "Wi-Fi, saved networks", source: "SettingsNetwork.qml", wmOnly: true},
         {name: "Bluetooth", desc: "Pair and connect devices", source: "SettingsBluetooth.qml", wmOnly: true},
         {name: "Sound", desc: "Output, input, volume", source: "SettingsSound.qml", wmOnly: true},
+        {name: "Notifications", desc: "Do not disturb, popup time, history", source: "SettingsNotifications.qml", wmOnly: true},
+        {name: "Default apps", desc: "Browser, folders, pictures, videos", source: "SettingsDefaults.qml", wmOnly: true},
         {name: "Language and input", desc: "System language, input methods", source: "SettingsLanguage.qml"},
         {name: "Updates", desc: "What is waiting, update now", source: "SettingsUpdates.qml"},
         {name: "Extras", desc: "Gaming, browsers, Flatpak, more desktops", source: "SettingsExtras.qml"},

@@ -19,10 +19,10 @@ Scope {
             // Do not disturb: only critical ones pop up; the rest wait in the dashboard.
             if (ShellState.dnd && n.urgency !== NotificationUrgency.Critical) return
             n.tracked = true
-            // Critical ones stay until clicked; others go after their timeout (default 5 s).
-            if (n.urgency !== NotificationUrgency.Critical) {
+            // Critical ones stay until clicked; others go after the app's timeout, else Settings > Notifications (0 = stay).
+            if (n.urgency !== NotificationUrgency.Critical && (n.expireTimeout > 0 || ShellState.popupSeconds > 0)) {
                 const t = Qt.createQmlObject('import QtQuick; Timer {}', root)
-                t.interval = n.expireTimeout > 0 ? n.expireTimeout * 1000 : 5000
+                t.interval = n.expireTimeout > 0 ? n.expireTimeout * 1000 : ShellState.popupSeconds * 1000
                 t.triggered.connect(() => { if (n.tracked) n.expire(); t.destroy() })
                 t.start()
             }

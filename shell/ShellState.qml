@@ -28,6 +28,7 @@ Singleton {
     property alias clock12h: widgets.clock12h
     property alias clockSeconds: widgets.clockSeconds
     property alias barDate: widgets.barDate
+    property alias popupSeconds: widgets.popupSeconds
     // Time as the user wants it (Settings > Look > Clock): 21:05 or 9:05 PM, optionally with seconds.
     function time(d, seconds) {
         return Qt.formatTime(d, (clock12h ? "h:mm" : "HH:mm") + (seconds ? ":ss" : "") + (clock12h ? " AP" : ""))
@@ -58,6 +59,7 @@ Singleton {
             property bool clock12h: false            // 12-hour with AM/PM, everywhere
             property bool clockSeconds: false        // seconds in the bar
             property string barDate: "full"          // full (Thu 10 Dec) | short (10/12) | none
+            property int popupSeconds: 5             // notification popups; 0 = stay until closed
         }
     }
     // Page the settings window opens on ("Health", ...); empty = home. Read once when it opens.
