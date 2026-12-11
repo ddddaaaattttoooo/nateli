@@ -1,0 +1,188 @@
+import QtQuick
+import QtQuick.Layouts
+import Quickshell.Io
+
+// Network: Wi-Fi on/off, nearby networks, connect with a password, disconnect, forget (NetworkManager / nmcli).
+SettingsPage {
+    id: page
+    title: "Network"
+    property bool wifiOn: true
+    property var networks: []       // [{ssid, signal, secure, inUse, known}]
+    property var known: []          // saved Wi-Fi connection names
+    property string asking: ""      // network whose password box is open
+    property string wired: ""       // wired connection name, "" when none
+
+    // nmcli -t escapes ":" inside values as "\:".
+    function fields(line) {
+        const out = [""]
+        for (let i = 0; i < line.length; i++) {
+            if (line[i] === "\\" && i + 1 < line.length) out[out.length - 1] += line[++i]
+            else if (line[i] === ":") out.push("")
+            else out[out.length - 1] += line[i]
+        }
+        return out
+    }
+    function rescan() { radio.running = true; scan.running = true; saved.running = true; dev.running = true }
+    Component.onCompleted: rescan()
+    onMessageChanged: if (message === "") rescan()
+
+    Process {
+        id: radio
+        command: ["nmcli", "radio", "wifi"]
+        stdout: StdioCollector { onStreamFinished: page.wifiOn = text.trim() === "enabled" }
+    }
+    Process {
+        id: scan
+        command: ["nmcli", "-t", "-f", "IN-USE,SSID,SIGNAL,SECURITY", "device", "wifi", "list", "--rescan", "auto"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const best = ({})
+                for (const line of text.split("\n")) {
+                    const f = page.fields(line)
+                    if (f.length < 4 || !f[1]) continue
+                    const n = { ssid: f[1], signal: parseInt(f[2]) || 0, secure: f[3] !== "" && f[3] !== "--", inUse: f[0] === "*" }
+                    if (!best[n.ssid] || n.inUse || n.signal > best[n.ssid].signal) best[n.ssid] = n
+                }
+                page.networks = Object.values(best).sort((a, b) => (b.inUse - a.inUse) || (b.signal - a.signal))
+            }
+        }
+    }
+    Process {
+        id: saved
+        command: ["nmcli", "-t", "-f", "NAME,TYPE", "connection", "show"]
+        stdout: StdioCollector {
+            onStreamFinished: page.known = text.split("\n").map(l => page.fields(l)).filter(f => f[1] === "802-11-wireless").map(f => f[0])
+        }
+    }
+    Process {
+        id: dev
+        command: ["nmcli", "-t", "-f", "TYPE,STATE,CONNECTION", "device"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const w = text.split("\n").map(l => page.fields(l)).find(f => f[0] === "ethernet" && f[1] === "connected")
+                page.wired = w ? w[2] : ""
+            }
+        }
+    }
+    // The password is passed on stdin, never as an argument (arguments are visible to every user in ps).
+    Process {
+        id: join
+        property string ssid
+        property string pass
+        stdinEnabled: true
+        command: ["sh", "-c", 'IFS= read -r pw; if [ -n "$pw" ]; then printf "802-11-wireless-security.psk:%s\\n" "$pw" | nmcli device wifi connect "$1" passwd-file /dev/stdin; else nmcli device wifi connect "$1"; fi', "sh", ssid]
+        stderr: StdioCollector { id: joinErr }
+        stdout: StdioCollector { id: joinOut }
+        onStarted: { write(pass + "\n"); pass = "" }
+        onExited: code => {
+            page.message = code === 0 ? "" : (joinErr.text.trim() || joinOut.text.trim() || "Could not connect")
+            page.rescan()
+        }
+    }
+    function connect(ssid, pass) {
+        if (join.running) return
+        asking = ""
+        message = "Connecting to " + ssid + "…"
+        join.ssid = ssid; join.pass = pass; join.running = true
+    }
+
+    RowLayout {
+        spacing: 10
+        SettingsButton {
+            label: page.wifiOn ? "Wi-Fi is on" : "Wi-Fi is off"
+            selected: page.wifiOn
+            onClicked: page.run(["nmcli", "radio", "wifi", page.wifiOn ? "off" : "on"])
+        }
+        SettingsButton { visible: page.wifiOn; label: "Scan again"; onClicked: page.rescan() }
+        Text {
+            visible: page.wired !== ""
+            text: "Cable: connected (" + page.wired + ")"
+            color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
+        }
+    }
+
+    Flickable {
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        contentHeight: col.implicitHeight
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        ColumnLayout {
+            id: col
+            visible: page.wifiOn
+            width: parent.width
+            spacing: 6
+            Text {
+                visible: page.networks.length === 0
+                text: "No networks found yet."
+                color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
+            }
+            Repeater {
+                model: page.networks
+                Rectangle {
+                    id: row
+                    required property var modelData
+                    readonly property var n: modelData
+                    readonly property bool isKnown: page.known.includes(n.ssid)
+                    readonly property bool open: page.asking === n.ssid
+                    Layout.fillWidth: true
+                    implicitHeight: open ? 96 : 48; radius: 10
+                    color: n.inUse ? Theme.bgAlt : "transparent"
+                    border.color: Theme.border; border.width: n.inUse ? 0 : 1
+                    RowLayout {
+                        anchors { left: parent.left; right: parent.right; top: parent.top; margins: 8; leftMargin: 14 }
+                        height: 32
+                        spacing: 8
+                        Text {
+                            text: row.n.signal > 75 ? "󰤨" : row.n.signal > 50 ? "󰤥" : row.n.signal > 25 ? "󰤢" : "󰤟"
+                            color: Theme.fg; font.family: Theme.font; font.pixelSize: 15
+                        }
+                        Text {
+                            Layout.fillWidth: true
+                            text: row.n.ssid + (row.n.secure ? "  󰌾" : "") + (row.n.inUse ? "  · connected" : row.isKnown ? "  · saved" : "")
+                            color: row.n.inUse ? Theme.fg : Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize; elide: Text.ElideRight
+                        }
+                        SettingsButton {
+                            visible: !row.n.inUse
+                            label: "Connect"; selected: true
+                            onClicked: row.n.secure && !row.isKnown ? (page.asking = row.n.ssid) : page.connect(row.n.ssid, "")
+                        }
+                        SettingsButton {
+                            visible: row.n.inUse
+                            label: "Disconnect"
+                            onClicked: page.run(["nmcli", "connection", "down", "id", row.n.ssid])
+                        }
+                        SettingsButton {
+                            visible: row.isKnown
+                            label: "Forget"
+                            onClicked: page.run(["nmcli", "connection", "delete", "id", row.n.ssid])
+                        }
+                    }
+                    RowLayout {
+                        visible: row.open
+                        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 8; leftMargin: 14 }
+                        height: 34
+                        spacing: 8
+                        Rectangle {
+                            Layout.fillWidth: true
+                            implicitHeight: 34; radius: 6
+                            color: Theme.bg; border.color: Theme.border
+                            TextInput {
+                                id: pw
+                                anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
+                                verticalAlignment: TextInput.AlignVCenter
+                                echoMode: TextInput.Password
+                                color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize
+                                focus: row.open
+                                onAccepted: page.connect(row.n.ssid, text)
+                                Text { visible: !pw.text; anchors.verticalCenter: parent.verticalCenter; text: "Password"; color: Theme.dim; font: pw.font }
+                            }
+                        }
+                        SettingsButton { label: "Join"; selected: true; onClicked: page.connect(row.n.ssid, pw.text) }
+                        SettingsButton { label: "Cancel"; onClicked: page.asking = "" }
+                    }
+                }
+            }
+        }
+    }
+}
