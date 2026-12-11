@@ -8,7 +8,7 @@
 <p align="center"><b>A fast, minimal Linux for laptops and desktops, built on Void Linux.</b><br>Nateli (ნათელი) is Georgian for "light".</p>
 
 <p align="center">
-  <a href="https://github.com/ddddaaaattttoooo/nateli/releases/latest"><img alt="Download Nateli Linux on GitHub" src="https://img.shields.io/badge/Download-on%20GitHub-2f6f78?style=for-the-badge&logo=github&logoColor=white" /></a>
+  <a href="https://sourceforge.net/projects/nateli/files/latest/download"><img alt="Download Nateli Linux on SourceForge" src="https://img.shields.io/badge/Download-on%20SourceForge-FF6600?style=for-the-badge&logo=sourceforge&logoColor=white" /></a>
   <a href="https://ko-fi.com/ddddaaaattttoooo"><img src="https://img.shields.io/badge/Support-on%20Ko--fi-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white" alt="Support Nateli Linux on Ko-fi"></a>
   <a href="https://discord.gg/gr4uwUyYTG"><img alt="Join the Discord" src="https://img.shields.io/badge/Join-on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" /></a>
 </p>
@@ -68,7 +68,8 @@ The four window managers come with the **Nateli shell**: a black-and-white bar w
 
 **You need:** a 64-bit PC, 4 GB of RAM (8 GB is better), 30 GB of free disk space, a USB stick of 4 GB or more, and internet while installing.
 
-1. **Download** the ISO from the [releases page](https://github.com/ddddaaaattttoooo/nateli/releases/latest).
+1. **Download** the ISO from [SourceForge](https://sourceforge.net/projects/nateli/files/) (about 2.8 GB). To check the download, its SHA-256 for 0.1 is
+   `0806d601cef8045d80ed5f6ebe694ac0de52817c30a76555964814aa6551615d`.
 2. **Write it to the USB stick** with [Ventoy](https://www.ventoy.net/) (copy the ISO onto the stick), [Rufus](https://rufus.ie/) on Windows (pick "DD Image mode" when it asks) or [balenaEtcher](https://etcher.balena.io/) on any system. On Linux you can also use `dd`:
    ```sh
    sudo dd if=nateli.iso of=/dev/sdX bs=4M status=progress oflag=sync
