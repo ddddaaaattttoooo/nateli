@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<p align="center">A fast, minimal desktop built on Void Linux.<br>Nateli (ნათელი) is Georgian for "light".</p>
+<p align="center"><b>A fast, minimal Linux for laptops and desktops, built on Void Linux.</b><br>Nateli (ნათელი) is Georgian for "light".</p>
 
 <p align="center">
   <a href="https://github.com/ddddaaaattttoooo/nateli/releases/latest"><img alt="Download Nateli Linux on GitHub" src="https://img.shields.io/badge/Download-on%20GitHub-2f6f78?style=for-the-badge&logo=github&logoColor=white" /></a>
@@ -13,27 +13,29 @@
   <a href="https://discord.gg/gr4uwUyYTG"><img alt="Join the Discord" src="https://img.shields.io/badge/Join-on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" /></a>
 </p>
 
-<p align="center"><img src="docs/screenshots/niri.png" alt="Nateli Linux with Niri and the Nateli shell" width="820"></p>
+> [!NOTE]
+> **Pre-release.** Nateli 0.1 "Entrance" is still being tested, so expect a few rough edges. See what is new in the [changelog](CHANGELOG.md).
 
-> **Pre-release.** Nateli 0.1 "Entrance" is being tested. Expect rough edges until the first release is published. What is new: [CHANGELOG.md](CHANGELOG.md).
+## What is Nateli?
 
-## About
+Nateli is a Linux system you install on your computer instead of (or next to) Windows. It is quick, light on memory and stays out of your way.
 
-Nateli Linux is a general-purpose distribution for laptops and desktops. It takes Void Linux (rolling, glibc, runit, no systemd) and adds the speed tuning and friendly tools people know from CachyOS and Garuda, while keeping Void's simplicity: nothing is installed that you didn't ask for.
+It is built on [Void Linux](https://voidlinux.org), a fast and simple Linux that updates continuously, so you always have recent software without reinstalling. Nateli adds what Void leaves to you: an easy installer, ready-made desktops, a settings app, speed tweaks and a few handy tools.
 
-Nateli is not a fork. Packages, kernels and security updates come straight from Void's official repositories. Nateli adds a small signed repository of its own on top: the installer, the shell, themes, system tweaks and tools.
+**Nothing is installed that you didn't ask for.** You pick your desktop, browser, terminal and extras while installing, or pick nothing and build your own system.
 
-## Features
+## Highlights
 
-- **Fast by default:** Void's newest kernel with sched_ext CPU schedulers, zram swap, ananicy-cpp, earlyoom, ntsync for Wine and Proton, and tuned sysctl settings. A long-term kernel stays installed as a fallback.
-- **Minimal:** no preinstalled apps. Pick your environment, terminal, browser and extras in the installer, or pick nothing at all and build your own system.
-- **Your choice of environment:** driftwm, River, Sway, Niri, XFCE, LXQt, Cinnamon or KDE Plasma, all through the ly login screen. Install several side by side if you like.
-- **The Nateli shell:** a monochrome Quickshell bar for the window managers, with a dashboard (calendar, media, system stats, notifications) and a control center (Wi-Fi, Bluetooth, volume, brightness, night light, power profiles, themes).
-- **Snapshots:** on Btrfs, every update takes a snapshot first, and you can boot straight into an older one from the boot menu.
-- **Any GPU:** AMD, Intel and Nvidia (including hybrid laptops) are detected and the right drivers installed.
-- **Gaming ready:** one tick installs Steam, Lutris, ProtonPlus, GameMode, MangoHud, Gamescope and the 32-bit libraries games need.
-- **GRUB or Limine:** choose your bootloader in the installer. Both are themed and find Windows and other systems on your disks.
-- **Simple tools:** `nateli-update`, `nateli-mirrors`, `nateli-theme`, `nateli-boot-scan`, a health check and a settings app.
+| | |
+| --- | --- |
+| ⚡ **Fast** | The newest Linux kernel, optional gaming-tuned CPU schedulers, compressed memory (zram) and tuned settings. An older long-term kernel stays as a backup. |
+| 🖥️ **Your desktop, your choice** | KDE Plasma, Cinnamon, XFCE, LXQt, or the tiling window managers Niri, Sway, River and driftwm. Install one or several side by side. |
+| 🎮 **Gaming ready** | One tick installs Steam, Lutris, ProtonPlus, GameMode, MangoHud and Gamescope, with everything games need. |
+| 🧩 **Any graphics card** | AMD, Intel and Nvidia (also hybrid laptops) are detected and the right drivers are installed. |
+| 🛟 **Undo button for updates** | On Btrfs, every update takes a snapshot first. If something breaks, start the old snapshot from the boot menu. |
+| 🔒 **Secure Boot** | Optional, with your own key. Windows keeps working. |
+| 🪟 **Dual boot** | GRUB or Limine, both find Windows and other systems on your disks. |
+| ⚙️ **Settings app** | Wi-Fi, Bluetooth, sound, displays, keyboard, themes, updates, kernels and more in one place. |
 
 ## Screenshots
 
@@ -48,33 +50,85 @@ Nateli is not a fork. Packages, kernels and security updates come straight from 
   </tr>
 </table>
 
-## Getting Nateli
+## Which desktop should I pick?
 
-**Requirements:** a 64-bit (x86_64) PC with UEFI or BIOS, 4 GB of RAM (8 GB recommended), 30 GB of disk space and an internet connection during installation.
+| If you want… | Pick |
+| --- | --- |
+| Something that feels like Windows, with lots of options | **KDE Plasma** |
+| A classic, simple desktop | **Cinnamon** or **XFCE** |
+| The lightest full desktop for older PCs | **LXQt** |
+| Windows that arrange themselves, controlled by keyboard | **Niri**, **Sway** or **River** |
+| An endless canvas you scroll and zoom around | **driftwm** |
 
-1. Download the ISO from the [releases page](https://github.com/ddddaaaattttoooo/nateli/releases/latest).
-2. Write it to a USB stick (4 GB or larger) with [Ventoy](https://www.ventoy.net/), [Fedora Media Writer](https://github.com/FedoraQt/MediaWriter) or `dd`:
+Not sure? Pick **KDE Plasma**. You can add others later in Settings > Extras.
+
+The four window managers come with the **Nateli shell**: a black-and-white bar with a dashboard (calendar, music, notifications), a control center (Wi-Fi, Bluetooth, volume, brightness, night light) and extras you can switch on, like a dock, weather and colors from your wallpaper.
+
+## Installing
+
+**You need:** a 64-bit PC, 4 GB of RAM (8 GB is better), 30 GB of free disk space, a USB stick of 4 GB or more, and internet while installing.
+
+1. **Download** the ISO from the [releases page](https://github.com/ddddaaaattttoooo/nateli/releases/latest).
+2. **Write it to the USB stick** with [Ventoy](https://www.ventoy.net/) or [Fedora Media Writer](https://github.com/FedoraQt/MediaWriter). On Linux you can also use `dd`:
    ```sh
    sudo dd if=nateli.iso of=/dev/sdX bs=4M status=progress oflag=sync
    ```
    Replace `/dev/sdX` with your USB stick. Everything on it is erased.
-3. Boot from the USB stick. The live system starts KDE Plasma and opens the installer.
+3. **Start your PC from the USB stick.** Usually a key like F12, F11 or Esc at power-on opens the boot menu.
+4. **Follow the installer.** It opens by itself and asks for your language, disk, desktop, apps and user name.
 
-## After installing
+> [!TIP]
+> Installing next to Windows? Choose "Install alongside" on the disk page. Back up your files first.
+
+## First steps
+
+After the first login, a welcome window offers **Update**, **Drivers** and **Settings**. On the window managers a cheat sheet of keyboard shortcuts follows. These are the ones to know:
+
+| Keys | What it does |
+| --- | --- |
+| `Super` + `Space` | Open apps |
+| `Super` + `Enter` | Open a terminal |
+| `Super` + `,` | Settings |
+| `Super` + `/` | Show all shortcuts |
+| `Super` + `W` | Close a window |
+| `Super` + `1`…`9` | Switch workspace |
+| `Super` + `X` | Lock, log out, restart or shut down |
+| `Print` | Screenshot (copied to the clipboard) |
+
+`Super` is the Windows key.
+
+## Keeping it up to date
+
+Run `nateli-update` in a terminal, or use Settings > Updates. It takes a snapshot, updates everything and checks your drivers.
+
+More tools:
 
 | Command | What it does |
 | --- | --- |
-| `nateli-update` | Takes a snapshot, updates the system and checks your drivers |
-| `nateli-mirrors` | Picks the fastest Void mirror for you |
-| `nateli-theme set <name>` | Switches the theme (the shell's control center does this too) |
+| `nateli-mirrors` | Picks the fastest download server for you |
+| `nateli-theme set <name>` | Changes the colors everywhere (also in Settings > Themes) |
 | `nateli-boot-scan` | Adds newly installed systems (Windows, other Linux) to the boot menu |
 | `nateli-health` | Checks disk space, kernels, services, snapshots and more |
 
-Everything else is plain Void: `xbps-install`, `xbps-remove`, `sv` and the [Void Handbook](https://docs.voidlinux.org/) all apply.
+Everything else is plain Void Linux: `xbps-install`, `xbps-remove`, `sv` and the [Void Handbook](https://docs.voidlinux.org/) all apply.
+
+## Questions
+
+**Is this a new distro from scratch?**
+No. Packages, kernels and security updates come straight from Void Linux's official servers. Nateli adds a small signed repository on top with the installer, shell, themes, tweaks and tools.
+
+**Does it use systemd?**
+No. Like Void, Nateli uses runit, which starts fast and is easy to understand.
+
+**Will my Nvidia card work?**
+Yes. The installer detects it and installs Nvidia's driver, including on laptops with two graphics chips.
+
+**Can I go back if an update breaks something?**
+Yes, on Btrfs (the default): pick an older snapshot in the boot menu.
 
 ## Building from source
 
-Nateli's packages are built with Void's [xbps-src](https://github.com/void-linux/void-packages); the templates live in [`srcpkgs/`](srcpkgs). The live ISO is made with [void-mklive](https://github.com/void-linux/void-mklive) by [`iso/build.sh`](iso/build.sh):
+Packages are built with Void's [xbps-src](https://github.com/void-linux/void-packages); the templates are in [`srcpkgs/`](srcpkgs). The ISO is made with [void-mklive](https://github.com/void-linux/void-mklive):
 
 ```sh
 sudo sh iso/build.sh <repo-dir> nateli.iso
@@ -86,4 +140,4 @@ Questions, ideas and bug reports are welcome on [Discord](https://discord.gg/gr4
 
 ## License
 
-Nateli's own code is licensed under the [GNU GPL v3](LICENSE). The Nateli name and logo identify the project and are not covered by the license. Packages from Void Linux and other projects keep their own licenses; see [CREDITS.md](CREDITS.md).
+Nateli's own code is under the [GNU GPL v3](LICENSE). The Nateli name and logo identify the project and are not covered by that license. Packages from Void Linux and other projects keep their own licenses; see [CREDITS.md](CREDITS.md).
