@@ -141,17 +141,24 @@ scheduler)
 	if [ "$1" = off ]; then
 		[ -f "$R/etc/scx_loader.toml" ] && sed -i '/^default_sched/d; /^default_mode/d' "$R/etc/scx_loader.toml"
 		run scxctl stop || true
+		# scx_loader 1.1.3 says "stopped" but leaves the scheduler process running: end it too.
+		for s in $SCHEDS; do run pkill -x "scx_$s" || true; done
 		exit 0
 	fi
 	inlist "$1" "$SCHEDS" || die "unknown scheduler: $1 (one of: $SCHEDS)"
 	mode=${2:-Auto}
 	inlist "$mode" "$MODES" || die "unknown mode: $mode (one of: $MODES)"
+	# Not preinstalled: the first pick installs Void's scx-loader (pulls in the scx schedulers).
+	[ -d "$R/etc/sv/scx-loader" ] || run xbps-install -Sy scx-loader || die "could not install scx-loader"
 	f="$R/etc/scx_loader.toml"
 	touch "$f"
 	sed -i '/^default_sched/d; /^default_mode/d' "$f"
 	printf 'default_sched = "scx_%s"\ndefault_mode = "%s"\n' "$1" "$mode" | cat - "$f" > "$f.tmp" && mv "$f.tmp" "$f"
 	svc on scx-loader
-	run scxctl switch -s "$1" -m "$mode" || run scxctl start -s "$1" -m "$mode"
+	# runsvdir picks up a new service within about 5 s; wait for the loader before talking to it.
+	[ "$DRY" = 1 ] || { i=0; until scxctl get >/dev/null 2>&1 || [ $i -ge 20 ]; do sleep 0.5; i=$((i + 1)); done; }
+	m=$(echo "$mode" | tr '[:upper:]' '[:lower:]')   # scxctl wants lowercase; the toml file the names
+	run scxctl switch -s "$1" -m "$m" || run scxctl start -s "$1" -m "$m"
 	;;
 sudo-nopasswd)
 	[ $# = 1 ] || die "usage: nateli-ctl sudo-nopasswd on|off"
