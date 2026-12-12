@@ -54,13 +54,13 @@ PanelWindow {
         width: bar.vertical ? implicitWidth : parent.width / 3
         rowSpacing: 10; columnSpacing: 12
         visible: bar.shown
-        // Nateli logo: opens the dashboard.
+        // Nateli logo: opens the app launcher (rofi).
         Item {
             Layout.alignment: Qt.AlignCenter
             implicitWidth: 16; implicitHeight: 16
             Image { id: logo; anchors.fill: parent; source: "file:///usr/share/nateli/nateli-logo-64.png"; sourceSize.width: 32; sourceSize.height: 32; visible: false }
-            MultiEffect { anchors.fill: parent; source: logo; colorization: 1; colorizationColor: ShellState.dashboardOpen ? Theme.accent : Theme.fg }
-            MouseArea { anchors { fill: parent; margins: -6 } onClicked: ShellState.toggleDashboard() }
+            MultiEffect { anchors.fill: parent; source: logo; colorization: 1; colorizationColor: Theme.fg }
+            MouseArea { anchors { fill: parent; margins: -6 } onClicked: Quickshell.execDetached(["rofi", "-show", "drun"]) }
         }
         Workspaces { visible: ShellState.barWorkspaces; vertical: bar.vertical; Layout.alignment: Qt.AlignCenter }
         BarText {
