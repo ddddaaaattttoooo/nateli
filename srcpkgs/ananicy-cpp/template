@@ -2,7 +2,7 @@
 # Rules: CachyOS ananicy-rules (GPL-3.0), pinned to a commit.
 pkgname=ananicy-cpp
 version=1.2.0
-revision=2
+revision=3
 _rules_commit=a781d2c5d962c375ba189dec49f6e6633eaebc5a
 create_wrksrc=yes
 build_wrksrc="ananicy-cpp-v${version}"
@@ -20,11 +20,8 @@ distfiles="https://gitlab.com/ananicy-cpp/ananicy-cpp/-/archive/v${version}/anan
 checksum="d75157b9588748ce6ae04c3e2d71625d8eec6bf2d23e06f8cb6f9687c74813f7
  fd6721268f449eab4afb1cc7937eb72e796cf0f749e57047464d70c416614006"
 conf_files="/etc/ananicy.d/ananicy.conf"
-
-pre_configure() {
-	# argument.cpp uses std::memset without <cstring>; newer GCC no longer pulls it in.
-	sed -i '1i #include <cstring>' src/utility/argument_parsing/argument.cpp
-}
+# Upstream relies on headers that newer GCC no longer pulls in transitively.
+CXXFLAGS="-include cstring -include cstdint"
 
 post_install() {
 	local rules="${wrksrc}/ananicy-rules-${_rules_commit}"
