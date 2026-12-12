@@ -1,7 +1,7 @@
 # Template file for 'nateli-update'
 pkgname=nateli-update
 version=0.1.0
-revision=1
+revision=2
 short_desc="Nateli Linux system updater (snapshot, update, driver check)"
 maintainer="Nateli Linux <nateli@invalid>"
 license="GPL-3.0-or-later"

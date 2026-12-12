@@ -20,6 +20,11 @@ say "Updating package lists and xbps"
 xbps-install -Su $YES xbps
 say "Updating system"
 xbps-install -Su $YES
+# Lutris needs umu to use Proton; 0.1 gaming installs did not have it.
+if xbps-query lutris >/dev/null 2>&1 && ! xbps-query umu-launcher >/dev/null 2>&1; then
+	say "Adding umu-launcher (lets Lutris use Proton)"
+	xbps-install $YES umu-launcher
+fi
 
 # 3. Nvidia: the DKMS module must exist for every installed kernel.
 bad=""
@@ -35,6 +40,10 @@ if [ -n "$bad" ]; then
 	say "WARNING: the Nvidia driver did not build for kernel(s):$bad"
 	echo "   Pick another kernel in the boot menu after reboot, and report this."
 fi
+
+# The open-files limit for games (nateli-tweaks) applies from the next login; check the user's terminal session, not sudo's.
+lim=$(awk '/^Max open files/{print $5}' "/proc/$(ps -o sid= -p $$ | tr -d ' ')/limits" 2>/dev/null || echo 0)
+[ "${lim:-0}" -ge 524288 ] 2>/dev/null || say "Log out and back in once so games can open enough files"
 
 # 4. Config files xbps did not overwrite because you changed them.
 new=$(find /etc -name '*.new-*' 2>/dev/null || true)
