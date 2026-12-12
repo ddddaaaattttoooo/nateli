@@ -1,4 +1,6 @@
 # Environment page: tick any number. Nothing ticked = base system only, boots to a text login.
+# XFCE and LXQt list their parts instead of the xfce4/lxqt meta packages, which also pull in
+# a media player, image viewer, text editor, archiver and task manager.
 - name: "Window managers"
   description: "Keyboard-driven, light, with the Nateli shell (bar, settings, widgets)"
   expanded: true
@@ -26,11 +28,11 @@
     - name: "XFCE"
       description: "Light, classic desktop."
       selected: false
-      packages: [ xfce4, xorg-minimal, xauth, labwc, nateli-shell-ui, network-manager-applet, blueman, xfce4-pulseaudio-plugin, pavucontrol, ly ]
+      packages: [ xfce4-panel, xfce4-session, xfce4-settings, xfconf, xfdesktop, xfwm4, xfce4-power-manager, xfce4-terminal, xfce4-appfinder, Thunar, thunar-volman, exo, xfce4-notifyd, xfce4-screensaver, tumbler, xdg-user-dirs-gtk, upower, elogind, xfce-polkit, xorg-minimal, xauth, labwc, nateli-shell-ui, network-manager-applet, blueman, xfce4-pulseaudio-plugin, pavucontrol, ly ]
     - name: "LXQt"
       description: "Light Qt desktop."
       selected: false
-      packages: [ lxqt, xorg-minimal, xauth, nateli-shell-ui, nm-tray, blueman, pavucontrol-qt, ly ]
+      packages: [ lxqt-about, lxqt-config, lxqt-globalkeys, lxqt-notificationd, lxqt-openssh-askpass, lxqt-panel, lxqt-policykit, lxqt-powermanagement, lxqt-qtplugin, lxqt-runner, lxqt-session, lxqt-sudo, lxqt-themes, obconf-qt, pcmanfm-qt, qterminal, openbox, breeze-icons, xdg-desktop-portal-lxqt, xdg-utils, elogind, upower, xorg-minimal, xauth, nateli-shell-ui, nm-tray, blueman, pavucontrol-qt, ly ]
     - name: "Cinnamon"
       description: "Modern, polished desktop with a classic taskbar and menu."
       selected: false
