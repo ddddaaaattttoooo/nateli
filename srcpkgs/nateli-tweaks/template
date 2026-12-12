@@ -2,7 +2,7 @@
 # Settings based on CachyOS-Settings (https://github.com/CachyOS/CachyOS-Settings, GPL-3.0).
 pkgname=nateli-tweaks
 version=0.1.0
-revision=1
+revision=2
 depends="zramen earlyoom irqbalance power-profiles-daemon xmirror curl"
 short_desc="Nateli Linux performance tweaks (zram, sysctl, I/O schedulers, ntsync)"
 maintainer="Nateli Linux <nateli@invalid>"
@@ -19,6 +19,7 @@ do_install() {
 	vinstall ${FILESDIR}/blacklist-watchdog.conf 644 usr/lib/modprobe.d
 	vinstall ${FILESDIR}/ntsync.conf 644 usr/lib/modules-load.d
 	vinstall ${FILESDIR}/20-audio.conf 644 etc/security/limits.d
+	vinstall ${FILESDIR}/30-nateli-nofile.conf 644 etc/security/limits.d
 	vinstall ${FILESDIR}/30-nateli-no-x11-bell.conf 644 usr/share/pipewire/pipewire.conf.d
 	vinstall ${FILESDIR}/60-nateli-tweaks.sh 644 etc/runit/core-services
 	vinstall ${FILESDIR}/os-release 644 usr/share/nateli

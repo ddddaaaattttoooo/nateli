@@ -44,7 +44,7 @@
 - name: "Gaming"
   description: "Steam, Lutris and the tools games need (same as Gaming in Settings)"
   selected: false
-  packages: [ steam, lutris, protonplus, gamemode, MangoHud, gamescope, libgcc-32bit, libstdc++-32bit, libdrm-32bit, libglvnd-32bit, mesa-dri-32bit, vulkan-loader-32bit ]
+  packages: [ steam, lutris, protonplus, umu-launcher, gamemode, MangoHud, gamescope, libgcc-32bit, libstdc++-32bit, libdrm-32bit, libglvnd-32bit, mesa-dri-32bit, vulkan-loader-32bit ]
 - name: "AI coding tools"
   description: "Installed from their official sources (needs internet)"
   expanded: false
