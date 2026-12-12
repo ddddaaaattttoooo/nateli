@@ -11,13 +11,17 @@ if status is-interactive; and not set -q NATELI_FASTFETCH; and test -n "$WAYLAND
         set s $n
     end
     set c (tput cols 2>/dev/null; or echo 200)
+    set -l l /usr/share/nateli/nateli-ascii-small.txt
+    # --logo-type file is needed: a --logo path alone makes fastfetch fall back to the Void logo.
     if test $c -ge 100
         fastfetch
-    else if test $c -ge 76; and test -r /usr/share/nateli/nateli-ascii-small.txt
-        fastfetch --logo /usr/share/nateli/nateli-ascii-small.txt
+    else if not test -r $l
+        fastfetch --logo-position top
+    else if test $c -ge 76
+        fastfetch --logo-type file --logo $l
     else if test (tput lines 2>/dev/null; or echo 50) -ge 38
         fastfetch --logo-position top
     else
-        fastfetch --logo none
+        fastfetch --logo-type file --logo $l --logo-position top
     end
 end

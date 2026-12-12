@@ -2,7 +2,7 @@
 # Themes, nateli-theme command, rofi theme and menus, default user configs (theme/ in the Nateli repo).
 pkgname=nateli-theme
 version=0.1.0
-revision=1
+revision=2
 depends="font-hack-ttf nerd-fonts-symbols-ttf libnotify git"
 short_desc="Nateli Linux themes, rofi menus and theme switcher"
 maintainer="Nateli Linux <nateli@invalid>"
