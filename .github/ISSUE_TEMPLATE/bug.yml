@@ -1,0 +1,29 @@
+name: Bug report
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: dropdown
+    id: desktop
+    attributes:
+      label: Desktop
+      options: [KDE Plasma, Cinnamon, XFCE, LXQt, Niri, Sway, River, driftwm, Live ISO / installer]
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: Computer and graphics card
+      placeholder: e.g. Lenovo laptop, AMD Ryzen 7, Nvidia RTX 3060
+  - type: textarea
+    id: health
+    attributes:
+      label: Output of nateli-health
+      description: Run `nateli-health` in a terminal and paste what it prints.
+      render: text

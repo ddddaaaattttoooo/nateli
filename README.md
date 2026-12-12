@@ -24,6 +24,21 @@ It is built on [Void Linux](https://voidlinux.org), a fast and simple Linux that
 
 **Nothing is installed that you didn't ask for.** You pick your desktop, browser, terminal and extras while installing, or pick nothing and build your own system.
 
+## At a glance
+
+| | |
+| --- | --- |
+| **Based on** | Void Linux (glibc), rolling release |
+| **Init** | runit |
+| **Kernel** | Linux 7.3 with sched_ext, Linux 6.18 LTS as backup |
+| **Packages** | xbps from Void's servers, plus the signed Nateli repository |
+| **Installer** | Calamares, installs the newest packages from the internet |
+| **Boot** | GRUB or Limine, optional Secure Boot |
+| **File system** | Btrfs with snapshots (or ext4), optional disk encryption |
+| **Login** | ly |
+| **Sound** | PipeWire |
+| **Release** | 0.1 "Entrance" |
+
 ## Highlights
 
 | | |
