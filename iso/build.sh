@@ -36,8 +36,9 @@ cp -a "$here/include" "$inc"
 mkdir -p "$inc/usr/share/nateli/repo"
 cp "$repo"/*.xbps "$repo"/x86_64-repodata "$inc/usr/share/nateli/repo/"
 
-pkgs="calamares opendoas gparted nateli-installer nateli-hw nateli-repo nateli-theme nateli-shell-ui nateli-tweaks
-	 kde-plasma-base plasma-desktop kitty fastfetch plasma-nm bluedevil plasma-pa xdg-desktop-portal-kde
+# Live desktop: Sway with the Nateli shell (lighter than Plasma: smaller ISO, faster start).
+pkgs="calamares opendoas gparted nateli-installer nateli-hw nateli-repo nateli-theme nateli-shell nateli-tweaks
+	 sway xorg-server-xwayland qt6-wayland kitty fastfetch
  noto-fonts-ttf noto-fonts-cjk font-hack-ttf nerd-fonts-symbols-ttf NetworkManager dbus elogind polkit
  pipewire wireplumber mesa-dri mesa-vulkan-radeon mesa-vulkan-intel mesa-vulkan-nouveau
  xmirror curl btrfs-progs cryptsetup ntfs-3g os-prober
