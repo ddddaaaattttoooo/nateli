@@ -2,7 +2,7 @@
 # Themes, nateli-theme command, rofi theme and menus, default user configs (theme/ in the Nateli repo).
 pkgname=nateli-theme
 version=0.1.0
-revision=2
+revision=3
 depends="font-hack-ttf nerd-fonts-symbols-ttf libnotify git"
 short_desc="Nateli Linux themes, rofi menus and theme switcher"
 maintainer="Nateli Linux <nateli@invalid>"
@@ -55,6 +55,9 @@ do_install() {
 	vinstall ${src}/kde/look-and-feel-metadata.json 644 usr/share/plasma/look-and-feel/org.nateli.desktop metadata.json
 	vinstall ${src}/kde/look-and-feel-defaults 644 usr/share/plasma/look-and-feel/org.nateli.desktop/contents defaults
 	vinstall ${src}/kde/look-and-feel-layout.js 644 usr/share/plasma/look-and-feel/org.nateli.desktop/contents/layouts org.kde.plasma.desktop-layout.js
+	vinstall ${src}/kde/splash.qml 644 usr/share/plasma/look-and-feel/org.nateli.desktop/contents/splash Splash.qml
+	vinstall ${src}/logo/nateli-logo-512.png 644 usr/share/plasma/look-and-feel/org.nateli.desktop/contents/splash/images nateli-logo.png
+	vinstall ${src}/kde/ksplashrc 644 etc/xdg
 	for f in ${src}/templates/*; do
 		vinstall "$f" 644 usr/share/nateli/theme-templates
 	done

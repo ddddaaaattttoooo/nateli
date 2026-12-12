@@ -3,3 +3,7 @@ name=Nateli
 
 [Wallpaper]
 Image=/usr/share/backgrounds/nateli/nateli-eclipse.png
+
+[ksplashrc][KSplash]
+Engine=KSplashQML
+Theme=org.nateli.desktop

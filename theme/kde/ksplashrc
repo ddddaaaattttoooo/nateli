@@ -1,0 +1,4 @@
+# Nateli splash after login (from the Nateli global theme) instead of Breeze.
+[KSplash]
+Engine=KSplashQML
+Theme=org.nateli.desktop
