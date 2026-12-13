@@ -28,6 +28,10 @@ grep -q '^echo nateli-live > ' "$work/mklive/dracut/vmklive/adduser.sh" || { ech
 # Live user password: nateli instead of voidlinux.
 sed -i 's/\$USERNAME:voidlinux/$USERNAME:nateli/; s/root:voidlinux/root:nateli/' "$work/mklive/dracut/vmklive/adduser.sh"
 grep -q 'USERNAME:nateli' "$work/mklive/dracut/vmklive/adduser.sh" || { echo "mklive adduser.sh changed: update the password patch" >&2; exit 1; }
+# Boot menu waits 5 s instead of 15 (GRUB for UEFI, isolinux for BIOS).
+sed -i 's/^timeout=15$/timeout=5/' "$work/mklive/grub/grub_void.cfg.pre"
+sed -i 's/^TIMEOUT 150$/TIMEOUT 50/' "$work/mklive/isolinux/isolinux.cfg.in"
+grep -q '^timeout=5$' "$work/mklive/grub/grub_void.cfg.pre" && grep -q '^TIMEOUT 50$' "$work/mklive/isolinux/isolinux.cfg.in" || { echo "mklive boot menus changed: update the timeout patch" >&2; exit 1; }
 
 # Live root extras: live session config (theme, rofi menus come from nateli-theme).
 inc="$work/include"
@@ -59,6 +63,7 @@ cd "$work/mklive"
 	-r "$mirror/current/nonfree" \
 	-c "$cache" \
 	-v linux7.3 \
+	-s zstd \
 	-p "$(echo $pkgs)" \
 	-S "dbus elogind NetworkManager" \
 	-I "$inc" \
