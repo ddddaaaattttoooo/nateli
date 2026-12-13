@@ -58,6 +58,7 @@ jobs:
           sh iso/build.sh repo "$PWD/$name"
           sha256sum "$name" > "$name.sha256"
           echo "ISO=$name" >> "$GITHUB_ENV"
+          echo "VER=${TAG#v}" >> "$GITHUB_ENV"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -79,12 +80,12 @@ jobs:
           umask 077; mkdir -p ~/.ssh
           printf '%s\n' "$SF_SSH_KEY" > ~/.ssh/sf
           ssh-keyscan -t ed25519,rsa frs.sourceforge.net >> ~/.ssh/known_hosts 2>/dev/null
-          rsync -e "ssh -i $HOME/.ssh/sf" "$ISO" "$ISO.sha256" "$SF_USER@frs.sourceforge.net:/home/frs/project/nateli/"
+          rsync -e "ssh -i $HOME/.ssh/sf" "$ISO" "$ISO.sha256" "$SF_USER@frs.sourceforge.net:/home/frs/project/nateli/$VER/"   # one folder per version, like 0.1/
           rm -f ~/.ssh/sf
           # Make it the file behind the "Download" button.
           if [ -n "$SF_API_KEY" ]; then
             curl -fsS -X PUT --data-urlencode "api_key=$SF_API_KEY" -d default=windows -d default=mac -d default=linux \
-              -d default=bsd -d default=solaris -d default=others "https://sourceforge.net/projects/nateli/files/$ISO" >/dev/null
+              -d default=bsd -d default=solaris -d default=others "https://sourceforge.net/projects/nateli/files/$VER/$ISO" >/dev/null
           fi
 
       - name: Add the SHA-256 to the release notes
