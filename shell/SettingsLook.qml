@@ -199,6 +199,21 @@ SettingsPage {
                     SettingsButton { required property string modelData; implicitWidth: 56; label: modelData; selected: page.look.border === modelData; onClicked: page.run(["nateli-look", "set", "border", modelData]) }
                 }
             }
+            Heading { text: "Fullscreen games" }
+            RowLayout {
+                spacing: 8
+                Text { Layout.preferredWidth: 90; text: "Tearing"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Repeater {
+                    model: [{id: "on", n: "On"}, {id: "off", n: "Off"}]
+                    SettingsButton { required property var modelData; label: modelData.n; selected: page.look.tear === modelData.id; onClicked: page.run(["nateli-look", "set", "tear", modelData.id]) }
+                }
+            }
+            Text {
+                Layout.fillWidth: true; wrapMode: Text.Wrap
+                text: "Fullscreen games may tear for lower input lag; everything else stays tear-free. Sway only; other desktops handle fullscreen on their own."
+                color: Theme.dim; font.family: Theme.font; font.pixelSize: 10
+            }
+
             Text {
                 Layout.topMargin: 6
                 text: "Colors are in Themes; clock, music and other desktop widgets in Toggles."

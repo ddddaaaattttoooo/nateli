@@ -27,8 +27,12 @@ grep -q '^layout = "us,ge"' "$d" || fail "driftwm layout"
 grep -q '^tap_to_click = false' "$d" || fail "driftwm tap"
 grep -q '^repeat_rate = 40' "$d" || fail "driftwm repeat"
 
+n x set tear off; [ "$(n x get | sed -n 's/^tear=//p')" = off ] || fail "tear saved"
+n x set tear on; [ "$(n x get | sed -n 's/^tear=//p')" = on ] || fail "tear back on"
+
 for bad in "us;reboot" "US" "us,ge,de,fr,it"; do n x set layout "$bad" 2>/dev/null && fail "layout $bad accepted"; done
 n x set repeat "5 100" 2>/dev/null && fail "repeat 5 100 accepted"
 n x set speed 2 2>/dev/null && fail "speed 2 accepted"
 n x set tap maybe 2>/dev/null && fail "tap maybe accepted"
+n x set tear maybe 2>/dev/null && fail "tear maybe accepted"
 echo "nateli-look input: all checks passed"

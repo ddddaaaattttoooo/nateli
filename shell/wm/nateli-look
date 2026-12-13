@@ -1,6 +1,6 @@
 #!/bin/sh
-# nateli-look: wallpaper, gaps, borders, and keyboard/touchpad/mouse on the window managers (Settings > Look, Keyboard and mouse).
-#   nateli-look get | set wallpaper FILE | set gaps 0-40 | set border 0-10 | apply
+# nateli-look: wallpaper, gaps, borders, tearing, and keyboard/touchpad/mouse on the window managers (Settings > Look, Keyboard and mouse).
+#   nateli-look get | set wallpaper FILE | set gaps 0-40 | set border 0-10 | set tear on|off | apply
 #   nateli-look set tap on|off | natural on|off | accel on|off (mouse; off = flat, for shooters) | speed -1..1 | repeat "RATE DELAY" | layout us,ge
 # Saved in ~/.config/nateli/look; `apply` runs at login from the autostart.
 set -eu
@@ -46,9 +46,12 @@ border() {
 	niri) c=$CFG/niri/config.kdl; [ -f "$c" ] && sed -i "/focus-ring {/,/}/ s/^        width [0-9]*/        width $1/" "$c" || true ;;
 	esac
 }
+tear() { # let fullscreen games tear for lower input lag (Sway); other desktops decide per app
+	case $(wm) in sway) swaymsg -q output '*' allow_tearing "$([ "$1" = on ] && echo yes || echo no)" ;; esac
+}
 
 # Keyboard, touchpad and mouse. Layouts switch with Alt+Shift when there are several.
-TAP_DEF=on NAT_DEF=on ACCEL_DEF=on SPEED_DEF=0 REPEAT_DEF="25 600" LAYOUT_DEF=us
+TAP_DEF=on NAT_DEF=on ACCEL_DEF=on SPEED_DEF=0 REPEAT_DEF="25 600" LAYOUT_DEF=us TEAR_DEF=on
 onoff() { [ "$1" = on ] && echo enabled || echo disabled; }
 toml_set() { # file section key value: set key in [section], adding it when missing
 	grep -q "^\[$2\]" "$1" || printf '\n[%s]\n' "$2" >> "$1"
@@ -108,6 +111,7 @@ get)
 	echo "wallpaper=$(val wallpaper "$DEF_WALL")"
 	echo "gaps=$(val gaps 4)"
 	echo "border=$(val border 1)"
+	echo "tear=$(val tear $TEAR_DEF)"
 	echo "tap=$(val tap $TAP_DEF)"
 	echo "natural=$(val natural $NAT_DEF)"
 	echo "speed=$(val speed $SPEED_DEF)"
@@ -116,7 +120,7 @@ get)
 	echo "layout=$(val layout $LAYOUT_DEF)"
 	;;
 set)
-	[ $# -eq 3 ] || die "usage: nateli-look set wallpaper FILE | gaps N | border N"
+	[ $# -eq 3 ] || die "usage: nateli-look set wallpaper FILE | gaps N | border N | tear on|off"
 	case $2 in
 	wallpaper)
 		[ -f "$3" ] && [ -r "$3" ] || die "no such picture: $3"
@@ -131,6 +135,9 @@ set)
 		case $3 in '' | *[!0-9]*) die "border: a number from 0 to 10" ;; esac
 		[ "$3" -le 10 ] || die "border: a number from 0 to 10"
 		save border "$3"; border "$3" ;;
+	tear)
+		case $3 in on | off) ;; *) die "tear: on or off" ;; esac
+		save tear "$3"; tear "$3" ;;
 	tap | natural | accel)
 		case $3 in on | off) ;; *) die "$2: on or off" ;; esac
 		save "$2" "$3"; input ;;
@@ -156,6 +163,7 @@ apply)
 	w=$(val wallpaper "") ; case $w in *'"'* | *\\*) w= ;; esac ; [ -n "$w" ] && [ -f "$w" ] && wall "$w"
 	g=$(val gaps "") ; [ -n "$g" ] && gaps "$g"
 	b=$(val border "") ; [ -n "$b" ] && border "$b"
+	t=$(val tear "") ; [ -n "$t" ] && tear "$t"
 	grep -Eq '^(tap|natural|accel|speed|repeat|layout)=' "$F" && input
 	exit 0
 	;;
