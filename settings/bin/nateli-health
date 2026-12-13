@@ -45,6 +45,13 @@ fi
 
 # Runit services that are linked but not up.
 svout=$(run sv sv status "$R"/var/service/*)
+svchecked=1
+# A normal user can't read runit's status (sv prints "access denied"): retry through sudo without a
+# password prompt (works while passwordless sudo is on), else say it was not checked.
+case $svout in *"access denied"*)
+	if [ -z "$FAKE" ]; then svout=$(sudo -n sv status "$R"/var/service/* 2>/dev/null) || svout=; else svout=; fi
+	case $svout in ''|*"access denied"*) svout=; svchecked=0 ;; esac ;;
+esac
 count=0; down=
 while IFS= read -r line; do
 	[ -n "$line" ] || continue
@@ -58,7 +65,9 @@ while IFS= read -r line; do
 done <<EOF
 $svout
 EOF
-if [ -n "$down" ]; then
+if [ "$svchecked" = 0 ]; then
+	ok services "not checked, needs root"
+elif [ -n "$down" ]; then
 	warn services "down: $down"
 elif [ "$count" = 0 ]; then
 	ok services "no services linked"

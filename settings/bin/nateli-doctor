@@ -60,6 +60,8 @@ n=$(printf '%s\n' "$old" | grep -c . || true)
 
 if [ -z "$problems" ]; then
 	echo "No problems found."
+	# As a normal user some checks are skipped; "fix" runs as root and checks everything.
+	case $health in *"needs root"*) [ "${1:-}" = fix ] || echo "Some checks need root: run \"nateli-doctor fix\" to check everything." ;; esac
 	exit 0
 fi
 

@@ -28,6 +28,7 @@ line 'ok services: 2 services up'
 line 'ok disk: / 50% free, /home 50% free'
 line 'ok packages: all packages intact'
 line 'ok nvidia: not installed'
+printf 'warning: /var/service/earlyoom: unable to open supervise/ok: access denied\n' > "$t/fake/sv"; run; line 'ok services: not checked, needs root'; base
 echo 14 > "$t/fake/boot"; run; line 'ok boot: login screen 14s after power-on'; rm "$t/fake/boot"
 line 'ok updates: 1 updates waiting'
 line 'ok snapshots: snapper not set up'
