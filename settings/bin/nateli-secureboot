@@ -73,7 +73,7 @@ enable)
 	fi
 
 	# 2. GRUB with everything built in and an SBAT entry (shim refuses GRUB without one).
-	#    Limine: done in step 3b, once shim is in place.
+	#    Limine: done in step 4b, once shim is in place.
 	# grub,4: Void's GRUB 2.12 has the fixes up to generation 4; claiming more would hide real revocations.
 	sbat=$KEYDIR/sbat.csv
 	printf '%s\n' "sbat,1,SBAT Version,sbat,1,https://github.com/rhboot/shim/blob/main/SBAT.md" \
@@ -88,17 +88,23 @@ enable)
 
 	# 3. shim next to the loader (shim starts grubx64.efi from its own folder) and the key manager.
 	install -m 644 "$SHIM/shimx64.efi" "$SHIM/mmx64.efi" "$DIR/"
-	# 3b. Limine: nateli-limine writes the menu and the signed, menu-locked Limine as grubx64.efi.
-	if [ "$LOADER" = limine ]; then
-		run nateli-limine || die "nateli-limine failed; nothing boots through shim yet"
-		[ -f "$DIR/grubx64.efi" ] || [ "${NATELI_DRY:-}" = 1 ] || die "nateli-limine made no signed Limine"
-	fi
 
 	# 4. GRUB: every installed kernel; new ones are signed by the kernel hook.
 	#    Limine: never. Limine checks kernels by hash; a signed kernel could be started through shim
 	#    directly, with any initramfs, skipping the hash lock.
 	if [ "$LOADER" = grub ]; then
 		for k in "$R"/boot/vmlinuz-*; do [ -f "$k" ] && sign "$k"; done
+	else
+		# Kernels signed by an earlier GRUB setup lose that signature (nateli-limine then copies them again).
+		for k in "$R"/boot/vmlinuz-*; do
+			[ -f "$k" ] && signed "$k" && run sbattach --remove "$k"
+		done
+	fi
+	# 4b. Limine: nateli-limine copies the kernels to the ESP, writes the menu and the signed,
+	#     menu-locked Limine as grubx64.efi.
+	if [ "$LOADER" = limine ]; then
+		run nateli-limine || die "nateli-limine failed; nothing boots through shim yet"
+		[ -f "$DIR/grubx64.efi" ] || [ "${NATELI_DRY:-}" = 1 ] || die "nateli-limine made no signed Limine"
 	fi
 
 	# 5. Boot entry for shim, first in the boot order (efibootmgr -c puts it first).
