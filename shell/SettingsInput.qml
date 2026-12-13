@@ -76,9 +76,10 @@ SettingsPage {
         name: "Speed"; key: "speed"
         options: [{id: "-0.5", n: "Slow"}, {id: "0", n: "Normal"}, {id: "0.3", n: "Fast"}, {id: "0.6", n: "Faster"}]
     }
+    Choice { name: "Mouse acceleration"; key: "accel"; options: [{id: "on", n: "On"}, {id: "off", n: "Off (flat, for shooters)"}] }
     Text {
         Layout.fillWidth: true; wrapMode: Text.Wrap
-        text: "Touchpad and mouse together. On driftwm, speed is set in its own config."
+        text: "Speed: touchpad and mouse together. Acceleration: mouse only. On driftwm, both are set in its own config."
         color: Theme.dim; font.family: Theme.font; font.pixelSize: 11
     }
     Item { Layout.fillHeight: true }
