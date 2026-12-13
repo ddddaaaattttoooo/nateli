@@ -2,13 +2,13 @@
 # Settings based on CachyOS-Settings (https://github.com/CachyOS/CachyOS-Settings, GPL-3.0).
 pkgname=nateli-tweaks
 version=0.1.0
-revision=4
+revision=5
 depends="zramen earlyoom irqbalance power-profiles-daemon xmirror curl"
 short_desc="Nateli Linux performance tweaks (zram, sysctl, I/O schedulers, ntsync)"
 maintainer="Nateli Linux <nateli@invalid>"
 license="GPL-3.0-or-later"
 homepage="https://github.com/ddddaaaattttoooo/nateli"
-conf_files="/etc/sv/nateli-zram/conf"
+conf_files="/etc/sv/nateli-zram/conf /etc/sv/earlyoom/conf"
 
 do_install() {
 	vinstall ${FILESDIR}/70-nateli.conf 644 usr/lib/sysctl.d
@@ -29,6 +29,9 @@ do_install() {
 	vbin ${FILESDIR}/nateli-mirrors
 
 	vsv nateli-zram
+	# earlyoom: tuned for zram, notifies the user when it closes an app.
+	vinstall ${FILESDIR}/earlyoom.conf 644 etc/sv/earlyoom conf
+	vinstall ${FILESDIR}/earlyoom-notify 755 usr/libexec/nateli
 
 	# Lowest RAM/CPU/GPU defaults for the desktops (users can still change them).
 	local d=${FILESDIR}/desktop

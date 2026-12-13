@@ -1,0 +1,16 @@
+#!/bin/sh
+# earlyoom -N hook (runs as root after a kill): tell the app's owner which app was closed.
+# EARLYOOM_NAME is user-controlled: only ever passed as one argument, never evaluated.
+uid=${EARLYOOM_UID:-}
+case $uid in ''|*[!0-9]*) exit 0 ;; esac
+[ "$uid" -ge 1000 ] || exit 0
+name=$(printf '%s' "${EARLYOOM_NAME:-an app}" | tr -cd '[:print:]' | cut -c1-32)
+# Sessions run under dbus-run-session (random bus address): take it from one of the user's processes.
+for p in $(pgrep -u "$uid"); do
+	bus=$(tr '\0' '\n' < "/proc/$p/environ" 2>/dev/null | sed -n 's/^DBUS_SESSION_BUS_ADDRESS=//p')
+	[ -n "$bus" ] && break
+done
+[ -n "${bus:-}" ] || exit 0
+gid=$(id -g "$uid" 2>/dev/null) || exit 0
+DBUS_SESSION_BUS_ADDRESS=$bus setpriv --reuid="$uid" --regid="$gid" --init-groups \
+	notify-send -a "Memory" -u critical "Memory was full" "$name was closed so the system wouldn't freeze." 2>/dev/null || true
