@@ -1,0 +1,78 @@
+# Nateli handbook
+
+Short answers for new users. Installing and the most important shortcuts are in the [README](../README.md#installing).
+
+- [First steps](#first-steps)
+- [Desktops](#desktops)
+- [Updates and snapshots](#updates-and-snapshots)
+- [Installing apps](#installing-apps)
+- [Gaming](#gaming)
+- [Making it yours](#making-it-yours)
+- [Getting help](#getting-help)
+
+## First steps
+
+1. Log in. The welcome window offers **Update**, **Drivers** and **Settings**. Click **Update** first.
+2. Open **Settings** with `Super` + `,` (on KDE, Cinnamon, XFCE and LXQt, from the app menu).
+3. Connect Wi-Fi and Bluetooth in the control center (click the icons on the right of the bar).
+4. Press `Super` + `/` any time to see every keyboard shortcut.
+
+`Super` is the Windows key.
+
+## Desktops
+
+You picked one or more desktops while installing. To switch, log out (`Super` + `X`) and choose another one on the login screen with the left and right arrows.
+
+To add a desktop later: **Settings > Extras**, tick it, install, then restart. New desktops show up on the login screen after a restart.
+
+The window managers (Niri, Sway, River, driftwm) come with the Nateli bar, dock, themes and settings. KDE, Cinnamon, XFCE and LXQt use their own panels and settings.
+
+## Updates and snapshots
+
+**Update** with **Settings > Updates** or `nateli-update` in a terminal. Update about once a week. It takes a snapshot first, updates everything and checks your drivers.
+
+**Snapshots** (Btrfs installs only) are restore points. See and make them in **Settings > Snapshots**.
+
+**If an update breaks something:**
+
+1. Restart. In the boot menu, pick a snapshot from before the update (on GRUB they are in the "snapshots" submenu).
+2. The snapshot starts read-only, as it was before the update. Save anything you need.
+3. Ask on [Discord](https://discord.gg/gr4uwUyYTG) or in [issues](https://github.com/ddddaaaattttoooo/nateli/issues). Often the next update already fixes it.
+
+**Firmware** (BIOS, SSD, dock): **Settings > Updates > Check firmware**, if your computer supports it.
+
+## Installing apps
+
+```sh
+sudo xbps-install -Syu firefox   # update, then install
+xbps-query -Rs video             # search
+sudo xbps-remove -R firefox      # remove with what it pulled in
+```
+
+Bigger bundles (gaming, office, other desktops) are one click in **Settings > Extras**. Flatpak works too if you install it: `sudo xbps-install -S flatpak`.
+
+## Gaming
+
+Install the **Gaming** bundle in **Settings > Extras**: Steam, Lutris, ProtonPlus, GameMode, MangoHud, Gamescope and the 32-bit drivers.
+
+- **Steam:** in a game's Properties > Launch options, write `game-performance %command%`. Lutris does this by itself.
+- **While a game runs** (Settings > Toggles): notifications are hidden and a gaming CPU scheduler is switched on. It switches back when you quit.
+- **Mouse:** turn off **Mouse acceleration** in Settings > Keyboard and mouse for shooters.
+- **Screen:** turn on **Variable refresh** (FreeSync / G-Sync) in Settings > Displays if your monitor has it. On Sway, fullscreen games may tear for lower input lag (Settings > Look > Tearing).
+- **Windows games:** Steam's Proton runs most of them. Check [ProtonDB](https://www.protondb.com/) for a game. Games with some anti-cheats (Fortnite, Valorant) don't work yet.
+
+## Making it yours
+
+On the window managers:
+
+- **Colors:** Settings > Themes. Pick one, take colors from your wallpaper, or let it **Follow the sun** (light by day, dark at night).
+- **Wallpaper, gaps and borders:** Settings > Look.
+- **Bar and dock:** Settings > Bar and dock. Weather, clock and music widgets are in Settings > Toggles.
+- **Shortcuts:** Settings > Keybinds.
+
+## Getting help
+
+- **Settings > Health** checks disk space, kernels, services and snapshots.
+- **Find and fix problems** (or `nateli-doctor` in a terminal) explains problems in plain words and fixes them when you say yes.
+- Void Linux's [handbook](https://docs.voidlinux.org/) covers everything under the hood: Nateli is Void with extras.
+- Ask on [Discord](https://discord.gg/gr4uwUyYTG) or open an [issue](https://github.com/ddddaaaattttoooo/nateli/issues). Include what `nateli-health` prints.

@@ -113,6 +113,8 @@ After the first login, a welcome window offers **Update**, **Drivers** and **Set
 
 `Super` is the Windows key.
 
+New to Nateli? The short [handbook](docs/handbook.md) covers desktops, updates, snapshots, gaming and getting help.
+
 ## Keeping it up to date
 
 Run `nateli-update` in a terminal, or use Settings > Updates. It takes a snapshot, updates everything and checks your drivers.
