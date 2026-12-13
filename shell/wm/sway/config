@@ -5,6 +5,8 @@ default_border pixel 1
 client.focused #ffffff #000000 #ffffff #ffffff #ffffff
 client.unfocused #333333 #000000 #888888 #333333 #333333
 output * bg /usr/share/backgrounds/nateli/nateli-eclipse.png fill #000000
+# Games: fullscreen games that ask for it may tear for lower input lag (only those; everything else stays tear-free).
+output * allow_tearing yes
 input type:touchpad {
     tap enabled
     natural_scroll enabled

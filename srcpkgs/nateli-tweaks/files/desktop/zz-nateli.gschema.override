@@ -18,6 +18,10 @@ exec-arg='--'
 exec='nateli-terminal'
 exec-arg='--'
 
+[org.cinnamon.muffin]
+# Fullscreen games skip the compositor (lower input lag, higher frame rate).
+unredirect-fullscreen-windows=true
+
 [org.cinnamon.desktop.background]
 picture-uri='file:///usr/share/backgrounds/nateli/nateli-eclipse.png'
 picture-options='zoom'
