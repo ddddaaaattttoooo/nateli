@@ -132,6 +132,8 @@ def check(files):
             k, _, v = line.partition("=")
             if k in LOOK_DEF:
                 plan["look"][k] = v   # nateli-look checks each value when it is set
+            elif k in ("icons", "cursor") and v:
+                plan.setdefault("themes_ui", {})[k] = v
     if c("widgets.json") is not None:
         try:
             w = json.loads(c("widgets.json"))
@@ -234,6 +236,9 @@ def apply(plan):
         run("nateli-keybinds", "reset")
     for k, v in plan["look"].items():
         run("nateli-look", "set", k, v)
+    for k, v in plan.get("themes_ui", {}).items():
+        # Icon and cursor themes only when installed here; another computer may not have them.
+        subprocess.run(["nateli-look", "set", k, v], capture_output=True)
     if plan["wallpaper"]:
         name, data = plan["wallpaper"]
         dest = PICS / name

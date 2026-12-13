@@ -42,6 +42,19 @@ n x set lock wallpaper; [ "$(n x get | sed -n 's/^lock=//p')" = wallpaper ] || f
 mkdir -p "$T/home/Pictures/Wallpapers"; for p in a b c; do : > "$T/home/Pictures/Wallpapers/$p.png"; done
 export XDG_RUNTIME_DIR=$T
 HOME=$T/home NATELI_SLIDE_SECONDS=0.3 XDG_CURRENT_DESKTOP=none sh "$here/nateli-look" slideshow-loop 1 & lp=$!
-sleep 1.2; kill $lp; c=$(cat "$T/nateli-slideshow.cur")
-case $c in */a.png | */b.png | */c.png) ;; *) fail "slideshow picked '$c'" ;; esac
+sleep 1.2; kill $lp; cur=$(cat "$T/nateli-slideshow.cur")
+case $cur in */a.png | */b.png | */c.png) ;; *) fail "slideshow picked '$cur'" ;; esac
+# Icon and cursor themes: only installed ones; GTK settings.ini and the niri cursor block are written.
+mkdir -p "$T/home/.icons/MyIcons/48x48" "$T/home/.icons/MyCursor/cursors"
+touch "$T/home/.icons/MyIcons/index.theme" "$T/home/.icons/MyCursor/index.theme"
+L() { HOME=$T/home XDG_CURRENT_DESKTOP=niri sh "$here/nateli-look" "$@"; }
+L list icons | grep -qx MyIcons || fail "icons list"
+L list icons | grep -qx MyCursor && fail "cursor listed as icons"
+L list cursors | grep -qx MyCursor || fail "cursors list"
+L set icons MyIcons; grep -qx 'gtk-icon-theme-name=MyIcons' "$T/gtk-3.0/settings.ini" || fail "gtk icons"
+L set cursor MyCursor; grep -q 'xcursor-theme "MyCursor"' "$c" || fail "niri cursor"
+L set cursor MyCursor; [ "$(grep -c '^cursor {' "$c")" = 1 ] || fail "niri cursor block duplicated"
+L set icons Nope 2>/dev/null && fail "missing icon theme accepted"
+# Picture names sway would expand are refused.
+touch "$T/home/x\$(id).png"; L set wallpaper "$T/home/x\$(id).png" 2>/dev/null && fail "wallpaper with \$( accepted"
 echo "nateli-look input: all checks passed"

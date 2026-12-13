@@ -31,6 +31,11 @@ SettingsPage {
         command: ["sh", "-c", "mkdir -p \"$1\"; find /usr/share/backgrounds/nateli \"$1\" -maxdepth 1 -type f \\( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \\) 2>/dev/null | sort", "sh", page.picDir]
         stdout: StdioCollector { onStreamFinished: page.walls = text.trim().split("\n").filter(x => x) }
     }
+    // Installed icon and cursor themes (Settings > Look > Icons and cursor).
+    property var iconThemes: []
+    property var cursorThemes: []
+    Process { running: true; command: ["nateli-look", "list", "icons"]; stdout: StdioCollector { onStreamFinished: page.iconThemes = text.trim().split("\n").filter(x => x) } }
+    Process { running: true; command: ["nateli-look", "list", "cursors"]; stdout: StdioCollector { onStreamFinished: page.cursorThemes = text.trim().split("\n").filter(x => x) } }
     onMessageChanged: if (message === "") read.running = true
 
     component Heading: Text { Layout.topMargin: 10; color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
@@ -238,6 +243,35 @@ SettingsPage {
                     SettingsButton { required property string modelData; implicitWidth: 56; label: modelData; selected: page.look.border === modelData; onClicked: page.run(["nateli-look", "set", "border", modelData]) }
                 }
             }
+            Heading { text: "Icons and cursor" }
+            RowLayout {
+                spacing: 8
+                Text { Layout.preferredWidth: 90; Layout.alignment: Qt.AlignTop; text: "Icons"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Flow {
+                    Layout.fillWidth: true; spacing: 8
+                    Repeater {
+                        model: page.iconThemes
+                        SettingsButton { required property string modelData; label: modelData; selected: page.look.icons === modelData; onClicked: page.run(["nateli-look", "set", "icons", modelData]) }
+                    }
+                }
+            }
+            RowLayout {
+                spacing: 8
+                Text { Layout.preferredWidth: 90; Layout.alignment: Qt.AlignTop; text: "Cursor"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Flow {
+                    Layout.fillWidth: true; spacing: 8
+                    Repeater {
+                        model: page.cursorThemes
+                        SettingsButton { required property string modelData; label: modelData; selected: page.look.cursor === modelData; onClicked: page.run(["nateli-look", "set", "cursor", modelData]) }
+                    }
+                }
+            }
+            Text {
+                Layout.fillWidth: true; wrapMode: Text.Wrap
+                text: "Install more with xbps (for example papirus-icon-theme). Some apps pick up a new theme after restarting them."
+                color: Theme.dim; font.family: Theme.font; font.pixelSize: 10
+            }
+
             Heading { text: "Fullscreen games" }
             RowLayout {
                 spacing: 8
