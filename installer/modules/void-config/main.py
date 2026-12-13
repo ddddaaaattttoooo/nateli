@@ -129,6 +129,9 @@ def setup_grub(root, params):
             cur.append(p)
     line = 'GRUB_CMDLINE_LINUX_DEFAULT="{}"'.format(" ".join(cur))
     text = re.sub(r"^GRUB_CMDLINE_LINUX_DEFAULT=.*$", line, text, flags=re.M) if m else text.rstrip("\n") + "\n" + line + "\n"
+    # Encrypted disk: GRUB must unlock it to read the kernels (refuses to install otherwise).
+    if any(p.get("luksMapperName") for p in libcalamares.globalstorage.value("partitions") or []):
+        text = re.sub(r"^#?GRUB_ENABLE_CRYPTODISK=.*$", "GRUB_ENABLE_CRYPTODISK=y", text, flags=re.M) if re.search(r"^#?GRUB_ENABLE_CRYPTODISK=", text, re.M) else text.rstrip("\n") + "\nGRUB_ENABLE_CRYPTODISK=y\n"
     # Boot menu entries say "Nateli", not "Void".
     text = re.sub(r'^GRUB_DISTRIBUTOR=.*$', 'GRUB_DISTRIBUTOR="Nateli"', text, flags=re.M) if re.search(r"^GRUB_DISTRIBUTOR=", text, re.M) else text.rstrip("\n") + '\nGRUB_DISTRIBUTOR="Nateli"\n'
     # Dual boot: let os-prober find Windows and other systems.

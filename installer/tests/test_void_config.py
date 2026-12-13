@@ -69,6 +69,11 @@ mk("usr/share/grub/themes/nateli/theme.txt", "title-text: \"\"\n")
 vc.setup_grub(root, ""); vc.setup_grub(root, "")
 grub = read("etc/default/grub")
 assert grub.count("GRUB_THEME=\"/usr/share/grub/themes/nateli/theme.txt\"") == 1 and "GRUB_GFXMODE=auto" in grub, grub
+assert "CRYPTODISK" not in grub, grub   # not encrypted: left alone
+gs["partitions"] = [{"mountPoint": "/", "fs": "btrfs", "luksMapperName": "luks-1234"}]
+vc.setup_grub(root, ""); vc.setup_grub(root, "")
+assert read("etc/default/grub").count("GRUB_ENABLE_CRYPTODISK=y") == 1
+gs.pop("partitions")
 mk("etc/snapper/configs/root", 'SUBVOLUME="/"\nTIMELINE_CREATE="yes"\nNUMBER_LIMIT="50"\n')
 assert vc.tune_snapper_config(root)
 snap = read("etc/snapper/configs/root")
