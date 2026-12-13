@@ -107,7 +107,9 @@ ShellRoot {
 
     Variants {
         // Settings > Bar and dock can leave screens without a bar.
-        model: Quickshell.screens.filter(s => !ShellState.barOffScreens.includes(s.name))
+        // New entries when the bar moves between a side and top/bottom: the bar is built again, since
+        // its layouts kept side positions and hid the right-hand items after a move back.
+        model: Quickshell.screens.filter(s => !ShellState.barOffScreens.includes(s.name)).map(s => ({ screen: s, vertical: ShellState.barVertical }))
         Bar {}
     }
     // Dock: off until switched on in Settings > Bar and dock.

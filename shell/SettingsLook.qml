@@ -46,7 +46,22 @@ SettingsPage {
             width: parent.width
             spacing: 10
 
-            Heading { Layout.topMargin: 0; text: "Wallpaper" }
+            Heading { Layout.topMargin: 0; text: "Ready-made looks" }
+            Flow {
+                Layout.fillWidth: true; spacing: 8
+                Repeater {
+                    model: [{id: "minimal", n: "Minimal"}, {id: "islands", n: "Floating islands"}, {id: "glass", n: "Glass"}, {id: "classic", n: "Classic"}, {id: "vertical", n: "Vertical"}]
+                    SettingsButton { required property var modelData; label: modelData.n; onClicked: page.run(["nateli-setup", "look", modelData.id]) }
+                }
+                SettingsButton { label: "Undo"; onClicked: page.run(["nateli-setup", "undo"]) }
+            }
+            Text {
+                Layout.fillWidth: true; wrapMode: Text.Wrap
+                text: "Changes the bar, corners, gaps and colors at once. Your wallpaper and keys stay."
+                color: Theme.dim; font.family: Theme.font; font.pixelSize: 10
+            }
+
+            Heading { text: "Wallpaper" }
             Text {
                 Layout.fillWidth: true; wrapMode: Text.Wrap
                 text: "Put your own pictures in " + page.picDir + " to see them here."
@@ -105,6 +120,14 @@ SettingsPage {
                 Repeater {
                     model: [{id: "solid", n: "Solid"}, {id: "floating", n: "Floating"}, {id: "clear", n: "See-through"}]
                     SettingsButton { required property var modelData; label: modelData.n; selected: ShellState.barStyle === modelData.id; onClicked: ShellState.barStyle = modelData.id }
+                }
+            }
+            RowLayout {
+                spacing: 8
+                Text { Layout.preferredWidth: 90; text: "Workspaces"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Repeater {
+                    model: [{id: "numbers", n: "Numbers"}, {id: "dots", n: "Dots"}]
+                    SettingsButton { required property var modelData; label: modelData.n; selected: ShellState.workspaceStyle === modelData.id; onClicked: ShellState.workspaceStyle = modelData.id }
                 }
             }
             Text { text: "Super+B hides or shows the bar."; color: Theme.dim; font.family: Theme.font; font.pixelSize: 10 }

@@ -2,7 +2,8 @@
 # nateli-setup: save your whole Nateli look to one file, or load one (Settings > Look > Your setup).
 #   nateli-setup export [FILE]   default ~/nateli-setup.tar.gz
 #   nateli-setup import [FILE]   checks everything first, saves the current setup for undo, then applies
-#   nateli-setup undo            back to the setup from before the last import
+#   nateli-setup look NAME       a ready-made look: minimal, islands, glass, classic or vertical (undo works too)
+#   nateli-setup undo            back to the setup from before the last import or look
 # Holds: colors (and your own themes), follow the sun, wallpaper, gaps/borders/input (nateli-look),
 # bar/dock/widgets (widgets.json), keybinds and game mode options. Members are read by name, never extracted.
 import io, json, os, re, subprocess, sys, tarfile, tempfile
@@ -173,6 +174,45 @@ def widget_defaults():
     return out
 
 
+# Ready-made looks: bar, corners, gaps and colors. Wallpaper, keys and everything else stay.
+LOOKS = {
+    "minimal": ("mono", {"gaps": "0", "border": "1"},
+                {"barPosition": "top", "barStyle": "clear", "round": 0, "barTitle": False, "barDate": "short",
+                 "workspaceStyle": "dots", "dock": False, "font": ""}),
+    "islands": ("tokyonight", {"gaps": "12", "border": "2"},
+                {"barPosition": "top", "barStyle": "floating", "round": 1.5, "barTitle": True, "barDate": "full",
+                 "workspaceStyle": "numbers", "dock": False, "font": ""}),
+    "glass": ("rosepine", {"gaps": "10", "border": "1"},
+              {"barPosition": "top", "barStyle": "clear", "round": 1.2, "barTitle": True, "barDate": "full",
+               "workspaceStyle": "dots", "dock": True, "dockAutohide": True, "font": ""}),
+    "classic": ("nord", {"gaps": "4", "border": "1"},
+                {"barPosition": "bottom", "barStyle": "solid", "round": 0.4, "barTitle": True, "barDate": "full",
+                 "workspaceStyle": "numbers", "dock": False, "font": ""}),
+    "vertical": ("gruvbox", {"gaps": "8", "border": "2"},
+                 {"barPosition": "left", "barStyle": "solid", "round": 1, "barTitle": False, "barDate": "short",
+                  "workspaceStyle": "numbers", "dock": False, "font": ""}),
+}
+
+
+def look(name):
+    if name not in LOOKS:
+        fail("looks: " + ", ".join(LOOKS))
+    theme, look_values, widgets = LOOKS[name]
+    export(UNDO)
+    w = widget_defaults()
+    try:
+        w.update(json.loads((CFG / "widgets.json").read_bytes()))
+    except (OSError, ValueError):
+        pass
+    w.update(widgets)
+    write(CFG / "widgets.json", (json.dumps(w, indent=2) + "\n").encode())
+    for k, v in look_values.items():
+        run("nateli-look", "set", k, v)
+    subprocess.run(["nateli-theme", "sun", "off"], capture_output=True)
+    run("nateli-theme", "set", theme)
+    print(f"look: {name} (nateli-setup undo goes back)")
+
+
 def write(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".new"); tmp.write_bytes(data); tmp.replace(path)
@@ -214,10 +254,12 @@ def apply(plan):
 
 def main():
     a = sys.argv[1:]
-    if not a or a[0] not in ("export", "import", "undo") or len(a) > 2:
-        fail("usage: nateli-setup export [FILE] | import [FILE] | undo")
+    if not a or a[0] not in ("export", "import", "undo", "look") or len(a) > 2 or (a[0] == "look" and len(a) != 2):
+        fail("usage: nateli-setup export [FILE] | import [FILE] | look NAME | undo")
     if a[0] == "export":
         export(a[1] if len(a) > 1 else DEFAULT)
+    elif a[0] == "look":
+        look(a[1])
     elif a[0] == "import":
         plan = check(read(a[1] if len(a) > 1 else DEFAULT))
         export(UNDO)

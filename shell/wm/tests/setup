@@ -72,4 +72,13 @@ for i in $(seq 1 520); do : > "$d/themes/t$i.theme"; done
 tar -czf "$T/bad.tar.gz" -C "$d" .; nateli-setup import "$T/bad.tar.gz" 2>/dev/null && fail "520 entries accepted"
 rm -rf "$d/themes"; echo a > "$d/wallpaper/a.png"; echo b > "$d/wallpaper/b.png"
 tar -czf "$T/bad.tar.gz" -C "$d" .; nateli-setup import "$T/bad.tar.gz" 2>/dev/null && fail "two wallpapers accepted"
+# Ready-made look, then undo: bar and colors change, the wallpaper stays; undo goes back.
+nateli-setup look islands >/dev/null
+[ "$(cat "$c/theme")" = tokyonight ] || fail "look theme"
+grep -q '"barStyle": "floating"' "$c/widgets.json" || fail "look bar"
+[ "$(nateli-look get | sed -n 's/^gaps=//p')" = 12 ] || fail "look gaps"
+nateli-setup undo >/dev/null
+[ "$(cat "$c/theme")" = mono ] && [ "$(nateli-look get | sed -n 's/^gaps=//p')" = 4 ] || fail "look undo"
+nateli-setup look nope 2>/dev/null && fail "unknown look accepted"
+for l in minimal islands glass classic vertical; do nateli-setup look $l >/dev/null || fail "look $l"; done
 echo "nateli-setup: all checks passed"

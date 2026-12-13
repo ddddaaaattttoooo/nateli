@@ -67,6 +67,7 @@ Singleton {
     }
     function hours(d) { return clock12h ? String((d.getHours() + 11) % 12 + 1) : Qt.formatTime(d, "HH") }  // Qt's "h" is 24-hour without "AP"
     property alias barStyle: widgets.barStyle
+    property alias workspaceStyle: widgets.workspaceStyle
     // Room pop-out panels leave for the bar.
     readonly property int edgeTop: !barHidden && barPosition === "top" ? 40 : 10
     readonly property int edgeRight: !barHidden && barPosition === "right" ? 56 : 10
@@ -96,6 +97,7 @@ Singleton {
             property bool barAutohide: false         // bar slides in when the pointer touches its edge
             property var barRight: ["media", "tray", "updates", "network", "volume", "battery", "notifications", "control"]
             property bool barWorkspaces: true
+            property string workspaceStyle: "numbers" // numbers | dots
             property bool barTitle: true
             property var barOffScreens: []           // screen names without a bar
             property string font: ""                 // "" = Hack

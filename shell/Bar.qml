@@ -8,7 +8,7 @@ import Quickshell.Services.Mpris
 PanelWindow {
     id: bar
     required property var modelData
-    screen: modelData
+    screen: modelData.screen
     visible: !ShellState.barHidden
     // Settings > Bar and dock: auto-hide leaves a thin strip that brings the bar back under the pointer.
     readonly property bool shown: !ShellState.barAutohide || hover.hovered || ShellState.dashboardOpen || ShellState.controlOpen

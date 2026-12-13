@@ -88,14 +88,17 @@ Item {
 
     component Pill: Rectangle {
         required property var modelData
-        width: root.vertical ? 20 : (modelData.focused ? 30 : 20)
-        height: root.vertical ? (modelData.focused ? 30 : 20) : 20
-        radius: 10 * Theme.round
-        color: modelData.focused ? Theme.accent : "transparent"
+        readonly property bool dot: ShellState.workspaceStyle === "dots"
+        readonly property int s: dot ? 10 : 20
+        width: root.vertical ? s : (modelData.focused ? s + 10 : s)
+        height: root.vertical ? (modelData.focused ? s + 10 : s) : s
+        radius: dot ? s / 2 : 10 * Theme.round
+        color: modelData.focused ? Theme.accent : dot ? (modelData.occupied ? Theme.fg : Theme.border) : "transparent"
         Behavior on width { NumberAnimation { duration: 120 } }
         Behavior on height { NumberAnimation { duration: 120 } }
         Text {
             anchors.centerIn: parent
+            visible: !parent.dot
             text: parent.modelData.n
             font.family: Theme.font; font.pixelSize: 10; font.bold: parent.modelData.focused
             color: parent.modelData.focused ? Theme.bg : parent.modelData.occupied ? Theme.fg : Theme.dim
