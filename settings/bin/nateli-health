@@ -191,4 +191,17 @@ updates) warn firmware "updates available: run fwupdmgr update" ;;
 none) ok firmware "up to date" ;;
 esac
 
+# Boot time: seconds from power-on (kernel start) to the login screen, from when ly's process started.
+# Tests: $FAKE/boot holds the seconds.
+if [ -n "$FAKE" ]; then
+	bt=$(cat "$FAKE/boot" 2>/dev/null || true)
+else
+	bt=; lp=$(pgrep -o -x 'ly|ly-dm' 2>/dev/null || true)
+	if [ -n "$lp" ]; then
+		up=$(cut -d. -f1 /proc/uptime); el=$(ps -o etimes= -p "$lp" | tr -d ' ')
+		[ -n "$el" ] && bt=$((up - el))
+	fi
+fi
+case $bt in ''|*[!0-9]*) ;; *) ok boot "login screen ${bt}s after power-on" ;; esac
+
 exit "$sev"
