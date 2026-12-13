@@ -42,5 +42,5 @@ Item {
         tempProc.running = true
         diskProc.running = true
     }
-    Timer { interval: 2000; running: true; repeat: true; triggeredOnStart: true; onTriggered: info.sample() }
+    Timer { interval: 2000; running: !ShellState.gaming; repeat: true; triggeredOnStart: true; onTriggered: info.sample() }   // paused while a game runs
 }
