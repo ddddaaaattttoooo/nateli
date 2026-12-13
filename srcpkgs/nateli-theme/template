@@ -2,8 +2,8 @@
 # Themes, nateli-theme command, rofi theme and menus, default user configs (theme/ in the Nateli repo).
 pkgname=nateli-theme
 version=0.1.0
-revision=3
-depends="font-hack-ttf nerd-fonts-symbols-ttf libnotify git"
+revision=4
+depends="font-hack-ttf nerd-fonts-symbols-ttf libnotify git python3"
 short_desc="Nateli Linux themes, rofi menus and theme switcher"
 maintainer="Nateli Linux <nateli@invalid>"
 license="GPL-3.0-or-later"
@@ -17,6 +17,7 @@ do_install() {
 	local src=${FILESDIR}/src
 	vbin ${src}/bin/nateli-theme
 	vbin ${src}/bin/nateli-first-login
+	vbin ${src}/bin/nateli-sun
 	for m in ${src}/rofi/bin/*; do
 		vbin "$m"
 	done
@@ -41,6 +42,7 @@ do_install() {
 	vinstall ${src}/ly/nateli-night.lua 644 usr/share/nateli/ly
 	vinstall ${src}/wallpapers/nateli-eclipse.png 644 usr/share/backgrounds/nateli
 	vinstall ${src}/autostart/nateli-first-login.desktop 644 etc/xdg/autostart
+	vinstall ${src}/autostart/nateli-sun.desktop 644 etc/xdg/autostart
 	vinstall ${src}/skel/.config/fastfetch/config.jsonc 644 etc/skel/.config/fastfetch
 	vinstall ${src}/bash/nateli-fastfetch.sh 644 etc/bash/bashrc.d
 	vinstall ${src}/fish/nateli-fastfetch.fish 644 etc/fish/conf.d

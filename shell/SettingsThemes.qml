@@ -42,12 +42,34 @@ SettingsPage {
         }
     }
     function loadBase(id) { if (!id) return; baseId = id; load.running = false; load.running = true }
-    onMessageChanged: if (message === "") picker.reload()
+    onMessageChanged: if (message === "") { picker.reload(); sunState.running = true }
 
     ThemePicker {
         id: picker
         Layout.fillWidth: true
         onCurrentChanged: page.loadBase(current)
+    }
+
+    // Follow the sun: light by day, the dark theme picked above at night (nateli-theme sun).
+    property string sun: "off"
+    Process {
+        id: sunState
+        running: true
+        command: ["nateli-theme", "sun", "status"]
+        stdout: StdioCollector { onStreamFinished: page.sun = text.trim() }
+    }
+    Text { Layout.topMargin: 12; text: "Follow the sun"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
+    Text {
+        Layout.fillWidth: true
+        wrapMode: Text.Wrap
+        color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
+        text: "Light theme from sunrise, your dark theme from sunset. "
+              + (ShellState.weatherPlace !== "" ? "Sun times for " + ShellState.weatherPlace + ", calculated on this PC."
+                                                : "No place set, so 07:00 to 19:00. Pick a place under Weather in Settings > Bar and dock.")
+    }
+    RowLayout {
+        SettingsButton { label: "On"; selected: page.sun === "on"; onClicked: page.run(["nateli-theme", "sun", "on"]) }
+        SettingsButton { label: "Off"; selected: page.sun === "off"; onClicked: page.run(["nateli-theme", "sun", "off"]) }
     }
 
     Text { Layout.topMargin: 12; text: "Make your own"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }

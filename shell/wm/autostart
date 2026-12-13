@@ -19,6 +19,8 @@ pgrep -u "$USER" -f 'wl-paste --watch cliphist store' >/dev/null || wl-paste --w
 if [ -e "$HOME/.config/nateli/nightlight" ]; then
 	pgrep -u "$USER" -x wlsunset >/dev/null || wlsunset &
 fi
+# Light theme by day, dark at night (only after the user turns it on in Settings > Themes).
+[ -e "$HOME/.config/nateli/sun" ] && { nateli-theme sun watch >/dev/null 2>&1 & }
 # Wallpaper on River and Niri (driftwm and Sway draw their own).
 case "${XDG_CURRENT_DESKTOP:-}" in river|River|niri|Niri) pgrep -u "$USER" -x swaybg >/dev/null || swaybg -m fill -i /usr/share/backgrounds/nateli/nateli-eclipse.png & ;; esac
 # Wallpaper, gaps and borders picked in Settings > Look (after the default wallpaper above).

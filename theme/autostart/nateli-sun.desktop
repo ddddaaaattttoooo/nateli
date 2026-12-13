@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Nateli follows the sun
+Comment=Light theme by day, dark at night (only when turned on in Settings)
+Exec=/usr/bin/nateli-theme sun watch
+X-KDE-StartupNotify=false
+NoDisplay=true

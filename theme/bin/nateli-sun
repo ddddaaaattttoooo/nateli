@@ -1,0 +1,50 @@
+#!/usr/bin/python3
+"""nateli-sun: print "day" or "night" for now, calculated locally (nothing is sent anywhere).
+Place: the weather place from ~/.config/nateli/widgets.json; none set = day from 07:00 to 19:00.
+Usage: nateli-sun [lat lon unix-time]   (arguments are for tests)"""
+import datetime, json, math, os, sys
+
+
+def is_day(lat, lon, now):
+    """NOAA sunrise/sunset equation (about a minute accurate), now = aware datetime."""
+    utc = now.astimezone(datetime.timezone.utc)
+    g = 2 * math.pi / 365 * (utc.timetuple().tm_yday - 1 + (utc.hour - 12) / 24)
+    eqt = 229.18 * (0.000075 + 0.001868 * math.cos(g) - 0.032077 * math.sin(g)
+                    - 0.014615 * math.cos(2 * g) - 0.040849 * math.sin(2 * g))
+    decl = (0.006918 - 0.399912 * math.cos(g) + 0.070257 * math.sin(g) - 0.006758 * math.cos(2 * g)
+            + 0.000907 * math.sin(2 * g) - 0.002697 * math.cos(3 * g) + 0.00148 * math.sin(3 * g))
+    la = math.radians(lat)
+    x = math.cos(math.radians(90.833)) / (math.cos(la) * math.cos(decl)) - math.tan(la) * math.tan(decl)
+    if x >= 1:
+        return False  # polar night
+    if x <= -1:
+        return True   # midnight sun
+    ha = math.degrees(math.acos(x))
+    rise = (720 - 4 * (lon + ha) - eqt) % 1440
+    sset = (720 - 4 * (lon - ha) - eqt) % 1440
+    t = utc.hour * 60 + utc.minute
+    return rise <= t < sset if rise < sset else (t >= rise or t < sset)
+
+
+def main():
+    if len(sys.argv) == 4:
+        lat, lon = float(sys.argv[1]), float(sys.argv[2])
+        now = datetime.datetime.fromtimestamp(int(sys.argv[3]), datetime.timezone.utc)
+        print("day" if is_day(lat, lon, now) else "night")
+        return
+    now = datetime.datetime.now().astimezone()
+    cfg = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+    try:
+        with open(os.path.join(cfg, "nateli", "widgets.json")) as f:
+            w = json.load(f)
+        place, lat, lon = w.get("weatherPlace", ""), float(w.get("weatherLat", 0)), float(w.get("weatherLon", 0))
+    except (OSError, ValueError, TypeError, AttributeError):
+        place = ""
+    if place and -90 <= lat <= 90 and -180 <= lon <= 180:
+        print("day" if is_day(lat, lon, now) else "night")
+    else:
+        print("day" if 7 <= now.hour < 19 else "night")
+
+
+if __name__ == "__main__":
+    main()

@@ -31,4 +31,10 @@ BarText {
         function onWeatherFahrenheitChanged() { w.refresh() }
     }
     Timer { interval: 30 * 60 * 1000; running: true; repeat: true; onTriggered: w.refresh() }
+    // Click: open its settings (the place is also used by Follow the sun in Themes).
+    MouseArea {
+        anchors.fill: parent
+        cursorShape: Qt.PointingHandCursor
+        onClicked: { ShellState.settingsPage = "Bar and dock"; ShellState.openSettings() }
+    }
 }

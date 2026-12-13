@@ -101,4 +101,22 @@ open(sys.argv[1],"wb").write(b"\x89PNG\r\n\x1a\n"+ch(b"IHDR",struct.pack(">IIBBB
 	$nt wallpaper "$t/wall.png" >/dev/null || { echo "FAIL: wallpaper"; exit 1; }
 	[ "$($nt current)" = wallpaper ] && grep -q '^accent=#' "$XDG_DATA_HOME/nateli/themes/wallpaper.theme" || { echo "FAIL: wallpaper theme"; exit 1; }
 fi
+# Following the sun (tick only: "on" also starts the background watcher).
+printf '#!/bin/sh\ncat "$SUN_FAKE"\n' > "$t/bin/fake-sun"; chmod +x "$t/bin/fake-sun"
+export NATELI_SUN="$t/bin/fake-sun" SUN_FAKE="$t/phase"
+$nt set nord >/dev/null
+[ "$($nt sun status)" = off ] || { echo "FAIL: sun on by default"; exit 1; }
+printf 'DARK=nord\n' > "$XDG_CONFIG_HOME/nateli/sun"
+echo day > "$t/phase"; $nt sun tick
+[ "$($nt current)" = light ] || { echo "FAIL: sun day"; exit 1; }
+$nt set gruvbox >/dev/null   # picked by hand during the day: stays, and becomes the night theme
+$nt sun tick
+[ "$($nt current)" = gruvbox ] || { echo "FAIL: sun overrode a hand-picked theme"; exit 1; }
+echo night > "$t/phase"; $nt sun tick
+[ "$($nt current)" = gruvbox ] || { echo "FAIL: sun night theme"; exit 1; }
+echo day > "$t/phase"; $nt sun tick; echo night > "$t/phase"; $nt sun tick
+[ "$($nt current)" = gruvbox ] || { echo "FAIL: sun back to night"; exit 1; }
+printf 'DARK=../../etc\nPHASE=day\n' > "$XDG_CONFIG_HOME/nateli/sun"; $nt sun tick
+[ "$($nt current)" = mono ] || { echo "FAIL: bad DARK not replaced by mono"; exit 1; }
+$nt sun off >/dev/null; [ "$($nt sun status)" = off ] || { echo "FAIL: sun off"; exit 1; }
 echo "nateli-theme: all checks passed"

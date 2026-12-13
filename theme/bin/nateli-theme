@@ -1,6 +1,7 @@
 #!/bin/sh
 # nateli-theme: switch Nateli colors across apps and desktop environments.
 #   nateli-theme list | current | set <name> | install <git-url>
+#   nateli-theme sun on|off|status   (light theme by day, your dark theme at night)
 #   nateli-theme save <id> "<Name>" <12 colors in KEYS order> | remove <id>   (your own themes)
 #   nateli-theme wallpaper <image>   (colors picked from a picture; needs matugen)
 set -eu
@@ -166,6 +167,35 @@ list)
 		for f in "$d"/*.theme; do [ -f "$f" ] && check "$f" && basename "$f" .theme; done
 	done | sort -u
 	;;
+sun)
+	# Light theme by day, your dark theme at night (sunrise/sunset from nateli-sun, calculated locally).
+	# Only switches when day turns to night or back, so a theme picked by hand stays until then.
+	S=$CFG/nateli/sun
+	case ${2:-} in
+	on)
+		d=$(cat "$CFG/nateli/theme" 2>/dev/null || echo mono); [ "$d" = light ] && d=mono
+		mkdir -p "$CFG/nateli"; printf 'DARK=%s\n' "$d" > "$S"
+		"$0" sun tick
+		( setsid "$0" sun watch >/dev/null 2>&1 & )
+		echo "theme follows the sun" ;;
+	off) rm -f "$S"; echo "theme stays as it is" ;;
+	status) [ -f "$S" ] && echo on || echo off ;;
+	tick)
+		[ -f "$S" ] || exit 0
+		phase=$(${NATELI_SUN:-nateli-sun}) || exit 0
+		[ "$phase" = "$(sed -n 's/^PHASE=//p' "$S")" ] && exit 0
+		dark=$(sed -n 's/^DARK=\([A-Za-z0-9._-]\{1,40\}\)$/\1/p' "$S" | tail -1)
+		find_theme "${dark:-x}" >/dev/null || dark=mono
+		if [ "$phase" = day ]; then "$0" set light >/dev/null; else "$0" set "$dark" >/dev/null; fi
+		printf 'DARK=%s\nPHASE=%s\n' "$dark" "$phase" > "$S" ;;
+	watch)
+		# Started at login; one per user (the lock), ends when following the sun is turned off.
+		exec 9>"${XDG_RUNTIME_DIR:-/tmp}/nateli-sun-$(id -u).lock"
+		flock -n 9 || exit 0
+		while [ -f "$S" ]; do "$0" sun tick || true; sleep 60; done ;;
+	*) die "usage: nateli-theme sun on|off|status" ;;
+	esac
+	;;
 current)
 	cat "$CFG/nateli/theme" 2>/dev/null || echo mono
 	;;
@@ -196,6 +226,10 @@ set)
 	fi
 	set_cinnamon_color "$f"
 	mkdir -p "$CFG/nateli"; echo "$2" > "$CFG/nateli/theme"
+	# Following the sun: a dark theme picked by hand becomes the one used at night.
+	if [ -f "$CFG/nateli/sun" ] && [ "$2" != light ]; then
+		{ grep -v '^DARK=' "$CFG/nateli/sun" || true; echo "DARK=$2"; } > "$CFG/nateli/sun.new" && mv "$CFG/nateli/sun.new" "$CFG/nateli/sun"
+	fi
 	pkill -USR1 -x kitty 2>/dev/null || true   # kitty reloads its config on SIGUSR1
 	echo "theme: $2"
 	;;
