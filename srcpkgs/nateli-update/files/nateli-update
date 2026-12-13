@@ -3,9 +3,14 @@
 #   nateli-update        ask before installing
 #   nateli-update -y     no questions
 set -eu
-[ "$(id -u)" = 0 ] || exec sudo "$0" "$@"
 YES=""
-[ "${1:-}" = "-y" ] && YES="-y"
+case "${1:-}" in
+	"") ;;
+	-y) YES="-y" ;;
+	# Anything else (--help, a typo) only shows how to use it: it never starts an update.
+	*) echo "usage: nateli-update [-y]   snapshot, then update everything (-y: no questions)"; [ "$1" = -h ] || [ "$1" = --help ]; exit ;;
+esac
+[ "$(id -u)" = 0 ] || exec sudo "$0" "$@"
 
 say() { printf '\033[1m:: %s\033[0m\n' "$*"; }
 
