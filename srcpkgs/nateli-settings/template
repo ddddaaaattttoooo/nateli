@@ -13,6 +13,7 @@ do_check() {
 	sh ${FILESDIR}/src/tests/run
 	sh ${FILESDIR}/src/tests/health
 	sh ${FILESDIR}/src/tests/secureboot
+	sh ${FILESDIR}/src/tests/doctor
 	sh ${FILESDIR}/src/keybinds/tests/run
 }
 
@@ -20,6 +21,7 @@ do_install() {
 	local src=${FILESDIR}/src
 	vbin ${src}/bin/nateli-ctl
 	vbin ${src}/bin/nateli-health
+	vbin ${src}/bin/nateli-doctor
 	vbin ${src}/bin/nateli-terminal
 	vbin ${src}/bin/nateli-ai
 	vbin ${src}/bin/nateli-boot-scan

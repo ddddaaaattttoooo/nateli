@@ -1,0 +1,28 @@
+#!/bin/sh
+# Self-check for nateli-doctor with fake inputs. Run: sh settings/tests/doctor
+set -eu
+here=$(cd "$(dirname "$0")/.." && pwd)
+fail() { echo "FAIL: $*"; exit 1; }
+doc() { NATELI_DRY=1 NATELI_YES=1 sh "$here/bin/nateli-doctor" "$@"; }
+export NATELI_HW_OUT="mesa-dri intel-ucode" NATELI_VKPURGE_OUT="" NATELI_INSTALLED="mesa-dri intel-ucode"
+
+NATELI_HEALTH_OUT="ok kernel: fine" doc | grep -qx "No problems found." || fail "healthy system"
+
+export NATELI_HEALTH_OUT="warn updates: 300 updates waiting
+fail kernel: missing: linux6.18
+warn disk: / 5% free
+warn services: down: \$(reboot) bad;name"
+out=$(doc) && fail "problems exit 0"
+printf '%s\n' "$out" | grep -q "unresolvable shlib" || fail "updates not explained"
+printf '%s\n' "$out" | grep -q "Fix: sudo nateli-update" || fail "updates fix"
+printf '%s\n' "$out" | grep -q "Fix: sudo xbps-install -Sy linux7.3 linux6.18" || fail "kernel fix"
+printf '%s\n' "$out" | grep -q "reboot" && fail "untrusted service name used"
+out=$(doc fix)
+printf '%s\n' "$out" | grep -q "would run: xbps-remove -Ooy" || fail "disk fix not run"
+
+out=$(NATELI_HEALTH_OUT="" NATELI_INSTALLED="lutris mesa-dri" NATELI_VKPURGE_OUT="6.17.1_1
+6.17.2_1" doc || true)
+printf '%s\n' "$out" | grep -q "umu-launcher is missing" || fail "lutris umu"
+printf '%s\n' "$out" | grep -q "missing: intel-ucode" || fail "missing driver"
+printf '%s\n' "$out" | grep -q "2 old kernel" || fail "old kernels"
+echo "nateli-doctor: all checks passed"

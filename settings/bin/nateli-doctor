@@ -1,0 +1,87 @@
+#!/bin/sh
+# nateli-doctor: find common problems, explain them in plain words, and fix them.
+#   nateli-doctor        list problems and how each is fixed (changes nothing)
+#   nateli-doctor fix    fix them, asking before each one (needs root; asks for the password)
+# Builds on nateli-health and adds: graphics drivers, Lutris and Proton, old kernels.
+# Test hooks: NATELI_HEALTH_OUT (health lines), NATELI_INSTALLED (packages), NATELI_HW_OUT (nateli-hw list),
+#   NATELI_VKPURGE_OUT (vkpurge list), NATELI_DRY=1 (print fixes instead of running them), NATELI_YES=1 (no questions).
+set -eu
+inlist() { case " $2 " in *" $1 "*) return 0 ;; esac; return 1; }
+installed() {
+	if [ -n "${NATELI_INSTALLED+x}" ]; then inlist "$1" "$NATELI_INSTALLED"; return; fi
+	xbps-query "$1" >/dev/null 2>&1
+}
+
+# Problems as "explanation<TAB>fix command" lines; the fix is a fixed command, never built from untrusted text
+# except service names (checked against the service folders) and package names (checked below).
+problems=
+add() { problems="${problems}$1	$2
+"; }
+safe() { case $1 in ''|*[!A-Za-z0-9._+-]*) return 1 ;; esac; }
+
+health=${NATELI_HEALTH_OUT-$(nateli-health 2>/dev/null || true)}
+while IFS= read -r line; do
+	case $line in ok\ *|'') continue ;; esac
+	check=${line#* }; check=${check%%:*}; msg=${line#*: }
+	case $check in
+	kernel) add "A kernel is missing. Nateli keeps two so you can still start if one breaks ($msg)." "xbps-install -Sy linux7.3 linux6.18" ;;
+	services)
+		for s in ${msg#down: }; do
+			safe "$s" && [ -d "/etc/sv/$s" ] || continue
+			add "The background service $s failed to start." "sv restart $s"
+		done ;;
+	disk) add "The disk is almost full ($msg). Cleaning removes the download cache and apps nothing needs anymore." "xbps-remove -Ooy" ;;
+	packages) add "Some installed files are damaged or changed ($msg). Reinstall the package it names: sudo xbps-install -f <package>." "" ;;
+	nvidia) add "The Nvidia driver is not built for every kernel ($msg), so the screen may stay black on that kernel." "dkms autoinstall" ;;
+	updates) add "The system is out of date ($msg). Installing new apps can fail with \"unresolvable shlib\" until it is updated." "nateli-update" ;;
+	zram) add "Compressed memory (zram) is not running, so the PC freezes sooner when memory is full." "sv restart nateli-zram" ;;
+	firmware) add "Firmware updates are available for this PC or its devices." "fwupdmgr update" ;;
+	*) add "$msg" "" ;;
+	esac
+done <<EOF
+$health
+EOF
+
+# Graphics and CPU drivers this PC needs (nateli-hw) that are not installed.
+hw=${NATELI_HW_OUT-$(nateli-hw 2>/dev/null || true)}
+miss=
+for p in $hw; do safe "$p" && ! installed "$p" && miss="$miss $p"; done
+[ -n "$miss" ] && add "Drivers for this PC are missing:$miss. Games and videos may be slow or not start." "nateli-hw install"
+
+# Lutris runs Windows games with Proton through umu-launcher.
+if installed lutris && ! installed umu-launcher; then
+	add "Lutris can't use Proton: umu-launcher is missing." "xbps-install -Sy umu-launcher"
+fi
+
+# Old kernels nobody boots anymore (vkpurge keeps the running one and the newest).
+old=${NATELI_VKPURGE_OUT-$(vkpurge list 2>/dev/null || true)}
+n=$(printf '%s\n' "$old" | grep -c . || true)
+[ "$n" -gt 0 ] && add "$n old kernel(s) take up space and slow down updates." "vkpurge rm all"
+
+if [ -z "$problems" ]; then
+	echo "No problems found."
+	exit 0
+fi
+
+case ${1:-} in
+'')
+	printf '%s' "$problems" | while IFS='	' read -r why fix; do
+		echo "- $why"
+		[ -n "$fix" ] && echo "  Fix: sudo $fix"
+	done
+	echo "Run \"nateli-doctor fix\" to fix them."
+	exit 1 ;;
+fix)
+	if [ "$(id -u)" != 0 ] && [ "${NATELI_DRY:-}" != 1 ]; then exec sudo "$0" fix; fi
+	printf '%s' "$problems" | while IFS='	' read -r why fix; do
+		echo "- $why"
+		if [ -z "$fix" ]; then echo "  (no automatic fix)"; continue; fi
+		if [ "${NATELI_YES:-}" != 1 ]; then
+			printf '  Fix with "%s"? [Y/n] ' "$fix"; read -r a </dev/tty || a=n
+			case $a in n|N|no) continue ;; esac
+		fi
+		# shellcheck disable=SC2086
+		if [ "${NATELI_DRY:-}" = 1 ]; then echo "  would run: $fix"; else $fix || echo "  That did not work; see the messages above."; fi
+	done ;;
+*) sed -n '3,4p' "$0"; exit 2 ;;
+esac

@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Io
 
 SettingsPage {
@@ -50,6 +51,14 @@ SettingsPage {
             color: Theme.dim
             font.family: Theme.font
             font.pixelSize: Theme.fontSize
+        }
+        // nateli-doctor explains each problem and fixes it after asking (in a terminal, asks for the password).
+        SettingsButton {
+            // Always shown: the doctor also checks drivers, Lutris and old kernels, which this list doesn't.
+            visible: page.done
+            label: "Find and fix problems"; selected: page.checks.some(c => c.status !== "ok")
+            onClicked: Quickshell.execDetached(["nateli-terminal", "-e", "sh", "-c",
+                "nateli-doctor; echo; nateli-doctor fix; echo; read -p 'Press Enter to close' x"])
         }
         SettingsButton {
             label: "Refresh"

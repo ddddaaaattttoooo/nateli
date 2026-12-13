@@ -125,6 +125,7 @@ More tools:
 | `nateli-theme set <name>` | Changes the colors everywhere (also in Settings > Themes) |
 | `nateli-boot-scan` | Adds newly installed systems (Windows, other Linux) to the boot menu |
 | `nateli-health` | Checks disk space, kernels, services, snapshots and more |
+| `nateli-doctor` | Explains problems in plain words and fixes them (`nateli-doctor fix`) |
 
 Everything else is plain Void Linux: `xbps-install`, `xbps-remove`, `sv` and the [Void Handbook](https://docs.voidlinux.org/) all apply.
 
