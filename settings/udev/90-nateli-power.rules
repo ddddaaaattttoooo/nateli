@@ -1,0 +1,2 @@
+# Nateli: power saver on battery, balanced on the charger (only when turned on in Settings).
+SUBSYSTEM=="power_supply", ATTR{type}=="Mains", ACTION=="change", RUN+="/usr/bin/nateli-ctl battery plug"

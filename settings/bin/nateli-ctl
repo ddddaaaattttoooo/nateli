@@ -10,6 +10,7 @@
 #   nateli-ctl inputmethod add|remove <zh|ja|ko|vi|m17n>
 #   nateli-ctl kernel list | default <linuxX.Y|newest> | apply   (apply: run by the kernel hook)
 #   nateli-ctl battery get | limit <60-100> | apply   (charge limit on laptops that support it; apply: at boot)
+#   nateli-ctl battery auto on|off | plug   (power saver on battery; plug: run by udev when the charger changes)
 #   nateli-ctl boot get | set timeout <0-30> | set cmdline <params>   (then update-grub)
 #   nateli-ctl snapshots list|create <description>|delete <number>    (snapper -c root)
 # Test hooks: NATELI_ROOT (file prefix), NATELI_DRY=1 (skip sv/pkexec/scxctl/powerprofilesctl/xbps),
@@ -381,8 +382,24 @@ snapshots)
 battery)
 	case ${1:-} in
 	get)
-		f=$(battery_file) || { echo "battery=unsupported"; exit 0; }
-		echo "battery=$(cat "$f")" ;;
+		if f=$(battery_file); then echo "battery=$(cat "$f")"; else echo "battery=unsupported"; fi
+		# Auto power saver needs a battery, not a charge limit control.
+		ls "$R"/sys/class/power_supply/BAT* >/dev/null 2>&1 || exit 0
+		grep -qx 'AUTO=1' "$R/etc/default/nateli-battery" 2>/dev/null && echo "auto=on" || echo "auto=off" ;;
+	auto)
+		[ $# = 2 ] && inlist "$2" "on off" || die "usage: nateli-ctl battery auto on|off"
+		needroot battery "$@"
+		f="$R/etc/default/nateli-battery"
+		{ grep -v '^AUTO=' "$f" 2>/dev/null || true; if [ "$2" = on ]; then echo AUTO=1; fi; } > "$f.new" && mv "$f.new" "$f"
+		echo "auto power saver: $2"
+		[ "$2" = on ] && "$0" battery plug || true ;;
+	plug)
+		# udev runs this when the charger is (un)plugged: power saver on battery, balanced on the charger.
+		grep -qx 'AUTO=1' "$R/etc/default/nateli-battery" 2>/dev/null || exit 0
+		on=0; for m in "$R"/sys/class/power_supply/*; do
+			[ "$(cat "$m/type" 2>/dev/null)" = Mains ] && [ "$(cat "$m/online" 2>/dev/null)" = 1 ] && on=1
+		done
+		[ "$on" = 1 ] && run powerprofilesctl set balanced || run powerprofilesctl set power-saver ;;
 	limit)
 		[ $# = 2 ] || die "usage: nateli-ctl battery limit <60-100>"
 		case $2 in ''|*[!0-9]*) die "limit must be a number 60-100" ;; esac
@@ -398,7 +415,7 @@ battery)
 		[ -n "$lim" ] || exit 0
 		f=$(battery_file) || exit 0
 		echo "$lim" > "$f" ;;
-	*) die "usage: nateli-ctl battery get|limit <60-100>|apply" ;;
+	*) die "usage: nateli-ctl battery get|limit <60-100>|auto on|off|apply|plug" ;;
 	esac
 	;;
 *)

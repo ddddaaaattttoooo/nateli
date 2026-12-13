@@ -2,7 +2,7 @@
 # Settings backend (nateli-ctl) and its polkit rule; the settings window comes with the shell.
 pkgname=nateli-settings
 version=0.1.0
-revision=3
+revision=4
 depends="polkit sudo python3 nano mokutil sbsigntool efibootmgr openssl shim-signed"
 short_desc="Nateli Linux settings backend"
 maintainer="Nateli Linux <nateli@invalid>"
@@ -30,4 +30,5 @@ do_install() {
 	vinstall ${src}/polkit/org.nateli.ctl.policy 644 usr/share/polkit-1/actions
 	vinstall ${src}/hooks/45-nateli-default-kernel 755 etc/kernel.d/post-install
 	vinstall ${src}/hooks/55-nateli-secureboot 755 etc/kernel.d/post-install
+	vinstall ${src}/udev/90-nateli-power.rules 644 usr/lib/udev/rules.d
 }

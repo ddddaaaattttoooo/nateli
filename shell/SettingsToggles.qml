@@ -85,10 +85,18 @@ SettingsPage {
 
     // Battery charge limit (only on laptops whose firmware supports it).
     property string battery: "unsupported"
+    property string batteryAuto: ""   // "" = no battery
     Process {
         id: batState
         command: ["nateli-ctl", "battery", "get"]
-        stdout: StdioCollector { onStreamFinished: page.battery = text.trim().replace("battery=", "") }
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const v = {};
+                text.trim().split("\n").forEach(l => { const i = l.indexOf("="); if (i > 0) v[l.slice(0, i)] = l.slice(i + 1); });
+                page.battery = v.battery || "unsupported";
+                page.batteryAuto = v.auto || "";
+            }
+        }
     }
 
     Text { Layout.topMargin: 16; visible: page.battery !== "unsupported"; text: "Battery charge limit"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
@@ -103,6 +111,20 @@ SettingsPage {
         visible: page.battery !== "unsupported"
         SettingsButton { label: "80%"; selected: page.battery === "80"; onClicked: page.run(["nateli-ctl", "battery", "limit", "80"]) }
         SettingsButton { label: "100%"; selected: page.battery === "100"; onClicked: page.run(["nateli-ctl", "battery", "limit", "100"]) }
+    }
+
+    Text { Layout.topMargin: 16; visible: page.batteryAuto !== ""; text: "Power saver on battery"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
+    Text {
+        Layout.fillWidth: true
+        visible: page.batteryAuto !== ""
+        wrapMode: Text.Wrap
+        color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
+        text: "Switch to power saver when you unplug the charger, and back to balanced when you plug it in."
+    }
+    RowLayout {
+        visible: page.batteryAuto !== ""
+        SettingsButton { label: "On"; selected: page.batteryAuto === "on"; onClicked: page.run(["nateli-ctl", "battery", "auto", "on"]) }
+        SettingsButton { label: "Off"; selected: page.batteryAuto === "off"; onClicked: page.run(["nateli-ctl", "battery", "auto", "off"]) }
     }
     Item { Layout.fillHeight: true }   // keeps everything at the top
 }
