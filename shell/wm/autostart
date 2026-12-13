@@ -1,7 +1,8 @@
 #!/bin/sh
 # Started by every Nateli window-manager config: audio, then the shell. Each part only if not running.
-# First login: write the theme files (rofi, kitty, shell, Qt, GTK) for the default theme.
-[ -e "$HOME/.config/nateli/theme" ] || nateli-theme set mono >/dev/null 2>&1
+# First login: load a setup file brought along while installing, or write the default theme
+# files (rofi, kitty, shell, Qt, GTK). Window managers skip the XDG autostart that runs it on desktops.
+[ -e "$HOME/.config/nateli/theme" ] || nateli-first-login >/dev/null 2>&1 || nateli-theme set mono >/dev/null 2>&1
 # pipewire starts wireplumber and the PulseAudio bridge itself (links set up by the installer).
 # Screen settings saved in Settings > Displays (resolution, refresh, rotation, placement).
 nateli-displays restore >/dev/null 2>&1
