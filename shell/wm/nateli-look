@@ -182,7 +182,10 @@ input() {
 		toml_set "$c" input.keyboard repeat_rate "$rate"
 		toml_set "$c" input.keyboard repeat_delay "$delay"
 		toml_set "$c" input.trackpad tap_to_click "$([ "$tap" = on ] && echo true || echo false)"
-		toml_set "$c" input.trackpad natural_scroll "$([ "$nat" = on ] && echo true || echo false)" ;;
+		toml_set "$c" input.trackpad natural_scroll "$([ "$nat" = on ] && echo true || echo false)"
+		toml_set "$c" input.trackpad accel_speed "$speed"
+		toml_set "$c" input.mouse accel_speed "$speed"
+		toml_set "$c" input.mouse accel_profile "$([ "$prof" = flat ] && echo '"flat"' || echo '"adaptive"')" ;;
 	esac
 }
 

@@ -26,6 +26,11 @@ d=$T/driftwm/config.toml
 grep -q '^layout = "us,ge"' "$d" || fail "driftwm layout"
 grep -q '^tap_to_click = false' "$d" || fail "driftwm tap"
 grep -q '^repeat_rate = 40' "$d" || fail "driftwm repeat"
+[ "$(grep -c '^accel_speed = 0.3' "$d")" = 2 ] || fail "driftwm speed (trackpad and mouse)"
+sed -n '/^\[input.mouse\]/,/^\[/p' "$d" | grep -q '^accel_profile = "adaptive"' || fail "driftwm adaptive accel"
+n x set accel off; XDG_CURRENT_DESKTOP=driftwm sh "$here/nateli-look" apply
+sed -n '/^\[input.mouse\]/,/^\[/p' "$d" | grep -q '^accel_profile = "flat"' || fail "driftwm flat accel"
+n x set accel on
 
 n x set tear off; [ "$(n x get | sed -n 's/^tear=//p')" = off ] || fail "tear saved"
 n x set tear on; [ "$(n x get | sed -n 's/^tear=//p')" = on ] || fail "tear back on"
