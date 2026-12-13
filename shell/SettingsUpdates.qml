@@ -23,7 +23,15 @@ SettingsPage {
         onExited: code => { if (code !== 0) page.checking = false }
     }
     function recheck() { checking = true; check.running = true }
-    Component.onCompleted: recheck()
+    Component.onCompleted: { recheck(); fwCheck.running = true }
+
+    // Firmware (only with the "Firmware updates" extra, fwupd): updates run in a terminal.
+    property bool fwupd: false
+    Process {
+        id: fwCheck
+        command: ["sh", "-c", "command -v fwupdmgr"]
+        onExited: code => page.fwupd = code === 0
+    }
 
     Text {
         Layout.fillWidth: true
@@ -43,6 +51,20 @@ SettingsPage {
             visible: page.updates.length > 0
             label: "Update now"; selected: true
             onClicked: Quickshell.execDetached(["nateli-terminal", "-e", "nateli-update"])
+        }
+    }
+
+    RowLayout {
+        visible: page.fwupd
+        spacing: 10
+        Text {
+            text: "Firmware (BIOS, SSD, docks)"
+            color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize
+        }
+        SettingsButton {
+            label: "Check firmware"
+            onClicked: Quickshell.execDetached(["nateli-terminal", "-e", "sh", "-c",
+                "fwupdmgr refresh --force; fwupdmgr update; echo; read -p 'Press Enter to close' x"])
         }
     }
 
