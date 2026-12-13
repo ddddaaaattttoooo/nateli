@@ -104,6 +104,22 @@ SettingsPage {
                 }
                 Text { text: "Makes a theme from it (back to any other in Themes)."; color: Theme.dim; font.family: Theme.font; font.pixelSize: 10 }
             }
+            RowLayout {
+                spacing: 8
+                Text { Layout.preferredWidth: 90; text: "Slideshow"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Repeater {
+                    model: [{id: "off", n: "Off"}, {id: "10", n: "10 min"}, {id: "30", n: "30 min"}, {id: "60", n: "1 hour"}]
+                    SettingsButton { required property var modelData; label: modelData.n; selected: (page.look.slideshow ?? "off") === modelData.id; onClicked: page.run(["nateli-look", "set", "slideshow", modelData.id]) }
+                }
+            }
+            RowLayout {
+                spacing: 8
+                Text { Layout.preferredWidth: 90; text: "Lock screen"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Repeater {
+                    model: [{id: "black", n: "Black"}, {id: "wallpaper", n: "Wallpaper"}]
+                    SettingsButton { required property var modelData; label: modelData.n; selected: (page.look.lock ?? "black") === modelData.id; onClicked: page.run(["nateli-look", "set", "lock", modelData.id]) }
+                }
+            }
 
             Heading { text: "Bar" }
             RowLayout {

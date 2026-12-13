@@ -18,7 +18,7 @@ UNDO = CFG / "setup-before-import.tar.gz"
 FILES = ["theme", "sun", "look", "widgets.json", "keybinds.conf", "gamemode"]
 # A setup file is complete: what it leaves out goes back to these (same defaults as nateli-look).
 LOOK_DEF = {"gaps": "4", "border": "1", "tear": "on", "tap": "on", "natural": "on", "accel": "on",
-            "speed": "0", "repeat": "25 600", "layout": "us"}
+            "speed": "0", "repeat": "25 600", "layout": "us", "slideshow": "off", "lock": "black"}
 DEF_WALL = Path("/usr/share/backgrounds/nateli/nateli-eclipse.png")
 THEME_KEYS = "bg bg_alt fg dim border accent red green yellow blue magenta cyan".split()
 SHELL_STATE = Path(os.environ.get("NATELI_SHELL_DIR", "/usr/share/nateli/shell")) / "ShellState.qml"

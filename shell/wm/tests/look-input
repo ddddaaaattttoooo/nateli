@@ -35,4 +35,13 @@ n x set repeat "5 100" 2>/dev/null && fail "repeat 5 100 accepted"
 n x set speed 2 2>/dev/null && fail "speed 2 accepted"
 n x set tap maybe 2>/dev/null && fail "tap maybe accepted"
 n x set tear maybe 2>/dev/null && fail "tear maybe accepted"
+n x set slideshow 5 2>/dev/null && fail "slideshow 5 accepted"
+n x set lock pink 2>/dev/null && fail "lock pink accepted"
+n x set lock wallpaper; [ "$(n x get | sed -n 's/^lock=//p')" = wallpaper ] || fail "lock saved"
+# Slideshow loop: next picture after the current one, wrapping around (wall() is a no-op without a WM).
+mkdir -p "$T/home/Pictures/Wallpapers"; for p in a b c; do : > "$T/home/Pictures/Wallpapers/$p.png"; done
+export XDG_RUNTIME_DIR=$T
+HOME=$T/home NATELI_SLIDE_SECONDS=0.3 XDG_CURRENT_DESKTOP=none sh "$here/nateli-look" slideshow-loop 1 & lp=$!
+sleep 1.2; kill $lp; c=$(cat "$T/nateli-slideshow.cur")
+case $c in */a.png | */b.png | */c.png) ;; *) fail "slideshow picked '$c'" ;; esac
 echo "nateli-look input: all checks passed"

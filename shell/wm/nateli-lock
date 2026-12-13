@@ -1,6 +1,13 @@
 #!/bin/sh
 set -eu
-exec swaylock -f -c 000000 \
+# Settings > Look > Lock screen: black (default) or the wallpaper behind the ring.
+look=${XDG_CONFIG_HOME:-$HOME/.config}/nateli/look
+img=
+if [ "$(sed -n 's/^lock=//p' "$look" 2>/dev/null | tail -1)" = wallpaper ]; then
+	img=$(sed -n 's/^wallpaper=//p' "$look" | tail -1)
+	[ -f "$img" ] || img=/usr/share/backgrounds/nateli/nateli-eclipse.png
+fi
+exec swaylock -f -c 000000 ${img:+-i "$img" -s fill} \
 	--inside-color 000000 --inside-clear-color 000000 --inside-ver-color 000000 \
 	--ring-color ffffff --ring-clear-color ffffff --ring-ver-color ffffff \
 	--key-hl-color ffffff --bs-hl-color ffffff \

@@ -1,6 +1,7 @@
 #!/bin/sh
 # nateli-look: wallpaper, gaps, borders, tearing, and keyboard/touchpad/mouse on the window managers (Settings > Look, Keyboard and mouse).
 #   nateli-look get | set wallpaper FILE | set gaps 0-40 | set border 0-10 | set tear on|off | apply
+#   nateli-look set slideshow off|10|30|60 (minutes, pictures in ~/Pictures/Wallpapers) | set lock black|wallpaper
 #   nateli-look set tap on|off | natural on|off | accel on|off (mouse; off = flat, for shooters) | speed -1..1 | repeat "RATE DELAY" | layout us,ge
 # Saved in ~/.config/nateli/look; `apply` runs at login from the autostart.
 set -eu
@@ -48,6 +49,16 @@ border() {
 }
 tear() { # let fullscreen games tear for lower input lag (Sway); other desktops decide per app
 	case $(wm) in sway) swaymsg -q output '*' allow_tearing "$([ "$1" = on ] && echo yes || echo no)" ;; esac
+}
+
+# Slideshow: one loop per user (pid in the runtime dir); the saved wallpaper stays the one picked by hand.
+PIDF=${XDG_RUNTIME_DIR:-/tmp}/nateli-slideshow.pid
+slideshow_stop() { [ -f "$PIDF" ] && kill "$(cat "$PIDF")" 2>/dev/null; rm -f "$PIDF"; }
+slideshow_start() {
+	slideshow_stop
+	[ "$1" = off ] && return 0
+	[ -n "$(wm)" ] || return 0
+	( setsid "$0" slideshow-loop "$1" >/dev/null 2>&1 </dev/null & echo $! > "$PIDF" )
 }
 
 # Keyboard, touchpad and mouse. Layouts switch with Alt+Shift when there are several.
@@ -112,6 +123,8 @@ get)
 	echo "gaps=$(val gaps 4)"
 	echo "border=$(val border 1)"
 	echo "tear=$(val tear $TEAR_DEF)"
+	echo "slideshow=$(val slideshow off)"
+	echo "lock=$(val lock black)"
 	echo "tap=$(val tap $TAP_DEF)"
 	echo "natural=$(val natural $NAT_DEF)"
 	echo "speed=$(val speed $SPEED_DEF)"
@@ -138,6 +151,12 @@ set)
 	tear)
 		case $3 in on | off) ;; *) die "tear: on or off" ;; esac
 		save tear "$3"; tear "$3" ;;
+	slideshow)
+		case $3 in off | 10 | 30 | 60) ;; *) die "slideshow: off, 10, 30 or 60 (minutes)" ;; esac
+		save slideshow "$3"; slideshow_start "$3" ;;
+	lock)
+		case $3 in black | wallpaper) ;; *) die "lock: black or wallpaper" ;; esac
+		save lock "$3" ;;   # nateli-lock reads it
 	tap | natural | accel)
 		case $3 in on | off) ;; *) die "$2: on or off" ;; esac
 		save "$2" "$3"; input ;;
@@ -164,8 +183,22 @@ apply)
 	g=$(val gaps "") ; [ -n "$g" ] && gaps "$g"
 	b=$(val border "") ; [ -n "$b" ] && border "$b"
 	t=$(val tear "") ; [ -n "$t" ] && tear "$t"
+	ss=$(val slideshow off) ; [ "$ss" != off ] && slideshow_start "$ss"
 	grep -Eq '^(tap|natural|accel|speed|repeat|layout)=' "$F" && input
 	exit 0
 	;;
-*) sed -n '2,4p' "$0"; exit 2 ;;
+slideshow-loop)
+	# Next picture every $2 minutes, in name order, starting after the current one.
+	dir=$HOME/Pictures/Wallpapers
+	while sleep "${NATELI_SLIDE_SECONDS:-$(( ${2:-30} * 60 ))}"; do   # override for tests
+		cur=$(cat "${PIDF%.pid}.cur" 2>/dev/null || val wallpaper "")
+		next=$(find "$dir" -maxdepth 1 -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) 2>/dev/null | sort |
+			awk -v c="$cur" 'NR == 1 { first = $0 } found && !done { print; done = 1 } $0 == c { found = 1 } END { if (!done) print first }')
+		case $next in '' | *'"'* | *\\*) continue ;; esac
+		[ "$next" = "$cur" ] && continue   # one picture: nothing to change
+		[ "$next" = "$cur" ] && continue   # one picture: nothing to change
+		wall "$next"; echo "$next" > "${PIDF%.pid}.cur"
+	done
+	;;
+*) sed -n '2,5p' "$0"; exit 2 ;;
 esac
