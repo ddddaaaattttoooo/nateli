@@ -1,0 +1,23 @@
+#!/bin/sh
+# nateli-game-mode start|end: run by GameMode (/etc/gamemode.ini) as the user when a game starts and ends.
+# What happens is set in ~/.config/nateli/gamemode (Settings > Toggles); all on by default:
+#   DND=1     Do not disturb while a game runs (the shell watches $XDG_RUNTIME_DIR/nateli-game)
+#   SCHED=1   gaming CPU scheduler (scx_lavd, Gaming mode) if a scheduler is set up; back to yours after
+set -u
+conf=${XDG_CONFIG_HOME:-$HOME/.config}/nateli/gamemode
+on() { ! grep -qx "$1=0" "$conf" 2>/dev/null; }
+flag=${XDG_RUNTIME_DIR:-}/nateli-game
+scx() { dbus-send --system --print-reply --dest=org.scx.Loader /org/scx/Loader "org.scx.Loader.$@" >/dev/null 2>&1; }
+case ${1:-} in
+start)
+	if [ -n "${XDG_RUNTIME_DIR:-}" ]; then on DND && echo dnd > "$flag" || : > "$flag"; fi
+	# Only when the user picked a scheduler (scx-loader runs); polkit lets the active user switch it.
+	on SCHED && [ -e /etc/scx_loader.toml ] && scx SwitchScheduler string:scx_lavd uint32:1
+	;;
+end)
+	[ -n "${XDG_RUNTIME_DIR:-}" ] && rm -f "$flag"
+	on SCHED && [ -e /etc/scx_loader.toml ] && scx RestoreDefault
+	;;
+*) echo "usage: nateli-game-mode start|end" >&2; exit 2 ;;
+esac
+exit 0

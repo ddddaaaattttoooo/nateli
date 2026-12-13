@@ -1,6 +1,8 @@
 #!/bin/sh
 # Run a game with the performance power profile, back to normal when it exits.
 # Steam launch option: game-performance %command%
+# GameMode too (gaming extra): it turns on Do not disturb and the gaming scheduler (nateli-game-mode).
+command -v gamemoderun >/dev/null 2>&1 && set -- gamemoderun "$@"
 command -v powerprofilesctl >/dev/null 2>&1 || exec "$@"
 # The CPU driver may not offer a performance profile
 powerprofilesctl list 2>/dev/null | grep -q 'performance:' || exec "$@"

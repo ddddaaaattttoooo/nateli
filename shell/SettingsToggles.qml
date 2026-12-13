@@ -126,5 +126,32 @@ SettingsPage {
         SettingsButton { label: "On"; selected: page.batteryAuto === "on"; onClicked: page.run(["nateli-ctl", "battery", "auto", "on"]) }
         SettingsButton { label: "Off"; selected: page.batteryAuto === "off"; onClicked: page.run(["nateli-ctl", "battery", "auto", "off"]) }
     }
+    // Game mode (needs the Gaming extra): what nateli-game-mode does while a game runs. ~/.config/nateli/gamemode
+    property string gameConf: ""
+    Process {
+        id: gameState
+        running: true
+        command: ["sh", "-c", "cat \"${XDG_CONFIG_HOME:-$HOME/.config}/nateli/gamemode\" 2>/dev/null; true"]
+        stdout: StdioCollector { onStreamFinished: page.gameConf = text }
+    }
+    function gameOn(key) { return page.gameConf.indexOf(key + "=0") < 0 }
+    Process { id: gameSet; onExited: gameState.running = true }
+    function gameToggle(key) {
+        const v = gameOn(key) ? "0" : "1"
+        gameSet.command = ["sh", "-c", "f=\"${XDG_CONFIG_HOME:-$HOME/.config}/nateli/gamemode\"; mkdir -p \"${f%/*}\"; " +
+                           "{ grep -v \"^$1=\" \"$f\" 2>/dev/null; echo \"$1=$2\"; } > \"$f.new\" && mv \"$f.new\" \"$f\"", "sh", key, v]
+        gameSet.running = true
+    }
+    Text { Layout.topMargin: 16; text: "While a game runs"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
+    Text {
+        Layout.fillWidth: true
+        wrapMode: Text.Wrap
+        color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
+        text: "With the Gaming extra, games started from Lutris, or from Steam with \"game-performance %command%\", switch these on and back off when they close."
+    }
+    RowLayout {
+        SettingsButton { label: "Do not disturb"; selected: page.gameOn("DND"); onClicked: page.gameToggle("DND") }
+        SettingsButton { label: "Gaming CPU scheduler"; selected: page.gameOn("SCHED"); onClicked: page.gameToggle("SCHED") }
+    }
     Item { Layout.fillHeight: true }   // keeps everything at the top
 }

@@ -8,6 +8,23 @@ Singleton {
     property bool dashboardOpen: false
     property bool controlOpen: false
     property bool dnd: false
+    // Game mode: nateli-game-mode (run by GameMode) writes this file while a game runs; "dnd" inside =
+    // Do not disturb until the game ends, then back to what it was.
+    property bool gaming: false
+    property bool gameDnd: false
+    property bool dndBeforeGame: false
+    FileView {
+        id: gameFlag
+        path: Quickshell.env("XDG_RUNTIME_DIR") + "/nateli-game"
+        printErrors: false
+        onLoaded: { gameDnd = text().trim() === "dnd"; gaming = true }
+        onLoadFailed: gaming = false
+    }
+    Timer { interval: 2000; running: true; repeat: true; onTriggered: gameFlag.reload() }
+    onGamingChanged: {
+        if (gaming && gameDnd) { dndBeforeGame = dnd; dnd = true }
+        else if (!gaming && gameDnd) { dnd = dndBeforeGame; gameDnd = false }
+    }
     property bool caffeine: false
     // Newest first, at most 50: { app, summary, body, time }
     property ListModel history: ListModel {}
