@@ -94,8 +94,12 @@ enable)
 		[ -f "$DIR/grubx64.efi" ] || [ "${NATELI_DRY:-}" = 1 ] || die "nateli-limine made no signed Limine"
 	fi
 
-	# 4. Every installed kernel; new ones are signed by the kernel hook.
-	for k in "$R"/boot/vmlinuz-*; do [ -f "$k" ] && sign "$k"; done
+	# 4. GRUB: every installed kernel; new ones are signed by the kernel hook.
+	#    Limine: never. Limine checks kernels by hash; a signed kernel could be started through shim
+	#    directly, with any initramfs, skipping the hash lock.
+	if [ "$LOADER" = grub ]; then
+		for k in "$R"/boot/vmlinuz-*; do [ -f "$k" ] && sign "$k"; done
+	fi
 
 	# 5. Boot entry for shim, first in the boot order (efibootmgr -c puts it first).
 	dev=$(findmnt -no SOURCE "$ESP" 2>/dev/null || true)
@@ -131,6 +135,7 @@ sign-kernel)
 	case $2 in */* | "") die "bad kernel version" ;; esac
 	# Only when Secure Boot was set up here; quietly nothing otherwise.
 	[ -f "$KEYDIR/MOK.key" ] && [ -f "$DIR/shimx64.efi" ] || exit 0
+	[ "$LOADER" = grub ] || exit 0   # Limine: kernels stay unsigned (see enable, step 4)
 	k=$R/boot/vmlinuz-$2
 	[ -f "$k" ] && sign "$k"
 	;;
