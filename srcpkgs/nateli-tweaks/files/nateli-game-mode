@@ -7,16 +7,16 @@ set -u
 conf=${XDG_CONFIG_HOME:-$HOME/.config}/nateli/gamemode
 on() { ! grep -qx "$1=0" "$conf" 2>/dev/null; }
 flag=${XDG_RUNTIME_DIR:-}/nateli-game
-scx() { dbus-send --system --print-reply --dest=org.scx.Loader /org/scx/Loader "org.scx.Loader.$@" >/dev/null 2>&1; }
+sched() { sudo -n /usr/libexec/nateli/nateli-game-sched "$1" >/dev/null 2>&1; }
 case ${1:-} in
 start)
 	if [ -n "${XDG_RUNTIME_DIR:-}" ]; then on DND && echo dnd > "$flag" || : > "$flag"; fi
-	# Only when the user picked a scheduler (scx-loader runs); polkit lets the active user switch it.
-	on SCHED && [ -e /etc/scx_loader.toml ] && scx SwitchScheduler string:scx_lavd uint32:1
+	# Only when the user picked a scheduler; a sudoers rule allows exactly this helper's start/end.
+	on SCHED && [ -e /etc/scx_loader.toml ] && sched start
 	;;
 end)
 	[ -n "${XDG_RUNTIME_DIR:-}" ] && rm -f "$flag"
-	on SCHED && [ -e /etc/scx_loader.toml ] && scx RestoreDefault
+	on SCHED && [ -e /etc/scx_loader.toml ] && sched end
 	;;
 *) echo "usage: nateli-game-mode start|end" >&2; exit 2 ;;
 esac

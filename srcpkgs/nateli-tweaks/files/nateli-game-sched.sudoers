@@ -1,0 +1,2 @@
+# Nateli game mode: switch to the gaming CPU scheduler and back without a password (fixed arguments only).
+%wheel ALL=(root) NOPASSWD: /usr/libexec/nateli/nateli-game-sched start, /usr/libexec/nateli/nateli-game-sched end

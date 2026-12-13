@@ -1,0 +1,11 @@
+#!/bin/sh
+# nateli-game-sched start|end (root, via sudo without a password; see /etc/sudoers.d/nateli-game-sched):
+# start = gaming CPU scheduler (scx_lavd, Gaming mode), end = back to the user's scheduler.
+# Takes nothing else, so the password-free rule can't be used for anything more.
+[ -e /etc/scx_loader.toml ] || exit 0   # no scheduler set up
+case ${1:-} in
+start) set -- SwitchScheduler string:scx_lavd uint32:1 ;;
+end) set -- RestoreDefault ;;
+*) echo "usage: nateli-game-sched start|end" >&2; exit 2 ;;
+esac
+exec dbus-send --system --print-reply --dest=org.scx.Loader /org/scx/Loader "org.scx.Loader.$1" ${2:+"$2"} ${3:+"$3"} >/dev/null

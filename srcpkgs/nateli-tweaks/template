@@ -2,7 +2,7 @@
 # Settings based on CachyOS-Settings (https://github.com/CachyOS/CachyOS-Settings, GPL-3.0).
 pkgname=nateli-tweaks
 version=0.1.0
-revision=6
+revision=7
 depends="zramen earlyoom irqbalance power-profiles-daemon xmirror curl"
 short_desc="Nateli Linux performance tweaks (zram, sysctl, I/O schedulers, ntsync)"
 maintainer="Nateli Linux <nateli@invalid>"
@@ -28,7 +28,8 @@ do_install() {
 	vbin ${FILESDIR}/game-performance
 	vinstall ${FILESDIR}/nateli-game-mode 755 usr/libexec/nateli
 	vinstall ${FILESDIR}/gamemode.ini 644 etc
-	vinstall ${FILESDIR}/50-nateli-scx.rules 644 usr/share/polkit-1/rules.d
+	vinstall ${FILESDIR}/nateli-game-sched 755 usr/libexec/nateli
+	vinstall ${FILESDIR}/nateli-game-sched.sudoers 440 etc/sudoers.d nateli-game-sched
 	vbin ${FILESDIR}/nateli-mirrors
 
 	vsv nateli-zram
