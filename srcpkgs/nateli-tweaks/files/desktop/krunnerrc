@@ -1,0 +1,3 @@
+# Nateli: no file search in KRunner/the app menu (file indexing is off), so its helper (~50 MB) never starts.
+[Plugins]
+baloosearchEnabled=false
