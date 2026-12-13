@@ -55,6 +55,7 @@ L set icons MyIcons; grep -qx 'gtk-icon-theme-name=MyIcons' "$T/gtk-3.0/settings
 L set cursor MyCursor; grep -q 'xcursor-theme "MyCursor"' "$c" || fail "niri cursor"
 L set cursor MyCursor; [ "$(grep -c '^cursor {' "$c")" = 1 ] || fail "niri cursor block duplicated"
 L set icons Nope 2>/dev/null && fail "missing icon theme accepted"
+L set icons "$(printf 'MyIcons\nx')" 2>/dev/null && fail "newline in icon name accepted"
 # Picture names sway would expand are refused.
 touch "$T/home/x\$(id).png"; L set wallpaper "$T/home/x\$(id).png" 2>/dev/null && fail "wallpaper with \$( accepted"
 echo "nateli-look input: all checks passed"

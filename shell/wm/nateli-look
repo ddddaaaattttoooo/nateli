@@ -72,6 +72,7 @@ ini_set() { # file key value, in [Settings]
 	grep -q '^\[Settings\]' "$1" || printf '[Settings]\n' >> "$1"
 	if grep -q "^$2=" "$1"; then sed -i "s|^$2=.*|$2=$3|" "$1"; else sed -i "/^\[Settings\]/a $2=$3" "$1"; fi
 }
+safe_name() { case $1 in '' | *[!A-Za-z0-9._+@\ -]*) return 1 ;; esac; }   # also refuses newlines
 icons() {
 	command -v gsettings >/dev/null && gsettings set org.gnome.desktop.interface icon-theme "$1" 2>/dev/null || true
 	for g in gtk-3.0 gtk-4.0; do ini_set "$CFG/$g/settings.ini" gtk-icon-theme-name "$1"; done
@@ -84,7 +85,7 @@ cursor() {
 	command -v gsettings >/dev/null && gsettings set org.gnome.desktop.interface cursor-theme "$1" 2>/dev/null || true
 	for g in gtk-3.0 gtk-4.0; do ini_set "$CFG/$g/settings.ini" gtk-cursor-theme-name "$1"; done
 	case $(wm) in
-	sway) swaymsg -q seat '*' xcursor_theme "$1" 24 ;;
+	sway) swaymsg -q seat '*' xcursor_theme "\"$1\"" 24 ;;
 	river) riverctl xcursor-theme "$1" 24 ;;
 	niri)
 		c=$CFG/niri/config.kdl; [ -f "$c" ] || return 0
@@ -209,7 +210,7 @@ set)
 		save slideshow "$3"; slideshow_start "$3" ;;
 	icons | cursor)
 		t=icons; [ "$2" = cursor ] && t=cursors
-		case $3 in *'"'* | *'|'* | *\\* | '') die "$2: bad name" ;; esac
+		safe_name "$3" || die "$2: bad name"
 		themes $t | grep -qxF -- "$3" || die "$2: no such theme '$3' (see: nateli-look list $t)"
 		save "$2" "$3"; "$2" "$3" ;;
 	lock)
@@ -241,8 +242,8 @@ apply)
 	g=$(val gaps "") ; [ -n "$g" ] && gaps "$g"
 	b=$(val border "") ; [ -n "$b" ] && border "$b"
 	t=$(val tear "") ; [ -n "$t" ] && tear "$t"
-	i=$(val icons "") ; [ -n "$i" ] && icons "$i"
-	cu=$(val cursor "") ; [ -n "$cu" ] && cursor "$cu"
+	i=$(val icons "") ; safe_name "$i" && icons "$i"
+	cu=$(val cursor "") ; safe_name "$cu" && cursor "$cu"
 	ss=$(val slideshow off) ; [ "$ss" != off ] && slideshow_start "$ss"
 	grep -Eq '^(tap|natural|accel|speed|repeat|layout)=' "$F" && input
 	exit 0
