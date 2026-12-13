@@ -1,0 +1,69 @@
+#!/bin/bash
+# nateli-setup: export from one home, import into a fresh one, undo, and refusal of bad files. Run: bash shell/wm/tests/setup
+set -eu
+here=$(cd "$(dirname "$0")/.." && pwd); repo=$(cd "$here/../.." && pwd)
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+mkdir -p "$T/bin"
+ln -s "$here/nateli-setup" "$here/nateli-look" "$repo/theme/bin/nateli-theme" "$repo/settings/keybinds/bin/nateli-keybinds" "$T/bin/"
+export PATH="$T/bin:$PATH" NATELI_SHELL_DIR=$here/.. NATELI_THEME_SYS=$repo/theme/themes NATELI_THEME_TPL=$repo/theme/templates XDG_CURRENT_DESKTOP=none
+unset XDG_CONFIG_HOME XDG_DATA_HOME
+fail() { echo "setup: $*" >&2; exit 1; }
+home() { export HOME=$T/$1; mkdir -p "$HOME"; }
+
+# A riced home: own theme, wallpaper, gaps, flat mouse, bar on the left, a changed key, game mode without DND.
+home a
+nateli-theme save mine "My Theme" "#000000" "#111111" "#eeeeee" "#888888" "#333333" "#ff00ff" "#ff0000" "#00ff00" "#ffff00" "#0000ff" "#ff00ff" "#00ffff" >/dev/null
+nateli-theme set mine >/dev/null
+printf 'PNGDATA' > "$HOME/my-wall.png"
+nateli-look set wallpaper "$HOME/my-wall.png"; nateli-look set gaps 12; nateli-look set accel off
+echo '{"barPosition": "left", "dock": true}' > "$HOME/.config/nateli/widgets.json"
+nateli-keybinds set super+t terminal >/dev/null
+printf 'DND=off\nSCHED=on\n' > "$HOME/.config/nateli/gamemode"
+nateli-setup export "$T/s.tar.gz" >/dev/null
+
+# Fresh home: everything arrives.
+home b
+nateli-setup import "$T/s.tar.gz" >/dev/null
+c=$HOME/.config/nateli
+[ "$(cat "$c/theme")" = mine ] || fail "theme"
+[ -f "$HOME/.local/share/nateli/themes/mine.theme" ] || fail "own theme"
+[ "$(nateli-look get | sed -n 's/^gaps=//p')" = 12 ] || fail "gaps"
+[ "$(nateli-look get | sed -n 's/^accel=//p')" = off ] || fail "accel"
+w=$(nateli-look get | sed -n 's/^wallpaper=//p')
+[ "$w" = "$HOME/Pictures/Wallpapers/my-wall.png" ] && [ "$(cat "$w")" = PNGDATA ] || fail "wallpaper: $w"
+grep -q '"left"' "$c/widgets.json" || fail "widgets"
+nateli-keybinds list | grep -qx 'super+t = terminal' || fail "keybinds"
+grep -qx DND=off "$c/gamemode" || fail "gamemode"
+
+# Undo: back to the untouched defaults.
+nateli-setup undo >/dev/null
+[ "$(cat "$c/theme")" = mono ] || fail "undo theme"
+[ "$(nateli-look get | sed -n 's/^gaps=//p')" = 4 ] || fail "undo gaps"
+[ "$(nateli-look get | sed -n 's/^accel=//p')" = on ] || fail "undo accel"
+nateli-keybinds list | grep -q '^super+t = ' && fail "undo keybinds"
+[ -f "$c/gamemode" ] && fail "undo gamemode"
+grep -q '"barPosition": "top"' "$c/widgets.json" || fail "undo widgets: bar not back on top"
+
+# Bad files change nothing.
+bad() { # name content
+	d=$T/bad; rm -rf "$d"; mkdir -p "$d/config"; echo 1 > "$d/nateli-setup"
+	printf '%s' "$2" > "$d/config/$1"; tar -czf "$T/bad.tar.gz" -C "$d" .
+	before=$(cat "$c/theme")
+	nateli-setup import "$T/bad.tar.gz" 2>/dev/null && fail "bad $1 accepted"
+	[ "$(cat "$c/theme")" = "$before" ] || fail "bad $1 changed something"
+}
+bad theme 'x;rm -rf ~'
+bad keybinds.conf 'super+t = exec rm -rf ~'
+bad widgets.json '[1,2]'
+bad gamemode 'DND=$(id)'
+nateli-setup import /etc/passwd 2>/dev/null && fail "not a tarball accepted"
+# A bad look value is refused by nateli-look itself.
+d=$T/bad; rm -rf "$d"; mkdir -p "$d/config"; echo 1 > "$d/nateli-setup"; printf 'gaps=999\n' > "$d/config/look"
+printf 'mine\n' > "$d/config/theme"; echo '{"barPosition": "left"}' > "$d/config/widgets.json"
+tar -czf "$T/bad.tar.gz" -C "$d" .; nateli-setup import "$T/bad.tar.gz" 2>/dev/null && fail "gaps 999 accepted"
+grep -q left "$c/widgets.json" && fail "gaps 999: widgets not rolled back"
+# Path tricks are ignored, never written.
+d=$T/bad; rm -rf "$d"; mkdir -p "$d/config"; echo 1 > "$d/nateli-setup"; echo x > "$d/evil"
+tar -czf "$T/bad.tar.gz" -C "$d" --transform 's|evil|../../evil|' . 2>/dev/null; nateli-setup import "$T/bad.tar.gz" >/dev/null
+[ -e "$T/evil" ] || [ -e "$HOME/../evil" ] && fail "path trick"
+echo "nateli-setup: all checks passed"

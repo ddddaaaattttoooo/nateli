@@ -214,6 +214,19 @@ SettingsPage {
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: 10
             }
 
+            Heading { text: "Your setup" }
+            RowLayout {
+                spacing: 8
+                SettingsButton { label: "Save"; onClicked: page.run(["nateli-setup", "export"]) }
+                SettingsButton { label: "Load"; onClicked: page.run(["nateli-setup", "import"]) }
+                SettingsButton { label: "Undo load"; onClicked: page.run(["nateli-setup", "undo"]) }
+            }
+            Text {
+                Layout.fillWidth: true; wrapMode: Text.Wrap
+                text: "Save puts your colors, wallpaper, bar, keys and these settings in nateli-setup.tar.gz in your home folder. Copy it to another Nateli, put it in the home folder there and press Load."
+                color: Theme.dim; font.family: Theme.font; font.pixelSize: 10
+            }
+
             Text {
                 Layout.topMargin: 6
                 text: "Colors are in Themes; clock, music and other desktop widgets in Toggles."

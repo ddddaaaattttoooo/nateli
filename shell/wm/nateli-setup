@@ -1,0 +1,234 @@
+#!/usr/bin/env python3
+# nateli-setup: save your whole Nateli look to one file, or load one (Settings > Look > Your setup).
+#   nateli-setup export [FILE]   default ~/nateli-setup.tar.gz
+#   nateli-setup import [FILE]   checks everything first, saves the current setup for undo, then applies
+#   nateli-setup undo            back to the setup from before the last import
+# Holds: colors (and your own themes), follow the sun, wallpaper, gaps/borders/input (nateli-look),
+# bar/dock/widgets (widgets.json), keybinds and game mode options. Members are read by name, never extracted.
+import io, json, os, re, subprocess, sys, tarfile, tempfile
+from pathlib import Path
+
+HOME = Path.home()
+CFG = Path(os.environ.get("XDG_CONFIG_HOME", HOME / ".config")) / "nateli"
+USR_THEMES = Path(os.environ.get("XDG_DATA_HOME", HOME / ".local/share")) / "nateli/themes"
+PICS = HOME / "Pictures/Wallpapers"
+DEFAULT = HOME / "nateli-setup.tar.gz"
+UNDO = CFG / "setup-before-import.tar.gz"
+FILES = ["theme", "sun", "look", "widgets.json", "keybinds.conf", "gamemode"]
+# A setup file is complete: what it leaves out goes back to these (same defaults as nateli-look).
+LOOK_DEF = {"gaps": "4", "border": "1", "tear": "on", "tap": "on", "natural": "on", "accel": "on",
+            "speed": "0", "repeat": "25 600", "layout": "us"}
+DEF_WALL = Path("/usr/share/backgrounds/nateli/nateli-eclipse.png")
+THEME_KEYS = "bg bg_alt fg dim border accent red green yellow blue magenta cyan".split()
+SHELL_STATE = Path(os.environ.get("NATELI_SHELL_DIR", "/usr/share/nateli/shell")) / "ShellState.qml"
+NAME = re.compile(r"[A-Za-z0-9._-]{1,40}")
+MAX = 20 * 1024 * 1024
+
+
+def fail(msg):
+    print(f"nateli-setup: {msg}", file=sys.stderr)
+    raise SystemExit(1)
+
+
+def run(*args, env=None):
+    r = subprocess.run(args, capture_output=True, text=True, env=env)
+    if r.returncode != 0:
+        fail(f"{args[0]} {args[1]}: {(r.stderr or r.stdout).strip()}")
+
+
+def add(tar, name, data):
+    info = tarfile.TarInfo(name); info.size = len(data); info.mode = 0o644
+    tar.addfile(info, io.BytesIO(data))
+
+
+def export(dest):
+    dest = Path(dest)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_name(dest.name + ".tmp")
+    with tarfile.open(tmp, "w:gz") as tar:
+        add(tar, "nateli-setup", b"1\n")
+        for f in FILES:
+            p = CFG / f
+            if p.is_file():
+                data = p.read_bytes()
+                if f == "look":
+                    # The wallpaper travels inside the file; its path is set again on import.
+                    lines = data.decode().splitlines()
+                    wall = next((l[10:] for l in lines if l.startswith("wallpaper=")), "")
+                    w = Path(wall)
+                    if wall and w.is_file() and w.stat().st_size <= MAX and NAME.fullmatch(w.name):
+                        add(tar, "wallpaper/" + w.name, w.read_bytes())
+                    data = ("\n".join(l for l in lines if not l.startswith("wallpaper=")) + "\n").encode()
+                add(tar, "config/" + f, data)
+        if USR_THEMES.is_dir():
+            for t in sorted(USR_THEMES.glob("*.theme")):
+                add(tar, "themes/" + t.name, t.read_bytes())
+    tmp.replace(dest)
+    if dest != UNDO:
+        print(f"saved {dest}")
+
+
+def read(path):
+    """Known members only, as {name: bytes}; anything odd fails before something is changed."""
+    out = {}
+    try:
+        with tarfile.open(path, "r:gz") as tar:
+            for m in tar.getmembers():
+                if not m.isfile():
+                    continue
+                name = m.name[2:] if m.name.startswith("./") else m.name
+                ok = name == "nateli-setup" or name in ("config/" + f for f in FILES) \
+                    or re.fullmatch(r"themes/[a-z0-9_-]{1,40}\.theme", name) \
+                    or (name.startswith("wallpaper/") and NAME.fullmatch(name[10:])
+                        and name.lower().endswith((".png", ".jpg", ".jpeg", ".webp")))
+                if not ok:
+                    continue
+                if m.size > MAX:
+                    fail(f"{name} is too big")
+                out[name] = tar.extractfile(m).read()
+    except (OSError, tarfile.TarError) as e:
+        fail(f"can't read {path}: {e}")
+    if out.get("nateli-setup", b"").strip() != b"1":
+        fail(f"{path} is not a Nateli setup file")
+    return out
+
+
+def text(data, name):
+    try:
+        return data.decode()
+    except UnicodeDecodeError:
+        fail(f"{name}: not text")
+
+
+def check(files):
+    """Parse everything up front. Returns what to apply."""
+    plan = {"themes": {}, "look": dict(LOOK_DEF), "wallpaper": None, "theme": "mono"}
+    for name, data in files.items():
+        if name.startswith("themes/"):
+            t = dict(re.findall(r'^(\w+)=(.*)$', text(data, name), re.M))
+            nm = t.get("name", "").strip('"')
+            if not re.fullmatch(r"[A-Za-z0-9 ._-]{1,40}", nm) or \
+                    not all(re.fullmatch(r"#[0-9a-fA-F]{6}", t.get(k, "")) for k in THEME_KEYS):
+                fail(f"{name}: not a valid theme")
+            plan["themes"][name[7:-6]] = [nm] + [t[k] for k in THEME_KEYS]
+        elif name.startswith("wallpaper/"):
+            plan["wallpaper"] = (name[10:], data)
+    c = lambda f: files.get("config/" + f)
+    if c("theme") is not None:
+        th = text(c("theme"), "theme").strip()
+        if not NAME.fullmatch(th):
+            fail("theme: bad name")
+        plan["theme"] = th
+    if c("sun") is not None:
+        dark = re.findall(r"^DARK=([A-Za-z0-9._-]{1,40})$", text(c("sun"), "sun"), re.M)
+        plan["sun"] = dark[-1] if dark else "mono"
+    if c("look") is not None:
+        for line in text(c("look"), "look").splitlines():
+            k, _, v = line.partition("=")
+            if k in LOOK_DEF:
+                plan["look"][k] = v   # nateli-look checks each value when it is set
+    if c("widgets.json") is not None:
+        try:
+            w = json.loads(c("widgets.json"))
+        except ValueError:
+            fail("widgets.json: not JSON")
+        scalar = (str, int, float, bool)
+        if not isinstance(w, dict) or not all(
+                isinstance(v, scalar) or (isinstance(v, list) and all(isinstance(x, scalar) for x in v))
+                for v in w.values()):
+            fail("widgets.json: unexpected content")
+        plan["widgets"] = c("widgets.json")
+    if c("keybinds.conf") is not None:
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / ".config/nateli").mkdir(parents=True)
+            (Path(d) / ".config/nateli/keybinds.conf").write_bytes(c("keybinds.conf"))
+            run("nateli-keybinds", "check", env=dict(os.environ, NATELI_ROOT=d))
+        plan["keybinds"] = c("keybinds.conf")
+    if c("gamemode") is not None:
+        g = text(c("gamemode"), "gamemode")
+        if not all(re.fullmatch(r"(DND|SCHED)=(on|off)", l) for l in g.splitlines() if l):
+            fail("gamemode: unexpected content")
+        plan["gamemode"] = c("gamemode")
+    return plan
+
+
+def widget_defaults():
+    """The shell's own defaults for widgets.json, read from its JsonAdapter (so a reset shows live)."""
+    try:
+        qml = SHELL_STATE.read_text()
+    except OSError:
+        return {}
+    block = qml[qml.find("JsonAdapter {"):]
+    block = block[:block.find("\n        }")]
+    out = {}
+    for name, value in re.findall(r"^\s*property \w+ (\w+): (.+?)\s*(?://.*)?$", block, re.M):
+        try:
+            out[name] = json.loads(value)
+        except ValueError:
+            pass
+    return out
+
+
+def write(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".new"); tmp.write_bytes(data); tmp.replace(path)
+
+
+def apply(plan):
+    for tid, args in plan["themes"].items():
+        run("nateli-theme", "save", tid, *args)
+    w = widget_defaults(); w.update(json.loads(plan.get("widgets", b"{}")))
+    write(CFG / "widgets.json", (json.dumps(w, indent=2) + "\n").encode())   # the shell watches this file
+    if "gamemode" in plan:
+        write(CFG / "gamemode", plan["gamemode"])
+    else:
+        (CFG / "gamemode").unlink(missing_ok=True)
+    if "keybinds" in plan:
+        write(CFG / "keybinds.conf", plan["keybinds"])
+        run("nateli-keybinds", "apply")
+    else:
+        run("nateli-keybinds", "reset")
+    for k, v in plan["look"].items():
+        run("nateli-look", "set", k, v)
+    if plan["wallpaper"]:
+        name, data = plan["wallpaper"]
+        dest = PICS / name
+        if not (dest.is_file() and dest.read_bytes() == data):
+            if dest.exists():
+                dest = PICS / ("imported-" + name)
+            write(dest, data)
+        run("nateli-look", "set", "wallpaper", str(dest))
+    elif DEF_WALL.is_file():
+        run("nateli-look", "set", "wallpaper", str(DEF_WALL))
+    if "sun" in plan:
+        run("nateli-theme", "set", plan["sun"])
+        run("nateli-theme", "sun", "on")
+    else:
+        run("nateli-theme", "set", plan["theme"])
+        subprocess.run(["nateli-theme", "sun", "off"], capture_output=True)
+
+
+def main():
+    a = sys.argv[1:]
+    if not a or a[0] not in ("export", "import", "undo") or len(a) > 2:
+        fail("usage: nateli-setup export [FILE] | import [FILE] | undo")
+    if a[0] == "export":
+        export(a[1] if len(a) > 1 else DEFAULT)
+    elif a[0] == "import":
+        plan = check(read(a[1] if len(a) > 1 else DEFAULT))
+        export(UNDO)
+        try:
+            apply(plan)
+        except SystemExit:
+            apply(check(read(UNDO)))   # a value refused halfway: put everything back
+            raise
+        print("setup loaded (nateli-setup undo goes back)")
+    else:
+        if not UNDO.is_file():
+            fail("nothing to undo")
+        apply(check(read(UNDO)))
+        print("previous setup restored")
+
+
+if __name__ == "__main__":
+    main()
