@@ -1,7 +1,7 @@
 import QtQuick
 
-// Nateli splash for KDE Plasma (shown after login): the eclipse wallpaper with the Nateli logo inside
-// the ring, and a thin line under it that fills as Plasma starts. ksplash sets `stage` from 1 to 6.
+// Nateli splash for KDE Plasma (shown after login): the eclipse in the middle of the screen with the
+// Nateli logo inside the ring, and a thin line under it that fills as Plasma starts. ksplash sets `stage` from 1 to 6.
 Rectangle {
     id: root
     color: "#000000"
@@ -9,17 +9,18 @@ Rectangle {
 
     Image {
         id: eclipse
-        anchors.fill: parent
+        // Shifted so the ring sits in the middle of the screen (the wallpaper's edges are black anyway).
+        width: 1920 * root.scale; height: 1200 * root.scale
+        x: root.width / 2 - 1340 * root.scale; y: root.height / 2 - 560 * root.scale
         source: "file:///usr/share/backgrounds/nateli/nateli-eclipse.png"
-        fillMode: Image.PreserveAspectCrop
         opacity: root.stage >= 1 ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 500; easing.type: Easing.OutCubic } }
     }
 
-    // Where the ring's center lands once the 1920x1200 wallpaper is cropped to this screen.
+    // The 1920x1200 wallpaper's ring (center 1340,560) is moved to the middle of the screen.
     readonly property real scale: Math.max(width / 1920, height / 1200)
-    readonly property real ringX: (width - 1920 * scale) / 2 + 1340 * scale
-    readonly property real ringY: (height - 1200 * scale) / 2 + 560 * scale
+    readonly property real ringX: width / 2
+    readonly property real ringY: height / 2
     readonly property real ringSize: 500 * scale
 
     Image {
