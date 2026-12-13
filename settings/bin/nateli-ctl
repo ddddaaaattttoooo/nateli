@@ -93,6 +93,22 @@ die() { echo "nateli-ctl: $*" >&2; exit 1; }
 inlist() { case " $2 " in *" $1 "*) return 0 ;; esac; return 1; }
 run() { [ "$DRY" = 1 ] && echo "would run: $*" || "$@"; }
 
+# Copy /etc/skel files a user does not have yet into every user home (never overwrites a file).
+skel_to_users() {
+	for h in "$R"/home/*/; do
+		[ -d "$h" ] || continue
+		uid=$(stat -c %u "$h"); gid=$(stat -c %g "$h")
+		[ "$uid" -ge 1000 ] 2>/dev/null || continue
+		# Copied as the user, never as root: links planted in the home can't make root write or chown system files.
+		if [ "$(id -u)" = 0 ]; then
+			setpriv --reuid="$uid" --regid="$gid" --init-groups cp -r --update=none "$R/etc/skel/." "$h" || true
+		else
+			cp -r --update=none "$R/etc/skel/." "$h" || true
+		fi
+	done
+	echo "Log out and pick the new desktop on the login screen (restart first if it is not listed)."
+}
+
 needroot() {
 	[ "$DRY" = 1 ] && return
 	[ "$(id -u)" = 0 ] || exec pkexec "$0" "$@"
@@ -206,6 +222,8 @@ extras)
 			run xbps-install -Sy $pkgs
 			# Printing needs its service; nothing else runs until a pack asks for it.
 			if [ "$2" = printing ]; then svc on cupsd; fi
+			# Desktops: existing users get the Nateli configs (shell, keys, theme) that new users get from /etc/skel.
+			inlist "$2" "driftwm river sway niri xfce lxqt cinnamon kde" && skel_to_users
 			if [ "$2" = flatpak ]; then
 				run flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 			fi

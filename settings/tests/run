@@ -100,6 +100,13 @@ $ctl snapshots delete '1;rm -rf /' 2>/dev/null && fail "bad snapshot number acce
 $ctl snapshots delete 0 2>/dev/null && fail "snapshot 0 delete accepted"
 $ctl snapshots frobnicate 2>/dev/null && fail "unknown snapshots action accepted"
 NATELI_INSTALLED="" $ctl extras install kde | grep -q "plasma-nm" || fail "kde pack"
+mkdir -p "$t/etc/skel/.config/sway" "$t/home/u/.config/sway"
+echo default > "$t/etc/skel/.config/sway/config"; echo keys > "$t/etc/skel/.config/sway/nateli-keybinds"; echo mine > "$t/home/u/.config/sway/config"
+if [ "$(id -u)" -ge 1000 ]; then
+	NATELI_INSTALLED="" $ctl extras install sway >/dev/null
+	[ "$(cat "$t/home/u/.config/sway/config")" = mine ] || fail "skel overwrote a user file"
+	[ "$(cat "$t/home/u/.config/sway/nateli-keybinds")" = keys ] || fail "skel file not copied to user"
+fi
 NATELI_INSTALLED="" $ctl extras list | grep -qx "niri=available" || fail "niri pack listed"
 $ctl battery get | grep -qx "battery=unsupported" || fail "battery unsupported"
 mkdir -p "$t/sys/class/power_supply/BAT0"; echo 100 > "$t/sys/class/power_supply/BAT0/charge_control_end_threshold"
