@@ -3,7 +3,8 @@
 componentName: nateli
 welcomeStyleCalamares: false
 welcomeExpandingLogo: false
-windowExpanding: normal
+# noexpand: the window never grows past the screen (the summary scrolls), so Install stays visible on 768px screens.
+windowExpanding: noexpand
 windowSize: 900px,620px
 windowPlacement: center
 sidebar: widget
