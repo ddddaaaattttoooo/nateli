@@ -66,7 +66,7 @@ index 82ac4c7..4bbb172 100755
  
 +    # Nateli: proprietary Nvidia driver entry, for cards where nouveau fails.
 +    cat << EOF >> "$GRUB_DIR"/grub_void.cfg
-+menuentry "${BOOT_TITLE} (Nvidia driver) (${TARGET_ARCH})" --id "linuxnvidia" {
++menuentry "${BOOT_TITLE} ${KERNELVERSION} (${TARGET_ARCH}) (Nvidia driver)" --id "linuxnvidia" {
 +    set gfxpayload="keep"
 +    linux (\${voidlive})/boot/${KERNEL_IMG} \\
 +        root=live:CDLABEL=VOID_LIVE ro init=/sbin/init \\
