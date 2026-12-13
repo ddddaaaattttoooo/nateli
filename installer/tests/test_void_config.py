@@ -142,4 +142,18 @@ vc.setup_terminal(root)
 assert read("etc/nateli/terminal") == "foot\n"
 grub = read("etc/default/grub")
 assert 'GRUB_COLOR_NORMAL="white/black"' in grub and grub.count("GRUB_COLOR_HIGHLIGHT") == 1, grub
+# Setup file (#24): found on the live system (home, Downloads or a USB stick), copied into each new home once.
+live = tempfile.mkdtemp()
+assert vc.find_setup(os.path.join(live, "home"), (os.path.join(live, "media"),)) is None
+os.makedirs(os.path.join(live, "media/anon/STICK"))
+open(os.path.join(live, "media/anon/STICK/nateli-setup.tar.gz"), "w").write("setup")
+found = vc.find_setup(os.path.join(live, "home"), (os.path.join(live, "media"),))
+assert found and found.endswith("STICK/nateli-setup.tar.gz"), found
+vc.setup_restore(root, found)
+assert read("home/dato/nateli-setup.tar.gz") == "setup"
+assert os.stat(os.path.join(root, "home/dato/nateli-setup.tar.gz")).st_mode & 0o777 == 0o600
+open(os.path.join(live, "media/anon/STICK/nateli-setup.tar.gz"), "w").write("other")
+vc.setup_restore(root, found)
+assert read("home/dato/nateli-setup.tar.gz") == "setup"   # never overwritten
+vc.setup_restore(root, None)
 print("void-config: all checks passed")

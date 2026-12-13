@@ -6,7 +6,12 @@ dir="$HOME/.config/nateli"
 wall=/usr/share/backgrounds/nateli/nateli-eclipse.png
 mkdir -p "$dir"
 if [ ! -e "$dir/first-login-done" ]; then
-	nateli-theme set mono >/dev/null
+	# A setup file brought along while installing (#24) is loaded once; otherwise the default colors.
+	if [ -f "$HOME/nateli-setup.tar.gz" ] && command -v nateli-setup >/dev/null 2>&1 && nateli-setup import >/dev/null 2>&1; then
+		:
+	else
+		nateli-theme set mono >/dev/null
+	fi
 	touch "$dir/first-login-done"
 fi
 desk=$(printf %s "${XDG_CURRENT_DESKTOP:-}" | tr 'A-Z:' 'a-z-')

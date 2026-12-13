@@ -69,6 +69,7 @@ On the window managers:
 - **Wallpaper, gaps and borders:** Settings > Look.
 - **Bar and dock:** Settings > Bar and dock. Weather, clock and music widgets are in Settings > Toggles.
 - **Shortcuts:** Settings > Keybinds.
+- **Take it with you:** Settings > Look > Your setup > **Save** makes `nateli-setup.tar.gz` in your home folder. On another Nateli, put it in the home folder and press **Load**. Installing again? Put the file on the USB stick (open it in the file manager once) or in the live system's Downloads before you start the installer, and your new system starts with your setup.
 
 ## Getting help
 

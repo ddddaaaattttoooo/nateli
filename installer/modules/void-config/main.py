@@ -301,6 +301,39 @@ def setup_skel(root):
                 os.chown(destination, owner.st_uid, owner.st_gid, follow_symlinks=False)
 
 
+SETUP_NAME = "nateli-setup.tar.gz"
+
+
+def find_setup(homes="/home", media=("/run/media", "/media")):
+    """A setup file saved with Settings > Look > Your setup, brought along on the live system:
+    in the live user's home or Downloads, or at the top of a USB stick opened in the file manager."""
+    places = glob.glob(os.path.join(homes, "*", SETUP_NAME)) + glob.glob(os.path.join(homes, "*", "Downloads", SETUP_NAME))
+    for m in media:
+        places += glob.glob(os.path.join(m, "*", SETUP_NAME)) + glob.glob(os.path.join(m, "*", "*", SETUP_NAME))
+    for p in places:
+        if os.path.isfile(p) and not os.path.islink(p) and os.path.getsize(p) <= 64 * 1024 * 1024:
+            return p
+    return None
+
+
+def setup_restore(root, source):
+    """Copy the setup file into each new home; nateli-first-login checks and loads it at the first login."""
+    homes = os.path.join(root, "home")
+    if not source or not os.path.isdir(homes):
+        return
+    for name in os.listdir(homes):
+        home = os.path.join(homes, name)
+        if os.path.islink(home) or not os.path.isdir(home):
+            continue
+        destination = os.path.join(home, SETUP_NAME)
+        if os.path.lexists(destination):
+            continue
+        shutil.copyfile(source, destination)
+        owner = os.stat(home)
+        os.chown(destination, owner.st_uid, owner.st_gid)
+        os.chmod(destination, 0o600)
+
+
 TERMINALS = ("kitty", "foot", "ghostty", "alacritty", "wezterm")   # order = apps page order
 
 
@@ -351,6 +384,7 @@ def run():
     setup_services(root, cfg)
     setup_grub(root, cfg.get("kernel_params", ""))
     setup_skel(root)
+    setup_restore(root, find_setup())
     setup_terminal(root)
     remove_install_repo(root)
     return None
