@@ -63,6 +63,14 @@ It is built on [Void Linux](https://voidlinux.org), a fast and simple Linux that
     <td><img src="docs/screenshots/river.png" alt="River"><p align="center">River</p></td>
     <td><img src="docs/screenshots/niri.png" alt="Niri"><p align="center">Niri</p></td>
   </tr>
+  <tr>
+    <td><img src="docs/screenshots/kde.png" alt="KDE Plasma"><p align="center">KDE Plasma</p></td>
+    <td><img src="docs/screenshots/cinnamon.png" alt="Cinnamon"><p align="center">Cinnamon</p></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/xfce.png" alt="XFCE"><p align="center">XFCE</p></td>
+    <td><img src="docs/screenshots/lxqt.png" alt="LXQt"><p align="center">LXQt</p></td>
+  </tr>
 </table>
 
 ## Which desktop should I pick?
