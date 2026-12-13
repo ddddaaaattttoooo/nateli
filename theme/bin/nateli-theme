@@ -190,7 +190,7 @@ sun)
 		printf 'DARK=%s\nPHASE=%s\n' "$dark" "$phase" > "$S" ;;
 	watch)
 		# Started at login; one per user (the lock), ends when following the sun is turned off.
-		exec 9>"${XDG_RUNTIME_DIR:-/tmp}/nateli-sun-$(id -u).lock"
+		exec 9>>"$CFG/nateli/sun.lock"   # own config dir, never /tmp
 		flock -n 9 || exit 0
 		while [ -f "$S" ]; do "$0" sun tick || true; sleep 60; done ;;
 	*) die "usage: nateli-theme sun on|off|status" ;;
