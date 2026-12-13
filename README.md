@@ -128,6 +128,8 @@ More tools:
 
 Everything else is plain Void Linux: `xbps-install`, `xbps-remove`, `sv` and the [Void Handbook](https://docs.voidlinux.org/) all apply.
 
+Installing something on a system that hasn't been updated in a while can fail with "unresolvable shlib". Update first, or install with `sudo xbps-install -Syu <app>` (updates and installs in one go). Settings and the welcome app already do this for you.
+
 ## Questions
 
 **Is this a new distro from scratch?**

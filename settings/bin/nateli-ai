@@ -5,7 +5,7 @@
 set -e
 tool=$2
 npm_install() {
-	command -v npm >/dev/null || xbps-install -Sy nodejs
+	command -v npm >/dev/null || { xbps-install -Syu xbps && xbps-install -yu nodejs; }
 	npm install -g "$1"
 }
 case "$1:$tool" in
@@ -15,7 +15,7 @@ case "$1:$tool" in
 	install:freebuff) npm_install freebuff ;;
 	install:antigravity)
 		u=${3:-$(id -un)}
-		command -v curl >/dev/null || xbps-install -Sy curl
+		command -v curl >/dev/null || { xbps-install -Syu xbps && xbps-install -yu curl; }
 		if [ "$(id -un)" = "$u" ]; then
 			curl -fsSL https://antigravity.google/cli/install.sh | bash
 		else

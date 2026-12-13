@@ -93,6 +93,10 @@ die() { echo "nateli-ctl: $*" >&2; exit 1; }
 inlist() { case " $2 " in *" $1 "*) return 0 ;; esac; return 1; }
 run() { [ "$DRY" = 1 ] && echo "would run: $*" || "$@"; }
 
+# Install packages on an up-to-date system: a Void system that wasn't updated for a while fails
+# new installs with "unresolvable shlib". xbps must update itself first, then all else plus the new packages.
+install_pkgs() { run xbps-install -Syu xbps && run xbps-install -yu "$@"; }
+
 # Copy /etc/skel files a user does not have yet into every user home (never overwrites a file).
 skel_to_users() {
 	for h in "$R"/home/*/; do
@@ -165,7 +169,7 @@ scheduler)
 	mode=${2:-Auto}
 	inlist "$mode" "$MODES" || die "unknown mode: $mode (one of: $MODES)"
 	# Not preinstalled: the first pick installs Void's scx-loader (pulls in the scx schedulers).
-	[ -d "$R/etc/sv/scx-loader" ] || run xbps-install -Sy scx-loader || die "could not install scx-loader"
+	[ -d "$R/etc/sv/scx-loader" ] || install_pkgs scx-loader || die "could not install scx-loader"
 	f="$R/etc/scx_loader.toml"
 	touch "$f"
 	sed -i '/^default_sched/d; /^default_mode/d' "$f"
@@ -219,7 +223,7 @@ extras)
 		pkgs=$(pack_pkgs "$2")
 		if [ "$1" = install ]; then
 			# shellcheck disable=SC2086
-			run xbps-install -Sy $pkgs
+			install_pkgs $pkgs
 			# Printing needs its service; nothing else runs until a pack asks for it.
 			if [ "$2" = printing ]; then svc on cupsd; fi
 			# Desktops: existing users get the Nateli configs (shell, keys, theme) that new users get from /etc/skel.
@@ -250,7 +254,7 @@ inputmethod)
 	needroot inputmethod "$@"
 	case $1 in
 	add)
-		run xbps-install -Sy fcitx5 fcitx5-gtk fcitx5-qt fcitx5-configtool "$addon"
+		install_pkgs fcitx5 fcitx5-gtk fcitx5-qt fcitx5-configtool "$addon"
 		touch "$IM_ENV"
 		for kv in GTK_IM_MODULE=fcitx QT_IM_MODULE=fcitx XMODIFIERS=@im=fcitx SDL_IM_MODULE=fcitx; do
 			grep -qx "$kv" "$IM_ENV" || echo "$kv" >> "$IM_ENV"

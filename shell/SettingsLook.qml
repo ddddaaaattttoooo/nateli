@@ -84,7 +84,7 @@ SettingsPage {
                     enabled: (page.look.wallpaper ?? "") !== ""
                     // matugen is optional: the first time, a terminal installs it (asks for your password).
                     onClicked: Quickshell.execDetached(["sh", "-c",
-                        'if command -v matugen >/dev/null; then nateli-theme wallpaper "$1"; else nateli-terminal -e sh -c \'sudo xbps-install matugen && nateli-theme wallpaper "$1"; echo; read -p "Press Enter to close" x\' sh "$1"; fi',
+                        'if command -v matugen >/dev/null; then nateli-theme wallpaper "$1"; else nateli-terminal -e sh -c \'sudo xbps-install -Syu xbps && sudo xbps-install -yu matugen && nateli-theme wallpaper "$1"; echo; read -p "Press Enter to close" x\' sh "$1"; fi',
                         "sh", page.look.wallpaper])
                 }
                 Text { text: "Makes a theme from it (back to any other in Themes)."; color: Theme.dim; font.family: Theme.font; font.pixelSize: 10 }
