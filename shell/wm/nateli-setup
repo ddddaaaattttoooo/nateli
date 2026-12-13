@@ -73,7 +73,10 @@ def read(path):
     out = {}
     try:
         with tarfile.open(path, "r:gz") as tar:
-            for m in tar.getmembers():
+            total = 0
+            for count, m in enumerate(tar):   # lazily, so a huge member list stops early
+                if count >= 500:
+                    fail("too many entries")
                 if not m.isfile():
                     continue
                 name = m.name[2:] if m.name.startswith("./") else m.name
@@ -83,8 +86,9 @@ def read(path):
                         and name.lower().endswith((".png", ".jpg", ".jpeg", ".webp")))
                 if not ok:
                     continue
-                if m.size > MAX:
-                    fail(f"{name} is too big")
+                total += m.size
+                if m.size > MAX or total > 3 * MAX or (name.startswith("wallpaper/") and any(k.startswith("wallpaper/") for k in out)):
+                    fail(f"{name}: too big or more than one wallpaper")
                 out[name] = tar.extractfile(m).read()
     except (OSError, tarfile.TarError) as e:
         fail(f"can't read {path}: {e}")

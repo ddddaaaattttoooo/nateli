@@ -66,4 +66,10 @@ grep -q left "$c/widgets.json" && fail "gaps 999: widgets not rolled back"
 d=$T/bad; rm -rf "$d"; mkdir -p "$d/config"; echo 1 > "$d/nateli-setup"; echo x > "$d/evil"
 tar -czf "$T/bad.tar.gz" -C "$d" --transform 's|evil|../../evil|' . 2>/dev/null; nateli-setup import "$T/bad.tar.gz" >/dev/null
 [ -e "$T/evil" ] || [ -e "$HOME/../evil" ] && fail "path trick"
+# Too many entries or two wallpapers are refused.
+d=$T/bad; rm -rf "$d"; mkdir -p "$d/themes" "$d/wallpaper"; echo 1 > "$d/nateli-setup"
+for i in $(seq 1 520); do : > "$d/themes/t$i.theme"; done
+tar -czf "$T/bad.tar.gz" -C "$d" .; nateli-setup import "$T/bad.tar.gz" 2>/dev/null && fail "520 entries accepted"
+rm -rf "$d/themes"; echo a > "$d/wallpaper/a.png"; echo b > "$d/wallpaper/b.png"
+tar -czf "$T/bad.tar.gz" -C "$d" .; nateli-setup import "$T/bad.tar.gz" 2>/dev/null && fail "two wallpapers accepted"
 echo "nateli-setup: all checks passed"
