@@ -99,6 +99,22 @@ gs["localeConf"] = {"LANG": "en_US.UTF-8"}
 mk("usr/share/nateli/ly/nateli-night.lua", "-- test")
 vc.setup_ly(root)
 assert "animation = lua" in read("etc/ly/config.ini")
+assert "auto_login_user" not in read("etc/ly/config.ini")   # autologin not ticked
+gs["autoLoginUser"] = "dato"
+vc.setup_ly(root)
+assert "auto_login" not in read("etc/ly/config.ini")   # no session installed: nothing set
+mk("usr/share/xsessions/xfce.desktop", ""); mk("usr/share/wayland-sessions/sway.desktop", "")
+vc.setup_ly(root); vc.setup_ly(root)
+ly = read("etc/ly/config.ini")
+assert ly.count("auto_login_user = dato") == 1 and ly.count("auto_login_session = sway") == 1, ly
+gs.pop("autoLoginUser")
+vc.setup_admin_password(root)
+assert not os.path.exists(os.path.join(root, "etc/sudoers.d/10-nateli-rootpw"))   # same password
+gs["reuseRootPassword"] = False
+vc.setup_admin_password(root)
+assert "Defaults rootpw" in read("etc/sudoers.d/10-nateli-rootpw") and "unix-user:0" in read("etc/polkit-1/rules.d/49-nateli-rootpw.rules")
+assert oct(os.stat(os.path.join(root, "etc/sudoers.d/10-nateli-rootpw")).st_mode & 0o777) == "0o440"
+gs.pop("reuseRootPassword")
 assert "box_title = Nateli Linux" in read("etc/ly/config.ini")
 mk("usr/share/nateli/ly/ly-setup.sh", "#!/bin/sh\n")
 vc.setup_ly(root)

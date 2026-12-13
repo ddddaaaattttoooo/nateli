@@ -178,6 +178,40 @@ def setup_ly(root):
         else:
             text += "{} = {}\n".format(key, val)
     write(root, "/etc/ly/config.ini", text)
+    setup_autologin(root)
+
+
+# Session ly logs into automatically: the first installed one, in the installer's environment order.
+AUTOLOGIN_SESSIONS = ("plasma", "sway", "river", "niri", "driftwm", "xfce", "lxqt", "cinnamon")
+
+
+def setup_autologin(root):
+    user = libcalamares.globalstorage.value("autoLoginUser")
+    path = os.path.join(root, "etc/ly/config.ini")
+    if not user or not os.path.exists(path):
+        return
+    dirs = [os.path.join(root, "usr/share", d) for d in ("wayland-sessions", "xsessions")]
+    session = next((s for s in AUTOLOGIN_SESSIONS if any(os.path.exists(os.path.join(d, s + ".desktop")) for d in dirs)), None)
+    if not session:
+        return
+    text = open(path).read()
+    for key, val in (("auto_login_user", user), ("auto_login_session", session)):
+        if re.search(r"^{} *=".format(key), text, re.M):
+            text = re.sub(r"^{} *=.*$".format(key), "{} = {}".format(key, val), text, flags=re.M)
+        else:
+            text += "{} = {}\n".format(key, val)
+    write(root, "/etc/ly/config.ini", text)
+
+
+def setup_admin_password(root):
+    # A separate admin password was chosen: sudo asks for it instead of the user's own.
+    if libcalamares.globalstorage.value("reuseRootPassword") is False:
+        write(root, "/etc/sudoers.d/10-nateli-rootpw", "# Set by the installer: sudo asks for the admin (root) password.\nDefaults rootpw\n")
+        os.chmod(os.path.join(root, "etc/sudoers.d/10-nateli-rootpw"), 0o440)
+        # Settings and other password prompts (polkit) ask for it too.
+        write(root, "/etc/polkit-1/rules.d/49-nateli-rootpw.rules",
+              "// Set by the installer: admin prompts ask for the admin (root) password.\n"
+              "polkit.addAdminRule(function(action, subject) { return [\"unix-user:0\"]; });\n")
 
 
 def root_is_btrfs():
@@ -305,6 +339,7 @@ def run():
     if not setup_drivers(root):
         return ("GPU driver install failed", "nateli-hw could not install the drivers; see the install log.")
     setup_ly(root)
+    setup_admin_password(root)
     setup_pipewire(root)
     try:
         setup_snapshots(root, cfg)
