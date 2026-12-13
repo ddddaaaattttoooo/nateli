@@ -50,6 +50,11 @@ grep -q '^icon_theme=breeze$' "$XDG_CONFIG_HOME/lxqt/lxqt.conf"
 [ "$(grep -c '^\[Palette\]$' "$XDG_CONFIG_HOME/lxqt/lxqt.conf")" -eq 1 ]
 [ "$(grep -c '^theme=' "$XDG_CONFIG_HOME/lxqt/lxqt.conf")" -eq 1 ]
 ! grep -q '#123456' "$XDG_CONFIG_HOME/lxqt/lxqt.conf"
+# Openbox (LXQt windows): the Nateli theme follows the colors; stock Clearlooks becomes Nateli, a picked theme stays.
+grep -q '^window.active.title.bg.color: #' "$XDG_DATA_HOME/themes/Nateli/openbox-3/themerc"
+mkdir -p "$XDG_CONFIG_HOME/openbox"; printf '<theme>\n  <name>Clearlooks</name>\n</theme>\n' > "$XDG_CONFIG_HOME/openbox/rc.xml"
+$nt set mono >/dev/null; grep -q '<name>Nateli</name>' "$XDG_CONFIG_HOME/openbox/rc.xml"
+sed -i 's/Nateli/Onyx/' "$XDG_CONFIG_HOME/openbox/rc.xml"; $nt set mono >/dev/null; grep -q '<name>Onyx</name>' "$XDG_CONFIG_HOME/openbox/rc.xml"
 $nt set nord >/dev/null
 grep -q 'set org.cinnamon.desktop.interface gtk-color-scheme' "$THEME_TEST_LOG"
 grep -q 'Nateli' "$THEME_TEST_LOG"

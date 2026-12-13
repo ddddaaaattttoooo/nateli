@@ -51,6 +51,17 @@ managed_render() { # theme template destination
 	rmdir "$tmpdir"
 }
 
+# LXQt's window manager: title bars and menus as the "Nateli" Openbox theme. rc.xml only gets
+# that theme name when it is new or still on the stock Clearlooks; a theme picked in obconf-qt stays.
+set_openbox() { # theme
+	managed_render "$1" "$TPL/openbox-themerc" "${XDG_DATA_HOME:-$HOME/.local/share}/themes/Nateli/openbox-3/themerc"
+	rc=$CFG/openbox/rc.xml
+	if [ ! -e "$rc" ] && [ -f /etc/xdg/openbox/rc.xml ]; then
+		mkdir -p "$CFG/openbox"; cp /etc/xdg/openbox/rc.xml "$rc"
+	fi
+	[ -f "$rc" ] && sed -i '/<theme>/,/<\/theme>/ s|<name>Clearlooks</name>|<name>Nateli</name>|' "$rc"
+	if pgrep -u "$(id -u)" -x openbox >/dev/null 2>&1; then openbox --reconfigure 2>/dev/null || true; fi
+}
 render_lxqt() { # theme destination
 	# LXQt rewrites lxqt.conf itself (our marker line gets lost), so only our parts are replaced:
 	# the [Palette] section, and the flat "system" look that follows it. Everything else is kept.
@@ -225,6 +236,7 @@ set)
 	fi
 	if command -v lxqt-session >/dev/null 2>&1 || [ -f "$CFG/lxqt/lxqt.conf" ]; then
 		render_lxqt "$f" "$CFG/lxqt/lxqt.conf"
+		set_openbox "$f"
 	fi
 	set_cinnamon_color "$f"
 	mkdir -p "$CFG/nateli"; echo "$2" > "$CFG/nateli/theme"

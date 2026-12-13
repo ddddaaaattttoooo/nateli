@@ -1,5 +1,10 @@
 [org.cinnamon.desktop.interface]
 enable-animations=false
+# Dark title bars and widgets, matching the Nateli colors (stock is light Adwaita).
+gtk-theme='Adwaita-dark'
+
+[org.cinnamon.desktop.wm.preferences]
+theme='Adwaita-dark'
 
 [org.cinnamon]
 # Fixed applet ids: the menu is id 0, so its Nateli logo setting (skel) applies.
