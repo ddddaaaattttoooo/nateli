@@ -12,10 +12,10 @@ navigation: widget
 strings:
     productName:         "Nateli Linux"
     shortProductName:    "Nateli"
-    version:             '0.1 "Entrance"'
-    shortVersion:        "0.1"
-    versionedName:       'Nateli Linux 0.1 "Entrance"'
-    shortVersionedName:  'Nateli "Entrance"'
+    version:             '0.2 "Anarekli"'
+    shortVersion:        "0.2"
+    versionedName:       'Nateli Linux 0.2 "Anarekli"'
+    shortVersionedName:  'Nateli "Anarekli"'
     bootloaderEntryName: "Nateli"
     productUrl:          "https://github.com/ddddaaaattttoooo/nateli"
     supportUrl:          "https://discord.gg/gr4uwUyYTG"
