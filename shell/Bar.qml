@@ -18,23 +18,42 @@ PanelWindow {
     // Settings > Look: top, bottom, left or right; solid, floating (inset with round corners) or see-through.
     readonly property string pos: ShellState.barPosition
     readonly property bool vertical: pos === "left" || pos === "right"
-    readonly property bool floating: ShellState.barStyle === "floating"
+    // Islands: no bar behind, each group (start, clock, end) on its own floating piece.
+    readonly property bool islands: ShellState.barStyle === "islands"
+    readonly property bool floating: ShellState.barStyle === "floating" || islands
+    readonly property int m: ShellState.barMargin
+    readonly property color fill: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, ShellState.barStyle === "clear" ? 0.35 : ShellState.barOpacity)
     anchors { top: pos !== "bottom"; bottom: pos !== "top"; left: pos !== "right"; right: pos !== "left" }
     margins {
-        top: floating && pos !== "bottom" ? 6 : 0; bottom: floating && pos !== "top" ? 6 : 0
-        left: floating && pos !== "right" ? 8 : 0; right: floating && pos !== "left" ? 8 : 0
+        top: floating && pos !== "bottom" ? m : 0; bottom: floating && pos !== "top" ? m : 0
+        left: floating && pos !== "right" ? m + 2 : 0; right: floating && pos !== "left" ? m + 2 : 0
     }
-    implicitHeight: vertical ? 0 : (shown ? 28 : 3)
-    implicitWidth: vertical ? (shown ? 40 : 3) : 0
+    implicitHeight: vertical ? 0 : (shown ? ShellState.barSize : 3)
+    implicitWidth: vertical ? (shown ? ShellState.barSize + 12 : 3) : 0
     color: "transparent"
     Rectangle {
         anchors.fill: parent
-        visible: bar.shown
+        visible: bar.shown && !bar.islands
         radius: bar.floating ? 10 * Theme.round : 0
-        color: ShellState.barStyle === "clear" ? Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, 0.35) : Theme.bg
+        color: bar.fill
         border.width: bar.floating ? 1 : 0
         border.color: Theme.border
     }
+    component Island: Rectangle {
+        required property Item target
+        visible: bar.islands && bar.shown && target.visible && target.width > 0
+        x: target.x - (bar.vertical ? (bar.width - target.width) / 2 - 2 : 10)
+        y: bar.vertical ? target.y - 8 : 0
+        width: bar.vertical ? bar.width - 4 : target.width + 20
+        height: bar.vertical ? target.height + 16 : bar.height
+        radius: 10 * Theme.round
+        color: bar.fill
+        border.width: 1
+        border.color: Theme.border
+    }
+    Island { target: startGroup }
+    Island { target: clockText }
+    Island { target: endGroup }
 
     SystemClock { id: clock; precision: ShellState.clockSeconds ? SystemClock.Seconds : SystemClock.Minutes }
     // "Stay awake" in the control center: no screen-off/lock while on.
@@ -42,6 +61,7 @@ PanelWindow {
 
     // Start: logo, workspaces, window title (title only when horizontal).
     GridLayout {
+        id: startGroup
         flow: bar.vertical ? GridLayout.TopToBottom : GridLayout.LeftToRight
         rows: bar.vertical ? -1 : 1
         columns: bar.vertical ? 1 : -1
@@ -51,7 +71,7 @@ PanelWindow {
         anchors.top: bar.vertical ? parent.top : undefined
         anchors.topMargin: 10
         anchors.horizontalCenter: bar.vertical ? parent.horizontalCenter : undefined
-        width: bar.vertical ? implicitWidth : parent.width / 3
+        width: bar.vertical || bar.islands ? Math.min(implicitWidth, parent.width / 3) : parent.width / 3
         rowSpacing: 10; columnSpacing: 12
         visible: bar.shown
         // Nateli logo: opens the app launcher (rofi).
@@ -65,7 +85,8 @@ PanelWindow {
         Workspaces { visible: ShellState.barWorkspaces; vertical: bar.vertical; Layout.alignment: Qt.AlignCenter }
         BarText {
             visible: !bar.vertical && ShellState.barTitle
-            Layout.fillWidth: true
+            Layout.fillWidth: !bar.islands
+            Layout.maximumWidth: bar.islands ? 320 : -1
             elide: Text.ElideRight
             text: ToplevelManager.activeToplevel?.title ?? ""
         }
@@ -73,6 +94,7 @@ PanelWindow {
 
     // Middle: date and time (hours over minutes when vertical).
     BarText {
+        id: clockText
         visible: bar.shown
         anchors.centerIn: parent
         color: Theme.fg
@@ -88,6 +110,7 @@ PanelWindow {
 
     // End: the items picked in Settings > Bar and dock, in their order.
     GridLayout {
+        id: endGroup
         visible: bar.shown
         flow: bar.vertical ? GridLayout.TopToBottom : GridLayout.LeftToRight
         rows: bar.vertical ? -1 : 1

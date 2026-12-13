@@ -7,7 +7,8 @@ import Quickshell.Io
 // Wallpaper, gaps and borders go through nateli-look (kept across logins); the bar is the shell's own.
 SettingsPage {
     id: page
-    title: "Look"
+    resetPage: "look"
+    title: I18n.t("Look")
     property var look: ({wallpaper: "", gaps: "4", border: "1"})
     property var walls: []
     readonly property string picDir: Quickshell.env("HOME") + "/Pictures/Wallpapers"
@@ -51,25 +52,25 @@ SettingsPage {
             width: parent.width
             spacing: 10
 
-            Heading { Layout.topMargin: 0; text: "Ready-made looks" }
+            Heading { Layout.topMargin: 0; text: I18n.t("Ready-made looks") }
             Flow {
                 Layout.fillWidth: true; spacing: 8
                 Repeater {
-                    model: [{id: "minimal", n: "Minimal"}, {id: "islands", n: "Floating islands"}, {id: "glass", n: "Glass"}, {id: "classic", n: "Classic"}, {id: "vertical", n: "Vertical"}]
+                    model: [{id: "minimal", n: I18n.t("Minimal")}, {id: "islands", n: I18n.t("Floating islands")}, {id: "glass", n: I18n.t("Glass")}, {id: "classic", n: I18n.t("Classic")}, {id: "vertical", n: I18n.t("Vertical")}]
                     SettingsButton { required property var modelData; label: modelData.n; onClicked: page.run(["nateli-setup", "look", modelData.id]) }
                 }
-                SettingsButton { label: "Undo"; onClicked: page.run(["nateli-setup", "undo"]) }
+                SettingsButton { label: I18n.t("Undo"); onClicked: page.run(["nateli-setup", "undo"]) }
             }
             Text {
                 Layout.fillWidth: true; wrapMode: Text.Wrap
-                text: "Changes the bar, corners, gaps and colors at once. Your wallpaper and keys stay."
+                text: I18n.t("Changes the bar, corners, gaps and colors at once. Your wallpaper and keys stay.")
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: 10
             }
 
-            Heading { text: "Wallpaper" }
+            Heading { text: I18n.t("Wallpaper") }
             Text {
                 Layout.fillWidth: true; wrapMode: Text.Wrap
-                text: "Put your own pictures in " + page.picDir + " to see them here."
+                text: I18n.t("Put your own pictures in ") + page.picDir + I18n.t(" to see them here.")
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
             }
             Flow {
@@ -100,85 +101,110 @@ SettingsPage {
             RowLayout {
                 spacing: 8
                 SettingsButton {
-                    label: "Colors from this wallpaper"
+                    label: I18n.t("Colors from this wallpaper")
                     enabled: (page.look.wallpaper ?? "") !== ""
                     // matugen is optional: the first time, a terminal installs it (asks for your password).
                     onClicked: Quickshell.execDetached(["sh", "-c",
                         'if command -v matugen >/dev/null; then nateli-theme wallpaper "$1"; else nateli-terminal -e sh -c \'sudo xbps-install -Syu xbps && sudo xbps-install -yu matugen && nateli-theme wallpaper "$1"; echo; read -p "Press Enter to close" x\' sh "$1"; fi',
                         "sh", page.look.wallpaper])
                 }
-                Text { text: "Makes a theme from it (back to any other in Themes)."; color: Theme.dim; font.family: Theme.font; font.pixelSize: 10 }
+                Text { text: I18n.t("Makes a theme from it (back to any other in Themes)."); color: Theme.dim; font.family: Theme.font; font.pixelSize: 10 }
             }
             RowLayout {
                 spacing: 8
-                Text { Layout.preferredWidth: 90; text: "Slideshow"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Text { Layout.preferredWidth: 130; elide: Text.ElideRight; text: I18n.t("Slideshow"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
                 Repeater {
-                    model: [{id: "off", n: "Off"}, {id: "10", n: "10 min"}, {id: "30", n: "30 min"}, {id: "60", n: "1 hour"}]
+                    model: [{id: "off", n: I18n.t("Off")}, {id: "10", n: I18n.t("10 min")}, {id: "30", n: I18n.t("30 min")}, {id: "60", n: I18n.t("1 hour")}]
                     SettingsButton { required property var modelData; label: modelData.n; selected: (page.look.slideshow ?? "off") === modelData.id; onClicked: page.run(["nateli-look", "set", "slideshow", modelData.id]) }
                 }
             }
             RowLayout {
                 spacing: 8
-                Text { Layout.preferredWidth: 90; text: "Lock screen"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Text { Layout.preferredWidth: 130; elide: Text.ElideRight; text: I18n.t("Lock screen"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
                 Repeater {
-                    model: [{id: "black", n: "Black"}, {id: "wallpaper", n: "Wallpaper"}]
+                    model: [{id: "black", n: I18n.t("Black")}, {id: "wallpaper", n: I18n.t("Wallpaper")}]
                     SettingsButton { required property var modelData; label: modelData.n; selected: (page.look.lock ?? "black") === modelData.id; onClicked: page.run(["nateli-look", "set", "lock", modelData.id]) }
                 }
             }
 
-            Heading { text: "Bar" }
+            Heading { text: I18n.t("Bar") }
             RowLayout {
                 spacing: 8
-                Text { Layout.preferredWidth: 90; text: "Position"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Text { Layout.preferredWidth: 130; elide: Text.ElideRight; text: I18n.t("Position"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
                 Repeater {
-                    model: [{id: "top", n: "Top"}, {id: "bottom", n: "Bottom"}, {id: "left", n: "Left"}, {id: "right", n: "Right"}]
+                    model: [{id: "top", n: I18n.t("Top")}, {id: "bottom", n: I18n.t("Bottom")}, {id: "left", n: I18n.t("Left")}, {id: "right", n: I18n.t("Right")}]
                     SettingsButton { required property var modelData; label: modelData.n; selected: ShellState.barPosition === modelData.id; onClicked: ShellState.barPosition = modelData.id }
                 }
             }
             RowLayout {
                 spacing: 8
-                Text { Layout.preferredWidth: 90; text: "Style"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Text { Layout.preferredWidth: 130; elide: Text.ElideRight; text: I18n.t("Style"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
                 Repeater {
-                    model: [{id: "solid", n: "Solid"}, {id: "floating", n: "Floating"}, {id: "clear", n: "See-through"}]
+                    model: [{id: "solid", n: I18n.t("Solid")}, {id: "floating", n: I18n.t("Floating")}, {id: "islands", n: I18n.t("Islands")}, {id: "clear", n: I18n.t("See-through")}]
                     SettingsButton { required property var modelData; label: modelData.n; selected: ShellState.barStyle === modelData.id; onClicked: ShellState.barStyle = modelData.id }
                 }
             }
             RowLayout {
                 spacing: 8
-                Text { Layout.preferredWidth: 90; text: "Workspaces"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Text { Layout.preferredWidth: 130; elide: Text.ElideRight; text: I18n.t("Workspaces"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
                 Repeater {
-                    model: [{id: "numbers", n: "Numbers"}, {id: "dots", n: "Dots"}]
+                    model: [{id: "numbers", n: I18n.t("Numbers")}, {id: "dots", n: I18n.t("Dots")}]
                     SettingsButton { required property var modelData; label: modelData.n; selected: ShellState.workspaceStyle === modelData.id; onClicked: ShellState.workspaceStyle = modelData.id }
                 }
             }
-            Text { text: "Super+B hides or shows the bar."; color: Theme.dim; font.family: Theme.font; font.pixelSize: 10 }
-
-            Heading { text: "Clock" }
             RowLayout {
                 spacing: 8
-                Text { Layout.preferredWidth: 90; text: "Format"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
-                SettingsButton { label: "24-hour (21:05)"; selected: !ShellState.clock12h; onClicked: ShellState.clock12h = false }
-                SettingsButton { label: "12-hour (9:05 PM)"; selected: ShellState.clock12h; onClicked: ShellState.clock12h = true }
-            }
-            RowLayout {
-                spacing: 8
-                Text { Layout.preferredWidth: 90; text: "Seconds"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
-                SettingsButton { label: "Hide"; selected: !ShellState.clockSeconds; onClicked: ShellState.clockSeconds = false }
-                SettingsButton { label: "Show in the bar"; selected: ShellState.clockSeconds; onClicked: ShellState.clockSeconds = true }
-            }
-            RowLayout {
-                spacing: 8
-                Text { Layout.preferredWidth: 90; text: "Date"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Text { Layout.preferredWidth: 130; elide: Text.ElideRight; text: I18n.t("Size"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
                 Repeater {
-                    model: [{id: "full", n: "Thu 10 Dec"}, {id: "short", n: "10/12"}, {id: "none", n: "Off"}]
+                    model: [{v: 24, n: I18n.t("Small")}, {v: 28, n: I18n.t("Normal")}, {v: 34, n: I18n.t("Large")}]
+                    SettingsButton { required property var modelData; label: modelData.n; selected: ShellState.barSize === modelData.v; onClicked: ShellState.barSize = modelData.v }
+                }
+            }
+            RowLayout {
+                spacing: 8
+                Text { Layout.preferredWidth: 130; elide: Text.ElideRight; text: I18n.t("Edge gap"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Repeater {
+                    model: [{v: 2, n: I18n.t("Small")}, {v: 6, n: I18n.t("Normal")}, {v: 12, n: I18n.t("Large")}]
+                    SettingsButton { required property var modelData; label: modelData.n; selected: ShellState.barMargin === modelData.v; onClicked: ShellState.barMargin = modelData.v }
+                }
+            }
+            RowLayout {
+                spacing: 8
+                Text { Layout.preferredWidth: 130; elide: Text.ElideRight; text: I18n.t("Background"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Repeater {
+                    model: [{v: 1, n: I18n.t("Solid")}, {v: 0.85, n: "85%"}, {v: 0.7, n: "70%"}, {v: 0.5, n: "50%"}]
+                    SettingsButton { required property var modelData; label: modelData.n; selected: ShellState.barOpacity === modelData.v; onClicked: ShellState.barOpacity = modelData.v }
+                }
+            }
+            Text { text: I18n.t("Edge gap is for Floating and Islands; Background is for every style except See-through."); color: Theme.dim; font.family: Theme.font; font.pixelSize: 10 }
+            Text { text: I18n.t("Super+B hides or shows the bar."); color: Theme.dim; font.family: Theme.font; font.pixelSize: 10 }
+
+            Heading { text: I18n.t("Clock") }
+            RowLayout {
+                spacing: 8
+                Text { Layout.preferredWidth: 130; elide: Text.ElideRight; text: I18n.t("Format"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                SettingsButton { label: I18n.t("24-hour (21:05)"); selected: !ShellState.clock12h; onClicked: ShellState.clock12h = false }
+                SettingsButton { label: I18n.t("12-hour (9:05 PM)"); selected: ShellState.clock12h; onClicked: ShellState.clock12h = true }
+            }
+            RowLayout {
+                spacing: 8
+                Text { Layout.preferredWidth: 130; elide: Text.ElideRight; text: I18n.t("Seconds"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                SettingsButton { label: I18n.t("Hide"); selected: !ShellState.clockSeconds; onClicked: ShellState.clockSeconds = false }
+                SettingsButton { label: I18n.t("Show in the bar"); selected: ShellState.clockSeconds; onClicked: ShellState.clockSeconds = true }
+            }
+            RowLayout {
+                spacing: 8
+                Text { Layout.preferredWidth: 130; elide: Text.ElideRight; text: I18n.t("Date"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Repeater {
+                    model: [{id: "full", n: I18n.t("Thu 10 Dec")}, {id: "short", n: "10/12"}, {id: "none", n: I18n.t("Off")}]
                     SettingsButton { required property var modelData; label: modelData.n; selected: ShellState.barDate === modelData.id; onClicked: ShellState.barDate = modelData.id }
                 }
             }
 
-            Heading { text: "Text and corners" }
+            Heading { text: I18n.t("Text and corners") }
             RowLayout {
                 spacing: 8
-                Text { Layout.preferredWidth: 90; text: "Font"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Text { Layout.preferredWidth: 130; elide: Text.ElideRight; text: I18n.t("Font"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
                 Repeater {
                     model: ["Hack", "JetBrains Mono", "Fira Code", "Inter", "Noto Sans", "DejaVu Sans", "Cantarell"].filter(f => f === "Hack" || Qt.fontFamilies().includes(f))
                     SettingsButton { required property string modelData; label: modelData; selected: Theme.font === modelData; onClicked: ShellState.font = modelData === "Hack" ? "" : modelData }
@@ -186,7 +212,7 @@ SettingsPage {
             }
             RowLayout {
                 spacing: 8
-                Text { Layout.preferredWidth: 90; text: "Other font"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Text { Layout.preferredWidth: 130; elide: Text.ElideRight; text: I18n.t("Other font"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
                 Rectangle {
                     implicitWidth: 220; implicitHeight: 34; radius: 4 * Theme.round
                     color: Theme.bg; border.color: Theme.border
@@ -198,14 +224,14 @@ SettingsPage {
                     }
                 }
                 SettingsButton {
-                    label: "Use"
+                    label: I18n.t("Use")
                     enabled: Qt.fontFamilies().includes(fontName.text.trim())
                     onClicked: ShellState.font = fontName.text.trim()
                 }
             }
             RowLayout {
                 spacing: 8
-                Text { Layout.preferredWidth: 90; text: "Size"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Text { Layout.preferredWidth: 130; elide: Text.ElideRight; text: I18n.t("Size"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
                 Repeater {
                     model: [10, 11, 12, 13, 14]
                     SettingsButton { required property int modelData; implicitWidth: 56; label: String(modelData); selected: ShellState.fontSize === modelData; onClicked: ShellState.fontSize = modelData }
@@ -213,23 +239,23 @@ SettingsPage {
             }
             RowLayout {
                 spacing: 8
-                Text { Layout.preferredWidth: 90; text: "Corners"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Text { Layout.preferredWidth: 130; elide: Text.ElideRight; text: I18n.t("Corners"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
                 Repeater {
-                    model: [{r: 0, n: "Sharp"}, {r: 0.5, n: "Slight"}, {r: 1, n: "Round"}, {r: 1.5, n: "Rounder"}]
+                    model: [{r: 0, n: I18n.t("Sharp")}, {r: 0.5, n: I18n.t("Slight")}, {r: 1, n: I18n.t("Round")}, {r: 1.5, n: I18n.t("Rounder")}]
                     SettingsButton { required property var modelData; label: modelData.n; selected: ShellState.round === modelData.r; onClicked: ShellState.round = modelData.r }
                 }
             }
-            Text { text: "For the shell: bar, panels, settings. Apps keep their own fonts."; color: Theme.dim; font.family: Theme.font; font.pixelSize: 10 }
+            Text { text: I18n.t("For the shell: bar, panels, settings. Apps keep their own fonts."); color: Theme.dim; font.family: Theme.font; font.pixelSize: 10 }
 
-            Heading { text: "Windows" }
+            Heading { text: I18n.t("Windows") }
             Text {
                 Layout.fillWidth: true; wrapMode: Text.Wrap
-                text: "Space between tiled windows and the border around them (Sway, River and Niri; driftwm windows float freely)."
+                text: I18n.t("Space between tiled windows and the border around them (Sway, River and Niri; driftwm windows float freely).")
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
             }
             RowLayout {
                 spacing: 8
-                Text { Layout.preferredWidth: 90; text: "Gaps"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Text { Layout.preferredWidth: 130; elide: Text.ElideRight; text: I18n.t("Gaps"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
                 Repeater {
                     model: ["0", "4", "8", "12", "20"]
                     SettingsButton { required property string modelData; implicitWidth: 56; label: modelData; selected: page.look.gaps === modelData; onClicked: page.run(["nateli-look", "set", "gaps", modelData]) }
@@ -237,16 +263,33 @@ SettingsPage {
             }
             RowLayout {
                 spacing: 8
-                Text { Layout.preferredWidth: 90; text: "Border"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Text { Layout.preferredWidth: 130; elide: Text.ElideRight; text: I18n.t("Border"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
                 Repeater {
                     model: ["0", "1", "2", "3", "5"]
                     SettingsButton { required property string modelData; implicitWidth: 56; label: modelData; selected: page.look.border === modelData; onClicked: page.run(["nateli-look", "set", "border", modelData]) }
                 }
             }
-            Heading { text: "Icons and cursor" }
             RowLayout {
                 spacing: 8
-                Text { Layout.preferredWidth: 90; Layout.alignment: Qt.AlignTop; text: "Icons"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Text { Layout.preferredWidth: 130; elide: Text.ElideRight; text: I18n.t("Border color"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Repeater {
+                    model: [{id: "white", n: I18n.t("White")}, {id: "accent", n: I18n.t("Theme accent")}, {id: "dim", n: I18n.t("Soft")}]
+                    SettingsButton { required property var modelData; label: modelData.n; selected: (page.look.bordercolor ?? "white") === modelData.id; onClicked: page.run(["nateli-look", "set", "bordercolor", modelData.id]) }
+                }
+            }
+            RowLayout {
+                spacing: 8
+                Text { Layout.preferredWidth: 130; elide: Text.ElideRight; text: I18n.t("Other windows"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Repeater {
+                    model: [{id: "1", n: I18n.t("Solid")}, {id: "0.95", n: "95%"}, {id: "0.9", n: "90%"}, {id: "0.8", n: "80%"}]
+                    SettingsButton { required property var modelData; label: modelData.n; selected: (page.look.opacity ?? "1") === modelData.id; onClicked: page.run(["nateli-look", "set", "opacity", modelData.id]) }
+                }
+            }
+            Text { text: I18n.t("Windows without focus become see-through on Niri; the window you use and games stay solid."); color: Theme.dim; font.family: Theme.font; font.pixelSize: 10 }
+            Heading { text: I18n.t("Icons and cursor") }
+            RowLayout {
+                spacing: 8
+                Text { Layout.preferredWidth: 130; elide: Text.ElideRight; Layout.alignment: Qt.AlignTop; text: I18n.t("Icons"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
                 Flow {
                     Layout.fillWidth: true; spacing: 8
                     Repeater {
@@ -257,7 +300,7 @@ SettingsPage {
             }
             RowLayout {
                 spacing: 8
-                Text { Layout.preferredWidth: 90; Layout.alignment: Qt.AlignTop; text: "Cursor"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Text { Layout.preferredWidth: 130; elide: Text.ElideRight; Layout.alignment: Qt.AlignTop; text: I18n.t("Cursor"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
                 Flow {
                     Layout.fillWidth: true; spacing: 8
                     Repeater {
@@ -268,41 +311,41 @@ SettingsPage {
             }
             Text {
                 Layout.fillWidth: true; wrapMode: Text.Wrap
-                text: "Install more with xbps (for example papirus-icon-theme). Some apps pick up a new theme after restarting them."
+                text: I18n.t("Install more with xbps (for example papirus-icon-theme). Some apps pick up a new theme after restarting them.")
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: 10
             }
 
-            Heading { text: "Fullscreen games" }
+            Heading { text: I18n.t("Fullscreen games") }
             RowLayout {
                 spacing: 8
-                Text { Layout.preferredWidth: 90; text: "Tearing"; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Text { Layout.preferredWidth: 130; elide: Text.ElideRight; text: I18n.t("Tearing"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
                 Repeater {
-                    model: [{id: "on", n: "On"}, {id: "off", n: "Off"}]
+                    model: [{id: "on", n: I18n.t("On")}, {id: "off", n: I18n.t("Off")}]
                     SettingsButton { required property var modelData; label: modelData.n; selected: page.look.tear === modelData.id; onClicked: page.run(["nateli-look", "set", "tear", modelData.id]) }
                 }
             }
             Text {
                 Layout.fillWidth: true; wrapMode: Text.Wrap
-                text: "Fullscreen games may tear for lower input lag; everything else stays tear-free. Sway only; other desktops handle fullscreen on their own."
+                text: I18n.t("Fullscreen games may tear for lower input lag; everything else stays tear-free. Sway only; other desktops handle fullscreen on their own.")
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: 10
             }
 
-            Heading { text: "Your setup" }
+            Heading { text: I18n.t("Your setup") }
             RowLayout {
                 spacing: 8
-                SettingsButton { label: "Save"; onClicked: page.run(["nateli-setup", "export"]) }
-                SettingsButton { label: "Load"; onClicked: page.run(["nateli-setup", "import"]) }
-                SettingsButton { label: "Undo load"; onClicked: page.run(["nateli-setup", "undo"]) }
+                SettingsButton { label: I18n.t("Save"); onClicked: page.run(["nateli-setup", "export"]) }
+                SettingsButton { label: I18n.t("Load"); onClicked: page.run(["nateli-setup", "import"]) }
+                SettingsButton { label: I18n.t("Undo load"); onClicked: page.run(["nateli-setup", "undo"]) }
             }
             Text {
                 Layout.fillWidth: true; wrapMode: Text.Wrap
-                text: "Save puts your colors, wallpaper, bar, keys and these settings in nateli-setup.tar.gz in your home folder. Copy it to another Nateli, put it in the home folder there and press Load."
+                text: I18n.t("Save puts your colors, wallpaper, bar, keys and these settings in nateli-setup.tar.gz in your home folder. Copy it to another Nateli, put it in the home folder there and press Load.")
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: 10
             }
 
             Text {
                 Layout.topMargin: 6
-                text: "Colors are in Themes; clock, music and other desktop widgets in Toggles."
+                text: I18n.t("Colors are in Themes; clock, music and other desktop widgets in Toggles.")
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: 10
             }
         }

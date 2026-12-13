@@ -7,15 +7,15 @@ import Quickshell.Io
 // logins. Resolution and refresh changes ask "keep?" and go back by themselves after 15 s.
 SettingsPage {
     id: page
-    title: "Displays"
+    title: I18n.t("Displays")
     property var outputs: []
     property string error: ""
     property var pendingCmd: []
     property var undo: null        // {name, opts} to go back to if not kept
     property int countdown: 0
     readonly property var scaleChoices: ["1", "1.25", "1.5", "1.75", "2"]
-    readonly property var rotations: [{id: "normal", n: "Normal"}, {id: "90", n: "90°"}, {id: "180", n: "180°"},
-                                      {id: "270", n: "270°"}, {id: "flipped", n: "Mirrored"}]
+    readonly property var rotations: [{id: "normal", n: I18n.t("Normal")}, {id: "90", n: "90°"}, {id: "180", n: "180°"},
+                                      {id: "270", n: "270°"}, {id: "flipped", n: I18n.t("Mirrored")}]
 
     function hz(r) { return Math.round(r * 100) / 100 }
     function modeOf(o) { return o.modes.find(m => m.current) ?? null }
@@ -86,9 +86,9 @@ SettingsPage {
         color: Theme.bgAlt; border.color: Theme.accent
         RowLayout {
             anchors { fill: parent; margins: 10 }
-            Text { Layout.fillWidth: true; text: "Keep this screen setting? Going back in " + page.countdown + " s."; color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }
-            SettingsButton { label: "Keep"; selected: true; onClicked: { page.undo = null; page.countdown = 0 } }
-            SettingsButton { label: "Go back"; onClicked: page.countdown = 1 }
+            Text { Layout.fillWidth: true; text: I18n.t("Keep this screen setting? Going back in ") + page.countdown + " s."; color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+            SettingsButton { label: I18n.t("Keep"); selected: true; onClicked: { page.undo = null; page.countdown = 0 } }
+            SettingsButton { label: I18n.t("Go back"); onClicked: page.countdown = 1 }
         }
     }
 
@@ -96,10 +96,10 @@ SettingsPage {
         Layout.fillWidth: true
         Text {
             Layout.fillWidth: true
-            text: "Changes apply right away and are kept for your next login."
+            text: I18n.t("Changes apply right away and are kept for your next login.")
             color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
         }
-        SettingsButton { label: "Refresh"; onClicked: list.running = true }
+        SettingsButton { label: I18n.t("Refresh"); onClicked: list.running = true }
     }
     Text {
         visible: page.error.length > 0
@@ -140,7 +140,7 @@ SettingsPage {
                         Text { Layout.fillWidth: true; text: [out.modelData.make, out.modelData.model].filter(x => x).join(" "); color: Theme.dim; font.family: Theme.font; font.pixelSize: 11; elide: Text.ElideRight }
                         SettingsButton {
                             visible: page.outputs.length > 1
-                            label: out.modelData.enabled ? "Turn off" : "Turn on"
+                            label: out.modelData.enabled ? I18n.t("Turn off") : I18n.t("Turn on")
                             onClicked: page.apply(out.modelData.name, [out.modelData.enabled ? "--off" : "--on"], false)
                         }
                     }
@@ -150,7 +150,7 @@ SettingsPage {
                         Layout.fillWidth: true
                         spacing: 6
 
-                        Label { text: "Resolution" }
+                        Label { text: I18n.t("Resolution") }
                         Flow {
                             Layout.fillWidth: true
                             spacing: 6
@@ -169,7 +169,7 @@ SettingsPage {
                             }
                         }
 
-                        Label { text: "Refresh rate" }
+                        Label { text: I18n.t("Refresh rate") }
                         Flow {
                             Layout.fillWidth: true
                             spacing: 6
@@ -177,7 +177,7 @@ SettingsPage {
                                 model: out.rates
                                 SettingsButton {
                                     required property real modelData
-                                    label: page.hz(modelData) + " Hz"
+                                    label: page.hz(modelData) + I18n.t(" Hz")
                                     selected: out.cur !== null && out.cur.width + "x" + out.cur.height === out.size && Math.abs(out.cur.refresh - modelData) < 0.01
                                     onClicked: page.apply(out.modelData.name, ["--mode", out.size + "@" + modelData.toFixed(6) + "Hz"], true)
                                 }
@@ -185,14 +185,14 @@ SettingsPage {
                             // Custom refresh rate for the chosen resolution (the screen may refuse it).
                             Field {
                                 id: customHz
-                                hint: "Custom Hz"
+                                hint: I18n.t("Custom Hz")
                                 validator: RegularExpressionValidator { regularExpression: /\d{2,3}(\.\d{1,3})?/ }
                                 onAccepted: if (text) page.apply(out.modelData.name, ["--custom-mode", out.size + "@" + text + "Hz"], true)
                             }
-                            SettingsButton { visible: customHz.text !== ""; label: "Try"; onClicked: customHz.accepted() }
+                            SettingsButton { visible: customHz.text !== ""; label: I18n.t("Try"); onClicked: customHz.accepted() }
                         }
 
-                        Label { text: "Scale" }
+                        Label { text: I18n.t("Scale") }
                         Flow {
                             Layout.fillWidth: true
                             spacing: 6
@@ -206,13 +206,13 @@ SettingsPage {
                                 }
                             }
                             Field {
-                                hint: "Custom"
+                                hint: I18n.t("Custom")
                                 validator: RegularExpressionValidator { regularExpression: /[0-4](\.\d{1,2})?/ }
                                 onAccepted: if (text) page.apply(out.modelData.name, ["--scale", text], false)
                             }
                         }
 
-                        Label { text: "Rotation" }
+                        Label { text: I18n.t("Rotation") }
                         Flow {
                             Layout.fillWidth: true
                             spacing: 6
@@ -227,16 +227,16 @@ SettingsPage {
                             }
                         }
 
-                        Label { visible: out.modelData.adaptive_sync !== undefined; text: "Variable refresh (FreeSync / G-Sync)" }
+                        Label { visible: out.modelData.adaptive_sync !== undefined; text: I18n.t("Variable refresh (FreeSync / G-Sync)") }
                         Flow {
                             visible: out.modelData.adaptive_sync !== undefined
                             spacing: 6
-                            SettingsButton { label: "On"; selected: out.modelData.adaptive_sync === true; onClicked: page.apply(out.modelData.name, ["--adaptive-sync", "enabled"], false) }
-                            SettingsButton { label: "Off"; selected: out.modelData.adaptive_sync === false; onClicked: page.apply(out.modelData.name, ["--adaptive-sync", "disabled"], false) }
+                            SettingsButton { label: I18n.t("On"); selected: out.modelData.adaptive_sync === true; onClicked: page.apply(out.modelData.name, ["--adaptive-sync", "enabled"], false) }
+                            SettingsButton { label: I18n.t("Off"); selected: out.modelData.adaptive_sync === false; onClicked: page.apply(out.modelData.name, ["--adaptive-sync", "disabled"], false) }
                         }
 
                         // Placement next to another screen (only with two or more).
-                        Label { visible: out.others.length > 0; text: "Place it" }
+                        Label { visible: out.others.length > 0; text: I18n.t("Place it") }
                         Repeater {
                             model: out.others
                             Flow {
@@ -244,7 +244,7 @@ SettingsPage {
                                 Layout.fillWidth: true
                                 spacing: 6
                                 Repeater {
-                                    model: [{f: "--left-of", n: "Left of"}, {f: "--right-of", n: "Right of"}, {f: "--above", n: "Above"}, {f: "--below", n: "Below"}]
+                                    model: [{f: "--left-of", n: I18n.t("Left of")}, {f: "--right-of", n: I18n.t("Right of")}, {f: "--above", n: I18n.t("Above")}, {f: "--below", n: I18n.t("Below")}]
                                     SettingsButton {
                                         required property var modelData
                                         label: modelData.n + " " + parent.modelData.name

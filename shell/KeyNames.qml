@@ -16,11 +16,11 @@ Singleton {
             "screenshot-area": "Screenshot of an area", "screenshot-screen": "Screenshot of the screen",
             "cheatsheet": "Show this cheat sheet"
         }
-        if (names[a]) return names[a]
-        let m = a.match(/^move-to-workspace-(\d)$/); if (m) return "Move window to workspace " + m[1]
-        m = a.match(/^workspace-(\d)$/); if (m) return "Workspace " + m[1]
-        m = a.match(/^focus-(\w+)$/); if (m) return "Focus " + m[1]
-        m = a.match(/^move-(\w+)$/); if (m) return "Move window " + m[1]
+        if (names[a]) return I18n.t(names[a])
+        let m = a.match(/^move-to-workspace-(\d)$/); if (m) return I18n.t("Move window to workspace ") + m[1]
+        m = a.match(/^workspace-(\d)$/); if (m) return I18n.t("Workspace ") + m[1]
+        m = a.match(/^focus-(\w+)$/); if (m) return I18n.t("Focus ") + I18n.t(m[1])
+        m = a.match(/^move-(\w+)$/); if (m) return I18n.t("Move window ") + I18n.t(m[1])
         return a
     }
     function group(a) {
@@ -31,7 +31,7 @@ Singleton {
     }
     readonly property var groups: ["Apps and shell", "Windows", "Workspaces", "Media and screenshots"]
     function chipName(p) {
-        const n = { "super": "Super", "shift": "Shift", "ctrl": "Ctrl", "alt": "Alt", "return": "Enter", "space": "Space",
+        const n = { "super": I18n.t("Super"), "shift": I18n.t("Shift"), "ctrl": I18n.t("Ctrl"), "alt": I18n.t("Alt"), "return": I18n.t("Enter"), "space": I18n.t("Space"),
                     "escape": "Esc", "backspace": "Backspace", "delete": "Del", "comma": ",", "period": ".", "slash": "/", "print": "Print",
                     "left": "←", "right": "→", "up": "↑", "down": "↓", "tab": "Tab",
                     "xf86audioraisevolume": "Vol +", "xf86audiolowervolume": "Vol −", "xf86audiomute": "Mute",

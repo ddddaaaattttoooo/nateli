@@ -6,7 +6,7 @@ import Quickshell.Io
 // Updates: what is waiting (xbps-install -Mun, no root needed), and a button that runs nateli-update in a terminal.
 SettingsPage {
     id: page
-    title: "Updates"
+    title: I18n.t("Updates")
     property var updates: []     // ["name-version", ...]
     property bool checking: false
 
@@ -36,20 +36,20 @@ SettingsPage {
     Text {
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
-        text: "Updating takes a snapshot first on Btrfs installs, so you can go back from the boot menu if something breaks. It opens in a terminal and asks for your password."
+        text: I18n.t("Updating takes a snapshot first on Btrfs installs, so you can go back from the boot menu if something breaks. It opens in a terminal and asks for your password.")
         color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
     }
 
     RowLayout {
         spacing: 10
         Text {
-            text: page.checking ? "Checking…" : page.updates.length === 0 ? "Everything is up to date." : page.updates.length + " update" + (page.updates.length === 1 ? "" : "s") + " waiting"
+            text: page.checking ? I18n.t("Checking…") : page.updates.length === 0 ? I18n.t("Everything is up to date.") : page.updates.length + I18n.t(" update") + (page.updates.length === 1 ? "" : "s") + I18n.t(" waiting")
             color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize; font.bold: true
         }
-        SettingsButton { label: "Check again"; enabled: !page.checking; onClicked: page.recheck() }
+        SettingsButton { label: I18n.t("Check again"); enabled: !page.checking; onClicked: page.recheck() }
         SettingsButton {
             visible: page.updates.length > 0
-            label: "Update now"; selected: true
+            label: I18n.t("Update now"); selected: true
             onClicked: Quickshell.execDetached(["nateli-terminal", "-e", "nateli-update"])
         }
     }
@@ -58,11 +58,11 @@ SettingsPage {
         visible: page.fwupd
         spacing: 10
         Text {
-            text: "Firmware (BIOS, SSD, docks)"
+            text: I18n.t("Firmware (BIOS, SSD, docks)")
             color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize
         }
         SettingsButton {
-            label: "Check firmware"
+            label: I18n.t("Check firmware")
             onClicked: Quickshell.execDetached(["nateli-terminal", "-e", "sh", "-c",
                 "fwupdmgr refresh --force; fwupdmgr update; echo; read -p 'Press Enter to close' x"])
         }

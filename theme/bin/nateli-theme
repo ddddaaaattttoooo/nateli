@@ -233,6 +233,8 @@ set)
 		{ grep -v '^DARK=' "$CFG/nateli/sun" || true; echo "DARK=$2"; } > "$CFG/nateli/sun.new" && mv "$CFG/nateli/sun.new" "$CFG/nateli/sun"
 	fi
 	pkill -USR1 -x kitty 2>/dev/null || true   # kitty reloads its config on SIGUSR1
+	# Window borders in the theme's accent or dim color (Settings > Look) take the new colors.
+	if command -v nateli-look >/dev/null 2>&1; then nateli-look bordercolor-refresh >/dev/null 2>&1 || true; fi
 	echo "theme: $2"
 	;;
 install)

@@ -5,16 +5,16 @@ import Quickshell.Io
 
 SettingsPage {
     id: page
-    title: "Boot"
+    title: I18n.t("Boot")
 
     // The command line box follows /etc/default/grub until the user types in it.
     onStatusChanged: if (!cmdline.activeFocus) cmdline.text = page.value("boot.cmdline", "")
 
-    Text { text: "Menu timeout"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
+    Text { text: I18n.t("Menu timeout"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
     Text {
         Layout.fillWidth: true
         wrapMode: Text.Wrap
-        text: "Seconds the boot menu waits for a key before it starts the default entry. 0 waits for you."
+        text: I18n.t("Seconds the boot menu waits for a key before it starts the default entry. 0 waits for you.")
         color: Theme.dim
         font.family: Theme.font
         font.pixelSize: Theme.fontSize
@@ -32,11 +32,11 @@ SettingsPage {
         }
     }
 
-    Text { text: "Kernel command line"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 15; Layout.topMargin: 8 }
+    Text { text: I18n.t("Kernel command line"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15; Layout.topMargin: 8 }
     Text {
         Layout.fillWidth: true
         wrapMode: Text.Wrap
-        text: "Passed to the kernel at every boot, e.g. quiet splash nowatchdog. Letters, digits and . _ = , : / - only."
+        text: I18n.t("Passed to the kernel at every boot, e.g. quiet splash nowatchdog. Letters, digits and . _ = , : / - only.")
         color: Theme.dim
         font.family: Theme.font
         font.pixelSize: Theme.fontSize
@@ -65,7 +65,7 @@ SettingsPage {
             }
         }
         SettingsButton {
-            label: "Save"
+            label: I18n.t("Save")
             onClicked: page.run(["nateli-ctl", "boot", "set", "cmdline", cmdline.text])
         }
     }
@@ -84,11 +84,11 @@ SettingsPage {
             }
         }
     }
-    Text { text: "Secure Boot"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 15; Layout.topMargin: 8 }
+    Text { text: I18n.t("Secure Boot"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15; Layout.topMargin: 8 }
     Text {
         Layout.fillWidth: true
         wrapMode: Text.Wrap
-        text: page.sb.secureboot === "unsupported" ? "This PC starts without UEFI Secure Boot support."
+        text: page.sb.secureboot === "unsupported" ? I18n.t("This PC starts without UEFI Secure Boot support.")
             : "Now " + (page.sb.secureboot === "on" ? "on" : "off") + ". "
               + (page.sb["set-up"] === "yes"
                  ? (page.sb.key === "enrolled" ? "Your key is enrolled; the boot loader is signed and only starts kernels it trusts, new ones too."
@@ -100,16 +100,16 @@ SettingsPage {
         visible: page.sb.secureboot !== undefined && page.sb.secureboot !== "unsupported"
         spacing: 8
         SettingsButton {
-            label: page.sb["set-up"] === "yes" ? "Set up again" : "Set up Secure Boot"
+            label: page.sb["set-up"] === "yes" ? I18n.t("Set up again") : I18n.t("Set up Secure Boot")
             selected: page.sb["set-up"] !== "yes"
             onClicked: Quickshell.execDetached(["nateli-terminal", "-e", "sh", "-c", "sudo nateli-secureboot enable; echo; read -p 'Press Enter to close' x"])
         }
         SettingsButton {
             visible: page.sb["set-up"] === "yes"
-            label: "Remove"
+            label: I18n.t("Remove")
             onClicked: Quickshell.execDetached(["nateli-terminal", "-e", "sh", "-c", "sudo nateli-secureboot disable; echo; read -p 'Press Enter to close' x"])
         }
-        SettingsButton { label: "Refresh"; onClicked: sbRead.running = true }
+        SettingsButton { label: I18n.t("Refresh"); onClicked: sbRead.running = true }
     }
     Item { Layout.fillHeight: true }   // keeps everything at the top
 }

@@ -57,7 +57,7 @@ Overlay {
                     Text { id: bigTime; text: ShellState.hours(clock.date) + Qt.formatTime(clock.date, ":mm"); font.family: Theme.font; font.pixelSize: 60; font.bold: true; color: Theme.fg }
                     Text { anchors.baseline: bigTime.baseline; text: Qt.formatTime(clock.date, "ss") + (ShellState.clock12h ? " " + Qt.formatTime(clock.date, "AP") : ""); font.family: Theme.font; font.pixelSize: 16; color: Theme.dim }
                 }
-                Text { text: Qt.formatDate(clock.date, "dddd · d MMMM").toUpperCase(); font.family: Theme.font; font.pixelSize: 10; font.letterSpacing: 2; color: Theme.dim }
+                Text { text: I18n.upper(Qt.formatDate(clock.date, "dddd · d MMMM")); font.family: Theme.font; font.pixelSize: 10; font.letterSpacing: 2; color: Theme.dim }
             }
 
             // Now playing, or a quiet placeholder so the grid keeps its shape
@@ -71,7 +71,7 @@ Overlay {
                     visible: Mpris.players.values.length === 0
                     Item { Layout.fillHeight: true }
                     Text { Layout.alignment: Qt.AlignHCenter; text: "󰎊"; font.family: Theme.font; font.pixelSize: 26; color: Theme.border }
-                    Text { Layout.alignment: Qt.AlignHCenter; text: "Nothing playing"; font.family: Theme.font; font.pixelSize: 11; color: Theme.dim }
+                    Text { Layout.alignment: Qt.AlignHCenter; text: I18n.t("Nothing playing"); font.family: Theme.font; font.pixelSize: 11; color: Theme.dim }
                     Item { Layout.fillHeight: true }
                 }
             }
@@ -110,21 +110,21 @@ Overlay {
                 Box {
                     RowLayout {
                         Layout.fillWidth: true
-                        Ring { label: "CPU"; value: sys.cpu; detail: sys.temp >= 0 ? sys.temp + "°C" : " " }
-                        Ring { label: "Memory"; value: sys.ram; detail: sys.ramText }
-                        Ring { label: "Disk"; value: sys.disk; detail: sys.diskText }
+                        Ring { label: I18n.t("CPU"); value: sys.cpu; detail: sys.temp >= 0 ? sys.temp + "°C" : " " }
+                        Ring { label: I18n.t("Memory"); value: sys.ram; detail: sys.ramText }
+                        Ring { label: I18n.t("Disk"); value: sys.disk; detail: sys.diskText }
                     }
-                    Text { Layout.alignment: Qt.AlignHCenter; Layout.topMargin: 4; text: "󰔟  up " + sys.uptime; font.family: Theme.font; font.pixelSize: 10; color: Theme.dim }
+                    Text { Layout.alignment: Qt.AlignHCenter; Layout.topMargin: 4; text: I18n.t("󰔟  up ") + sys.uptime; font.family: Theme.font; font.pixelSize: 10; color: Theme.dim }
                 }
                 Box {
                     RowLayout {
                         Layout.fillWidth: true
-                        Text { text: "Notifications"; font.family: Theme.font; font.pixelSize: 12; font.bold: true; color: Theme.fg; Layout.fillWidth: true }
-                        Text { visible: ShellState.history.count > 0; text: "Clear all"; font.family: Theme.font; font.pixelSize: 10; color: Theme.dim
+                        Text { text: I18n.t("Notifications"); font.family: Theme.font; font.pixelSize: 12; font.bold: true; color: Theme.fg; Layout.fillWidth: true }
+                        Text { visible: ShellState.history.count > 0; text: I18n.t("Clear all"); font.family: Theme.font; font.pixelSize: 10; color: Theme.dim
                                MouseArea { anchors { fill: parent; margins: -6 } onClicked: ShellState.history.clear() } }
                     }
                     Text { visible: ShellState.history.count === 0; Layout.alignment: Qt.AlignHCenter; Layout.topMargin: 6; Layout.bottomMargin: 6
-                           text: "󰂚  All caught up"; font.family: Theme.font; font.pixelSize: 11; color: Theme.dim }
+                           text: I18n.t("󰂚  All caught up"); font.family: Theme.font; font.pixelSize: 11; color: Theme.dim }
                     ListView {
                         Layout.fillWidth: true
                         Layout.preferredHeight: Math.min(contentHeight, 200)

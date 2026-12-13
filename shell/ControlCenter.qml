@@ -50,19 +50,19 @@ Overlay {
                 Layout.fillWidth: true
                 columns: 2
                 columnSpacing: 8; rowSpacing: 8
-                Tile { icon: cc.wifiOn ? "󰤨" : "󰤭"; label: "Wi-Fi"; detail: cc.wifiOn ? "On" : "Off"; on: cc.wifiOn
+                Tile { icon: cc.wifiOn ? "󰤨" : "󰤭"; label: I18n.t("Wi-Fi"); detail: cc.wifiOn ? I18n.t("On") : I18n.t("Off"); on: cc.wifiOn
                        onClicked: cc.run(["nmcli", "radio", "wifi", cc.wifiOn ? "off" : "on"], wifiState) }
-                Tile { icon: "󰂯"; label: "Bluetooth"; detail: cc.bt ? (cc.bt.enabled ? "On" : "Off") : "No adapter"; on: cc.bt?.enabled ?? false
+                Tile { icon: "󰂯"; label: I18n.t("Bluetooth"); detail: cc.bt ? (cc.bt.enabled ? I18n.t("On") : I18n.t("Off")) : I18n.t("No adapter"); on: cc.bt?.enabled ?? false
                        onClicked: if (cc.bt) cc.bt.enabled = !cc.bt.enabled }
-                Tile { icon: "󰖔"; label: "Night light"; detail: cc.nightOn ? "On" : "Off"; on: cc.nightOn
+                Tile { icon: "󰖔"; label: I18n.t("Night light"); detail: cc.nightOn ? I18n.t("On") : I18n.t("Off"); on: cc.nightOn
                        onClicked: cc.run(["nateli-nightlight"], nightState) }
-                Tile { icon: ShellState.dnd ? "󰂛" : "󰂚"; label: "Do not disturb"; detail: ShellState.dnd ? "Silenced" : "Off"; on: ShellState.dnd
+                Tile { icon: ShellState.dnd ? "󰂛" : "󰂚"; label: I18n.t("Do not disturb"); detail: ShellState.dnd ? I18n.t("Silenced") : I18n.t("Off"); on: ShellState.dnd
                        onClicked: ShellState.dnd = !ShellState.dnd }
-                Tile { icon: "󰓅"; label: "Power"; detail: cc.profileName(PowerProfiles.profile); on: PowerProfiles.profile === PowerProfile.Performance
+                Tile { icon: "󰓅"; label: I18n.t("Power"); detail: cc.profileName(PowerProfiles.profile); on: PowerProfiles.profile === PowerProfile.Performance
                        onClicked: PowerProfiles.profile = PowerProfiles.profile === PowerProfile.Balanced
                                   ? (PowerProfiles.hasPerformanceProfile ? PowerProfile.Performance : PowerProfile.PowerSaver)
                                   : PowerProfiles.profile === PowerProfile.Performance ? PowerProfile.PowerSaver : PowerProfile.Balanced }
-                Tile { icon: "󰅶"; label: "Stay awake"; detail: ShellState.caffeine ? "Screen stays on" : "Off"; on: ShellState.caffeine
+                Tile { icon: "󰅶"; label: I18n.t("Stay awake"); detail: ShellState.caffeine ? I18n.t("Screen stays on") : I18n.t("Off"); on: ShellState.caffeine
                        onClicked: ShellState.caffeine = !ShellState.caffeine }
             }
 
@@ -89,11 +89,11 @@ Overlay {
                 spacing: 8
                 Repeater {
                     model: [
-                        { icon: "󰒓", tip: "Settings", cmd: [] },
-                        { icon: "󰌾", tip: "Lock", cmd: ["nateli-lock"] },
-                        { icon: "󰤄", tip: "Sleep", cmd: ["loginctl", "suspend"] },
-                        { icon: "󰜉", tip: "Restart", cmd: ["loginctl", "reboot"] },
-                        { icon: "󰐥", tip: "Shut down", cmd: ["loginctl", "poweroff"] }
+                        { icon: "󰒓", tip: I18n.t("Settings"), cmd: [] },
+                        { icon: "󰌾", tip: I18n.t("Lock"), cmd: ["nateli-lock"] },
+                        { icon: "󰤄", tip: I18n.t("Sleep"), cmd: ["loginctl", "suspend"] },
+                        { icon: "󰜉", tip: I18n.t("Restart"), cmd: ["loginctl", "reboot"] },
+                        { icon: "󰐥", tip: I18n.t("Shut down"), cmd: ["loginctl", "poweroff"] }
                     ]
                     Rectangle {
                         required property var modelData

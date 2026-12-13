@@ -5,9 +5,9 @@ import Quickshell.Io
 // Default apps: which app opens links, folders, pictures... (nateli-defaults writes ~/.config/mimeapps.list).
 SettingsPage {
     id: page
-    title: "Default apps"
+    title: I18n.t("Default apps")
     property var kinds: []
-    readonly property var names: ({ browser: "Web browser", files: "Folders", text: "Text files", images: "Pictures",
+    readonly property var names: ({ browser: "Web browser", files: "Folders", text: I18n.t("Text files"), images: I18n.t("Pictures"),
                                      video: "Videos", music: "Music", pdf: "PDF documents" })
     Process {
         id: list
@@ -21,7 +21,7 @@ SettingsPage {
 
     Text {
         Layout.fillWidth: true; wrapMode: Text.Wrap
-        text: "Which app opens what. Only installed apps that can open each kind are listed."
+        text: I18n.t("Which app opens what. Only installed apps that can open each kind are listed.")
         color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
     }
     Flickable {
@@ -45,7 +45,7 @@ SettingsPage {
                     Flow {
                         Layout.fillWidth: true
                         spacing: 8
-                        Text { visible: row.modelData.apps.length === 0; text: "No app installed for this."; color: Theme.dim; font.family: Theme.font; font.pixelSize: 11; height: 34; verticalAlignment: Text.AlignVCenter }
+                        Text { visible: row.modelData.apps.length === 0; text: I18n.t("No app installed for this."); color: Theme.dim; font.family: Theme.font; font.pixelSize: 11; height: 34; verticalAlignment: Text.AlignVCenter }
                         Repeater {
                             model: row.modelData.apps
                             SettingsButton {

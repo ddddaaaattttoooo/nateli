@@ -44,9 +44,9 @@ Overlay {
     }
     // The few keys a new user needs first.
     readonly property var essentials: [
-        { action: "launcher", text: "Open apps" }, { action: "terminal", text: "Terminal" },
-        { action: "settings", text: "Settings" }, { action: "close", text: "Close window" },
-        { action: "control-center", text: "Quick settings" }, { action: "cheatsheet", text: "This cheat sheet" }
+        { action: "launcher", text: I18n.t("Open apps") }, { action: "terminal", text: I18n.t("Terminal") },
+        { action: "settings", text: I18n.t("Settings") }, { action: "close", text: I18n.t("Close window") },
+        { action: "control-center", text: I18n.t("Quick settings") }, { action: "cheatsheet", text: I18n.t("This cheat sheet") }
     ]
 
     Process {
@@ -77,10 +77,10 @@ Overlay {
 
             ColumnLayout {
                 spacing: 4
-                Text { text: sheet.firstTime ? "Welcome to Nateli" : "Keyboard shortcuts"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 22; font.bold: true }
+                Text { text: sheet.firstTime ? I18n.t("Welcome to Nateli") : I18n.t("Keyboard shortcuts"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 22; font.bold: true }
                 Text {
-                    text: (sheet.firstTime ? "This window manager is run from the keyboard. Here are the keys to start with. " : "")
-                          + "Super is the key with the Windows logo."
+                    text: (sheet.firstTime ? I18n.t("This window manager is run from the keyboard. Here are the keys to start with. ") : "")
+                          + I18n.t("Super is the key with the Windows logo.")
                     color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
                     Layout.fillWidth: true; wrapMode: Text.WordWrap
                 }
@@ -130,14 +130,14 @@ Overlay {
                             Layout.alignment: Qt.AlignTop
                             Layout.fillWidth: true; Layout.preferredWidth: 1
                             spacing: 6
-                            Text { text: grp.modelData.toUpperCase(); color: Theme.dim; font.family: Theme.font; font.pixelSize: 10; font.bold: true; font.letterSpacing: 2 }
+                            Text { text: I18n.caps(grp.modelData); color: Theme.dim; font.family: Theme.font; font.pixelSize: 10; font.bold: true; font.letterSpacing: 2 }
                             Repeater {
                                 model: grp.items
                                 RowLayout {
                                     required property var modelData
                                     Layout.fillWidth: true
                                     spacing: 8
-                                    Text { Layout.fillWidth: true; text: modelData.label; color: Theme.fg; font.family: Theme.font; font.pixelSize: 11; elide: Text.ElideRight }
+                                    Text { Layout.fillWidth: true; text: I18n.t(modelData.label); color: Theme.fg; font.family: Theme.font; font.pixelSize: 11; elide: Text.ElideRight }
                                     KeyChips { combo: modelData.key }
                                 }
                             }
@@ -150,10 +150,10 @@ Overlay {
                 Layout.fillWidth: true
                 Text {
                     Layout.fillWidth: true
-                    text: "Change any of these in Settings > Keybinds. Super + / shows this again."
+                    text: I18n.t("Change any of these in Settings > Keybinds. Super + / shows this again.")
                     color: Theme.dim; font.family: Theme.font; font.pixelSize: 11; wrapMode: Text.WordWrap
                 }
-                SettingsButton { label: sheet.firstTime ? "Got it" : "Close"; selected: true; onClicked: sheet.done() }
+                SettingsButton { label: sheet.firstTime ? I18n.t("Got it") : I18n.t("Close"); selected: true; onClicked: sheet.done() }
             }
         }
     }

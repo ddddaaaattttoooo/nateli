@@ -6,11 +6,11 @@ import Quickshell.Io
 // `nateli-theme save`, which checks every value). Works on every desktop nateli-theme supports.
 SettingsPage {
     id: page
-    title: "Themes"
+    title: I18n.t("Themes")
     readonly property var keys: [
-        {k: "bg", n: "Background"}, {k: "bg_alt", n: "Surface"}, {k: "fg", n: "Text"}, {k: "dim", n: "Muted text"},
-        {k: "border", n: "Border"}, {k: "accent", n: "Accent"}, {k: "red", n: "Red"}, {k: "green", n: "Green"},
-        {k: "yellow", n: "Yellow"}, {k: "blue", n: "Blue"}, {k: "magenta", n: "Magenta"}, {k: "cyan", n: "Cyan"}
+        {k: "bg", n: I18n.t("Background")}, {k: "bg_alt", n: I18n.t("Surface")}, {k: "fg", n: I18n.t("Text")}, {k: "dim", n: I18n.t("Muted text")},
+        {k: "border", n: I18n.t("Border")}, {k: "accent", n: I18n.t("Accent")}, {k: "red", n: I18n.t("Red")}, {k: "green", n: I18n.t("Green")},
+        {k: "yellow", n: I18n.t("Yellow")}, {k: "blue", n: I18n.t("Blue")}, {k: "magenta", n: I18n.t("Magenta")}, {k: "cyan", n: I18n.t("Cyan")}
     ]
     property var colors: ({})       // key -> "#rrggbb", being edited
     property string baseId: ""
@@ -37,7 +37,7 @@ SettingsPage {
                     if (line === "own=0") page.baseIsOwn = false
                 }
                 page.colors = o
-                nameInput.text = page.baseIsOwn ? name : name.replace(/^Nateli /, "") + " Custom"
+                nameInput.text = page.baseIsOwn ? name : name.replace(/^Nateli /, "") + I18n.t(" Custom")
             }
         }
     }
@@ -58,26 +58,26 @@ SettingsPage {
         command: ["nateli-theme", "sun", "status"]
         stdout: StdioCollector { onStreamFinished: page.sun = text.trim() }
     }
-    Text { Layout.topMargin: 12; text: "Follow the sun"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
+    Text { Layout.topMargin: 12; text: I18n.t("Follow the sun"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
     Text {
         Layout.fillWidth: true
         wrapMode: Text.Wrap
         color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
-        text: "Light theme from sunrise, your dark theme from sunset. "
+        text: I18n.t("Light theme from sunrise, your dark theme from sunset. ")
               + (ShellState.weatherPlace !== "" ? "Sun times for " + ShellState.weatherPlace + ", calculated on this PC."
                                                 : "No place set, so 07:00 to 19:00. Pick a place under Weather in Settings > Bar and dock.")
     }
     RowLayout {
-        SettingsButton { label: "On"; selected: page.sun === "on"; onClicked: page.run(["nateli-theme", "sun", "on"]) }
-        SettingsButton { label: "Off"; selected: page.sun === "off"; onClicked: page.run(["nateli-theme", "sun", "off"]) }
+        SettingsButton { label: I18n.t("On"); selected: page.sun === "on"; onClicked: page.run(["nateli-theme", "sun", "on"]) }
+        SettingsButton { label: I18n.t("Off"); selected: page.sun === "off"; onClicked: page.run(["nateli-theme", "sun", "off"]) }
     }
 
-    Text { Layout.topMargin: 12; text: "Make your own"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
+    Text { Layout.topMargin: 12; text: I18n.t("Make your own"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
     Text {
         Layout.fillWidth: true
         wrapMode: Text.Wrap
         color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
-        text: "Starts from the theme picked above. Type a color as #rrggbb. Save applies it everywhere."
+        text: I18n.t("Starts from the theme picked above. Type a color as #rrggbb. Save applies it everywhere.")
     }
 
     RowLayout {
@@ -127,7 +127,7 @@ SettingsPage {
             clip: true
             Rectangle {
                 width: parent.width; height: 22; color: page.c("bg"); radius: 10 * Theme.round
-                Text { anchors.centerIn: parent; text: "Thu 10 Dec  15:30"; font.family: Theme.font; font.pixelSize: 10; font.bold: true; color: page.c("fg") }
+                Text { anchors.centerIn: parent; text: I18n.t("Thu 10 Dec  15:30"); font.family: Theme.font; font.pixelSize: 10; font.bold: true; color: page.c("fg") }
                 Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: page.c("border") }
             }
             Rectangle {
@@ -138,16 +138,16 @@ SettingsPage {
                 Column {
                     anchors { fill: parent; margins: 12 }
                     spacing: 6
-                    Text { text: nameInput.text || "My theme"; font.family: Theme.font; font.pixelSize: 13; font.bold: true; color: page.c("fg") }
-                    Text { text: "Muted text looks like this"; font.family: Theme.font; font.pixelSize: 10; color: page.c("dim") }
+                    Text { text: nameInput.text || I18n.t("My theme"); font.family: Theme.font; font.pixelSize: 13; font.bold: true; color: page.c("fg") }
+                    Text { text: I18n.t("Muted text looks like this"); font.family: Theme.font; font.pixelSize: 10; color: page.c("dim") }
                     Row {
                         spacing: 6
                         Rectangle { width: 64; height: 22; radius: 4 * Theme.round; color: page.c("accent")
-                                    Text { anchors.centerIn: parent; text: "Button"; font.family: Theme.font; font.pixelSize: 10; color: page.c("bg") } }
+                                    Text { anchors.centerIn: parent; text: I18n.t("Button"); font.family: Theme.font; font.pixelSize: 10; color: page.c("bg") } }
                         Rectangle { width: 64; height: 22; radius: 4 * Theme.round; color: "transparent"; border.color: page.c("border")
-                                    Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.font; font.pixelSize: 10; color: page.c("fg") } }
+                                    Text { anchors.centerIn: parent; text: I18n.t("Cancel"); font.family: Theme.font; font.pixelSize: 10; color: page.c("fg") } }
                     }
-                    Text { text: "$ fastfetch"; font.family: Theme.font; font.pixelSize: 10; color: page.c("green") }
+                    Text { text: I18n.t("$ fastfetch"); font.family: Theme.font; font.pixelSize: 10; color: page.c("green") }
                     Row {
                         spacing: 4
                         Repeater {
@@ -162,7 +162,7 @@ SettingsPage {
 
     RowLayout {
         spacing: 10
-        Text { text: "Name"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 11 }
+        Text { text: I18n.t("Name"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 11 }
         Rectangle {
             implicitWidth: 220; implicitHeight: 30; radius: 4 * Theme.round
             color: Theme.bgAlt; border.color: Theme.border
@@ -177,17 +177,17 @@ SettingsPage {
             }
         }
         SettingsButton {
-            label: "Save and use"
+            label: I18n.t("Save and use")
             selected: true
             onClicked: {
-                if (!page.newId || page.keys.some(x => !/^#[0-9a-f]{6}$/.test(page.c(x.k)) || !page.colors[x.k])) { page.message = "Give it a name and fill every color"; return }
+                if (!page.newId || page.keys.some(x => !/^#[0-9a-f]{6}$/.test(page.c(x.k)) || !page.colors[x.k])) { page.message = I18n.t("Give it a name and fill every color"); return }
                 page.run(["sh", "-c", "nateli-theme save \"$@\" && nateli-theme set \"$1\"", "sh", page.newId, nameInput.text]
                          .concat(page.keys.map(x => page.c(x.k))))
             }
         }
         SettingsButton {
             visible: page.baseIsOwn
-            label: "Delete"
+            label: I18n.t("Delete")
             onClicked: page.run(["nateli-theme", "remove", page.baseId])
         }
     }

@@ -41,7 +41,7 @@ Scope {
             implicitHeight: clockItem.implicitHeight + 24
             SystemClock { id: clock; precision: SystemClock.Minutes }
             readonly property string style: ShellState.widgetClockStyle
-            readonly property string dateText: Qt.formatDate(clock.date, "dddd · d MMM").toUpperCase()
+            readonly property string dateText: I18n.upper(Qt.formatDate(clock.date, "dddd · d MMM"))
             ColumnLayout {
                 id: clockItem
                 anchors.centerIn: parent
@@ -73,9 +73,9 @@ Scope {
             Glass {
                 RowLayout {
                     anchors { fill: parent; margins: 16 }
-                    Ring { label: "CPU"; value: sys.cpu; detail: sys.temp >= 0 ? sys.temp + "°C" : " "; fg: "#ffffff"; dim: "#a6ffffff"; track: "#26ffffff"; accent: "#ffffff" }
-                    Ring { label: "Memory"; value: sys.ram; detail: sys.ramText; fg: "#ffffff"; dim: "#a6ffffff"; track: "#26ffffff"; accent: "#ffffff" }
-                    Ring { label: "Disk"; value: sys.disk; detail: sys.diskText; fg: "#ffffff"; dim: "#a6ffffff"; track: "#26ffffff"; accent: "#ffffff" }
+                    Ring { label: I18n.t("CPU"); value: sys.cpu; detail: sys.temp >= 0 ? sys.temp + "°C" : " "; fg: "#ffffff"; dim: "#a6ffffff"; track: "#26ffffff"; accent: "#ffffff" }
+                    Ring { label: I18n.t("Memory"); value: sys.ram; detail: sys.ramText; fg: "#ffffff"; dim: "#a6ffffff"; track: "#26ffffff"; accent: "#ffffff" }
+                    Ring { label: I18n.t("Disk"); value: sys.disk; detail: sys.diskText; fg: "#ffffff"; dim: "#a6ffffff"; track: "#26ffffff"; accent: "#ffffff" }
                 }
             }
         }

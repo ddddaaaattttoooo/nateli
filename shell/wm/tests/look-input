@@ -58,4 +58,19 @@ L set icons Nope 2>/dev/null && fail "missing icon theme accepted"
 L set icons "$(printf 'MyIcons\nx')" 2>/dev/null && fail "newline in icon name accepted"
 # Picture names sway would expand are refused.
 touch "$T/home/x\$(id).png"; L set wallpaper "$T/home/x\$(id).png" 2>/dev/null && fail "wallpaper with \$( accepted"
+
+# Border color follows the theme's accent; window transparency is one Niri rule, gone again at 1.
+mkdir -p "$T/nateli"; printf '{\n  "accent": "#7aa2f7",\n  "dim": "#565f89"\n}\n' > "$T/nateli/shell-colors.json"
+c=$T/niri/config.kdl
+n x set bordercolor accent
+grep -q 'active-color "#7aa2f7"' "$c" || fail "niri border accent"
+grep -q 'inactive-color "#333333"' "$c" || fail "niri inactive border changed"
+sed -i 's/#7aa2f7/#ff0000/' "$T/nateli/shell-colors.json"; n x bordercolor-refresh
+grep -q 'active-color "#ff0000"' "$c" || fail "border not refreshed after theme change"
+n x set bordercolor white; grep -q 'active-color "#ffffff"' "$c" || fail "niri border white"
+n x set bordercolor 'x"; rm' 2>/dev/null && fail "bad border color accepted"
+n x set opacity 0.9; n x set opacity 0.8
+[ "$(grep -c 'nateli-look opacity$' "$c")" = 1 ] && grep -q 'opacity 0.8' "$c" || fail "niri opacity rule"
+n x set opacity 1; grep -q 'is-active=false' "$c" && fail "opacity rule left behind"
+n x set opacity 0.5 2>/dev/null && fail "opacity 0.5 accepted"
 echo "nateli-look input: all checks passed"

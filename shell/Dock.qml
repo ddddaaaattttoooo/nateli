@@ -74,7 +74,7 @@ PanelWindow {
             }
             Text {
                 visible: dock.apps.length === 0
-                text: "Pin apps in Settings > Bar and dock"
+                text: I18n.t("Pin apps in Settings > Bar and dock")
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
             }
         }

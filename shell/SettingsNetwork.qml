@@ -5,7 +5,7 @@ import Quickshell.Io
 // Network: Wi-Fi on/off, nearby networks, connect with a password, disconnect, forget (NetworkManager / nmcli).
 SettingsPage {
     id: page
-    title: "Network"
+    title: I18n.t("Network")
     property bool wifiOn: true
     property var networks: []       // [{ssid, signal, secure, inUse, known}]
     property var known: []          // saved Wi-Fi connection names
@@ -75,28 +75,28 @@ SettingsPage {
         stdout: StdioCollector { id: joinOut }
         onStarted: { write(pass + "\n"); pass = "" }
         onExited: code => {
-            page.message = code === 0 ? "" : (joinErr.text.trim() || joinOut.text.trim() || "Could not connect")
+            page.message = code === 0 ? "" : (joinErr.text.trim() || joinOut.text.trim() || I18n.t("Could not connect"))
             page.rescan()
         }
     }
     function connect(ssid, pass) {
         if (join.running) return
         asking = ""
-        message = "Connecting to " + ssid + "…"
+        message = I18n.t("Connecting to ") + ssid + "…"
         join.ssid = ssid; join.pass = pass; join.running = true
     }
 
     RowLayout {
         spacing: 10
         SettingsButton {
-            label: page.wifiOn ? "Wi-Fi is on" : "Wi-Fi is off"
+            label: page.wifiOn ? I18n.t("Wi-Fi is on") : I18n.t("Wi-Fi is off")
             selected: page.wifiOn
             onClicked: page.run(["nmcli", "radio", "wifi", page.wifiOn ? "off" : "on"])
         }
-        SettingsButton { visible: page.wifiOn; label: "Scan again"; onClicked: page.rescan() }
+        SettingsButton { visible: page.wifiOn; label: I18n.t("Scan again"); onClicked: page.rescan() }
         Text {
             visible: page.wired !== ""
-            text: "Cable: connected (" + page.wired + ")"
+            text: I18n.t("Cable: connected (") + page.wired + ")"
             color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
         }
     }
@@ -114,7 +114,7 @@ SettingsPage {
             spacing: 6
             Text {
                 visible: page.networks.length === 0
-                text: "No networks found yet."
+                text: I18n.t("No networks found yet.")
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
             }
             Repeater {
@@ -139,22 +139,22 @@ SettingsPage {
                         }
                         Text {
                             Layout.fillWidth: true
-                            text: row.n.ssid + (row.n.secure ? "  󰌾" : "") + (row.n.inUse ? "  · connected" : row.isKnown ? "  · saved" : "")
+                            text: row.n.ssid + (row.n.secure ? "  󰌾" : "") + (row.n.inUse ? I18n.t("  · connected") : row.isKnown ? I18n.t("  · saved") : "")
                             color: row.n.inUse ? Theme.fg : Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize; elide: Text.ElideRight
                         }
                         SettingsButton {
                             visible: !row.n.inUse
-                            label: "Connect"; selected: true
+                            label: I18n.t("Connect"); selected: true
                             onClicked: row.n.secure && !row.isKnown ? (page.asking = row.n.ssid) : page.connect(row.n.ssid, "")
                         }
                         SettingsButton {
                             visible: row.n.inUse
-                            label: "Disconnect"
+                            label: I18n.t("Disconnect")
                             onClicked: page.run(["nmcli", "connection", "down", "id", row.n.ssid])
                         }
                         SettingsButton {
                             visible: row.isKnown
-                            label: "Forget"
+                            label: I18n.t("Forget")
                             onClicked: page.run(["nmcli", "connection", "delete", "id", row.n.ssid])
                         }
                     }
@@ -175,11 +175,11 @@ SettingsPage {
                                 color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize
                                 focus: row.open
                                 onAccepted: page.connect(row.n.ssid, text)
-                                Text { visible: !pw.text; anchors.verticalCenter: parent.verticalCenter; text: "Password"; color: Theme.dim; font: pw.font }
+                                Text { visible: !pw.text; anchors.verticalCenter: parent.verticalCenter; text: I18n.t("Password"); color: Theme.dim; font: pw.font }
                             }
                         }
-                        SettingsButton { label: "Join"; selected: true; onClicked: page.connect(row.n.ssid, pw.text) }
-                        SettingsButton { label: "Cancel"; onClicked: page.asking = "" }
+                        SettingsButton { label: I18n.t("Join"); selected: true; onClicked: page.connect(row.n.ssid, pw.text) }
+                        SettingsButton { label: I18n.t("Cancel"); onClicked: page.asking = "" }
                     }
                 }
             }

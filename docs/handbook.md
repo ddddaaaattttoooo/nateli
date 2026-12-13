@@ -66,9 +66,11 @@ Install the **Gaming** bundle in **Settings > Extras**: Steam, Lutris, ProtonPlu
 On the window managers:
 
 - **Colors:** Settings > Themes. Pick one, take colors from your wallpaper, or let it **Follow the sun** (light by day, dark at night).
-- **Wallpaper, gaps and borders:** Settings > Look.
+- **Wallpaper, gaps and borders:** Settings > Look. Ready-made looks change everything at once; **Reset this page** (also on Bar and dock and on Keyboard and mouse) goes back to the defaults, and **Undo** goes back again.
+- **Fewer pages:** **Simple** at the bottom of Settings hides keys, kernel, boot and performance; **All** shows them again.
 - **Bar and dock:** Settings > Bar and dock. Weather, clock and music widgets are in Settings > Toggles.
 - **Shortcuts:** Settings > Keybinds.
+- **Language:** with Georgian as the system language (Settings > Language and input), the shell and Settings are in Georgian after logging in again. Other languages: copy `shell/i18n/ka.json` in the Nateli repo, translate it and send it in.
 - **Take it with you:** Settings > Look > Your setup > **Save** makes `nateli-setup.tar.gz` in your home folder. On another Nateli, put it in the home folder and press **Load**. Installing again? Put the file on the USB stick (open it in the file manager once) or in the live system's Downloads before you start the installer, and your new system starts with your setup.
 
 ## Getting help

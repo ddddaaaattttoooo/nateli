@@ -3,7 +3,8 @@
 #   nateli-setup export [FILE]   default ~/nateli-setup.tar.gz
 #   nateli-setup import [FILE]   checks everything first, saves the current setup for undo, then applies
 #   nateli-setup look NAME       a ready-made look: minimal, islands, glass, classic or vertical (undo works too)
-#   nateli-setup undo            back to the setup from before the last import or look
+#   nateli-setup reset PAGE      a Settings page back to its defaults: look, bar or input (undo works too)
+#   nateli-setup undo            back to the setup from before the last import, look or reset
 # Holds: colors (and your own themes), follow the sun, wallpaper, gaps/borders/input (nateli-look),
 # bar/dock/widgets (widgets.json), keybinds and game mode options. Members are read by name, never extracted.
 import io, json, os, re, subprocess, sys, tarfile, tempfile
@@ -18,7 +19,8 @@ UNDO = CFG / "setup-before-import.tar.gz"
 FILES = ["theme", "sun", "look", "widgets.json", "keybinds.conf", "gamemode"]
 # A setup file is complete: what it leaves out goes back to these (same defaults as nateli-look).
 LOOK_DEF = {"gaps": "4", "border": "1", "tear": "on", "tap": "on", "natural": "on", "accel": "on",
-            "speed": "0", "repeat": "25 600", "layout": "us", "slideshow": "off", "lock": "black"}
+            "speed": "0", "repeat": "25 600", "layout": "us", "slideshow": "off", "lock": "black",
+            "bordercolor": "white", "opacity": "1"}
 DEF_WALL = Path("/usr/share/backgrounds/nateli/nateli-eclipse.png")
 THEME_KEYS = "bg bg_alt fg dim border accent red green yellow blue magenta cyan".split()
 SHELL_STATE = Path(os.environ.get("NATELI_SHELL_DIR", "/usr/share/nateli/shell")) / "ShellState.qml"
@@ -196,23 +198,52 @@ LOOKS = {
 }
 
 
-def look(name):
-    if name not in LOOKS:
-        fail("looks: " + ", ".join(LOOKS))
-    theme, look_values, widgets = LOOKS[name]
-    export(UNDO)
+def set_widgets(values):
     w = widget_defaults()
     try:
         w.update(json.loads((CFG / "widgets.json").read_bytes()))
     except (OSError, ValueError):
         pass
-    w.update(widgets)
-    write(CFG / "widgets.json", (json.dumps(w, indent=2) + "\n").encode())
+    w.update(values)
+    write(CFG / "widgets.json", (json.dumps(w, indent=2) + "\n").encode())   # the shell watches this file
+
+
+def look(name):
+    if name not in LOOKS:
+        fail("looks: " + ", ".join(LOOKS))
+    theme, look_values, widgets = LOOKS[name]
+    export(UNDO)
+    set_widgets(widgets)
     for k, v in look_values.items():
         run("nateli-look", "set", k, v)
     subprocess.run(["nateli-theme", "sun", "off"], capture_output=True)
     run("nateli-theme", "set", theme)
     print(f"look: {name} (nateli-setup undo goes back)")
+
+
+# Reset button per Settings page: the nateli-look keys and widgets.json keys that page shows.
+# Weather place and pinned dock apps are the user's own data, not looks: a reset keeps them.
+RESETS = {
+    "look": (["gaps", "border", "tear", "lock", "slideshow", "bordercolor", "opacity"],
+             ["barDate", "barPosition", "barStyle", "clock12h", "clockSeconds", "font", "fontSize", "round",
+              "workspaceStyle", "barSize", "barMargin", "barOpacity"]),
+    "bar": ([], ["barAutohide", "barOffScreens", "barRight", "barTitle", "barWorkspaces", "dock", "dockAutohide"]),
+    "input": (["tap", "natural", "accel", "speed", "repeat", "layout"], []),
+}
+
+
+def reset(page):
+    if page not in RESETS:
+        fail("pages: " + ", ".join(RESETS))
+    look_keys, widget_keys = RESETS[page]
+    export(UNDO)
+    d = widget_defaults()
+    set_widgets({k: d[k] for k in widget_keys if k in d})
+    for k in look_keys:
+        run("nateli-look", "set", k, LOOK_DEF[k])
+    if page == "look" and DEF_WALL.is_file():
+        run("nateli-look", "set", "wallpaper", str(DEF_WALL))
+    print(f"{page} reset (nateli-setup undo goes back)")
 
 
 def write(path, data):
@@ -259,12 +290,15 @@ def apply(plan):
 
 def main():
     a = sys.argv[1:]
-    if not a or a[0] not in ("export", "import", "undo", "look") or len(a) > 2 or (a[0] == "look" and len(a) != 2):
-        fail("usage: nateli-setup export [FILE] | import [FILE] | look NAME | undo")
+    if not a or a[0] not in ("export", "import", "undo", "look", "reset") or len(a) > 2 \
+            or (a[0] in ("look", "reset") and len(a) != 2):
+        fail("usage: nateli-setup export [FILE] | import [FILE] | look NAME | reset PAGE | undo")
     if a[0] == "export":
         export(a[1] if len(a) > 1 else DEFAULT)
     elif a[0] == "look":
         look(a[1])
+    elif a[0] == "reset":
+        reset(a[1])
     elif a[0] == "import":
         plan = check(read(a[1] if len(a) > 1 else DEFAULT))
         export(UNDO)

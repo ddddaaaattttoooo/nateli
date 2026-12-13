@@ -81,4 +81,20 @@ nateli-setup undo >/dev/null
 [ "$(cat "$c/theme")" = mono ] && [ "$(nateli-look get | sed -n 's/^gaps=//p')" = 4 ] || fail "look undo"
 nateli-setup look nope 2>/dev/null && fail "unknown look accepted"
 for l in minimal islands glass classic vertical; do nateli-setup look $l >/dev/null || fail "look $l"; done
+
+# Reset per page: only that page's keys go back; pinned apps stay; undo returns the rest.
+nateli-setup look islands >/dev/null; nateli-look set accel off
+echo '{"barPosition": "left", "barStyle": "floating", "dock": true, "dockPinned": ["kitty.desktop"]}' > "$c/widgets.json"
+nateli-setup reset look >/dev/null
+grep -q '"barPosition": "top"' "$c/widgets.json" && grep -q '"barStyle": "solid"' "$c/widgets.json" || fail "reset look bar"
+[ "$(nateli-look get | sed -n 's/^gaps=//p')" = 4 ] || fail "reset look gaps"
+[ "$(nateli-look get | sed -n 's/^accel=//p')" = off ] || fail "reset look touched input"
+grep -q '"dock": true' "$c/widgets.json" || fail "reset look touched the dock"
+nateli-setup reset bar >/dev/null
+grep -q '"dock": false' "$c/widgets.json" && grep -q 'kitty.desktop' "$c/widgets.json" || fail "reset bar"
+nateli-setup reset input >/dev/null
+[ "$(nateli-look get | sed -n 's/^accel=//p')" = on ] || fail "reset input"
+nateli-setup undo >/dev/null
+[ "$(nateli-look get | sed -n 's/^accel=//p')" = off ] || fail "reset undo"
+nateli-setup reset nope 2>/dev/null && fail "unknown page accepted"
 echo "nateli-setup: all checks passed"

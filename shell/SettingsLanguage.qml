@@ -5,7 +5,7 @@ import Quickshell.Io
 
 SettingsPage {
     id: page
-    title: "Language and input"
+    title: I18n.t("Language and input")
     property var locales: []   // [{code, name, native}]
     Process {
         running: true
@@ -24,12 +24,12 @@ SettingsPage {
             }
         }
     }
-    Text { text: "System language"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
-    Text { text: "Current: " + (page.value("locale", "") || "not set") + ". Changes apply after logging out."; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+    Text { text: I18n.t("System language"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
+    Text { text: I18n.t("Current: ") + (page.value("locale", "") || I18n.t("not set")) + I18n.t(". Changes apply after logging out."); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
     TextField {
         id: search
         Layout.preferredWidth: 360
-        placeholderText: "Type a language or country, e.g. Georgian"
+        placeholderText: I18n.t("Type a language or country, e.g. Georgian")
         color: Theme.fg
         placeholderTextColor: Theme.dim
         font.family: Theme.font
@@ -55,15 +55,15 @@ SettingsPage {
             MouseArea { id: rowMouse; anchors.fill: parent; hoverEnabled: true; onClicked: page.run(["nateli-ctl", "locale", modelData.code]) }
         }
     }
-    Text { text: "Input methods"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 15; Layout.topMargin: 10 }
+    Text { text: I18n.t("Input methods"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15; Layout.topMargin: 10 }
     Repeater {
         model: [{code:"zh", name:"Chinese"}, {code:"ja", name:"Japanese"}, {code:"ko", name:"Korean"}, {code:"vi", name:"Vietnamese"}, {code:"m17n", name:"Other languages (m17n)"}]
         RowLayout {
             required property var modelData
             Layout.fillWidth: true
             Text { Layout.fillWidth: true; text: parent.modelData.name; color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }
-            SettingsButton { label: "Add"; onClicked: page.run(["nateli-ctl", "inputmethod", "add", parent.modelData.code]) }
-            SettingsButton { label: "Remove"; onClicked: page.run(["nateli-ctl", "inputmethod", "remove", parent.modelData.code]) }
+            SettingsButton { label: I18n.t("Add"); onClicked: page.run(["nateli-ctl", "inputmethod", "add", parent.modelData.code]) }
+            SettingsButton { label: I18n.t("Remove"); onClicked: page.run(["nateli-ctl", "inputmethod", "remove", parent.modelData.code]) }
         }
     }
     Item { Layout.fillHeight: true }   // keeps everything at the top

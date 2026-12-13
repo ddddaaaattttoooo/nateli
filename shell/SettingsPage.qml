@@ -10,13 +10,15 @@ Item {
     property var status: ({})
     property string message: ""
     property var pendingCommand: []
+    // Set on pages with a Reset button: look, bar or input (nateli-setup reset; Undo on the Look page goes back).
+    property string resetPage: ""
 
     function refresh() { statusProcess.running = true }
     function run(args) {
         if (action.running) return
         pendingCommand = args
         action.running = true
-        message = "Applying…"
+        message = I18n.t("Applying…")
     }
     function value(key, fallback) { return status[key] === undefined ? fallback : status[key] }
 
@@ -40,7 +42,7 @@ Item {
         stderr: StdioCollector { id: actionErr }
         onExited: exitCode => {
             // Show why it failed (wrong password, missing package...); clear on success.
-            root.message = exitCode === 0 ? "" : (actionErr.text.trim() || "Failed (exit code " + exitCode + ")")
+            root.message = exitCode === 0 ? "" : (actionErr.text.trim() || I18n.t("Failed (exit code ") + exitCode + ")")
             root.refresh()
         }
     }
@@ -49,7 +51,11 @@ Item {
     ColumnLayout {
         anchors.fill: parent
         spacing: 16
-        Text { text: root.title; color: Theme.fg; font.family: Theme.font; font.pixelSize: 24; font.bold: true }
+        RowLayout {
+            Layout.fillWidth: true
+            Text { Layout.fillWidth: true; text: root.title; color: Theme.fg; font.family: Theme.font; font.pixelSize: 24; font.bold: true }
+            SettingsButton { visible: root.resetPage !== ""; label: I18n.t("Reset this page"); onClicked: root.run(["nateli-setup", "reset", root.resetPage]) }
+        }
         Text { visible: root.message.length > 0; text: root.message; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
         ColumnLayout { id: body; Layout.fillWidth: true; Layout.fillHeight: true; spacing: 12 }
     }

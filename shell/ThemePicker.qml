@@ -33,7 +33,7 @@ ColumnLayout {
         }
     }
 
-    Text { text: "Theme"; font.family: Theme.font; font.pixelSize: 12; font.bold: true; color: Theme.fg }
+    Text { text: I18n.t("Theme"); font.family: Theme.font; font.pixelSize: 12; font.bold: true; color: Theme.fg }
     Flow {
         Layout.fillWidth: true
         spacing: 10

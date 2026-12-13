@@ -19,7 +19,7 @@ FloatingWindow {
     implicitWidth: 560
     implicitHeight: 440
     color: Theme.bg
-    title: "Welcome to " + Theme.productName
+    title: I18n.t("Welcome to ") + Theme.productName
 
     // Closed once per user unless "Show at every login" is ticked. The marker is
     // written first: shell.qml unloads this window as soon as done() arrives.
@@ -59,14 +59,14 @@ FloatingWindow {
             MultiEffect { anchors.fill: parent; source: logo; colorization: 1; colorizationColor: Theme.fg }
         }
         Text {
-            text: (Theme.productName === "ნათელი" ? "კეთილი იყოს თქვენი მობრძანება · " : "Welcome to ") + Theme.productName
+            text: (Theme.productName === "ნათელი" ? "კეთილი იყოს თქვენი მობრძანება · " : I18n.t("Welcome to ")) + Theme.productName
             color: Theme.fg
             font.family: Theme.font
             font.pixelSize: 24
             font.bold: true
         }
         Text {
-            text: "იყოს ნათელი · Let there be light"
+            text: I18n.t("იყოს ნათელი · Let there be light")
             color: Theme.dim
             font.family: Theme.font
             font.pixelSize: Theme.fontSize
@@ -76,7 +76,7 @@ FloatingWindow {
         Text {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
-            text: "Nothing below runs by itself. Update first, then set up your drivers and extras."
+            text: I18n.t("Nothing below runs by itself. Update first, then set up your drivers and extras.")
             color: Theme.dim
             font.family: Theme.font
             font.pixelSize: Theme.fontSize
@@ -88,13 +88,13 @@ FloatingWindow {
             SettingsButton {
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1   // same weight: equal halves whatever the label length
-                label: "Update"
+                label: I18n.t("Update")
                 onClicked: Quickshell.execDetached(["nateli-terminal", "-e", "nateli-update"])
             }
             SettingsButton {
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1   // same weight: equal halves whatever the label length
-                label: "Drivers"
+                label: I18n.t("Drivers")
                 onClicked: Quickshell.execDetached(["nateli-terminal", "-e", "sudo", "nateli-hw", "install"])
             }
         }
@@ -104,13 +104,13 @@ FloatingWindow {
             SettingsButton {
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1   // same weight: equal halves whatever the label length
-                label: "Settings"
+                label: I18n.t("Settings")
                 onClicked: ShellState.openSettings()
             }
             SettingsButton {
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1   // same weight: equal halves whatever the label length
-                label: "Health"
+                label: I18n.t("Health")
                 onClicked: { ShellState.settingsPage = "Health"; ShellState.openSettings() }
             }
         }
@@ -120,7 +120,7 @@ FloatingWindow {
             SettingsButton {
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1   // same weight: equal halves whatever the label length
-                label: "Help"
+                label: I18n.t("Help")
                 onClicked: Quickshell.execDetached(["xdg-open", "https://github.com/ddddaaaattttoooo/nateli"])
             }
         }
@@ -148,14 +148,14 @@ FloatingWindow {
                 MouseArea { anchors.fill: parent; onClicked: win.remember = !win.remember }
             }
             Text {
-                text: "Show at every login"
+                text: I18n.t("Show at every login")
                 color: Theme.fg
                 font.family: Theme.font
                 font.pixelSize: Theme.fontSize
                 MouseArea { anchors.fill: parent; onClicked: win.remember = !win.remember }
             }
             Item { Layout.fillWidth: true }
-            SettingsButton { label: "Close"; onClicked: win.finish() }
+            SettingsButton { label: I18n.t("Close"); onClicked: win.finish() }
         }
     }
 }

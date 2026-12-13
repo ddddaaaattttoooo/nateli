@@ -5,7 +5,7 @@ import Quickshell.Io
 // Lock, screen-off and sleep times (window managers). Stored by nateli-idle in ~/.config/nateli/idle.
 SettingsPage {
     id: page
-    title: "Screen and sleep"
+    title: I18n.t("Screen and sleep")
     property var times: ({lock: "600", screen: "900", sleep: "0"})
 
     Process {
@@ -28,7 +28,7 @@ SettingsPage {
     Text {
         Layout.fillWidth: true
         wrapMode: Text.Wrap
-        text: "After this long without using the mouse or keyboard. Changes apply right away."
+        text: I18n.t("After this long without using the mouse or keyboard. Changes apply right away.")
         color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
     }
 
@@ -44,7 +44,7 @@ SettingsPage {
             Layout.fillWidth: true
             Layout.topMargin: 12
             spacing: 6
-            Text { text: row.modelData.name; color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
+            Text { text: I18n.t(row.modelData.name); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
             Flow {
                 Layout.fillWidth: true
                 spacing: 6
@@ -52,7 +52,7 @@ SettingsPage {
                     model: row.modelData.choices
                     SettingsButton {
                         required property int modelData
-                        label: modelData === 0 ? "Never" : modelData < 3600 ? modelData / 60 + " min" : modelData / 3600 + " h"
+                        label: modelData === 0 ? I18n.t("Never") : modelData < 3600 ? modelData / 60 + I18n.t(" min") : modelData / 3600 + " h"
                         selected: String(modelData) === page.times[row.modelData.key]
                         onClicked: page.run(["nateli-idle", "set", row.modelData.key, String(modelData)])
                     }

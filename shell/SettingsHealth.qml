@@ -5,7 +5,7 @@ import Quickshell.Io
 
 SettingsPage {
     id: page
-    title: "Health"
+    title: I18n.t("Health")
     property var checks: []
     property bool done: false
 
@@ -47,7 +47,7 @@ SettingsPage {
         Layout.fillWidth: true
         Text {
             Layout.fillWidth: true
-            text: page.done ? "This only reads the system, nothing is changed." : "Checking…"
+            text: page.done ? I18n.t("This only reads the system, nothing is changed.") : I18n.t("Checking…")
             color: Theme.dim
             font.family: Theme.font
             font.pixelSize: Theme.fontSize
@@ -56,12 +56,12 @@ SettingsPage {
         SettingsButton {
             // Always shown: the doctor also checks drivers, Lutris and old kernels, which this list doesn't.
             visible: page.done
-            label: "Find and fix problems"; selected: page.checks.some(c => c.status !== "ok")
+            label: I18n.t("Find and fix problems"); selected: page.checks.some(c => c.status !== "ok")
             onClicked: Quickshell.execDetached(["nateli-terminal", "-e", "sh", "-c",
                 "nateli-doctor; echo; nateli-doctor fix; echo; read -p 'Press Enter to close' x"])
         }
         SettingsButton {
-            label: "Refresh"
+            label: I18n.t("Refresh")
             onClicked: {
                 page.done = false
                 health.running = true
@@ -70,7 +70,7 @@ SettingsPage {
     }
     Text {
         visible: page.done && page.checks.length === 0
-        text: "nateli-health printed nothing."
+        text: I18n.t("nateli-health printed nothing.")
         color: Theme.dim
         font.family: Theme.font
         font.pixelSize: Theme.fontSize

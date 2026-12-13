@@ -68,9 +68,13 @@ Singleton {
     function hours(d) { return clock12h ? String((d.getHours() + 11) % 12 + 1) : Qt.formatTime(d, "HH") }  // Qt's "h" is 24-hour without "AP"
     property alias barStyle: widgets.barStyle
     property alias workspaceStyle: widgets.workspaceStyle
+    property alias barSize: widgets.barSize
+    property alias barMargin: widgets.barMargin
+    property alias barOpacity: widgets.barOpacity
+    property alias settingsSimple: widgets.settingsSimple
     // Room pop-out panels leave for the bar.
-    readonly property int edgeTop: !barHidden && barPosition === "top" ? 40 : 10
-    readonly property int edgeRight: !barHidden && barPosition === "right" ? 56 : 10
+    readonly property int edgeTop: !barHidden && barPosition === "top" ? barSize + 12 : 10
+    readonly property int edgeRight: !barHidden && barPosition === "right" ? barSize + 28 : 10
     readonly property bool barVertical: barPosition === "left" || barPosition === "right"
     readonly property string barSep: barVertical ? "\n" : " "   // icon over number on a side bar
     FileView {
@@ -88,7 +92,11 @@ Singleton {
             property bool calendar: false
             property bool barHidden: false
             property string barPosition: "top"      // top | bottom | left | right
-            property string barStyle: "solid"       // solid | floating | clear
+            property string barStyle: "solid"       // solid | floating | clear | islands
+            property int barSize: 28                 // bar height (side bars are 12 wider)
+            property int barMargin: 6                // gap to the screen edge when floating or islands
+            property real barOpacity: 1              // bar background: 1 solid .. 0.5 see-through
+            property bool settingsSimple: false      // Settings shows only the everyday pages
             property bool clock12h: false            // 12-hour with AM/PM, everywhere
             property bool clockSeconds: false        // seconds in the bar
             property string barDate: "full"          // full (Thu 10 Dec) | short (10/12) | none

@@ -5,26 +5,26 @@ import Quickshell.Io
 // Extras: optional packs from `nateli-ctl extras` (nothing is preinstalled). Asks for the password each time.
 SettingsPage {
     id: page
-    title: "Extras"
+    title: I18n.t("Extras")
     property var packState: ({})  // pack -> "installed" | "available"
     property string busy: ""      // pack being installed or removed
     readonly property var groups: [
         { name: "Apps and tools", packs: [
-            { id: "gaming", name: "Gaming", desc: "Steam, Lutris, ProtonPlus, GameMode, MangoHud, gamescope, 32-bit drivers" },
-            { id: "browsers", name: "Browsers", desc: "Helium, Zen, Firefox and Chromium" },
-            { id: "flatpak", name: "Flatpak", desc: "Flatpak with Flathub, for apps Void doesn't package" },
-            { id: "terminal", name: "Terminal extras", desc: "fish shell, starship prompt, fastfetch" },
-            { id: "printing", name: "Printing", desc: "Printer drivers and setup (CUPS); the print service starts with it" },
-            { id: "firmware", name: "Firmware updates", desc: "fwupd: BIOS, SSD and dock updates; runs only when used" } ] },
+            { id: "gaming", name: "Gaming", desc: I18n.t("Steam, Lutris, ProtonPlus, GameMode, MangoHud, gamescope, 32-bit drivers") },
+            { id: "browsers", name: "Browsers", desc: I18n.t("Helium, Zen, Firefox and Chromium") },
+            { id: "flatpak", name: "Flatpak", desc: I18n.t("Flatpak with Flathub, for apps Void doesn't package") },
+            { id: "terminal", name: "Terminal extras", desc: I18n.t("fish shell, starship prompt, fastfetch") },
+            { id: "printing", name: "Printing", desc: I18n.t("Printer drivers and setup (CUPS); the print service starts with it") },
+            { id: "firmware", name: "Firmware updates", desc: I18n.t("fwupd: BIOS, SSD and dock updates; runs only when used") } ] },
         { name: "More environments", packs: [
-            { id: "driftwm", name: "driftwm", desc: "Infinite canvas window manager" },
-            { id: "river", name: "River", desc: "Dynamic tiling window manager" },
-            { id: "sway", name: "Sway", desc: "i3-style tiling window manager" },
-            { id: "niri", name: "Niri", desc: "Scrollable tiling window manager" },
-            { id: "xfce", name: "XFCE", desc: "Light, classic desktop" },
-            { id: "lxqt", name: "LXQt", desc: "Light Qt desktop" },
-            { id: "cinnamon", name: "Cinnamon", desc: "Classic taskbar and menu" },
-            { id: "kde", name: "KDE Plasma", desc: "Full-featured desktop" } ] }
+            { id: "driftwm", name: "driftwm", desc: I18n.t("Infinite canvas window manager") },
+            { id: "river", name: "River", desc: I18n.t("Dynamic tiling window manager") },
+            { id: "sway", name: "Sway", desc: I18n.t("i3-style tiling window manager") },
+            { id: "niri", name: "Niri", desc: I18n.t("Scrollable tiling window manager") },
+            { id: "xfce", name: "XFCE", desc: I18n.t("Light, classic desktop") },
+            { id: "lxqt", name: "LXQt", desc: I18n.t("Light Qt desktop") },
+            { id: "cinnamon", name: "Cinnamon", desc: I18n.t("Classic taskbar and menu") },
+            { id: "kde", name: "KDE Plasma", desc: I18n.t("Full-featured desktop") } ] }
     ]
 
     Process {
@@ -47,7 +47,7 @@ SettingsPage {
     Text {
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
-        text: "Nothing here is installed unless you add it. Installing downloads the packages, so it can take a few minutes. New environments show up on the login screen."
+        text: I18n.t("Nothing here is installed unless you add it. Installing downloads the packages, so it can take a few minutes. New environments show up on the login screen.")
         color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
     }
 
@@ -68,7 +68,7 @@ SettingsPage {
                     required property var modelData
                     Layout.fillWidth: true
                     spacing: 0
-                    Text { Layout.bottomMargin: 6; text: grp.modelData.name.toUpperCase(); color: Theme.dim; font.family: Theme.font; font.pixelSize: 10; font.bold: true; font.letterSpacing: 2 }
+                    Text { Layout.bottomMargin: 6; text: I18n.caps(grp.modelData.name); color: Theme.dim; font.family: Theme.font; font.pixelSize: 10; font.bold: true; font.letterSpacing: 2 }
                     Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: rows.implicitHeight
@@ -92,13 +92,13 @@ SettingsPage {
                                     ColumnLayout {
                                         anchors { left: parent.left; leftMargin: 14; right: btn.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
                                         spacing: 2
-                                        Text { text: row.modelData.name + (row.installed ? "  · installed" : ""); color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize; font.bold: true }
-                                        Text { Layout.fillWidth: true; text: row.modelData.desc; color: Theme.dim; font.family: Theme.font; font.pixelSize: 11; elide: Text.ElideRight }
+                                        Text { text: I18n.t(row.modelData.name) + (row.installed ? I18n.t("  · installed") : ""); color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize; font.bold: true }
+                                        Text { Layout.fillWidth: true; text: I18n.t(row.modelData.desc); color: Theme.dim; font.family: Theme.font; font.pixelSize: 11; elide: Text.ElideRight }
                                     }
                                     SettingsButton {
                                         id: btn
                                         anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
-                                        label: row.working ? (row.installed ? "Removing…" : "Installing…") : row.installed ? "Remove" : "Install"
+                                        label: row.working ? (row.installed ? I18n.t("Removing…") : I18n.t("Installing…")) : row.installed ? I18n.t("Remove") : I18n.t("Install")
                                         selected: !row.installed
                                         enabled: page.busy === ""
                                         onClicked: {

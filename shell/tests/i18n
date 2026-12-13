@@ -1,0 +1,16 @@
+#!/bin/sh
+# Every shell text wrapped in I18n.t("...") has a Georgian translation, and ka.json is valid. Run: sh shell/tests/i18n
+# Key cap names (Super, Ctrl...) and the font name stay English on purpose.
+cd "$(dirname "$0")/.." && python3 -I - <<'PY'
+import json, re, sys, pathlib
+ka = json.load(open("i18n/ka.json", encoding="utf-8"))
+keep = {"Alt", "Ctrl", "Enter", "Shift", "Space", "Super", "Hack", "$ fastfetch"}
+used = set()
+for f in pathlib.Path(".").glob("*.qml"):
+    for s in re.findall(r'I18n\.(?:t|caps)\("((?:[^"\\]|\\.)*)"\)', f.read_text(encoding="utf-8")):
+        used.add(json.loads('"' + s + '"'))
+missing = sorted(used - set(ka) - keep)
+if missing:
+    sys.exit("i18n: no Georgian for: " + "; ".join(missing))
+print("i18n: all checks passed (%d texts)" % len(used))
+PY

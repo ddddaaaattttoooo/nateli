@@ -4,7 +4,7 @@ import Quickshell.Io
 
 SettingsPage {
     id: page
-    title: "Snapshots"
+    title: I18n.t("Snapshots")
     property var snaps: []
     property string error: ""
     property var pendingCmd: []
@@ -83,18 +83,18 @@ SettingsPage {
                 anchors.left: parent.left
                 anchors.leftMargin: 10
                 visible: desc.text.length === 0
-                text: "What are you about to change?"
+                text: I18n.t("What are you about to change?")
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.fontSize
             }
         }
         SettingsButton {
-            label: "Create snapshot"
+            label: I18n.t("Create snapshot")
             onClicked: page.create()
         }
         SettingsButton {
-            label: "Refresh"
+            label: I18n.t("Refresh")
             onClicked: list.running = true
         }
     }
@@ -117,7 +117,7 @@ SettingsPage {
     }
     Text {
         visible: page.snaps.length === 0 && page.error.length === 0
-        text: "No snapshots yet. Snapshots let you undo system changes."
+        text: I18n.t("No snapshots yet. Snapshots let you undo system changes.")
         color: Theme.dim
         font.family: Theme.font
         font.pixelSize: Theme.fontSize
@@ -150,31 +150,31 @@ SettingsPage {
                 Text {
                     Layout.fillWidth: true
                     elide: Text.ElideRight
-                    text: row.modelData.desc.length > 0 ? row.modelData.desc : "no description"
+                    text: row.modelData.desc.length > 0 ? row.modelData.desc : I18n.t("no description")
                     color: Theme.fg
                     font.family: Theme.font
                     font.pixelSize: Theme.fontSize
                 }
                 SettingsButton {
                     visible: page.confirm !== row.modelData.number
-                    label: "Delete"
+                    label: I18n.t("Delete")
                     onClicked: page.confirm = row.modelData.number
                 }
                 Text {
                     visible: page.confirm === row.modelData.number
-                    text: "Delete #" + row.modelData.number + "?"
+                    text: I18n.t("Delete #") + row.modelData.number + "?"
                     color: Theme.fg
                     font.family: Theme.font
                     font.pixelSize: Theme.fontSize
                 }
                 SettingsButton {
                     visible: page.confirm === row.modelData.number
-                    label: "Yes, delete"
+                    label: I18n.t("Yes, delete")
                     onClicked: page.act(["nateli-ctl", "snapshots", "delete", "" + row.modelData.number])
                 }
                 SettingsButton {
                     visible: page.confirm === row.modelData.number
-                    label: "Cancel"
+                    label: I18n.t("Cancel")
                     onClicked: page.confirm = -1
                 }
             }

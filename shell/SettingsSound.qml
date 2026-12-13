@@ -5,7 +5,7 @@ import Quickshell.Services.Pipewire
 // Sound: pick the output and input device, their volume and mute (PipeWire).
 SettingsPage {
     id: page
-    title: "Sound"
+    title: I18n.t("Sound")
     readonly property var devices: Pipewire.nodes.values.filter(n => n.audio && !n.isStream)
     readonly property var sink: Pipewire.defaultAudioSink
     readonly property var source: Pipewire.defaultAudioSource
@@ -20,7 +20,7 @@ SettingsPage {
         property string mutedIcon
         Layout.fillWidth: true
         spacing: 8
-        Text { text: sec.name.toUpperCase(); color: Theme.dim; font.family: Theme.font; font.pixelSize: 10; font.bold: true; font.letterSpacing: 2 }
+        Text { text: I18n.caps(sec.name); color: Theme.dim; font.family: Theme.font; font.pixelSize: 10; font.bold: true; font.letterSpacing: 2 }
         RowLayout {
             Layout.fillWidth: true
             visible: sec.current !== null
@@ -32,13 +32,13 @@ SettingsPage {
                 onMoved: v => { if (sec.current?.audio) { sec.current.audio.muted = false; sec.current.audio.volume = v } }
             }
             SettingsButton {
-                label: (sec.current?.audio?.muted ?? false) ? "Unmute" : "Mute"
+                label: (sec.current?.audio?.muted ?? false) ? I18n.t("Unmute") : I18n.t("Mute")
                 onClicked: if (sec.current?.audio) sec.current.audio.muted = !sec.current.audio.muted
             }
         }
         Text {
             visible: page.devices.filter(n => n.isSink === sec.sinks).length === 0
-            text: "No device found."; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
+            text: I18n.t("No device found."); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
         }
         Repeater {
             model: page.devices.filter(n => n.isSink === sec.sinks)

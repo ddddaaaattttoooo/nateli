@@ -8,7 +8,7 @@ import Quickshell.Io
 // Every change is checked and applied to all window managers by `nateli-keybinds set/unset`.
 SettingsPage {
     id: page
-    title: "Keybinds"
+    title: I18n.t("Keybinds")
     property var binds: []      // [{key, action}]
     property var actions: []    // every action nateli-keybinds knows
     property string editing: "" // key of the row being edited, "+" while adding
@@ -75,7 +75,7 @@ SettingsPage {
             visible: !ed.oldKey
             Layout.fillWidth: true
             spacing: 6
-            Text { text: ed.action ? "Does: " + KeyNames.label(ed.action) : "What should it do?"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 11; font.bold: true }
+            Text { text: ed.action ? I18n.t("Does: ") + KeyNames.label(ed.action) : I18n.t("What should it do?"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 11; font.bold: true }
             Rectangle {
                 visible: !ed.action
                 Layout.fillWidth: true; implicitHeight: 30; radius: 6 * Theme.round
@@ -85,7 +85,7 @@ SettingsPage {
                     anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
                     verticalAlignment: TextInput.AlignVCenter
                     color: Theme.fg; font.family: Theme.font; font.pixelSize: 11
-                    Text { visible: !parent.text; text: "Search actions"; color: Theme.dim; font: parent.font; anchors.verticalCenter: parent.verticalCenter }
+                    Text { visible: !parent.text; text: I18n.t("Search actions"); color: Theme.dim; font: parent.font; anchors.verticalCenter: parent.verticalCenter }
                 }
             }
             Flow {
@@ -136,7 +136,7 @@ SettingsPage {
                     }
                     MouseArea { anchors.fill: parent; onClicked: capture.forceActiveFocus() }
                 }
-                Text { anchors.centerIn: parent; text: ed.key ? KeyNames.chipName(ed.key) : "press a key"; color: ed.key ? Theme.fg : Theme.dim
+                Text { anchors.centerIn: parent; text: ed.key ? KeyNames.chipName(ed.key) : I18n.t("press a key"); color: ed.key ? Theme.fg : Theme.dim
                        font.family: Theme.font; font.pixelSize: 11; font.bold: ed.key !== "" }
             }
         }
@@ -145,21 +145,21 @@ SettingsPage {
         Text {
             readonly property var clash: page.binds.find(b => b.key === ed.combo && b.key !== ed.oldKey)
             visible: ed.key !== "" && clash !== undefined
-            text: clash ? "Already used by \"" + KeyNames.label(clash.action) + "\": saving moves it here." : ""
+            text: clash ? I18n.t("Already used by \"") + KeyNames.label(clash.action) + I18n.t("\": saving moves it here.") : ""
             color: Theme.red; font.family: Theme.font; font.pixelSize: 10
         }
 
         RowLayout {
             spacing: 8
             SettingsButton {
-                label: "Save"; selected: true
+                label: I18n.t("Save"); selected: true
                 onClicked: {
-                    if (!ed.key || !ed.action) { page.message = !ed.action ? "Pick an action first" : "Press a key first"; return }
+                    if (!ed.key || !ed.action) { page.message = !ed.action ? I18n.t("Pick an action first") : I18n.t("Press a key first"); return }
                     page.run(["nateli-keybinds", "set", ed.combo, ed.action].concat(ed.oldKey ? [ed.oldKey] : []))
                 }
             }
-            SettingsButton { visible: ed.oldKey !== ""; label: "Remove"; onClicked: page.run(["nateli-keybinds", "unset", ed.oldKey]) }
-            SettingsButton { label: "Cancel"; onClicked: page.editing = "" }
+            SettingsButton { visible: ed.oldKey !== ""; label: I18n.t("Remove"); onClicked: page.run(["nateli-keybinds", "unset", ed.oldKey]) }
+            SettingsButton { label: I18n.t("Cancel"); onClicked: page.editing = "" }
         }
     }
 
@@ -177,11 +177,11 @@ SettingsPage {
                 verticalAlignment: TextInput.AlignVCenter
                 color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize
                 selectByMouse: true
-                Text { visible: !parent.text; text: "Search shortcuts"; color: Theme.dim; font: parent.font; anchors.verticalCenter: parent.verticalCenter }
+                Text { visible: !parent.text; text: I18n.t("Search shortcuts"); color: Theme.dim; font: parent.font; anchors.verticalCenter: parent.verticalCenter }
             }
         }
-        SettingsButton { label: "Add shortcut"; selected: true; onClicked: page.editing = "+" }
-        SettingsButton { label: "Reset all"; onClicked: page.run(["nateli-keybinds", "reset"]) }
+        SettingsButton { label: I18n.t("Add shortcut"); selected: true; onClicked: page.editing = "+" }
+        SettingsButton { label: I18n.t("Reset all"); onClicked: page.run(["nateli-keybinds", "reset"]) }
     }
 
     Rectangle {
@@ -214,7 +214,7 @@ SettingsPage {
                     visible: rows.length > 0
                     Layout.fillWidth: true
                     spacing: 0
-                    Text { Layout.bottomMargin: 6; text: grp.modelData.toUpperCase(); color: Theme.dim; font.family: Theme.font; font.pixelSize: 10; font.bold: true; font.letterSpacing: 2 }
+                    Text { Layout.bottomMargin: 6; text: I18n.caps(grp.modelData); color: Theme.dim; font.family: Theme.font; font.pixelSize: 10; font.bold: true; font.letterSpacing: 2 }
                     Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: rowsCol.implicitHeight
@@ -257,14 +257,14 @@ SettingsPage {
             }
             Text {
                 visible: page.binds.length > 0 && !page.binds.some(b => page.shown(b))
-                text: "No shortcut matches \"" + search.text + "\""
+                text: I18n.t("No shortcut matches \"") + search.text + "\""
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
             }
             Text {
                 Layout.topMargin: 6
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
-                text: "Saved in " + page.file + " (you can edit it by hand too, then run nateli-keybinds apply)."
+                text: I18n.t("Saved in ") + page.file + I18n.t(" (you can edit it by hand too, then run nateli-keybinds apply).")
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: 10
             }
         }

@@ -6,7 +6,8 @@ import Quickshell
 // Everything extra starts off; the defaults are the bar as it always was.
 SettingsPage {
     id: page
-    title: "Bar and dock"
+    resetPage: "bar"
+    title: I18n.t("Bar and dock")
 
     component Heading: Text { Layout.topMargin: 10; color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
     component Label: Text { Layout.preferredWidth: 130; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
@@ -39,24 +40,24 @@ SettingsPage {
             width: parent.width
             spacing: 8
 
-            Heading { Layout.topMargin: 0; text: "Bar" }
+            Heading { Layout.topMargin: 0; text: I18n.t("Bar") }
             RowLayout {
                 spacing: 8
-                Label { text: "Left side" }
-                SettingsButton { label: "Workspaces"; selected: ShellState.barWorkspaces; onClicked: ShellState.barWorkspaces = !ShellState.barWorkspaces }
-                SettingsButton { label: "Window title"; selected: ShellState.barTitle; onClicked: ShellState.barTitle = !ShellState.barTitle }
+                Label { text: I18n.t("Left side") }
+                SettingsButton { label: I18n.t("Workspaces"); selected: ShellState.barWorkspaces; onClicked: ShellState.barWorkspaces = !ShellState.barWorkspaces }
+                SettingsButton { label: I18n.t("Window title"); selected: ShellState.barTitle; onClicked: ShellState.barTitle = !ShellState.barTitle }
             }
             RowLayout {
                 spacing: 8
-                Label { text: "Auto-hide" }
-                SettingsButton { label: "Off"; selected: !ShellState.barAutohide; onClicked: ShellState.barAutohide = false }
-                SettingsButton { label: "On"; selected: ShellState.barAutohide; onClicked: ShellState.barAutohide = true }
+                Label { text: I18n.t("Auto-hide") }
+                SettingsButton { label: I18n.t("Off"); selected: !ShellState.barAutohide; onClicked: ShellState.barAutohide = false }
+                SettingsButton { label: I18n.t("On"); selected: ShellState.barAutohide; onClicked: ShellState.barAutohide = true }
             }
-            Note { text: "Auto-hide: the bar shows when the pointer touches its edge. Position and style are in Look." }
+            Note { text: I18n.t("Auto-hide: the bar shows when the pointer touches its edge. Position and style are in Look.") }
             RowLayout {
                 visible: Quickshell.screens.length > 1
                 spacing: 8
-                Label { text: "Screens" }
+                Label { text: I18n.t("Screens") }
                 Repeater {
                     model: Quickshell.screens
                     SettingsButton {
@@ -68,7 +69,7 @@ SettingsPage {
                 }
             }
 
-            Text { Layout.topMargin: 6; text: "Right side, in this order"; color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+            Text { Layout.topMargin: 6; text: I18n.t("Right side, in this order"); color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }
             Repeater {
                 model: ShellState.barRight
                 RowLayout {
@@ -78,7 +79,7 @@ SettingsPage {
                     Text { Layout.preferredWidth: 130; text: page.names[modelData] ?? modelData; color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }
                     SettingsButton { implicitWidth: 40; label: "↑"; enabled: index > 0; onClicked: page.move(index, -1) }
                     SettingsButton { implicitWidth: 40; label: "↓"; enabled: index < ShellState.barRight.length - 1; onClicked: page.move(index, 1) }
-                    SettingsButton { label: "Remove"; onClicked: ShellState.barRight = ShellState.barRight.filter(x => x !== modelData) }
+                    SettingsButton { label: I18n.t("Remove"); onClicked: ShellState.barRight = ShellState.barRight.filter(x => x !== modelData) }
                 }
             }
             Flow {
@@ -91,12 +92,12 @@ SettingsPage {
                 }
             }
 
-            Heading { text: "Weather" }
-            Note { text: ShellState.weatherPlace === "" ? "Add Weather to the bar above, then pick a place. Only its coordinates are sent to open-meteo.com, every 30 minutes."
+            Heading { text: I18n.t("Weather") }
+            Note { text: ShellState.weatherPlace === "" ? I18n.t("Add Weather to the bar above, then pick a place. Only its coordinates are sent to open-meteo.com, every 30 minutes.")
                                                        : "Showing " + ShellState.weatherPlace + ". Only its coordinates are sent to open-meteo.com, every 30 minutes." }
             RowLayout {
                 spacing: 8
-                Label { text: "Place" }
+                Label { text: I18n.t("Place") }
                 Rectangle {
                     implicitWidth: 220; implicitHeight: 34; radius: 4 * Theme.round
                     color: Theme.bg; border.color: Theme.border
@@ -108,7 +109,7 @@ SettingsPage {
                         onAccepted: if (text.trim()) page.search(text.trim())
                     }
                 }
-                SettingsButton { label: "Search"; enabled: place.text.trim() !== ""; onClicked: page.search(place.text.trim()) }
+                SettingsButton { label: I18n.t("Search"); enabled: place.text.trim() !== ""; onClicked: page.search(place.text.trim()) }
                 SettingsButton { label: "°C"; selected: !ShellState.weatherFahrenheit; onClicked: ShellState.weatherFahrenheit = false }
                 SettingsButton { label: "°F"; selected: ShellState.weatherFahrenheit; onClicked: ShellState.weatherFahrenheit = true }
             }
@@ -130,21 +131,21 @@ SettingsPage {
                 }
             }
 
-            Heading { text: "Dock" }
+            Heading { text: I18n.t("Dock") }
             RowLayout {
                 spacing: 8
-                Label { text: "Dock" }
-                SettingsButton { label: "Off"; selected: !ShellState.dock; onClicked: ShellState.dock = false }
-                SettingsButton { label: "On"; selected: ShellState.dock; onClicked: ShellState.dock = true }
+                Label { text: I18n.t("Dock") }
+                SettingsButton { label: I18n.t("Off"); selected: !ShellState.dock; onClicked: ShellState.dock = false }
+                SettingsButton { label: I18n.t("On"); selected: ShellState.dock; onClicked: ShellState.dock = true }
             }
             RowLayout {
                 visible: ShellState.dock
                 spacing: 8
-                Label { text: "Auto-hide" }
-                SettingsButton { label: "Off"; selected: !ShellState.dockAutohide; onClicked: ShellState.dockAutohide = false }
-                SettingsButton { label: "On"; selected: ShellState.dockAutohide; onClicked: ShellState.dockAutohide = true }
+                Label { text: I18n.t("Auto-hide") }
+                SettingsButton { label: I18n.t("Off"); selected: !ShellState.dockAutohide; onClicked: ShellState.dockAutohide = false }
+                SettingsButton { label: I18n.t("On"); selected: ShellState.dockAutohide; onClicked: ShellState.dockAutohide = true }
             }
-            Note { visible: ShellState.dock; text: "At the bottom of the screen: pinned apps and open windows. Right-click an app in the dock to pin or unpin it. Pin apps:" }
+            Note { visible: ShellState.dock; text: I18n.t("At the bottom of the screen: pinned apps and open windows. Right-click an app in the dock to pin or unpin it. Pin apps:") }
             Flow {
                 visible: ShellState.dock
                 Layout.fillWidth: true

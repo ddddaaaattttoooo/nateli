@@ -5,7 +5,8 @@ import Quickshell.Io
 // Keyboard and mouse: layouts, key repeat, touchpad tap and natural scrolling, pointer speed (nateli-look).
 SettingsPage {
     id: page
-    title: "Keyboard and mouse"
+    resetPage: "input"
+    title: I18n.t("Keyboard and mouse")
     property var v: ({})
     function get() { read.running = true }
     Process {
@@ -38,10 +39,10 @@ SettingsPage {
         }
     }
 
-    Heading { text: "Keyboard" }
+    Heading { text: I18n.t("Keyboard") }
     RowLayout {
         spacing: 8
-        Label { text: "Layouts" }
+        Label { text: I18n.t("Layouts") }
         Rectangle {
             implicitWidth: 180; implicitHeight: 34; radius: 4 * Theme.round
             color: Theme.bg; border.color: Theme.border
@@ -55,31 +56,31 @@ SettingsPage {
                 onAccepted: page.set("layout", text)
             }
         }
-        SettingsButton { label: "Apply"; selected: true; enabled: layouts.acceptableInput; onClicked: page.set("layout", layouts.text) }
+        SettingsButton { label: I18n.t("Apply"); selected: true; enabled: layouts.acceptableInput; onClicked: page.set("layout", layouts.text) }
     }
     Text {
         Layout.fillWidth: true; wrapMode: Text.Wrap
-        text: "Codes separated by commas, like us,ge (English and Georgian) or us,de,ru. With more than one, Alt+Shift switches between them."
+        text: I18n.t("Codes separated by commas, like us,ge (English and Georgian) or us,de,ru. With more than one, Alt+Shift switches between them.")
         color: Theme.dim; font.family: Theme.font; font.pixelSize: 11
     }
     Choice {
         name: "Key repeat"; key: "repeat"
-        options: [{id: "25 600", n: "Slow"}, {id: "40 400", n: "Normal"}, {id: "50 300", n: "Fast"}, {id: "70 200", n: "Fastest"}]
+        options: [{id: "25 600", n: I18n.t("Slow")}, {id: "40 400", n: I18n.t("Normal")}, {id: "50 300", n: I18n.t("Fast")}, {id: "70 200", n: I18n.t("Fastest")}]
     }
 
-    Heading { text: "Touchpad" }
-    Choice { name: "Tap to click"; key: "tap"; options: [{id: "on", n: "On"}, {id: "off", n: "Off"}] }
-    Choice { name: "Natural scrolling"; key: "natural"; options: [{id: "on", n: "On (like a phone)"}, {id: "off", n: "Off"}] }
+    Heading { text: I18n.t("Touchpad") }
+    Choice { name: "Tap to click"; key: "tap"; options: [{id: "on", n: I18n.t("On")}, {id: "off", n: I18n.t("Off")}] }
+    Choice { name: "Natural scrolling"; key: "natural"; options: [{id: "on", n: I18n.t("On (like a phone)")}, {id: "off", n: I18n.t("Off")}] }
 
-    Heading { text: "Pointer" }
+    Heading { text: I18n.t("Pointer") }
     Choice {
         name: "Speed"; key: "speed"
-        options: [{id: "-0.5", n: "Slow"}, {id: "0", n: "Normal"}, {id: "0.3", n: "Fast"}, {id: "0.6", n: "Faster"}]
+        options: [{id: "-0.5", n: I18n.t("Slow")}, {id: "0", n: I18n.t("Normal")}, {id: "0.3", n: I18n.t("Fast")}, {id: "0.6", n: I18n.t("Faster")}]
     }
-    Choice { name: "Mouse acceleration"; key: "accel"; options: [{id: "on", n: "On"}, {id: "off", n: "Off (flat, for shooters)"}] }
+    Choice { name: "Mouse acceleration"; key: "accel"; options: [{id: "on", n: I18n.t("On")}, {id: "off", n: I18n.t("Off (flat, for shooters)")}] }
     Text {
         Layout.fillWidth: true; wrapMode: Text.Wrap
-        text: "Speed: touchpad and mouse together. Acceleration: mouse only. On driftwm, both are set in its own config."
+        text: I18n.t("Speed: touchpad and mouse together. Acceleration: mouse only. On driftwm, both are set in its own config.")
         color: Theme.dim; font.family: Theme.font; font.pixelSize: 11
     }
     Item { Layout.fillHeight: true }
