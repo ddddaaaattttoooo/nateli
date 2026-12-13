@@ -1,16 +1,23 @@
 name: Live ISO
 
-# Manual: builds the live ISO from the newest successful "Build packages" run.
+# Builds the live ISO from the newest successful "Build packages" run: by hand, or when a release is
+# published (then it is uploaded to SourceForge and its SHA-256 is added to the release notes).
+# SourceForge upload needs the secrets SF_SSH_KEY (private key added to the SourceForge account) and
+# SF_USER; SF_API_KEY (optional) makes it the "latest download". Without them the ISO stays an artifact.
 on:
   workflow_dispatch:
+  release:
+    types: [published]
 
 permissions: {}
 
 jobs:
   iso:
+    # The package repo lives in a release too (repo-x86_64); that one has no ISO.
+    if: github.event_name != 'release' || github.event.release.tag_name != 'repo-x86_64'
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write   # release notes get the SHA-256
       actions: read
     container:
       image: ghcr.io/void-linux/void-glibc-full:latest
@@ -39,10 +46,54 @@ jobs:
           ls repo
 
       - name: Build ISO
-        run: sh iso/build.sh repo "$PWD/nateli-live-x86_64.iso"
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          # Release builds are named after the tag (nateli-0.2-x86_64.iso); only plain version tags.
+          name=nateli-live-x86_64.iso
+          if [ -n "$TAG" ]; then
+            printf '%s' "$TAG" | grep -qE '^v?[0-9]+(\.[0-9]+)*$' || { echo "unexpected tag: $TAG"; exit 1; }
+            name=nateli-${TAG#v}-x86_64.iso
+          fi
+          sh iso/build.sh repo "$PWD/$name"
+          sha256sum "$name" > "$name.sha256"
+          echo "ISO=$name" >> "$GITHUB_ENV"
 
       - uses: actions/upload-artifact@v4
         with:
           name: nateli-live-iso
-          path: nateli-live-x86_64.iso
+          path: |
+            ${{ env.ISO }}
+            ${{ env.ISO }}.sha256
           retention-days: 7
+
+      - name: Upload to SourceForge
+        if: github.event_name == 'release'
+        env:
+          SF_SSH_KEY: ${{ secrets.SF_SSH_KEY }}
+          SF_USER: ${{ secrets.SF_USER }}
+          SF_API_KEY: ${{ secrets.SF_API_KEY }}
+        run: |
+          [ -n "$SF_SSH_KEY" ] && [ -n "$SF_USER" ] || { echo "SF_SSH_KEY/SF_USER not set: ISO only kept as an artifact"; exit 0; }
+          xbps-install -y openssh rsync curl
+          umask 077; mkdir -p ~/.ssh
+          printf '%s\n' "$SF_SSH_KEY" > ~/.ssh/sf
+          ssh-keyscan -t ed25519,rsa frs.sourceforge.net >> ~/.ssh/known_hosts 2>/dev/null
+          rsync -e "ssh -i $HOME/.ssh/sf" "$ISO" "$ISO.sha256" "$SF_USER@frs.sourceforge.net:/home/frs/project/nateli/"
+          rm -f ~/.ssh/sf
+          # Make it the file behind the "Download" button.
+          if [ -n "$SF_API_KEY" ]; then
+            curl -fsS -X PUT --data-urlencode "api_key=$SF_API_KEY" -d default=windows -d default=mac -d default=linux \
+              -d default=bsd -d default=solaris -d default=others "https://sourceforge.net/projects/nateli/files/$ISO" >/dev/null
+          fi
+
+      - name: Add the SHA-256 to the release notes
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          body=$(gh release view "$TAG" --json body --jq .body)
+          printf '%s\n\n**SHA-256** (`%s`): `%s`\n' "$body" "$ISO" "$(cut -d' ' -f1 "$ISO.sha256")" > notes.md
+          gh release edit "$TAG" --notes-file notes.md
