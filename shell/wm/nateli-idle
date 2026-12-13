@@ -3,6 +3,7 @@
 #   nateli-idle               start swayidle with the saved times (replaces a running one)
 #   nateli-idle get           print lock=, screen=, sleep= (seconds, 0 = never)
 #   nateli-idle set KEY SECS  save one time and restart; KEY is lock, screen or sleep
+#   nateli-idle wake          screens back on (swayidle runs it on the first input after screen off)
 # Saved in ~/.config/nateli/idle. Defaults: lock 10 min, screen off 15 min, never sleep.
 set -eu
 CONF="${XDG_CONFIG_HOME:-$HOME/.config}/nateli/idle"
@@ -14,6 +15,16 @@ if [ -r "$CONF" ]; then
 	done < "$CONF"
 fi
 case "${1:-}" in
+wake)
+	# Sway 1.12 sometimes leaves the screen dark after a power-on request (seen with wlopm and
+	# swaymsg alike): ask again until it reports every screen on.
+	if [ -z "${SWAYSOCK:-}" ]; then exec wlopm --on "*"; fi
+	for _ in 1 2 3 4 5 6 7 8 9 10; do
+		swaymsg -q output "*" power on
+		swaymsg -t get_outputs | grep -q '"power": false' || exit 0
+		sleep 0.5
+	done
+	exit 1 ;;
 get) echo "lock=$lock"; echo "screen=$screen"; echo "sleep=$sleep"; exit 0 ;;
 set)
 	case "${2:-}" in lock|screen|sleep) ;; *) echo "usage: nateli-idle set lock|screen|sleep SECONDS" >&2; exit 2 ;; esac
@@ -27,7 +38,7 @@ set)
 esac
 set -- -w
 [ "$lock" -gt 0 ] && set -- "$@" timeout "$lock" 'nateli-lock'
-[ "$screen" -gt 0 ] && set -- "$@" timeout "$screen" 'wlopm --off "*"' resume 'wlopm --on "*"'
+[ "$screen" -gt 0 ] && set -- "$@" timeout "$screen" 'wlopm --off "*"' resume 'nateli-idle wake'
 # Straight to elogind: "loginctl suspend" refuses whenever another user is logged in (even a
 # forgotten text console), so the computer would never go to sleep.
 [ "$sleep" -gt 0 ] && set -- "$@" timeout "$sleep" 'dbus-send --system --print-reply --dest=org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager.Suspend boolean:false'
