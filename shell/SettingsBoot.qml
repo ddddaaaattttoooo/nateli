@@ -91,9 +91,9 @@ SettingsPage {
         text: page.sb.secureboot === "unsupported" ? "This PC starts without UEFI Secure Boot support."
             : "Now " + (page.sb.secureboot === "on" ? "on" : "off") + ". "
               + (page.sb["set-up"] === "yes"
-                 ? (page.sb.key === "enrolled" ? "Your key is enrolled; GRUB and kernels are signed, new kernels too."
+                 ? (page.sb.key === "enrolled" ? "Your key is enrolled; the boot loader and kernels are signed, new kernels too."
                     : "Set up, waiting for your key: restart and press a key on the blue screen within 10 seconds.")
-                 : "Setting it up signs GRUB and the kernels with your own key and adds Microsoft's signed shim. Firmware keys stay untouched, so Windows keeps working. GRUB only.")
+                 : "Setting it up signs the boot loader (GRUB or Limine) and the kernels with your own key and adds Microsoft's signed shim. Firmware keys stay untouched, so Windows keeps working.")
         color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
     }
     RowLayout {

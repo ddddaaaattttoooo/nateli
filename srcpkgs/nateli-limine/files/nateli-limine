@@ -10,7 +10,7 @@ import tempfile
 
 
 def config(kernels, snapshots=(), others=(), cmdline="preempt=full",
-           root_uuid="", rootflags="", luks_uuid="", hashes=None, wallpaper=False):
+           root_uuid="", rootflags="", luks_uuid="", hashes=None, wallpaper=False, wallpaper_hash=""):
     hashes = hashes or {}
     options = [cmdline.strip(), "root=UUID={}".format(root_uuid) if root_uuid else ""]
     if luks_uuid:
@@ -24,7 +24,9 @@ def config(kernels, snapshots=(), others=(), cmdline="preempt=full",
              "term_background: 000000", "term_foreground: ffffff"]
     if wallpaper:
         # Dimmed eclipse behind the menu; transparent terminal so it shows through.
-        lines += ["wallpaper: boot():/EFI/limine/nateli-wallpaper.png", "wallpaper_style: stretched",
+        # The hash lets it show under Secure Boot too (Limine skips unhashed wallpapers there).
+        lines += ["wallpaper: boot():/EFI/limine/nateli-wallpaper.png" + ("#" + wallpaper_hash if wallpaper_hash else ""),
+                  "wallpaper_style: stretched",
                   "term_background: ff000000", "term_foreground: d0d0d0", "term_margin: 120"]
     lines.append("")
 
@@ -117,6 +119,26 @@ def _uuid(device):
         return ""
 
 
+# Secure Boot (set up by nateli-secureboot): shim starts grubx64.efi from its own folder, so Limine goes
+# there, with the BLAKE2b of limine.conf baked in and signed with the user's key. Limine then refuses a
+# changed menu or any file without a matching hash, and its editor is off.
+SB_KEY = "/etc/nateli/secureboot/MOK.key"
+SB_CERT = "/etc/nateli/secureboot/MOK.crt"
+
+
+def secure_boot(loader, text):
+    if not (os.path.isfile(SB_KEY) and os.path.isfile(os.path.join(loader, "shimx64.efi"))):
+        return
+    grub = os.path.join(loader, "grubx64.efi")
+    shutil.copy2("/usr/share/limine/BOOTX64.EFI", grub + ".new")
+    subprocess.run(["limine", "enroll-config", grub + ".new", hashlib.blake2b(text.encode()).hexdigest()],
+                   check=True, capture_output=True)
+    subprocess.run(["sbsign", "--key", SB_KEY, "--cert", SB_CERT, "--output", grub + ".signed", grub + ".new"],
+                   check=True, capture_output=True)
+    os.unlink(grub + ".new")
+    os.replace(grub + ".signed", grub)
+
+
 def root_info():
     source = subprocess.run(["findmnt", "-nro", "SOURCE", "/"], check=True,
                             capture_output=True, text=True).stdout.strip().split("[", 1)[0]
@@ -194,10 +216,15 @@ def main():
     wall = "/usr/share/nateli/limine-wallpaper.png"
     if os.path.isfile(wall):
         shutil.copy2(wall, os.path.join(loader, "nateli-wallpaper.png"))
+    wall_hash = ""
+    if os.path.isfile(wall):
+        with open(wall, "rb") as image_file:
+            wall_hash = hashlib.blake2b(image_file.read()).hexdigest()
     text = config(kernels, snapshots, others, cmdline, root_uuid, rootflags, luks_uuid, hashes,
-                  wallpaper=os.path.isfile(wall))
+                  wallpaper=os.path.isfile(wall), wallpaper_hash=wall_hash)
     with open(os.path.join(loader, "limine.conf"), "w", encoding="utf-8") as stream:
         stream.write(text)
+    secure_boot(loader, text)
     # The installer made Limine the fallback loader too (EFI/BOOT, for firmware that ignores boot
     # entries); a limine.conf there marks that. Limine started from EFI/BOOT reads that copy.
     fallback = os.path.join(esp, "EFI/BOOT")

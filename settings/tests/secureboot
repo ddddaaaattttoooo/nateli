@@ -1,0 +1,26 @@
+#!/bin/sh
+# Dry-run check for nateli-secureboot on a fake root. Run: sh settings/tests/secureboot
+set -eu
+here=$(cd "$(dirname "$0")/.." && pwd)
+t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
+fail() { echo "FAIL: $*"; exit 1; }
+sb() { NATELI_ROOT=$t NATELI_DRY=1 sh "$here/bin/nateli-secureboot" "$@" 2>&1; }
+mkdir -p "$t/usr/share/shim-signed" "$t/boot/efi/EFI/limine" "$t/etc"
+touch "$t/usr/share/shim-signed/shimx64.efi" "$t/usr/share/shim-signed/mmx64.efi" "$t/boot/efi/EFI/limine/limine.conf"
+
+# Limine install (no GRUB): shim goes next to Limine, nateli-limine makes the signed Limine, no grub-install.
+out=$(sb enable)
+printf '%s\n' "$out" | grep -q "run: nateli-limine" || fail "limine: nateli-limine not run"
+printf '%s\n' "$out" | grep -q "grub-install" && fail "limine: grub-install ran"
+[ -f "$t/boot/efi/EFI/limine/shimx64.efi" ] && [ -f "$t/boot/efi/EFI/limine/mmx64.efi" ] || fail "limine: shim not installed"
+[ "$(stat -c %a "$t/etc/nateli/secureboot/MOK.key")" = 600 ] || fail "key readable by others"
+touch "$t/boot/efi/EFI/limine/grubx64.efi"; sb disable >/dev/null
+[ ! -e "$t/boot/efi/EFI/limine/shimx64.efi" ] && [ ! -e "$t/boot/efi/EFI/limine/grubx64.efi" ] || fail "limine: disable left files"
+
+# GRUB install: grub-install as before, never nateli-limine.
+mkdir -p "$t/boot/grub" "$t/boot/efi/EFI/nateli"; touch "$t/boot/grub/grub.cfg"   # grub-install (dry here) makes EFI/nateli
+out=$(sb enable)
+printf '%s\n' "$out" | grep -q "run: grub-install" || fail "grub: grub-install not run"
+printf '%s\n' "$out" | grep -q "nateli-limine" && fail "grub: nateli-limine ran"
+[ -f "$t/boot/efi/EFI/nateli/shimx64.efi" ] || fail "grub: shim not in EFI/nateli"
+echo "nateli-secureboot: all checks passed"

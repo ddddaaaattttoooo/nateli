@@ -24,6 +24,7 @@ assert "boot():/nateli/vmlinuz-7.3.1#" + "c" * 128 in text
 assert "boot():/nateli/initramfs-7.3.1.img#" + "d" * 128 in text
 assert "EFI/Microsoft/Boot/bootmgfw.efi" in text
 assert "wallpaper: boot():/EFI/limine/nateli-wallpaper.png" in text
+assert module.config([], wallpaper=True, wallpaper_hash="e" * 128).count("nateli-wallpaper.png#" + "e" * 128) == 1
 
 # Other systems on EFI partitions: Windows by its known loader, other distros by grub/shim, ours skipped.
 import tempfile

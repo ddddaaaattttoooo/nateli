@@ -1,7 +1,9 @@
 #!/bin/sh
-# nateli-secureboot: Secure Boot the Garuda way. Microsoft-signed shim (package shim-signed) starts GRUB,
-# GRUB and the kernels are signed with the user's own key (MOK). Firmware keys are never touched, so
-# Windows and GPU firmware keep working. GRUB only, UEFI only.
+# nateli-secureboot: Secure Boot the Garuda way. Microsoft-signed shim (package shim-signed) starts GRUB
+# or Limine, signed with the user's own key (MOK), and so are the kernels. Firmware keys are never
+# touched, so Windows and GPU firmware keep working. UEFI only.
+# Limine: nateli-limine bakes the menu's BLAKE2b into the signed Limine, which then only boots files
+# whose hashes match (re-signed on every menu change).
 #   nateli-secureboot status       secureboot=on|off|unsupported, set-up=yes|no, key=enrolled|waiting|none
 #   nateli-secureboot enable       key, signed GRUB + kernels, shim boot entry, queue the key (asks a one-time password)
 #   nateli-secureboot sign-kernel VERSION   (kernel hook) sign /boot/vmlinuz-VERSION when set up
@@ -12,6 +14,11 @@ R=${NATELI_ROOT:-}
 KEYDIR=$R/etc/nateli/secureboot
 ESP=$R/boot/efi
 DIR=$ESP/EFI/nateli          # the installer's GRUB folder (efiBootloaderId "nateli")
+LOADER=grub
+# Limine installs (the installer removes GRUB): shim and the signed Limine live in Limine's folder.
+if [ -f "$ESP/EFI/limine/limine.conf" ] && [ ! -f "$R/boot/grub/grub.cfg" ]; then
+	LOADER=limine; DIR=$ESP/EFI/limine
+fi
 SHIM=$R/usr/share/shim-signed
 LABEL="Nateli Secure Boot"
 # Under Secure Boot GRUB cannot load modules from disk: everything grub.cfg uses is built in.
@@ -47,7 +54,7 @@ status)
 enable)
 	root "$@"
 	[ -d /sys/firmware/efi ] || [ "${NATELI_DRY:-}" = 1 ] || die "this PC starts in legacy BIOS mode; Secure Boot needs UEFI"
-	[ -f "$R/boot/grub/grub.cfg" ] || die "Secure Boot works with GRUB only (this system boots another way)"
+	[ "$LOADER" = limine ] || [ -f "$R/boot/grub/grub.cfg" ] || die "Secure Boot works with GRUB or Limine only (this system boots another way)"
 	# Checked before anything changes: mokutil cannot queue the key on firmware without Secure Boot.
 	if [ "${NATELI_DRY:-}" != 1 ] && mokutil --sb-state 2>&1 | grep -qi "doesn't support"; then
 		die "this PC's firmware has no Secure Boot; nothing was changed"
@@ -66,18 +73,26 @@ enable)
 	fi
 
 	# 2. GRUB with everything built in and an SBAT entry (shim refuses GRUB without one).
+	#    Limine: done in step 3b, once shim is in place.
 	# grub,4: Void's GRUB 2.12 has the fixes up to generation 4; claiming more would hide real revocations.
 	sbat=$KEYDIR/sbat.csv
 	printf '%s\n' "sbat,1,SBAT Version,sbat,1,https://github.com/rhboot/shim/blob/main/SBAT.md" \
 		"grub,4,Free Software Foundation,grub,2.12,https://www.gnu.org/software/grub/" > "$sbat"
 	# shellcheck disable=SC2086
-	run grub-install --target=x86_64-efi --efi-directory="$ESP" --bootloader-id=nateli --no-nvram \
+	[ "$LOADER" = grub ] && run grub-install --target=x86_64-efi --efi-directory="$ESP" --bootloader-id=nateli --no-nvram \
 		--modules="$(echo $MODULES)" --sbat="$sbat"
-	[ -f "$DIR/grubx64.efi" ] || [ "${NATELI_DRY:-}" = 1 ] || die "grub-install made no grubx64.efi"
-	[ -f "$DIR/grubx64.efi" ] && sign "$DIR/grubx64.efi"
+	if [ "$LOADER" = grub ]; then
+		[ -f "$DIR/grubx64.efi" ] || [ "${NATELI_DRY:-}" = 1 ] || die "grub-install made no grubx64.efi"
+		[ -f "$DIR/grubx64.efi" ] && sign "$DIR/grubx64.efi"
+	fi
 
-	# 3. shim next to GRUB (shim starts grubx64.efi from its own folder) and the key manager.
+	# 3. shim next to the loader (shim starts grubx64.efi from its own folder) and the key manager.
 	install -m 644 "$SHIM/shimx64.efi" "$SHIM/mmx64.efi" "$DIR/"
+	# 3b. Limine: nateli-limine writes the menu and the signed, menu-locked Limine as grubx64.efi.
+	if [ "$LOADER" = limine ]; then
+		run nateli-limine || die "nateli-limine failed; nothing boots through shim yet"
+		[ -f "$DIR/grubx64.efi" ] || [ "${NATELI_DRY:-}" = 1 ] || die "nateli-limine made no signed Limine"
+	fi
 
 	# 4. Every installed kernel; new ones are signed by the kernel hook.
 	for k in "$R"/boot/vmlinuz-*; do [ -f "$k" ] && sign "$k"; done
@@ -90,7 +105,7 @@ enable)
 		for n in $(efibootmgr | sed -n "s/^Boot\([0-9A-Fa-f]\{4\}\)\*\{0,1\} $LABEL.*/\1/p"); do
 			run efibootmgr -q -b "$n" -B
 		done
-		run efibootmgr -q -c -d "$disk" -p "$part" -L "$LABEL" -l '\EFI\nateli\shimx64.efi'
+		run efibootmgr -q -c -d "$disk" -p "$part" -L "$LABEL" -l "\\EFI\\${DIR##*/}\\shimx64.efi"
 	elif [ "${NATELI_DRY:-}" != 1 ]; then
 		die "could not find the EFI partition's disk"
 	fi
@@ -125,7 +140,8 @@ disable)
 		run efibootmgr -q -b "$n" -B
 	done
 	rm -f "$DIR/shimx64.efi" "$DIR/mmx64.efi"
-	echo ":: Secure Boot setup removed: GRUB starts directly again. Turn Secure Boot off in the firmware settings."
+	[ "$LOADER" = limine ] && rm -f "$DIR/grubx64.efi"   # the signed Limine copy; BOOTX64.EFI stays
+	echo ":: Secure Boot setup removed: the boot loader starts directly again. Turn Secure Boot off in the firmware settings."
 	;;
 *) sed -n '5,8p' "$0"; exit 2 ;;
 esac

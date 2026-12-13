@@ -12,6 +12,7 @@ homepage="https://github.com/ddddaaaattttoooo/nateli"
 do_check() {
 	sh ${FILESDIR}/src/tests/run
 	sh ${FILESDIR}/src/tests/health
+	sh ${FILESDIR}/src/tests/secureboot
 	sh ${FILESDIR}/src/keybinds/tests/run
 }
 
