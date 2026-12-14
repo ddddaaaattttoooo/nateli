@@ -8,5 +8,9 @@ post)
 			fi
 		done
 	fi
+	# Login screen lists a newly installed desktop after logout (ly-logout.sh); fills in only an unset logout_cmd.
+	if [ -f etc/ly/config.ini ] && grep -q '^logout_cmd = null$' etc/ly/config.ini; then
+		sed -i 's|^logout_cmd = null$|logout_cmd = /usr/share/nateli/ly/ly-logout.sh|' etc/ly/config.ini
+	fi
 	;;
 esac

@@ -108,6 +108,13 @@ if [ "$(id -u)" -ge 1000 ]; then
 	[ "$(cat "$t/home/u/.config/sway/nateli-keybinds")" = keys ] || fail "skel file not copied to user"
 fi
 NATELI_INSTALLED="" $ctl extras list | grep -qx "niri=available" || fail "niri pack listed"
+# Removing a desktop keeps what other packs share (login screen, shell, file manager), never the last one.
+both="river sway nautilus nateli-theme nateli-shell xdg-desktop-portal-wlr xdg-desktop-portal-gtk ly"
+out=$(NATELI_INSTALLED="$both" $ctl extras remove river)
+echo "$out" | grep -qx "would run: xbps-remove -Ry river" || fail "river remove took shared packages: $out"
+NATELI_INSTALLED="river nautilus nateli-theme nateli-shell xdg-desktop-portal-wlr xdg-desktop-portal-gtk ly" $ctl extras remove river 2>/dev/null && fail "last desktop removed"
+out=$(NATELI_INSTALLED="fish-shell starship fastfetch" $ctl extras remove terminal)
+echo "$out" | grep -qx "would run: xbps-remove -Ry fish-shell starship fastfetch" || fail "terminal remove: $out"
 $ctl battery get | grep -qx "battery=unsupported" || fail "battery unsupported"
 mkdir -p "$t/sys/class/power_supply/BAT0"; echo 100 > "$t/sys/class/power_supply/BAT0/charge_control_end_threshold"
 $ctl battery limit 80 >/dev/null

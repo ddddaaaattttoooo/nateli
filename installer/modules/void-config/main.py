@@ -172,7 +172,10 @@ def setup_ly(root):
                      ("shell", "false"), ("xinitrc", "null")) + (
                      # Session bus for every session (wrapper from nateli-tweaks).
                      (("setup_cmd", "/usr/share/nateli/ly/ly-setup.sh"),)
-                     if os.path.exists(os.path.join(root, "usr/share/nateli/ly/ly-setup.sh")) else ()):
+                     if os.path.exists(os.path.join(root, "usr/share/nateli/ly/ly-setup.sh")) else ()) + (
+                     # A desktop installed later shows up on the login screen after logout.
+                     (("logout_cmd", "/usr/share/nateli/ly/ly-logout.sh"),)
+                     if os.path.exists(os.path.join(root, "usr/share/nateli/ly/ly-logout.sh")) else ()):
         if re.search(r"^{} *=".format(key), text, re.M):
             text = re.sub(r"^{} *=.*$".format(key), "{} = {}".format(key, val), text, flags=re.M)
         else:

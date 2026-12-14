@@ -111,7 +111,9 @@ skel_to_users() {
 			cp -r --update=none "$R/etc/skel/." "$h" || true
 		fi
 	done
-	echo "Log out and pick the new desktop on the login screen (restart first if it is not listed)."
+	# The login screen re-reads its desktop list at the next logout (ly-logout.sh from nateli-tweaks).
+	[ -n "$R" ] || [ "$(id -u)" != 0 ] || : > /run/nateli-ly-refresh
+	echo "Log out and pick the new desktop on the login screen."
 }
 
 needroot() {
@@ -233,8 +235,26 @@ extras)
 				run flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 			fi
 		else
+			envs="driftwm river sway niri xfce lxqt cinnamon kde"
+			# Never the last desktop: without one there is nothing to log in to.
+			if inlist "$2" "$envs"; then
+				left=0
+				for k in $envs; do
+					[ "$k" != "$2" ] || continue
+					all=1; for x in $(pack_pkgs "$k"); do installed "$x" || all=0; done
+					[ "$all" = 0 ] || left=1
+				done
+				[ "$left" = 1 ] || die "$2 is your only desktop: install another one first"
+			fi
+			# Only what no other pack lists: packs share the login screen (ly), the Nateli shell and theme,
+			# the file manager and portals. Removing River once took all of those with it.
+			shared=""; for k in $PACKS; do [ "$k" = "$2" ] || shared="$shared $(pack_pkgs "$k")"; done
+			own=""; for x in $pkgs; do inlist "$x" "$shared" || own="$own $x"; done
+			[ -n "$own" ] || die "nothing to remove: other packs use all of $2's packages"
 			# shellcheck disable=SC2086
-			run xbps-remove -Ry $pkgs
+			run xbps-remove -Ry $own
+			# A removed desktop leaves the login screen at the next logout (ly-logout.sh).
+			inlist "$2" "$envs" && [ -z "$R" ] && [ "$(id -u)" = 0 ] && : > /run/nateli-ly-refresh || true
 		fi ;;
 	*) die "usage: nateli-ctl extras list|install|remove <pack>" ;;
 	esac
