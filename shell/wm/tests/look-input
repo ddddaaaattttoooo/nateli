@@ -6,8 +6,69 @@ T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/niri" "$T/driftwm"
 cp "$here/niri/config.kdl" "$T/niri/"; cp "$here/driftwm/config.toml" "$T/driftwm/"
 export XDG_CONFIG_HOME=$T
+mkdir -p "$T/bin"
+export PATH="$T/bin:$PATH"
+cat > "$T/bin/swaymsg" <<'EOF'
+#!/bin/sh
+echo "sway $*" >> "$XDG_CONFIG_HOME/calls"
+EOF
+cat > "$T/bin/riverctl" <<'EOF'
+#!/bin/sh
+if [ "$1" = list-inputs ]; then printf 'pointer-10: Test Touchpad\npointer-20: Test Mouse\n'; exit 0; fi
+echo "river $*" >> "$XDG_CONFIG_HOME/calls"
+EOF
+cat > "$T/bin/xinput" <<'EOF'
+#!/bin/sh
+case $1 in
+list) case ${2:-} in --id-only) printf '10\n20\n' ;; --name-only) [ "$3" = 10 ] && echo 'Test Touchpad' || echo 'Test Mouse' ;; esac ;;
+set-prop) echo "xinput $*" >> "$XDG_CONFIG_HOME/calls" ;;
+esac
+EOF
+chmod +x "$T/bin/swaymsg" "$T/bin/riverctl" "$T/bin/xinput"
+printf '#!/bin/sh\necho "gestures $*" >> "$XDG_CONFIG_HOME/calls"\n' > "$T/bin/libinput-gestures"
+printf '#!/bin/sh\necho "gestures-setup $*" >> "$XDG_CONFIG_HOME/calls"\n' > "$T/bin/libinput-gestures-setup"
+printf '#!/bin/sh\nexit 0\n' > "$T/bin/pkill"
+chmod +x "$T/bin/libinput-gestures" "$T/bin/libinput-gestures-setup" "$T/bin/pkill"
 fail() { echo "look-input: $*" >&2; exit 1; }
 n() { shift; XDG_CURRENT_DESKTOP=niri sh "$here/nateli-look" "$@"; }
+
+# Sway runtime controls and the legacy speed fallback.
+XDG_CURRENT_DESKTOP=sway sh "$here/nateli-look" set mouse_speed 0.3
+XDG_CURRENT_DESKTOP=sway sh "$here/nateli-look" set touchpad_speed -0.5
+XDG_CURRENT_DESKTOP=sway sh "$here/nateli-look" set scroll_speed 1.5
+XDG_CURRENT_DESKTOP=sway sh "$here/nateli-look" set gestures off
+grep -q 'bindgesture swipe:3:left workspace next' "$T/calls" || fail "sway gesture binding"
+grep -q 'unbindgesture swipe:3:left' "$T/calls" || fail "sway gesture disable"
+grep -q 'pointer_accel 0.3' "$T/calls" || fail "sway mouse speed"
+grep -q 'pointer_accel -0.5' "$T/calls" || fail "sway touchpad speed"
+grep -q 'scroll_factor 1.5' "$T/calls" || fail "sway scroll speed"
+XDG_CURRENT_DESKTOP=river sh "$here/nateli-look" set mouse_speed 0.3
+XDG_CURRENT_DESKTOP=river sh "$here/nateli-look" set touchpad_speed -0.5
+grep -q 'river input pointer-10 pointer-accel -0.5' "$T/calls" || fail "river touchpad speed"
+grep -q 'river input pointer-20 pointer-accel 0.3' "$T/calls" || fail "river mouse speed"
+mkdir -p "$T/nateli"; printf 'speed=0.6\n' > "$T/nateli/look"
+legacy=$(XDG_CURRENT_DESKTOP=sway sh "$here/nateli-look" get)
+printf '%s\n' "$legacy" | grep -qx 'mouse_speed=0.6' || fail "legacy mouse speed fallback"
+printf '%s\n' "$legacy" | grep -qx 'touchpad_speed=0.6' || fail "legacy touchpad speed fallback"
+cat > "$T/bin/pgrep" <<'EOF'
+#!/bin/sh
+[ "$2" = i3 ] && exit 0
+exit 1
+EOF
+chmod +x "$T/bin/pgrep"
+unset WAYLAND_DISPLAY
+XDG_CURRENT_DESKTOP=unknown sh "$here/nateli-look" set mouse_speed 0.3
+grep -q 'xinput set-prop 20 libinput Accel Speed 0.3' "$T/calls" || fail "i3 mouse speed"
+grep -q 'xinput set-prop 10 libinput Accel Speed 0.6' "$T/calls" || fail "i3 touchpad speed"
+sed -i '/^gestures-setup /d' "$T/calls"
+XDG_CURRENT_DESKTOP=unknown sh "$here/nateli-look" set gestures off
+grep -q 'gesture swipe left 3 /usr/bin/i3-msg workspace next' "$T/libinput-gestures.conf" || fail "i3 gesture config"
+grep -q 'gestures-setup stop' "$T/calls" || fail "i3 gestures should stop"
+XDG_CURRENT_DESKTOP=unknown sh "$here/nateli-look" set gestures on
+grep -q 'gesture swipe right 3 /usr/bin/i3-msg workspace prev' "$T/libinput-gestures.conf" || fail "i3 gesture config right"
+grep -q 'gestures-setup restart' "$T/calls" || fail "i3 gestures should start"
+rm -f "$T/nateli/look"
+rm -f "$T/bin/pgrep"
 
 n x set layout us,ge; n x set tap off; n x set speed 0.3; n x set repeat "40 300"
 c=$T/niri/config.kdl
@@ -22,7 +83,9 @@ n x set accel off; grep -q 'accel-profile "flat"' "$c" || fail "niri flat accel"
 n x set accel on; grep -q 'accel-profile' "$c" && fail "niri accel back on"
 n x set accel maybe 2>/dev/null && fail "accel maybe accepted"
 [ "$(grep -c '^input {' "$c")" = 1 ] || fail "niri input block duplicated"
-diff <(sed -n '/^layout {/,$p' "$here/niri/config.kdl") <(sed -n '/^layout {/,$p' "$c") >/dev/null || fail "niri: rest of config changed"
+sed -n '/^layout {/,$p' "$here/niri/config.kdl" > "$T/original-layout"
+sed -n '/^layout {/,$p' "$c" > "$T/updated-layout"
+diff "$T/original-layout" "$T/updated-layout" >/dev/null || fail "niri: rest of config changed"
 
 XDG_CURRENT_DESKTOP=driftwm sh "$here/nateli-look" apply
 d=$T/driftwm/config.toml

@@ -8,6 +8,13 @@ SettingsPage {
     resetPage: "input"
     title: I18n.t("Keyboard and mouse")
     property var v: ({})
+    readonly property string wm: (Quickshell.env("XDG_CURRENT_DESKTOP") || "").toLowerCase()
+    readonly property bool sway: wm.includes("sway")
+    readonly property bool niri: wm.includes("niri")
+    readonly property bool river: wm.includes("river")
+    readonly property bool i3: !Quickshell.env("WAYLAND_DISPLAY") && wm.includes("i3")
+    readonly property bool gesturesAvailable: sway || i3
+    readonly property bool scrollAvailable: sway || niri || i3
     function get() { read.running = true }
     Process {
         id: read
@@ -71,16 +78,31 @@ SettingsPage {
     Heading { text: I18n.t("Touchpad") }
     Choice { name: "Tap to click"; key: "tap"; options: [{id: "on", n: I18n.t("On")}, {id: "off", n: I18n.t("Off")}] }
     Choice { name: "Natural scrolling"; key: "natural"; options: [{id: "on", n: I18n.t("On (like a phone)")}, {id: "off", n: I18n.t("Off")}] }
+    Choice { visible: page.gesturesAvailable; name: I18n.t("Touchpad gestures"); key: "gestures"; options: [{id: "on", n: I18n.t("On")}, {id: "off", n: I18n.t("Off")}] }
 
-    Heading { text: I18n.t("Pointer") }
+    Heading { text: I18n.t("Pointer speed") }
     Choice {
-        name: "Speed"; key: "speed"
+        name: I18n.t("Touchpad"); key: "touchpad_speed"
+        options: [{id: "-0.5", n: I18n.t("Slow")}, {id: "0", n: I18n.t("Normal")}, {id: "0.3", n: I18n.t("Fast")}, {id: "0.6", n: I18n.t("Faster")}]
+    }
+    Choice {
+        name: I18n.t("Mouse"); key: "mouse_speed"
         options: [{id: "-0.5", n: I18n.t("Slow")}, {id: "0", n: I18n.t("Normal")}, {id: "0.3", n: I18n.t("Fast")}, {id: "0.6", n: I18n.t("Faster")}]
     }
     Choice { name: "Mouse acceleration"; key: "accel"; options: [{id: "on", n: I18n.t("On")}, {id: "off", n: I18n.t("Off (flat, for shooters)")}] }
+    Choice {
+        visible: page.scrollAvailable
+        name: I18n.t("Scroll speed"); key: "scroll_speed"
+        options: [{id: "0.5", n: I18n.t("Slow")}, {id: "0.75", n: I18n.t("Slower")}, {id: "1", n: I18n.t("Normal")}, {id: "1.25", n: I18n.t("Faster")}, {id: "1.5", n: I18n.t("Fast")}, {id: "2", n: I18n.t("Fastest")}]
+    }
     Text {
         Layout.fillWidth: true; wrapMode: Text.Wrap
-        text: I18n.t("Speed: touchpad and mouse together. Acceleration: mouse only. On driftwm, both are set in its own config.")
+        text: I18n.t("Touchpad and mouse speed are separate. Scroll speed changes both scrolling devices.")
+        color: Theme.dim; font.family: Theme.font; font.pixelSize: 11
+    }
+    Text {
+        Layout.fillWidth: true; wrapMode: Text.Wrap
+        text: I18n.t("Niri gestures are always on. River and driftwm do not expose this control.")
         color: Theme.dim; font.family: Theme.font; font.pixelSize: 11
     }
     Item { Layout.fillHeight: true }

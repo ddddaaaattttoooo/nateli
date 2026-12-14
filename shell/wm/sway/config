@@ -10,7 +10,13 @@ output * allow_tearing yes
 input type:touchpad {
     tap enabled
     natural_scroll enabled
+    scroll_factor 1
 }
+input type:pointer {
+    scroll_factor 1
+}
+bindgesture swipe:3:left workspace next
+bindgesture swipe:3:right workspace prev
 floating_modifier $mod normal
 # Nateli's own windows (Settings, Welcome) float at their own size: squeezed into a tile their pages got cut off.
 for_window [app_id="^org\.quickshell$"] floating enable
