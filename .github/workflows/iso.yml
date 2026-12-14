@@ -6,6 +6,11 @@ name: Live ISO
 # SF_USER; SF_API_KEY (optional) makes it the "latest download". Without them the ISO stays an artifact.
 on:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Build and upload the ISO for this release tag (when the release run failed); empty = test build
+        type: string
+        default: ""
   release:
     types: [published]
 
@@ -47,7 +52,7 @@ jobs:
 
       - name: Build ISO
         env:
-          TAG: ${{ github.event.release.tag_name }}
+          TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
         run: |
           # Release builds are named after the tag (nateli-0.2-x86_64.iso); only plain version tags.
           name=nateli-live-x86_64.iso
@@ -72,7 +77,7 @@ jobs:
           retention-days: 7
 
       - name: Upload to SourceForge
-        if: github.event_name == 'release'
+        if: env.VER != ''
         env:
           SF_SSH_KEY: ${{ secrets.SF_SSH_KEY }}
           SF_USER: ${{ secrets.SF_USER }}
@@ -83,7 +88,8 @@ jobs:
           umask 077; mkdir -p ~/.ssh
           printf '%s\n' "$SF_SSH_KEY" > ~/.ssh/sf
           ssh-keyscan -t ed25519,rsa frs.sourceforge.net >> ~/.ssh/known_hosts 2>/dev/null
-          rsync -e "ssh -i $HOME/.ssh/sf" "$ISO" "$ISO.sha256" "$SF_USER@frs.sourceforge.net:/home/frs/project/nateli/$VER/"   # one folder per version, like 0.1/
+          # ssh reads known_hosts from root's home, not the container's $HOME: point it there.
+          rsync -e "ssh -i $HOME/.ssh/sf -o UserKnownHostsFile=$HOME/.ssh/known_hosts" "$ISO" "$ISO.sha256" "$SF_USER@frs.sourceforge.net:/home/frs/project/nateli/$VER/"   # one folder per version, like 0.1/
           rm -f ~/.ssh/sf
           # Make it the file behind the "Download" button.
           if [ -n "$SF_API_KEY" ]; then
@@ -92,11 +98,11 @@ jobs:
           fi
 
       - name: Add the SHA-256 to the release notes
-        if: github.event_name == 'release'
+        if: env.VER != ''
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          TAG: ${{ github.event.release.tag_name }}
+          TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
         run: |
           body=$(gh release view "$TAG" --json body --jq .body)
           printf '%s\n\n**SHA-256** (`%s`): `%s`\n' "$body" "$ISO" "$(cut -d' ' -f1 "$ISO.sha256")" > notes.md
