@@ -1,5 +1,14 @@
 #!/bin/sh
 set -eu
+# X11 (i3) has no cliphist: show the current clipboard in rofi and copy it back.
+if [ -z "${WAYLAND_DISPLAY:-}" ] && [ -n "${DISPLAY:-}" ]; then
+	cur=$(xclip -selection clipboard -o 2>/dev/null || true)
+	[ -n "$cur" ] || exit 0
+	selection=$(printf '%s\n' "$cur" | rofi -dmenu -p Clipboard) || exit 0
+	[ -n "$selection" ] || exit 0
+	printf '%s\n' "$selection" | xclip -selection clipboard
+	exit 0
+fi
 selection=$(cliphist list | rofi -dmenu -p Clipboard) || exit 0
 [ -n "$selection" ] || exit 0
 printf '%s\n' "$selection" | cliphist decode | wl-copy

@@ -2,12 +2,21 @@
 set -eu
 state=$HOME/.config/nateli/nightlight
 mkdir -p "$(dirname "$state")"
+x11() { [ -z "${WAYLAND_DISPLAY:-}" ] && [ -n "${DISPLAY:-}" ]; }
 if [ -e "$state" ]; then
 	rm "$state"
-	pkill -x wlsunset 2>/dev/null || true
+	if x11; then
+		redshift -x >/dev/null 2>&1 || true
+	else
+		pkill -x wlsunset 2>/dev/null || true
+	fi
 	notify-send "Night light" "Disabled"
 else
 	: > "$state"
-	pgrep -x wlsunset >/dev/null || wlsunset >/dev/null 2>&1 &
+	if x11; then
+		redshift -P -O 4000 >/dev/null 2>&1 || true
+	else
+		pgrep -x wlsunset >/dev/null || wlsunset >/dev/null 2>&1 &
+	fi
 	notify-send "Night light" "Enabled"
 fi

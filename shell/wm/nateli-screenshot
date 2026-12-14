@@ -3,12 +3,19 @@
 #   nateli-screenshot area|screen|window
 set -eu
 
+x11() { [ -z "${WAYLAND_DISPLAY:-}" ] && [ -n "${DISPLAY:-}" ]; }
+
 mode=${1:-}
 case "$mode" in
-	area) geometry=$(slurp) || exit 0; set -- grim -g "$geometry" ;;
-	screen) set -- grim ;;
+	area)
+		if x11; then set -- maim -s; else geometry=$(slurp) || exit 0; set -- grim -g "$geometry"; fi ;;
+	screen)
+		if x11; then set -- maim; else set -- grim; fi ;;
 	window)
-		if [ "${XDG_CURRENT_DESKTOP:-}" = driftwm ] || pgrep -x driftwm >/dev/null 2>&1; then
+		if x11; then
+			# i3 has no window picker here: select the region like the generic Wayland path.
+			set -- maim -s
+		elif [ "${XDG_CURRENT_DESKTOP:-}" = driftwm ] || pgrep -x driftwm >/dev/null 2>&1; then
 			set -- driftwm msg screenshot window -o
 		else
 			geometry=$(slurp) || exit 0; set -- grim -g "$geometry"
@@ -19,7 +26,11 @@ esac
 
 tmp=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/nateli-shot-XXXXXX.png")
 "$@" "$tmp"
-wl-copy --type image/png < "$tmp"
+if x11; then
+	xclip -selection clipboard -t image/png < "$tmp"
+else
+	wl-copy --type image/png < "$tmp"
+fi
 
 # notify-send waits until the notification is clicked or closed and prints the chosen action.
 (

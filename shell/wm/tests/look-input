@@ -1,5 +1,5 @@
-#!/bin/bash
-# nateli-look input settings: niri block rewrite, driftwm TOML keys, refusals. Run: bash shell/wm/tests/look-input
+#!/bin/sh
+# nateli-look input settings: niri block rewrite, driftwm TOML keys, refusals. Run: sh shell/wm/tests/look-input
 set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
@@ -22,7 +22,9 @@ n x set accel off; grep -q 'accel-profile "flat"' "$c" || fail "niri flat accel"
 n x set accel on; grep -q 'accel-profile' "$c" && fail "niri accel back on"
 n x set accel maybe 2>/dev/null && fail "accel maybe accepted"
 [ "$(grep -c '^input {' "$c")" = 1 ] || fail "niri input block duplicated"
-diff <(sed -n '/^layout {/,$p' "$here/niri/config.kdl") <(sed -n '/^layout {/,$p' "$c") >/dev/null || fail "niri: rest of config changed"
+sed -n '/^layout {/,$p' "$here/niri/config.kdl" > "$T/before"
+sed -n '/^layout {/,$p' "$c" > "$T/after"
+diff "$T/before" "$T/after" >/dev/null || fail "niri: rest of config changed"
 
 XDG_CURRENT_DESKTOP=driftwm sh "$here/nateli-look" apply
 d=$T/driftwm/config.toml

@@ -14,7 +14,7 @@ DEF_WALL=/usr/share/backgrounds/nateli/nateli-eclipse.png
 
 die() { echo "nateli-look: $*" >&2; exit 1; }
 val() { v=$(sed -n "s/^$1=//p" "$F" 2>/dev/null | tail -1); echo "${v:-$2}"; }
-wm() { case "${XDG_CURRENT_DESKTOP:-}" in *[Ss]way*) echo sway ;; *[Rr]iver*) echo river ;; *[Nn]iri*) echo niri ;; *driftwm*) echo driftwm ;; esac; }   # may be "sway:wlroots"
+wm() { case "${XDG_CURRENT_DESKTOP:-}" in *[Ss]way*) echo sway ;; *[Rr]iver*) echo river ;; *[Nn]iri*) echo niri ;; *driftwm*) echo driftwm ;; *[Ii]3*) echo i3 ;; *) if [ -z "${WAYLAND_DISPLAY:-}" ] && [ -n "${DISPLAY:-}" ] && pgrep -x i3 >/dev/null 2>&1; then echo i3; fi ;; esac; }   # may be "sway:wlroots"
 
 # Sway expands $(...), ~ and globs in wallpaper paths: only plain paths are ever passed on.
 safe_path() { case $1 in '' | *[!A-Za-z0-9._/\ +,@=-]*) return 1 ;; esac; }
@@ -34,6 +34,7 @@ wall() {
 		esc=$(printf '%s' "$1" | sed 's/[\\&|]/\\&/g')
 		sed -i "/^\[background\]/,/^\[/ s|^path = .*|path = \"$esc\"|" "$c"
 		;;
+	i3) feh --no-fehbg --bg-fill "$1" ;;
 	esac
 }
 gaps() {
@@ -44,6 +45,7 @@ gaps() {
 		rivertile -view-padding "$1" -outer-padding "$1" >/dev/null 2>&1 </dev/null &
 		;;
 	niri) c=$CFG/niri/config.kdl; [ -f "$c" ] && sed -i "0,/^    gaps [0-9]*/ s//    gaps $1/" "$c" || true ;;
+	i3) i3-msg -q gaps inner "$1"; i3-msg -q gaps outer 0 ;;
 	esac
 }
 border() {
@@ -51,6 +53,7 @@ border() {
 	sway) swaymsg -q default_border pixel "$1"; swaymsg -q '[all]' border pixel "$1" || true ;;   # fails when no window is open
 	river) riverctl border-width "$1" ;;
 	niri) c=$CFG/niri/config.kdl; [ -f "$c" ] && sed -i "/focus-ring {/,/}/ s/^        width [0-9]*/        width $1/" "$c" || true ;;
+	i3) i3-msg -q default_border pixel "$1"; i3-msg -q '[all]' border pixel "$1" || true ;;
 	esac
 }
 # Focused window border: white (default), or the theme's accent or dim color (re-applied on theme change).
@@ -64,6 +67,7 @@ bordercolor() {
 	sway) swaymsg -q client.focused "$c" '#000000' '#ffffff' "$c" "$c" ;;
 	river) riverctl border-color-focused "0x${c#\#}" ;;
 	niri) f=$CFG/niri/config.kdl; [ -f "$f" ] && sed -i "/focus-ring {/,/}/ s/^        active-color \".*\"/        active-color \"$c\"/" "$f" || true ;;
+	i3) i3-msg -q client.focused "$c" '#000000' '#ffffff' "$c" "$c" ;;
 	esac
 }
 # See-through windows without focus (Niri window rule; the focused window and games stay solid).

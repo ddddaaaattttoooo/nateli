@@ -1,0 +1,237 @@
+#!/bin/sh
+# X11 (i3) branches of the WM helpers, with the X11 tools stubbed. Run: sh shell/wm/tests/x11
+set -eu
+here=$(cd "$(dirname "$0")/.." && pwd)
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+mkdir -p "$T/bin" "$T/config/nateli" "$T/run" "$T/home"
+export LOG=$T/log
+: > "$LOG"
+export PATH=$T/bin:$PATH XDG_CONFIG_HOME=$T/config XDG_RUNTIME_DIR=$T/run HOME=$T/home
+unset WAYLAND_DISPLAY
+export DISPLAY=:0
+fail() { echo "x11: $*" >&2; exit 1; }
+
+cat > "$T/bin/i3lock" <<'EOF'
+#!/bin/sh
+echo "i3lock $*" >> "$LOG"
+EOF
+cat > "$T/bin/swaylock" <<'EOF'
+#!/bin/sh
+echo "swaylock $*" >> "$LOG"
+EOF
+cat > "$T/bin/xss-lock" <<'EOF'
+#!/bin/sh
+echo "xss-lock $*" >> "$LOG"
+EOF
+cat > "$T/bin/xset" <<'EOF'
+#!/bin/sh
+echo "xset $*" >> "$LOG"
+EOF
+cat > "$T/bin/swayidle" <<'EOF'
+#!/bin/sh
+echo "swayidle $*" >> "$LOG"
+EOF
+cat > "$T/bin/maim" <<'EOF'
+#!/bin/sh
+echo "maim $*" >> "$LOG"
+for a in "$@"; do last=$a; done
+case $last in /*) printf 'PNGDATA' > "$last" ;; esac
+EOF
+cat > "$T/bin/grim" <<'EOF'
+#!/bin/sh
+echo "grim $*" >> "$LOG"
+for a in "$@"; do last=$a; done
+case $last in /*) printf 'PNGDATA' > "$last" ;; esac
+EOF
+cat > "$T/bin/slurp" <<'EOF'
+#!/bin/sh
+echo "slurp" >> "$LOG"
+echo "10,10 100x100"
+EOF
+cat > "$T/bin/xclip" <<'EOF'
+#!/bin/sh
+echo "xclip $*" >> "$LOG"
+case " $* " in
+*" -o "*) printf 'clip text\n' ;;
+*) cat >/dev/null ;;
+esac
+EOF
+cat > "$T/bin/wl-copy" <<'EOF'
+#!/bin/sh
+echo "wl-copy $*" >> "$LOG"
+cat >/dev/null
+EOF
+cat > "$T/bin/feh" <<'EOF'
+#!/bin/sh
+echo "feh $*" >> "$LOG"
+EOF
+cat > "$T/bin/i3-msg" <<'EOF'
+#!/bin/sh
+echo "i3-msg $*" >> "$LOG"
+EOF
+cat > "$T/bin/swaymsg" <<'EOF'
+#!/bin/sh
+echo "swaymsg $*" >> "$LOG"
+EOF
+cat > "$T/bin/redshift" <<'EOF'
+#!/bin/sh
+echo "redshift $*" >> "$LOG"
+EOF
+cat > "$T/bin/notify-send" <<'EOF'
+#!/bin/sh
+echo "notify-send $*" >> "$LOG"
+EOF
+cat > "$T/bin/pgrep" <<'EOF'
+#!/bin/sh
+echo "pgrep $*" >> "$LOG"
+exit 1
+EOF
+cat > "$T/bin/pkill" <<'EOF'
+#!/bin/sh
+echo "pkill $*" >> "$LOG"
+EOF
+cat > "$T/bin/cliphist" <<'EOF'
+#!/bin/sh
+echo "cliphist $*" >> "$LOG"
+EOF
+cat > "$T/bin/rofi" <<'EOF'
+#!/bin/sh
+echo "rofi $*" >> "$LOG"
+sed -n '1p'
+EOF
+cat > "$T/bin/dbus-send" <<'EOF'
+#!/bin/sh
+echo "dbus-send $*" >> "$LOG"
+EOF
+cat > "$T/bin/xrandr" <<'EOF'
+#!/bin/sh
+echo "xrandr $*" >> "$LOG"
+if [ -n "${XRANDR_NO_SCALE:-}" ]; then
+	case " $* " in *" --scale "*) exit 1 ;; esac
+fi
+case " $* " in
+*" --query "*)
+cat <<'OUT'
+Screen 0: minimum 8 x 8, current 3840 x 1080, maximum 32767 x 32767
+eDP-1 connected primary 1920x1080+0+0 (normal left inverted right x axis y axis) 344mm x 194mm
+   1920x1080     60.00*+  59.97
+   1280x720      60.00
+HDMI-1 connected 1920x1080+1920+0 (normal left inverted right x axis y axis) 527mm x 296mm
+   1920x1080     60.00*+  50.00
+DP-1 disconnected (normal left inverted right x axis y axis)
+OUT
+;;
+esac
+exit 0
+EOF
+chmod +x "$T"/bin/*
+
+# Lock: i3lock on X11, swaylock on Wayland.
+: > "$LOG"
+sh "$here/nateli-lock"
+grep -q '^i3lock -n -c 000000$' "$LOG" || fail "lock: i3lock not used on X11"
+grep -q '^swaylock' "$LOG" && fail "lock: swaylock used on X11"
+: > "$LOG"
+WAYLAND_DISPLAY=wayland-0 sh "$here/nateli-lock"
+grep -q '^swaylock ' "$LOG" || fail "lock: swaylock not used on Wayland"
+
+# Idle: xss-lock and xset with the saved times; swayidle on Wayland.
+printf 'lock=300\nscreen=600\nsleep=0\n' > "$T/config/nateli/idle"
+: > "$LOG"
+sh "$here/nateli-idle"
+sleep 0.2
+grep -q '^xset s 300$' "$LOG" || fail "idle: lock time"
+grep -q '^xset dpms 0 0 600$' "$LOG" || fail "idle: screen time"
+grep -q '^xss-lock -- nateli-lock$' "$LOG" || fail "idle: xss-lock"
+: > "$LOG"
+sh "$here/nateli-idle" wake
+grep -q '^xset dpms force on$' "$LOG" || fail "idle: wake"
+: > "$LOG"
+WAYLAND_DISPLAY=wayland-0 sh "$here/nateli-idle"
+sleep 0.2
+grep -q '^swayidle ' "$LOG" || fail "idle: swayidle not used on Wayland"
+grep -q '^xss-lock' "$LOG" && fail "idle: xss-lock used on Wayland"
+
+# Screenshot: maim and xclip on X11, grim and wl-copy on Wayland.
+: > "$LOG"
+sh "$here/nateli-screenshot" area
+sleep 0.2
+grep -q '^maim -s ' "$LOG" || fail "screenshot: area"
+grep -q '^xclip -selection clipboard -t image/png$' "$LOG" || fail "screenshot: copy"
+: > "$LOG"
+sh "$here/nateli-screenshot" screen
+sleep 0.2
+grep -q '^maim ' "$LOG" || fail "screenshot: screen"
+grep -q '^maim -s ' "$LOG" && fail "screenshot: screen used area"
+: > "$LOG"
+WAYLAND_DISPLAY=wayland-0 sh "$here/nateli-screenshot" area
+sleep 0.2
+grep -q '^slurp$' "$LOG" || fail "screenshot: slurp not used on Wayland"
+grep -q '^grim -g ' "$LOG" || fail "screenshot: grim not used on Wayland"
+grep -q '^wl-copy --type image/png$' "$LOG" || fail "screenshot: wl-copy not used on Wayland"
+
+# Clipboard: current clipboard shown in rofi and copied back through xclip.
+: > "$LOG"
+sh "$here/nateli-clipboard"
+grep -q '^xclip -selection clipboard -o$' "$LOG" || fail "clipboard: read"
+grep -q '^rofi -dmenu -p Clipboard$' "$LOG" || fail "clipboard: rofi"
+grep -q '^xclip -selection clipboard$' "$LOG" || fail "clipboard: write"
+
+# Look: feh and i3-msg on i3; swaymsg still used on sway.
+wall=$T/wall.png; : > "$wall"
+export XDG_CURRENT_DESKTOP=i3
+: > "$LOG"
+sh "$here/nateli-look" set wallpaper "$wall"
+grep -q "^feh --no-fehbg --bg-fill $wall$" "$LOG" || fail "look: wallpaper"
+: > "$LOG"
+sh "$here/nateli-look" set gaps 12
+grep -q '^i3-msg -q gaps inner 12$' "$LOG" || fail "look: gaps"
+grep -q '^i3-msg -q gaps outer 0$' "$LOG" || fail "look: outer gaps"
+: > "$LOG"
+sh "$here/nateli-look" set border 2
+grep -q '^i3-msg -q default_border pixel 2$' "$LOG" || fail "look: border"
+grep -q '^i3-msg -q \[all\] border pixel 2$' "$LOG" || fail "look: border all"
+: > "$LOG"
+XDG_CURRENT_DESKTOP=sway sh "$here/nateli-look" set wallpaper "$wall"
+grep -q '^swaymsg -q output \* bg ' "$LOG" || fail "look: sway wallpaper changed"
+unset XDG_CURRENT_DESKTOP
+
+# Night light: redshift one-shot on X11, wlsunset untouched.
+: > "$LOG"
+sh "$here/nateli-nightlight"
+grep -q '^redshift -P -O 4000$' "$LOG" || fail "nightlight: on"
+[ -e "$HOME/.config/nateli/nightlight" ] || fail "nightlight: state on"
+: > "$LOG"
+sh "$here/nateli-nightlight"
+grep -q '^redshift -x$' "$LOG" || fail "nightlight: off"
+[ -e "$HOME/.config/nateli/nightlight" ] && fail "nightlight: state left behind"
+
+# Displays: xrandr gets mode, rate and position; scale is translated, VRR is left out.
+: > "$LOG"
+python3 "$here/nateli-displays" set eDP-1 --mode 1920x1080@60.00Hz --pos 0,0
+grep -q '^xrandr --output eDP-1 --mode 1920x1080 --rate 60.00 --pos 0x0$' "$LOG" || fail "displays: set"
+grep -q '^eDP-1 ' "$T/config/nateli/displays" || fail "displays: not saved"
+grep -q -- '--scale' "$T/config/nateli/displays" && fail "displays: scale saved"
+grep -q -- '--adaptive-sync' "$T/config/nateli/displays" && fail "displays: VRR saved"
+: > "$LOG"
+python3 "$here/nateli-displays" set eDP-1 --mode 1920x1080@60.00Hz --pos 0,0 --scale 1.5
+grep -q '^xrandr --output eDP-1 --mode 1920x1080 --rate 60.00 --pos 0x0 --scale 1.5x1.5$' "$LOG" || fail "displays: scale"
+grep -q -- '--scale 1.5' "$T/config/nateli/displays" || fail "displays: scale not saved"
+: > "$LOG"
+XRANDR_NO_SCALE=1 python3 "$here/nateli-displays" set eDP-1 --mode 1920x1080@60.00Hz --scale 1.5
+grep -q '^xrandr --output eDP-1 --mode 1920x1080 --rate 60.00 --scale 1.5x1.5$' "$LOG" || fail "displays: scale tried"
+grep -q '^xrandr --output eDP-1 --mode 1920x1080 --rate 60.00$' "$LOG" || fail "displays: scale not skipped"
+grep -q -- '--scale' "$T/config/nateli/displays" && fail "displays: unsupported scale saved"
+: > "$LOG"
+python3 "$here/nateli-displays" set eDP-1 --adaptive-sync enabled --mode 1920x1080@60.00Hz
+grep -q -- '--adaptive-sync' "$LOG" && fail "displays: VRR passed to xrandr"
+grep -q '^xrandr --output eDP-1 --mode 1920x1080 --rate 60.00$' "$LOG" || fail "displays: VRR set"
+grep -q -- '--adaptive-sync' "$T/config/nateli/displays" && fail "displays: VRR saved"
+grep -q -- '--scale' "$T/config/nateli/displays" && fail "displays: stale scale saved"
+[ -z "$(python3 "$here/nateli-displays" vrr)" ] || fail "displays: vrr listed on X11"
+: > "$LOG"
+python3 "$here/nateli-displays" restore
+grep -q '^xrandr --output eDP-1 ' "$LOG" || fail "displays: restore"
+grep -q '^xrandr --output HDMI-1 ' "$LOG" && fail "displays: restore touched a screen without saved state"
+
+echo "nateli X11 helpers: all checks passed"
