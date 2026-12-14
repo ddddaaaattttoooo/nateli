@@ -7,7 +7,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parents[1]
 ROOT = Path(os.environ.get("NATELI_ROOT", str(Path.home())))
 USER_FILE = ROOT / ".config/nateli/keybinds.conf"
-WMS = ("sway", "river", "niri", "driftwm")
+WMS = ("sway", "river", "niri", "driftwm", "i3")
 MODS = {"super", "shift", "ctrl", "alt"}
 KEYS = {"return", "space", "tab", "escape", "backspace", "delete", "comma", "period",
         "left", "right", "up", "down", "print", "slash"}
@@ -77,7 +77,7 @@ def current():
 
 def chords(key, wm):
     parts = key.split("+")
-    names = {"super": {"sway": "Mod4", "niri": "Mod"}.get(wm, "Super"),
+    names = {"super": {"sway": "Mod4", "i3": "Mod4", "niri": "Mod"}.get(wm, "Super"),
              "shift": "Shift", "ctrl": "Ctrl" if wm != "river" else "Control", "alt": "Alt"}
     if wm == "driftwm":
         names["super"] = "mod"
@@ -109,7 +109,7 @@ def render(wm, binds):
         chord = chords(key, wm)
         # Scratchpad: Sway has one, River uses hidden tag 21; Niri and driftwm have no equivalent.
         if action in ("scratchpad", "to-scratchpad"):
-            if wm == "sway":
+            if wm in ("sway", "i3"):
                 lines.append(f"bindsym {chord} " + ("scratchpad show" if action == "scratchpad" else "move scratchpad"))
             elif wm == "river":
                 keybits = " ".join(p for p in key.split('+') if p not in MODS)
@@ -117,7 +117,7 @@ def render(wm, binds):
                 verb = "toggle-focused-tags" if action == "scratchpad" else "set-view-tags"
                 lines.append(f"riverctl map normal {mods} {keybits} {verb} {1 << 20}")
             continue
-        if wm == "sway":
+        if wm in ("sway", "i3"):   # i3 reads the same bindsym lines as Sway
             val = {"close":"kill", "fullscreen":"fullscreen toggle", "float":"floating toggle", "quit":"exit"}.get(action)
             val = val or {"focus-left":"focus left", "focus-right":"focus right", "focus-up":"focus up", "focus-down":"focus down",
                           "move-left":"move left", "move-right":"move right", "move-up":"move up", "move-down":"move down"}.get(action)
@@ -153,7 +153,7 @@ def render(wm, binds):
             elif action.startswith("workspace-"): act = "go-to-bookmark " + action.rsplit("-", 1)[1]
             if not act: act = 'exec ' + command(action)
             lines.append(f'"{chord.lower()}" = "{act}"')
-    if wm == "sway": return "\n".join(lines) + "\n"
+    if wm in ("sway", "i3"): return "\n".join(lines) + "\n"
     if wm == "river": return "#!/bin/sh\n" + "\n".join(lines) + "\n"
     if wm == "niri": return "binds {\n" + "\n".join(lines) + "\n}\n"
     return "\n".join(lines) + "\n"
@@ -176,7 +176,7 @@ def ensure_include(config, directive):
     old = config.read_text() if config.exists() else ""
     if directive not in old.splitlines(): config.write_text(old.rstrip() + "\n" + directive + "\n")
 
-CONFIGS = {"sway": "sway/config", "river": "river/init", "niri": "niri/config.kdl", "driftwm": "driftwm/config.toml"}
+CONFIGS = {"sway": "sway/config", "river": "river/init", "niri": "niri/config.kdl", "driftwm": "driftwm/config.toml", "i3": "i3/config"}
 
 def apply(binds):
     base = ROOT / ".config"
@@ -184,9 +184,9 @@ def apply(binds):
         # Never create a WM config: a config with only our include would replace the WM's defaults.
         if not (base / CONFIGS[wm]).exists():
             continue
-        if wm == "sway":
-            config, owned = base / "sway/config", base / "sway/nateli-keybinds"
-            owned.parent.mkdir(parents=True, exist_ok=True); owned.write_text(render(wm, binds)); ensure_include(config, "include ~/.config/sway/nateli-keybinds")
+        if wm in ("sway", "i3"):
+            config, owned = base / wm / "config", base / wm / "nateli-keybinds"
+            owned.parent.mkdir(parents=True, exist_ok=True); owned.write_text(render(wm, binds)); ensure_include(config, f"include ~/.config/{wm}/nateli-keybinds")
         elif wm == "river":
             config, owned = base / "river/init", base / "river/nateli-keybinds"
             owned.parent.mkdir(parents=True, exist_ok=True); owned.write_text(render(wm, binds)); owned.chmod(0o755)

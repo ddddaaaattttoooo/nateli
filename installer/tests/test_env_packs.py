@@ -7,7 +7,7 @@ here = os.path.dirname(os.path.abspath(__file__))
 conf = open(os.path.join(here, "../netinstall-environment.yaml")).read()
 ctl = open(os.path.join(here, "../../settings/bin/nateli-ctl")).read()
 bad = []
-ids = {"driftwm": "driftwm", "River": "river", "Sway": "sway", "Niri": "niri", "XFCE": "xfce", "LXQt": "lxqt",
+ids = {"driftwm": "driftwm", "River": "river", "Sway": "sway", "i3": "i3", "Niri": "niri", "XFCE": "xfce", "LXQt": "lxqt",
        "Cinnamon": "cinnamon", "KDE Plasma": "kde"}
 found = re.findall(r'\n    - name: "(.*?)"\n.*?packages: \[ (.*?) \]', conf, re.S)
 assert sorted(n for n, _ in found) == sorted(ids), "environment list changed: update ids here"

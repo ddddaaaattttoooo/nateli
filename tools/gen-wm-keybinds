@@ -4,12 +4,13 @@
 set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
-for f in sway/config river/init niri/config.kdl driftwm/config.toml; do
+for f in sway/config river/init niri/config.kdl driftwm/config.toml i3/config; do
 	install -D "$here/shell/wm/$f" "$t/.config/$f"
 done
 NATELI_ROOT=$t python3 "$here/settings/keybinds/bin/nateli-keybinds" apply >/dev/null
 cp "$t/.config/sway/nateli-keybinds" "$here/shell/wm/sway/nateli-keybinds"
+cp "$t/.config/i3/nateli-keybinds" "$here/shell/wm/i3/nateli-keybinds"
 cp "$t/.config/river/nateli-keybinds" "$here/shell/wm/river/nateli-keybinds"
 cp "$t/.config/niri/nateli-keybinds.kdl" "$here/shell/wm/niri/nateli-keybinds.kdl"
 cp "$t/.config/driftwm/config.toml" "$here/shell/wm/driftwm/config.toml"
-for f in sway/config river/init niri/config.kdl; do cmp -s "$t/.config/$f" "$here/shell/wm/$f" || cp "$t/.config/$f" "$here/shell/wm/$f"; done
+for f in sway/config river/init niri/config.kdl i3/config; do cmp -s "$t/.config/$f" "$here/shell/wm/$f" || cp "$t/.config/$f" "$here/shell/wm/$f"; done

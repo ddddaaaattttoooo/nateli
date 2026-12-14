@@ -7,14 +7,16 @@ import Quickshell.Widgets
 // Workspaces in the bar: Sway (i3 IPC), Niri (niri msg event-stream) and River tags (river-bedload).
 // Nothing on driftwm: it is one endless canvas. Focused = filled, with windows = bright, empty = dim.
 // Click switches to it. `vertical` stacks them for a bar on the left or right.
-// Icons style: the icon of the app focused on each workspace (Sway and Niri; River tags show numbers).
+// Icons style: the icon of the app focused on each workspace (Sway, i3 and Niri; River tags show numbers).
 Item {
     id: root
     property bool vertical: false
     readonly property string desk: (Quickshell.env("XDG_CURRENT_DESKTOP") || "").toLowerCase()
-    readonly property string wm: desk.includes("sway") ? "sway" : desk.includes("niri") ? "niri" : desk.includes("river") ? "river" : ""
+    readonly property string wm: desk.includes("sway") || desk === "i3" ? "sway" : desk.includes("niri") ? "niri" : desk.includes("river") ? "river" : ""
     // [{ n: number shown, focused, occupied, app: app id for the icons style ("" = none), go: () => switch }]
     property var items: []
+    // i3 speaks the same IPC as Sway; only the tool differs (swaymsg needs -r for raw JSON, i3-msg prints JSON).
+    readonly property var msg: desk === "i3" ? ["i3-msg"] : ["swaymsg", "-r"]
     visible: wm !== "" && items.length > 0
     implicitWidth: vertical ? 20 : row.implicitWidth
     implicitHeight: vertical ? col.implicitHeight : 20
@@ -38,7 +40,7 @@ Item {
     }
     Process {
         id: swayTree
-        command: ["swaymsg", "-r", "-t", "get_tree"]
+        command: root.msg.concat(["-t", "get_tree"])
         stdout: StdioCollector {
             onStreamFinished: {
                 let t; try { t = JSON.parse(text) } catch (err) { return }
@@ -52,7 +54,7 @@ Item {
     // Window opened, closed or focused (Quickshell's I3 connection only reports workspace events).
     Process {
         running: root.wm === "sway" && root.icons
-        command: ["swaymsg", "-m", "-r", "-t", "subscribe", "[\"window\", \"workspace\"]"]
+        command: root.msg.concat(["-m", "-t", "subscribe", "[\"window\", \"workspace\"]"])
         stdout: SplitParser { onRead: _ => { if (!swayTree.running) swayTree.running = true } }
         onRunningChanged: if (running) swayTree.running = true
     }

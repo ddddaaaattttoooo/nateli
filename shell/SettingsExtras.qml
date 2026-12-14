@@ -20,6 +20,7 @@ SettingsPage {
             { id: "driftwm", name: "driftwm", desc: I18n.t("Infinite canvas window manager") },
             { id: "river", name: "River", desc: I18n.t("Dynamic tiling window manager") },
             { id: "sway", name: "Sway", desc: I18n.t("i3-style tiling window manager") },
+            { id: "i3", name: "i3", desc: I18n.t("Classic tiling window manager on X11") },
             { id: "niri", name: "Niri", desc: I18n.t("Scrollable tiling window manager") },
             { id: "xfce", name: "XFCE", desc: I18n.t("Light, classic desktop") },
             { id: "lxqt", name: "LXQt", desc: I18n.t("Light Qt desktop") },

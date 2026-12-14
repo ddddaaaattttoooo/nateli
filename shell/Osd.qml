@@ -78,11 +78,12 @@ Scope {
     LazyLoader {
         active: osd.shown
         PanelWindow {
+            id: osdWin
             anchors.bottom: true
             margins.bottom: 80
             exclusionMode: ExclusionMode.Ignore
-            WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.namespace: "nateli-osd"
+            // Wayland: above fullscreen windows (attached properties would fail to load on X11).
+            Component.onCompleted: if (Quickshell.env("WAYLAND_DISPLAY")) osdWin.WlrLayershell.layer = WlrLayer.Overlay
             implicitWidth: 260
             implicitHeight: 48
             color: "transparent"

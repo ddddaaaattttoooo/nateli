@@ -17,8 +17,7 @@ Scope {
 
     component Layer: PanelWindow {
         screen: root.screen0
-        WlrLayershell.layer: WlrLayer.Bottom
-        WlrLayershell.namespace: "nateli-widgets"
+        aboveWindows: false   // under windows, on Wayland and X11
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
     }

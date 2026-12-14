@@ -419,6 +419,7 @@
 "fish shell, starship prompt, fastfetch": "fish გარსი, starship, fastfetch",
 "fwupd: BIOS, SSD and dock updates; runs only when used": "fwupd: BIOS-ის, SSD-ის და დოკების განახლებები; ეშვება მხოლოდ გამოყენებისას",
 "i3-style tiling window manager": "i3-ის სტილის ფილისებრი ფანჯრების მმართველი",
+"Classic tiling window manager on X11": "კლასიკური ფილისებრი ფანჯრების მმართველი X11-ზე",
 "left": "მარცხნივ",
 "nateli-health printed nothing.": "nateli-health-მა არაფერი დაბეჭდა.",
 "no description": "აღწერა არ არის",

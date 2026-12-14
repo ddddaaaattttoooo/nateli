@@ -15,15 +15,20 @@ pgrep -u "$USER" -f polkit-gnome-authentication-agent-1 >/dev/null || /usr/libex
 # Lock, screen off and sleep after the times set in Settings > Screen and sleep.
 pgrep -u "$USER" -x swayidle >/dev/null || nateli-idle
 # Clipboard history is kept in cliphist's user data directory.
-pgrep -u "$USER" -f 'wl-paste --watch cliphist store' >/dev/null || wl-paste --watch cliphist store &
+# Wayland only; on i3 (X11) nateli-clipboard reads the X clipboard itself.
+[ -n "${WAYLAND_DISPLAY:-}" ] && { pgrep -u "$USER" -f 'wl-paste --watch cliphist store' >/dev/null || wl-paste --watch cliphist store & }
 # Night light starts only after the user enables it.
 if [ -e "$HOME/.config/nateli/nightlight" ]; then
-	pgrep -u "$USER" -x wlsunset >/dev/null || wlsunset &
+	if [ -n "${WAYLAND_DISPLAY:-}" ]; then pgrep -u "$USER" -x wlsunset >/dev/null || wlsunset &
+	else redshift -P -O 4000 >/dev/null 2>&1 & fi
 fi
 # Light theme by day, dark at night (only after the user turns it on in Settings > Themes).
 [ -e "$HOME/.config/nateli/sun" ] && { nateli-theme sun watch >/dev/null 2>&1 & }
-# Wallpaper on River and Niri (driftwm and Sway draw their own).
-case "${XDG_CURRENT_DESKTOP:-}" in river|River|niri|Niri) pgrep -u "$USER" -x swaybg >/dev/null || swaybg -m fill -i /usr/share/backgrounds/nateli/nateli-eclipse.png & ;; esac
+# Wallpaper on River and Niri (driftwm and Sway draw their own); i3 has none, feh sets the X root window.
+case "${XDG_CURRENT_DESKTOP:-}" in
+river|River|niri|Niri) pgrep -u "$USER" -x swaybg >/dev/null || swaybg -m fill -i /usr/share/backgrounds/nateli/nateli-eclipse.png & ;;
+i3) feh --no-fehbg --bg-fill /usr/share/backgrounds/nateli/nateli-eclipse.png ;;
+esac
 # Settings and Welcome float at their own size. Configs copied before 0.2 lack the rule: add it once.
 C=${XDG_CONFIG_HOME:-$HOME/.config}
 case "${XDG_CURRENT_DESKTOP:-}" in

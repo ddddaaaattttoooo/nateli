@@ -50,6 +50,7 @@ jobs:
           python3 nateli/installer/tests/test_void_config.py
           python3 nateli/installer/tests/test_limine_config.py
           python3 nateli/installer/tests/test_env_packs.py
+          python3 nateli/installer/tests/test_version.py
           sh nateli/theme/tests/run
           sh nateli/settings/tests/run
           sh nateli/settings/tests/health

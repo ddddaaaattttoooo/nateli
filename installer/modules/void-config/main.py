@@ -185,7 +185,7 @@ def setup_ly(root):
 
 
 # Session ly logs into automatically: the first installed one, in the installer's environment order.
-AUTOLOGIN_SESSIONS = ("plasma", "sway", "river", "niri", "driftwm", "xfce", "lxqt", "cinnamon")
+AUTOLOGIN_SESSIONS = ("plasma", "sway", "river", "niri", "driftwm", "i3", "xfce", "lxqt", "cinnamon")
 
 
 def setup_autologin(root):

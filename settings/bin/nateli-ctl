@@ -24,7 +24,7 @@ MODES="Auto Gaming PowerSave LowLatency Server"
 SUDO_FILE=$R/etc/sudoers.d/90-nateli-nopasswd
 SVDIR=$R/var/service
 
-PACKS="gaming browsers flatpak terminal firmware printing driftwm river sway niri xfce lxqt cinnamon kde"
+PACKS="gaming browsers flatpak terminal firmware printing driftwm river sway i3 niri xfce lxqt cinnamon kde"
 GRUB=$R/etc/default/grub
 
 installed() { # pkg -> 0 if installed
@@ -51,6 +51,7 @@ pack_pkgs() {
 	# Extra environments: same package sets as the installer's environment page.
 	driftwm) echo "driftwm nautilus nateli-theme nateli-shell ly" ;;
 	river) echo "river nautilus nateli-theme nateli-shell xdg-desktop-portal-wlr xdg-desktop-portal-gtk ly" ;;
+	i3) echo "i3 nautilus nateli-theme nateli-shell xorg-minimal xauth feh picom i3lock xss-lock maim xclip redshift xrandr xset xinput xdg-desktop-portal-gtk ly" ;;
 	sway) echo "sway nautilus nateli-theme nateli-shell xdg-desktop-portal-wlr xdg-desktop-portal-gtk ly" ;;
 	niri) echo "niri nautilus nateli-theme nateli-shell xdg-desktop-portal-gtk xwayland-satellite ly" ;;
 	xfce) echo "xfce4-panel xfce4-session xfce4-settings xfconf xfdesktop xfwm4 xfce4-power-manager xfce4-terminal xfce4-appfinder Thunar thunar-volman exo xfce4-notifyd xfce4-screensaver tumbler xdg-user-dirs-gtk upower elogind xfce-polkit xorg-minimal xauth labwc nateli-shell-ui network-manager-applet blueman xfce4-pulseaudio-plugin pavucontrol ly" ;;
@@ -241,12 +242,12 @@ extras)
 			# Printing needs its service; nothing else runs until a pack asks for it.
 			if [ "$2" = printing ]; then svc on cupsd; fi
 			# Desktops: existing users get the Nateli configs (shell, keys, theme) that new users get from /etc/skel.
-			inlist "$2" "driftwm river sway niri xfce lxqt cinnamon kde" && skel_to_users
+			inlist "$2" "driftwm river sway i3 niri xfce lxqt cinnamon kde" && skel_to_users
 			if [ "$2" = flatpak ]; then
 				run flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 			fi
 		else
-			envs="driftwm river sway niri xfce lxqt cinnamon kde"
+			envs="driftwm river sway i3 niri xfce lxqt cinnamon kde"
 			# Never the last desktop: without one there is nothing to log in to.
 			if inlist "$2" "$envs"; then
 				left=0

@@ -14,7 +14,11 @@ CHOICE=$(printf "%b" "$OPTIONS" | rofi -dmenu -p "POWER" -i)
 
 case "$CHOICE" in
     *[Ll]ock*)
-        swaylock -c 0c0c0d --ring-color 27272a --key-hl-color ffffff --line-color 00000000 --inside-color 121214 --text-color e4e4e7
+        if [ -z "$WAYLAND_DISPLAY" ] && [ -n "$DISPLAY" ]; then
+            i3lock -c 0c0c0d
+        else
+            swaylock -c 0c0c0d --ring-color 27272a --key-hl-color ffffff --line-color 00000000 --inside-color 121214 --text-color e4e4e7
+        fi
         ;;
     *[Ss]leep*|*[Ss]uspend*)
         loginctl suspend
@@ -24,6 +28,8 @@ case "$CHOICE" in
             driftwm msg action quit
         elif [ "$XDG_CURRENT_DESKTOP" = "river" ] || pgrep -x river >/dev/null; then
             riverctl exit
+        elif [ "$XDG_CURRENT_DESKTOP" = "i3" ] || { [ -z "$WAYLAND_DISPLAY" ] && pgrep -x i3 >/dev/null; }; then
+            i3-msg exit
         elif [ "$XDG_CURRENT_DESKTOP" = "sway" ] || [ -n "$SWAYSOCK" ]; then
             swaymsg exit
         elif [ -n "$NIRI_SOCKET" ] || pgrep -x niri >/dev/null; then

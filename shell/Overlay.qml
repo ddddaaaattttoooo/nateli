@@ -12,9 +12,13 @@ PanelWindow {
     anchors { top: true; bottom: true; left: true; right: true }
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "nateli-panel"
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+    focusable: true   // X11 (i3): take the keyboard so Esc and typing reach the panel
+    // Wayland: above fullscreen windows, keyboard held while open. Set here, not as attached
+    // properties: those fail to load on X11 and the whole panel would never show.
+    Component.onCompleted: if (Quickshell.env("WAYLAND_DISPLAY")) {
+        overlay.WlrLayershell.layer = WlrLayer.Overlay
+        overlay.WlrLayershell.keyboardFocus = WlrKeyboardFocus.Exclusive
+    }
 
     MouseArea { anchors.fill: parent; onClicked: overlay.dismissed() }
     Item {

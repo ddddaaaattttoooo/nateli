@@ -32,11 +32,12 @@ Scope {
     LazyLoader {
         active: server.trackedNotifications.values.length > 0
         PanelWindow {
+            id: popups
             anchors { top: true; right: true }
             margins { top: ShellState.edgeTop; right: ShellState.edgeRight }
             exclusionMode: ExclusionMode.Ignore
-            WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.namespace: "nateli-notifications"
+            // Wayland: above fullscreen windows (attached properties would fail to load on X11).
+            Component.onCompleted: if (Quickshell.env("WAYLAND_DISPLAY")) popups.WlrLayershell.layer = WlrLayer.Overlay
             implicitWidth: 340
             implicitHeight: column.implicitHeight
             color: "transparent"
