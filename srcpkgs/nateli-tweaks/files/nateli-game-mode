@@ -10,21 +10,24 @@ flag=${XDG_RUNTIME_DIR:-}/nateli-game
 sched() { sudo -n /usr/libexec/nateli/nateli-game-sched "$1" >/dev/null 2>&1; }
 # Desktops that do not hide notifications over fullscreen games by themselves (KDE and Cinnamon do):
 # XFCE and LXQt get their own Do not disturb switched on, and back to what it was afterwards.
-prev=${XDG_RUNTIME_DIR:-/tmp}/nateli-game-dnd
+prev=${XDG_RUNTIME_DIR:-}/nateli-game-dnd
 lxconf=${XDG_CONFIG_HOME:-$HOME/.config}/lxqt/notifications.conf
 lxset() {   # doNotDisturb in [General] of LXQt's notifications.conf (LXQt rereads the file)
+	case $1 in true | false) ;; *) return 0 ;; esac   # only these two go into the sed program
 	mkdir -p "${lxconf%/*}"; [ -f "$lxconf" ] || printf '[General]\n' > "$lxconf"
 	grep -q '^\[General\]' "$lxconf" || printf '[General]\n%s\n' "$(cat "$lxconf")" > "$lxconf"
 	if grep -q '^doNotDisturb=' "$lxconf"; then sed -i "s/^doNotDisturb=.*/doNotDisturb=$1/" "$lxconf"
 	else sed -i "/^\[General\]/a doNotDisturb=$1" "$lxconf"; fi
 }
 desk_dnd() {
+	[ -n "${XDG_RUNTIME_DIR:-}" ] || return 0   # its state file lives there, never in shared /tmp
 	if pgrep -u "$(id -u)" -x xfce4-notifyd >/dev/null; then
 		if [ "$1" = on ]; then
 			echo "xfce $(xfconf-query -c xfce4-notifyd -p /do-not-disturb 2>/dev/null || echo false)" > "$prev"
 			xfconf-query -c xfce4-notifyd -p /do-not-disturb -n -t bool -s true
 		elif [ -f "$prev" ]; then
-			xfconf-query -c xfce4-notifyd -p /do-not-disturb -n -t bool -s "$(awk '$1 == "xfce" { print $2 }' "$prev")"
+			v=$(awk '$1 == "xfce" { print $2 }' "$prev")
+			case $v in true | false) xfconf-query -c xfce4-notifyd -p /do-not-disturb -n -t bool -s "$v" ;; esac
 		fi
 	fi
 	if pgrep -u "$(id -u)" -f "bin/lxqt-notificationd" >/dev/null; then   # -f: the name is longer than the 15 characters -x sees

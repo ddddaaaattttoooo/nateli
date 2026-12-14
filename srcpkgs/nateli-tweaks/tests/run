@@ -68,6 +68,8 @@ gm bin/lxqt-notificationd end
 mkdir -p "$T/cfg/nateli"; printf 'DND=0\n' > "$T/cfg/nateli/gamemode"
 gm xfce4-notifyd start; [ "$(cat "$T/xf")" = false ] || fail "dnd off in settings but turned on"
 gm xfce4-notifyd end
+rm -f "$T/cfg/nateli/gamemode"; printf 'lxqt x/;e touch %s/pwned;s/x/\n' "$T" > "$T/nateli-game-dnd"
+gm bin/lxqt-notificationd end; [ ! -e "$T/pwned" ] || fail "state file value reached sed"
 # Gaming sysctls the games need
 grep -qx 'vm.max_map_count = 2147483642' "$here/files/70-nateli.conf" || fail "max_map_count"
 grep -qx 'kernel.split_lock_mitigate = 0' "$here/files/70-nateli.conf" || fail "split_lock_mitigate"
