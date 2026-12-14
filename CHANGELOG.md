@@ -2,7 +2,39 @@
 
 All notable changes to Nateli Linux. Newest first.
 
-## 0.1 "Entrance" (unreleased)
+## 0.2 "Anarekli" (2026-12-14)
+
+Updating from 0.1: run `nateli-update` (or Update in the welcome window). Your settings and theme are kept.
+
+### New
+- Nateli Doctor: finds and fixes common problems.
+- Automatic profiles: Gaming while a game runs (Do not disturb, gaming CPU scheduler), Power save on battery.
+- Follows the sun: light theme by day, dark at night (optional).
+- Laptop battery and power tuning, and optional firmware updates.
+- Save and load your whole setup as one file. Bring it along while installing and it loads at first login.
+- Georgian translation of the whole shell; it follows the system language.
+- Short Nateli handbook.
+
+### Making it yours
+- Ready-made looks, bar styles (including Islands), bar size, edge gap and opacity.
+- Border color, other-windows opacity (Niri), icon and cursor themes, wallpaper slideshow, lock screen style.
+- Reset any Settings page (Undo brings it back) and a Simple view that hides the advanced pages.
+
+### Gaming
+- Variable refresh rate switch, tearing for fullscreen games, fullscreen games skip the compositor.
+- Flat mouse acceleration for shooters; Gamescope in the Gaming extra; Lutris can use Proton out of the box.
+
+### Desktops
+- Trimmed KDE Plasma, Cinnamon, XFCE and LXQt, with dark window title bars everywhere and a Nateli splash on KDE.
+- Lighter live desktop, faster live ISO start, and a boot entry with the Nvidia driver.
+
+### Fixes
+- The screen did not always wake after idle on Sway.
+- Never installs on an out-of-date system; the system stays responsive when RAM runs out.
+- The installer fits small screens, opens in the Nateli look and keeps the screen on while installing.
+- `nateli-update --help` no longer starts an update.
+
+## 0.1 "Entrance"
 
 The first release.
 
