@@ -19,11 +19,15 @@ Short answers for new users. Installing and the most important shortcuts are in 
 
 `Super` is the Windows key.
 
+![Nateli Settings](screenshots/settings.png)
+
 ## Desktops
 
 You picked one or more desktops while installing. To switch, log out (`Super` + `X`) and choose another one on the login screen with the left and right arrows.
 
-To add a desktop later: **Settings > Extras**, tick it, install, then restart. New desktops show up on the login screen after a restart.
+![Settings > Extras](screenshots/settings-extras.png)
+
+To add a desktop later: **Settings > Extras**, press **Install** next to it, then log out. It shows up on the login screen. **Remove** takes away only what that desktop needs on its own, and your last desktop can't be removed.
 
 The window managers (Niri, Sway, River, driftwm) come with the Nateli bar, dock, themes and settings. KDE, Cinnamon, XFCE and LXQt use their own panels and settings.
 
@@ -31,7 +35,7 @@ The window managers (Niri, Sway, River, driftwm) come with the Nateli bar, dock,
 
 **Update** with **Settings > Updates** or `nateli-update` in a terminal. Update about once a week. It takes a snapshot first, updates everything and checks your drivers.
 
-**Snapshots** (Btrfs installs only) are restore points. See and make them in **Settings > Snapshots**.
+**Snapshots** (Btrfs installs only) are restore points. See and make them in **Settings > Snapshots**; press **Refresh** and type your password to see the list.
 
 **If an update breaks something:**
 
@@ -64,6 +68,8 @@ Install the **Gaming** bundle in **Settings > Extras**: Steam, Lutris, ProtonPlu
 ## Making it yours
 
 On the window managers:
+
+![Settings > Look](screenshots/settings-look.png)
 
 - **Colors:** Settings > Themes. Pick one, take colors from your wallpaper, or let it **Follow the sun** (light by day, dark at night).
 - **Wallpaper, gaps and borders:** Settings > Look. Ready-made looks change everything at once; **Reset this page** (also on Bar and dock and on Keyboard and mouse) goes back to the defaults, and **Undo** goes back again.
