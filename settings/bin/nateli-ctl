@@ -98,6 +98,16 @@ run() { [ "$DRY" = 1 ] && echo "would run: $*" || "$@"; }
 # new installs with "unresolvable shlib". xbps must update itself first, then all else plus the new packages.
 install_pkgs() { run xbps-install -Syu xbps && run xbps-install -yu "$@"; }
 
+# GameMode only lets the gamemode group change the CPU governor and GPU clocks without a password,
+# and raise game priority (its polkit rule and limits file). Every person with a home joins it.
+gamemode_users() {
+	for h in "$R"/home/*/; do
+		[ -d "$h" ] || continue
+		u=$(stat -c %U "$h"); [ "$(stat -c %u "$h")" -ge 1000 ] 2>/dev/null || continue
+		run usermod ${R:+-R "$R"} -aG gamemode "$u" || true
+	done
+}
+
 # Copy /etc/skel files a user does not have yet into every user home (never overwrites a file).
 skel_to_users() {
 	for h in "$R"/home/*/; do
@@ -227,6 +237,7 @@ extras)
 		if [ "$1" = install ]; then
 			# shellcheck disable=SC2086
 			install_pkgs $pkgs
+			[ "$2" = gaming ] && gamemode_users
 			# Printing needs its service; nothing else runs until a pack asks for it.
 			if [ "$2" = printing ]; then svc on cupsd; fi
 			# Desktops: existing users get the Nateli configs (shell, keys, theme) that new users get from /etc/skel.

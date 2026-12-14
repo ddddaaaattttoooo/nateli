@@ -12,6 +12,11 @@ An update for 0.2 (no new ISO): run `nateli-update`.
   (power profile and GameMode while you play). Steam has to be closed; Undo takes it back.
 - While a game runs, the wallpaper slideshow and the workspace animations pause.
 - XFCE's Wayland session lets games that ask for it tear for lower input lag.
+- Niri: variable refresh (Settings > Displays) turns on only while a game shows, not all the time.
+- GameMode works without password prompts: every user joins the gamemode group (also on existing installs),
+  and games run at a higher priority while it is on.
+- Games that need many memory maps no longer crash (Counter-Strike 2, Star Citizen, DayZ, Hogwarts Legacy),
+  and Intel's split-lock slowdown is off (stutter in some games).
 
 ## 0.2 "Anarekli" (2026-12-14)
 

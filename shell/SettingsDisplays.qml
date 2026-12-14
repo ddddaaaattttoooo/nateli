@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Io
 
 // Screens on the window managers: resolution, refresh rate (or a custom one), scale, rotation,
@@ -39,6 +40,22 @@ SettingsPage {
             page.error = exitCode === 0 ? "" : (listErr.text.trim() || "Could not read the displays. This needs a Wayland window manager.")
         }
     }
+    // Niri turns variable refresh on only while a game shows, and reports it off until then: show what was picked.
+    readonly property bool niri: (Quickshell.env("XDG_CURRENT_DESKTOP") || "").toLowerCase().includes("niri")
+    property var vrrPicked: ({})
+    Process {
+        id: vrrList
+        running: page.niri
+        command: ["nateli-displays", "vrr"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const m = {}
+                for (const l of text.trim().split("\n")) { const p = l.split(" "); if (p.length === 2) m[p[0]] = p[1] === "enabled" }
+                page.vrrPicked = m
+            }
+        }
+    }
+    function vrrOn(o) { return page.niri && o.name in page.vrrPicked ? page.vrrPicked[o.name] : o.adaptive_sync === true }
     Process {
         id: action
         command: page.pendingCmd
@@ -48,6 +65,7 @@ SettingsPage {
             if (exitCode === 0 && page.undo) page.countdown = 15
             else page.undo = null
             list.running = true
+            if (page.niri) vrrList.running = true
         }
     }
     // "Keep these settings?" countdown; going back is just another set.
@@ -231,8 +249,8 @@ SettingsPage {
                         Flow {
                             visible: out.modelData.adaptive_sync !== undefined
                             spacing: 6
-                            SettingsButton { label: I18n.t("On"); selected: out.modelData.adaptive_sync === true; onClicked: page.apply(out.modelData.name, ["--adaptive-sync", "enabled"], false) }
-                            SettingsButton { label: I18n.t("Off"); selected: out.modelData.adaptive_sync === false; onClicked: page.apply(out.modelData.name, ["--adaptive-sync", "disabled"], false) }
+                            SettingsButton { label: I18n.t("On"); selected: page.vrrOn(out.modelData); onClicked: page.apply(out.modelData.name, ["--adaptive-sync", "enabled"], false) }
+                            SettingsButton { label: I18n.t("Off"); selected: !page.vrrOn(out.modelData); onClicked: page.apply(out.modelData.name, ["--adaptive-sync", "disabled"], false) }
                         }
 
                         // Placement next to another screen (only with two or more).

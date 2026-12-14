@@ -11,6 +11,14 @@ window-rule {
     open-floating true
 }
 
+// Games: variable refresh while they show, when it is on in Settings > Displays (on demand, so the desktop stays at a fixed rate).
+window-rule {
+    match app-id=r#"^steam_app_"#
+    match app-id=r#"^gamescope$"#
+    match app-id=r#"\.exe$"#
+    variable-refresh-rate true
+}
+
 layout {
     gaps 4
     focus-ring {

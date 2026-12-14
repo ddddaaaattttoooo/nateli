@@ -50,4 +50,17 @@ g apply | grep -q "set for 0 game" || fail "second apply changed something"
 g undo | grep -q "removed for 2 game" || fail "undo"
 g status | grep -qx "steam=ready games=3 set=0 own=1" || fail "status after undo"
 NATELI_STEAM_DIR=$T/none g status | grep -qx "steam=missing games=0 set=0 own=0" || fail "missing steam"
+# Gaming sysctls the games need
+grep -qx 'vm.max_map_count = 2147483642' "$here/files/70-nateli.conf" || fail "max_map_count"
+grep -qx 'kernel.split_lock_mitigate = 0' "$here/files/70-nateli.conf" || fail "split_lock_mitigate"
+# Round trip keeps everything Steam wrote: backslashes, unicode, empty blocks, keys with spaces
+python3 - "$here/files/nateli-steam-games" <<'PY' || fail "round trip"
+import importlib.machinery, sys
+m = importlib.machinery.SourceFileLoader("g", sys.argv[1]).load_module()
+src = '"A"\n{\n\t"path"\t\t"C:\\\\Games\\\\x"\n\t"empty"\n\t{\n\t}\n\t"name with space"\t\t"ქართული ✓"\n\t"q"\t\t"say \\"hi\\""\n\t"blank"\t\t""\n}\n'
+d = m.parse(src)
+assert d["A"]["empty"] == {} and d["A"]["blank"] == "" and d["A"]["name with space"] == "ქართული ✓", d
+assert m.parse(m.dump(d)) == d, m.dump(d)
+assert m.dump(d) + "\n" == src, repr(m.dump(d))
+PY
 echo "nateli-steam-games: all checks passed"

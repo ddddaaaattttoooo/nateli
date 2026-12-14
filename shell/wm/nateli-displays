@@ -3,6 +3,7 @@
 
   nateli-displays set OUTPUT OPTION...   apply wlr-randr options to one screen, then save its state
   nateli-displays restore                re-apply the saved state of every connected screen (autostart)
+  nateli-displays vrr                    "OUTPUT enabled|disabled" per saved screen (Niri: VRR is on demand)
 
 Saved in ~/.config/nateli/displays, one line per screen: OUTPUT then wlr-randr options.
 """
@@ -71,6 +72,26 @@ def state(h):
     return opts
 
 
+def niri():
+    return "niri" in os.environ.get("XDG_CURRENT_DESKTOP", "").lower()
+
+
+def apply(name, opts):
+    """wlr-randr, except variable refresh on Niri: there it is on demand, only while a game shows
+    (window rule variable-refresh-rate in the Niri config), instead of all the time."""
+    vrr = None
+    if niri() and "--adaptive-sync" in opts:
+        i = opts.index("--adaptive-sync")
+        vrr, opts = opts[i + 1], opts[:i] + opts[i + 2:]
+    r = subprocess.run(["wlr-randr", "--output", name] + opts, capture_output=True, text=True) if opts else None
+    if vrr:
+        v = subprocess.run(["niri", "msg", "output", name, "vrr"] + (["--on-demand", "on"] if vrr == "enabled" else ["off"]),
+                           capture_output=True, text=True)
+        if r is None or r.returncode == 0:
+            r = v
+    return r, vrr
+
+
 def load():
     saved = {}
     if SAVE.exists():
@@ -93,7 +114,8 @@ def main():
             fail(f"no screen called {name}")
         if "--off" in opts and sum(1 for h in now if h.get("enabled")) <= 1:
             fail("that is the only screen that is on")
-        r = subprocess.run(["wlr-randr", "--output", name] + opts, capture_output=True, text=True)
+        old = load().get(name, [])
+        r, vrr = apply(name, opts)
         if r.returncode != 0:
             fail(r.stderr.strip() or "the screen refused that setting")
         # A custom mode (not in the screen's list) has to be saved as --custom-mode to come back.
@@ -109,6 +131,13 @@ def main():
                     if not cur or f"{cur['width']}x{cur['height']}" != w or (hz and abs(cur["refresh"] - float(hz[:-2])) > 0.5):
                         fail(f"the screen did not take {want} (it stays at its current mode)")
                     st[st.index("--mode")] = "--custom-mode"
+                if niri():
+                    # Niri reports VRR as off until a game shows: keep what was picked.
+                    keep = vrr or (old[old.index("--adaptive-sync") + 1] if "--adaptive-sync" in old else None)
+                    if "--adaptive-sync" in st:
+                        i = st.index("--adaptive-sync"); del st[i:i + 2]
+                    if keep:
+                        st += ["--adaptive-sync", keep]
                 saved[name] = st
         SAVE.parent.mkdir(parents=True, exist_ok=True)
         SAVE.write_text("".join(f"{n} {' '.join(o)}\n" for n, o in saved.items()))
@@ -120,9 +149,13 @@ def main():
                     check(opts)
                 except SystemExit:
                     continue
-                subprocess.run(["wlr-randr", "--output", name] + opts)
+                apply(name, opts)
+    elif a == ["vrr"]:
+        for name, opts in load().items():
+            if "--adaptive-sync" in opts:
+                print(name, opts[opts.index("--adaptive-sync") + 1])
     else:
-        fail("usage: nateli-displays set OUTPUT OPTION... | restore")
+        fail("usage: nateli-displays set OUTPUT OPTION... | restore | vrr")
 
 
 if __name__ == "__main__":

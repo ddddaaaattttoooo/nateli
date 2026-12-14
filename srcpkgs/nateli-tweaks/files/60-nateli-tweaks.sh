@@ -21,3 +21,11 @@ for d in /run/systemd /run/user; do
 	mountpoint -q "$d" && continue
 	mkdir -p "$d" && mount -t tmpfs -o nosuid,nodev,noexec,mode=0755 none "$d"
 done
+# 0.2.1: GameMode works without passwords only for its group; installs before 0.2.1 never added anyone.
+# Once, for every person with a home (Settings adds them when the Gaming extra is installed).
+if getent group gamemode >/dev/null && [ ! -e /var/lib/nateli/gamemode-group ]; then
+	for h in /home/*/; do
+		[ "$(stat -c %u "$h" 2>/dev/null)" -ge 1000 ] 2>/dev/null && usermod -aG gamemode "$(stat -c %U "$h")"
+	done
+	mkdir -p /var/lib/nateli && : > /var/lib/nateli/gamemode-group
+fi
