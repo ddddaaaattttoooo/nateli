@@ -3,6 +3,10 @@ input {
     touchpad {
         tap
         natural-scroll
+        scroll-factor 1
+    }
+    mouse {
+        scroll-factor 1
     }
 }
 // Nateli's own windows (Settings, Welcome) float at their own size: squeezed into a column their pages got cut off.
