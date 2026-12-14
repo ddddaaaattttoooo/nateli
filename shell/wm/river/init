@@ -13,5 +13,7 @@ riverctl border-width 1
 # Tag 21 is the scratchpad: new windows never open there.
 riverctl spawn-tagmask $(( ((1 << 32) - 1) ^ (1 << 20) ))
 riverctl default-layout rivertile
+# Nateli's own windows (Settings, Welcome) float at their own size: squeezed into a tile their pages got cut off.
+riverctl rule-add -app-id org.quickshell float
 rivertile -view-padding 4 -outer-padding 4 &
 /usr/share/nateli/wm/autostart
