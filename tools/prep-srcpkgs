@@ -6,7 +6,12 @@
 set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)
 vp=$1
-cp -r "$here"/srcpkgs/* "$vp/srcpkgs/"
+# Fresh copies: a file deleted here (or left from another branch) must not stay in the build.
+# cp -P keeps subpackage links (nateli-shell-ui -> nateli-shell) as links.
+for d in "$here"/srcpkgs/*; do
+	rm -rf "${vp:?}/srcpkgs/${d##*/}"
+	cp -rP "$d" "$vp/srcpkgs/"
+done
 for pair in nateli-installer:installer nateli-theme:theme nateli-settings:settings nateli-shell:shell; do
 	pkg=${pair%%:*} dir=${pair#*:}
 	rm -rf "$vp/srcpkgs/$pkg/files/src"
