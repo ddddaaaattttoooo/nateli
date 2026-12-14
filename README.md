@@ -14,7 +14,7 @@
 </p>
 
 > [!NOTE]
-> **Pre-release.** Nateli 0.1 "Entrance" is still being tested, so expect a few rough edges. See what is new in the [changelog](CHANGELOG.md).
+> **Pre-release.** Nateli 0.2 "Anarekli" is still being tested, so expect a few rough edges. See what is new in the [changelog](CHANGELOG.md).
 
 ## What is Nateli?
 
@@ -37,7 +37,7 @@ It is built on [Void Linux](https://voidlinux.org), a fast and simple Linux that
 | **File system** | Btrfs with snapshots (or ext4), optional disk encryption |
 | **Login** | ly |
 | **Sound** | PipeWire |
-| **Release** | 0.1 "Entrance" |
+| **Release** | 0.2 "Anarekli" |
 
 ## Highlights
 
@@ -91,8 +91,8 @@ The four window managers come with the **Nateli shell**: a black-and-white bar w
 
 **You need:** a 64-bit PC, 4 GB of RAM (8 GB is better), 30 GB of free disk space, a USB stick of 4 GB or more, and internet while installing.
 
-1. **Download** the ISO from [SourceForge](https://sourceforge.net/projects/nateli/files/) (about 2.8 GB). To check the download, its SHA-256 for 0.1 is
-   `0806d601cef8045d80ed5f6ebe694ac0de52817c30a76555964814aa6551615d`.
+1. **Download** the ISO from [SourceForge](https://sourceforge.net/projects/nateli/files/) (about 2.5 GB). To check the download, compare its SHA-256 with the one in the
+   [release notes](https://github.com/ddddaaaattttoooo/nateli/releases).
 2. **Write it to the USB stick** with [Ventoy](https://www.ventoy.net/) (copy the ISO onto the stick), [Rufus](https://rufus.ie/) on Windows (pick "DD Image mode" when it asks) or [balenaEtcher](https://etcher.balena.io/) on any system. On Linux you can also use `dd`:
    ```sh
    sudo dd if=nateli.iso of=/dev/sdX bs=4M status=progress oflag=sync

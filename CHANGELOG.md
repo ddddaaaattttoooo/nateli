@@ -33,6 +33,10 @@ Updating from 0.1: run `nateli-update` (or Update in the welcome window). Your s
 - Never installs on an out-of-date system; the system stays responsive when RAM runs out.
 - The installer fits small screens, opens in the Nateli look and keeps the screen on while installing.
 - `nateli-update --help` no longer starts an update.
+- Removing a desktop in Settings > Extras no longer takes the login screen and the Nateli shell with it; a newly installed desktop shows on the login screen right after logging out.
+- Settings > Snapshots shows the list again (Refresh asks for the admin password).
+- Settings and the welcome window open at their own size on Sway, River and Niri.
+- Nord: dim text is readable.
 
 ## 0.1 "Entrance"
 
