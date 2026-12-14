@@ -24,5 +24,17 @@ fi
 [ -e "$HOME/.config/nateli/sun" ] && { nateli-theme sun watch >/dev/null 2>&1 & }
 # Wallpaper on River and Niri (driftwm and Sway draw their own).
 case "${XDG_CURRENT_DESKTOP:-}" in river|River|niri|Niri) pgrep -u "$USER" -x swaybg >/dev/null || swaybg -m fill -i /usr/share/backgrounds/nateli/nateli-eclipse.png & ;; esac
+# Settings and Welcome float at their own size. Configs copied before 0.2 lack the rule: add it once.
+C=${XDG_CONFIG_HOME:-$HOME/.config}
+case "${XDG_CURRENT_DESKTOP:-}" in
+sway*) if [ -f "$C/sway/config" ] && ! grep -q 'quickshell' "$C/sway/config"; then
+		printf '\n# Nateli Settings and Welcome float\nfor_window [app_id="^org\\.quickshell$"] floating enable\n' >> "$C/sway/config"
+		swaymsg -q 'for_window [app_id="^org\.quickshell$"] floating enable'
+	fi ;;
+river|River) grep -qs 'quickshell' "$C/river/init" || riverctl rule-add -app-id org.quickshell float ;;
+niri|Niri) if [ -f "$C/niri/config.kdl" ] && ! grep -q 'quickshell' "$C/niri/config.kdl"; then
+		printf '\n// Nateli Settings and Welcome float at their own size\nwindow-rule {\n    match app-id=r#"^org\\.quickshell$"#\n    open-floating true\n}\n' >> "$C/niri/config.kdl"
+	fi ;;
+esac
 # Wallpaper, gaps and borders picked in Settings > Look (after the default wallpaper above).
 nateli-look apply >/dev/null 2>&1 || true

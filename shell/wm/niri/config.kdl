@@ -7,7 +7,7 @@ input {
 }
 // Nateli's own windows (Settings, Welcome) float at their own size: squeezed into a column their pages got cut off.
 window-rule {
-    match app-id="^org\.quickshell$"
+    match app-id=r#"^org\.quickshell$"#
     open-floating true
 }
 
