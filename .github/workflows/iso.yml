@@ -29,7 +29,7 @@ jobs:
         run: |
           xbps-install -Syu xbps
           xbps-install -yu
-          xbps-install -y git bash github-cli squashfs-tools xorriso dosfstools mtools grub-x86_64-efi grub-i386-efi liblz4 kmod
+          xbps-install -y git bash github-cli squashfs-tools xorriso dosfstools mtools e2fsprogs grub-x86_64-efi grub-i386-efi liblz4 kmod
 
       - uses: actions/checkout@v4
         with:
@@ -56,6 +56,9 @@ jobs:
             name=nateli-${TAG#v}-x86_64.iso
           fi
           sh iso/build.sh repo "$PWD/$name"
+          # mklive hides some failures (e.g. no mkfs.ext3 gave a 286 MB ISO with an empty live system).
+          size=$(stat -c %s "$name")
+          [ "$size" -gt 1000000000 ] || { echo "ISO is only $((size / 1048576)) MB: the live system is missing"; exit 1; }
           sha256sum "$name" > "$name.sha256"
           echo "ISO=$name" >> "$GITHUB_ENV"
           echo "VER=${TAG#v}" >> "$GITHUB_ENV"
