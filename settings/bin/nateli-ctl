@@ -376,6 +376,12 @@ snapshots)
 	case ${1:-} in
 	list)
 		[ $# = 1 ] || die "usage: nateli-ctl snapshots list"
+		# Snapper stays root-only, so users see the list through refresh (admin password).
+		[ "$DRY" = 1 ] || [ "$(id -u)" = 0 ] || die "seeing snapshots needs the admin password: press Refresh"
+		run snapper -c root list ;;
+	refresh)
+		[ $# = 1 ] || die "usage: nateli-ctl snapshots refresh"
+		needroot snapshots refresh
 		run snapper -c root list ;;
 	create)
 		[ $# = 2 ] || die "usage: nateli-ctl snapshots create <description>"
@@ -386,7 +392,8 @@ snapshots)
 		printf '%s' "$d" | grep -q '[[:cntrl:]]' && die "description has control characters"
 		needroot snapshots create "$d"
 		run snapper -c root create -d "$d"
-		echo "snapshot created" ;;
+		echo "snapshot created"
+		run snapper -c root list ;;
 	delete)
 		[ $# = 2 ] || die "usage: nateli-ctl snapshots delete <number>"
 		n=$2
@@ -395,8 +402,9 @@ snapshots)
 		[ "$n" != 0 ] || die "snapshot 0 is the current state and cannot be deleted"
 		needroot snapshots delete "$n"
 		run snapper -c root delete "$n"
-		echo "snapshot $n deleted" ;;
-	*) die "usage: nateli-ctl snapshots list|create <description>|delete <number>" ;;
+		echo "snapshot $n deleted"
+		run snapper -c root list ;;
+	*) die "usage: nateli-ctl snapshots list|refresh|create <description>|delete <number>" ;;
 	esac
 	;;
 battery)

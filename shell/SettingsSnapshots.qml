@@ -9,13 +9,15 @@ SettingsPage {
     property string error: ""
     property var pendingCmd: []
     property int confirm: -1
+    property var listCmd: ["nateli-ctl", "snapshots", "list"]
 
     function parse(txt) {
         const rows = []
         for (const line of txt.split("\n")) {
-            const m = line.match(/^\s*(\d+)\s*\|/)
+            // Snapper draws the table with | or │ depending on version and locale.
+            const m = line.match(/^\s*(\d+)\s*[|│]/)
             if (!m) continue
-            const f = line.split("|").map(s => s.trim())
+            const f = line.split(/[|│]/).map(s => s.trim())
             if (f.length < 7) continue
             if (f[6] === "current") continue
             rows.push({
@@ -38,7 +40,7 @@ SettingsPage {
     Process {
         id: list
         running: true
-        command: ["nateli-ctl", "snapshots", "list"]
+        command: page.listCmd
         stdout: StdioCollector { onStreamFinished: page.snaps = page.parse(text) }
         stderr: StdioCollector { id: listErr }
         onExited: exitCode => {
@@ -48,11 +50,12 @@ SettingsPage {
     Process {
         id: action
         command: page.pendingCmd
+        // Create and delete print the list afterwards (they already ran as admin).
+        stdout: StdioCollector { onStreamFinished: if (/[|│]/.test(text)) page.snaps = page.parse(text) }
         stderr: StdioCollector { id: actionErr }
         onExited: exitCode => {
             page.error = exitCode === 0 ? "" : (actionErr.text.trim() || "Failed (exit code " + exitCode + ")")
             page.confirm = -1
-            list.running = true
         }
     }
 
@@ -95,7 +98,10 @@ SettingsPage {
         }
         SettingsButton {
             label: I18n.t("Refresh")
-            onClicked: list.running = true
+            onClicked: {
+                page.listCmd = ["nateli-ctl", "snapshots", "refresh"]
+                list.running = true
+            }
         }
     }
     function create() {
