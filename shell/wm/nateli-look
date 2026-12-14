@@ -155,9 +155,7 @@ input() {
 	tap=$(val tap $TAP_DEF) nat=$(val natural $NAT_DEF) speed=$(val speed $SPEED_DEF) mouse_speed=$(val mouse_speed "$(val speed $SPEED_DEF)") touchpad_speed=$(val touchpad_speed "$(val speed $SPEED_DEF)") scroll=$(val scroll_speed $SCROLL_DEF) gestures=$(val gestures $GESTURES_DEF) layout=$(val layout $LAYOUT_DEF)
 	prof=adaptive; [ "$(val accel $ACCEL_DEF)" = off ] && prof=flat
 	set -- $(val repeat "$REPEAT_DEF"); rate=$1 delay=$2
-	input_wm=$(wm)
-	if [ -z "${WAYLAND_DISPLAY:-}" ] && pgrep -x i3 >/dev/null; then input_wm=i3; fi
-	case $input_wm in
+	case $(wm) in
 	sway)
 		swaymsg -q input type:touchpad tap "$(onoff "$tap")"
 		swaymsg -q input type:touchpad natural_scroll "$(onoff "$nat")"
@@ -199,29 +197,26 @@ input() {
 		toml_set "$c" input.mouse accel_speed "$mouse_speed"
 		toml_set "$c" input.mouse accel_profile "$([ "$prof" = flat ] && echo '"flat"' || echo '"adaptive"')" ;;
 	i3)
-		command -v xinput >/dev/null 2>&1 || return 0
-		case $scroll in 0.5) pixels=60 ;; 0.75) pixels=40 ;; 1) pixels=30 ;; 1.25) pixels=24 ;; 1.5) pixels=20 ;; 2) pixels=15 ;; esac
+		xset r rate "$delay" "$rate"
+		setxkbmap -layout "$layout" -option '' -option grp:alt_shift_toggle 2>/dev/null || true
+		case $scroll in 0.5) pixels=60 ;; 0.75) pixels=40 ;; 1.25) pixels=24 ;; 1.5) pixels=20 ;; 2) pixels=15 ;; *) pixels=30 ;; esac
+		if [ "$prof" = flat ]; then a3="0 1 0" a2="0 1"; else a3="1 0 0" a2="1 0"; fi
+		on01() { [ "$1" = on ] && echo 1 || echo 0; }
+		# Every input device; keyboards just refuse the pointer settings. Gestures: Sway only
+		# (on X11 they need the input group, which can read every key press).
 		for id in $(xinput list --id-only 2>/dev/null); do
-			name=$(xinput list --name-only "$id" 2>/dev/null || true)
-			case $(printf '%s' "$name" | tr '[:upper:]' '[:lower:]') in
-				*touchpad*) devspeed=$touchpad_speed ;;
-				*mouse* | *pointer*) devspeed=$mouse_speed ;;
-				*) continue ;;
+			case $(xinput list --name-only "$id" 2>/dev/null | tr '[:upper:]' '[:lower:]') in
+			*touchpad*)
+				xinput set-prop "$id" 'libinput Accel Speed' "$touchpad_speed" 2>/dev/null || true
+				xinput set-prop "$id" 'libinput Tapping Enabled' "$(on01 "$tap")" 2>/dev/null || true
+				xinput set-prop "$id" 'libinput Natural Scrolling Enabled' "$(on01 "$nat")" 2>/dev/null || true ;;
+			*)
+				xinput set-prop "$id" 'libinput Accel Speed' "$mouse_speed" 2>/dev/null || true
+				# The profile list has 3 entries on newer libinput (adaptive, flat, custom), 2 on older.
+				xinput set-prop "$id" 'libinput Accel Profile Enabled' $a3 2>/dev/null || xinput set-prop "$id" 'libinput Accel Profile Enabled' $a2 2>/dev/null || true ;;
 			esac
-			xinput set-prop "$id" 'libinput Accel Speed' "$devspeed" 2>/dev/null || true
 			xinput set-prop "$id" 'libinput Scrolling Pixel Distance' "$pixels" 2>/dev/null || true
-		done
-		if command -v libinput-gestures >/dev/null 2>&1; then
-			gc=$CFG/libinput-gestures.conf; mkdir -p "${gc%/*}"
-			if [ "$gestures" = on ]; then
-				printf 'gesture swipe left 3 /usr/bin/i3-msg workspace next\ngesture swipe right 3 /usr/bin/i3-msg workspace prev\n' > "$gc"
-				if command -v libinput-gestures-setup >/dev/null 2>&1; then libinput-gestures-setup restart >/dev/null 2>&1 || true
-				else pkill -u "$(id -u)" -x libinput-gestures 2>/dev/null || true; libinput-gestures >/dev/null 2>&1 </dev/null & fi
-			else
-				if command -v libinput-gestures-setup >/dev/null 2>&1; then libinput-gestures-setup stop >/dev/null 2>&1 || true
-				else pkill -u "$(id -u)" -x libinput-gestures 2>/dev/null || true; fi
-			fi
-		fi ;;
+		done ;;
 	esac
 }
 

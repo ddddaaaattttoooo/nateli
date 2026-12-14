@@ -9,6 +9,7 @@ import Quickshell.Services.Pipewire
 // Watches only; the popup window itself exists only while it is shown.
 Scope {
     id: osd
+    readonly property bool x11: !Quickshell.env("WAYLAND_DISPLAY")
     property string icon: ""
     property real level: 0        // 0..1 (volume may go to 1.5)
     property bool shown: false
@@ -76,7 +77,7 @@ Scope {
     Timer { interval: 1000; repeat: true; running: osd.kbd !== ""; onTriggered: kbdLevel.reload() }
 
     LazyLoader {
-        active: osd.shown
+        active: osd.shown && !osd.x11
         PanelWindow {
             id: osdWin
             anchors.bottom: true
@@ -89,35 +90,48 @@ Scope {
             color: "transparent"
             mask: Region {}   // clicks go through
 
+            OsdBox { anchors.fill: parent }
+        }
+    }
+    // X11 (i3): a panel window would be a dock there and squeeze every window; a borderless
+    // floating window instead, placed over the screen by the i3 config (title nateli-popup).
+    LazyLoader {
+        active: osd.shown && osd.x11
+        FloatingWindow {
+            title: "nateli-popup"
+            implicitWidth: Quickshell.screens[0]?.width ?? 1280
+            implicitHeight: Quickshell.screens[0]?.height ?? 800
+            color: "transparent"
+            mask: Region {}   // clicks go through
+            OsdBox { width: 260; height: 48; anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 80 } }
+        }
+    }
+    component OsdBox: Rectangle {
+        radius: 10 * Theme.round
+        color: Theme.bg
+        border.color: Theme.border
+        RowLayout {
+            anchors.fill: parent
+            anchors.margins: 14
+            spacing: 12
+            Text { text: osd.icon; color: Theme.fg; font.family: Theme.font; font.pixelSize: 18 }
             Rectangle {
-                anchors.fill: parent
-                radius: 10 * Theme.round
-                color: Theme.bg
-                border.color: Theme.border
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.margins: 14
-                    spacing: 12
-                    Text { text: osd.icon; color: Theme.fg; font.family: Theme.font; font.pixelSize: 18 }
-                    Rectangle {
-                        Layout.fillWidth: true
-                        implicitHeight: 6
-                        radius: 3 * Theme.round
-                        color: Theme.bgAlt
-                        Rectangle {
-                            width: parent.width * Math.min(1, osd.level)
-                            height: parent.height
-                            radius: 3 * Theme.round
-                            color: osd.level > 1 ? Theme.red : Theme.fg
-                        }
-                    }
-                    Text {
-                        text: Math.round(osd.level * 100) + "%"
-                        color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
-                        Layout.preferredWidth: 40
-                        horizontalAlignment: Text.AlignRight
-                    }
+                Layout.fillWidth: true
+                implicitHeight: 6
+                radius: 3 * Theme.round
+                color: Theme.bgAlt
+                Rectangle {
+                    width: parent.width * Math.min(1, osd.level)
+                    height: parent.height
+                    radius: 3 * Theme.round
+                    color: osd.level > 1 ? Theme.red : Theme.fg
                 }
+            }
+            Text {
+                text: Math.round(osd.level * 100) + "%"
+                color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
+                Layout.preferredWidth: 40
+                horizontalAlignment: Text.AlignRight
             }
         }
     }

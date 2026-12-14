@@ -101,7 +101,8 @@ ShellRoot {
         }
     }
 
-    DesktopWidgets {}
+    // Wayland only: on X11 (i3) these windows would be docks that squeeze every other window.
+    LazyLoader { active: !!Quickshell.env("WAYLAND_DISPLAY"); DesktopWidgets {} }
     Osd {}
     Notifications {}
 

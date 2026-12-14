@@ -57,16 +57,19 @@ exit 1
 EOF
 chmod +x "$T/bin/pgrep"
 unset WAYLAND_DISPLAY
-XDG_CURRENT_DESKTOP=unknown sh "$here/nateli-look" set mouse_speed 0.3
+for c in xset setxkbmap; do printf '#!/bin/sh\necho "%s $*" >> "$XDG_CONFIG_HOME/calls"\n' $c > "$T/bin/$c"; chmod +x "$T/bin/$c"; done
+XDG_CURRENT_DESKTOP=i3 sh "$here/nateli-look" set mouse_speed 0.3
 grep -q 'xinput set-prop 20 libinput Accel Speed 0.3' "$T/calls" || fail "i3 mouse speed"
 grep -q 'xinput set-prop 10 libinput Accel Speed 0.6' "$T/calls" || fail "i3 touchpad speed"
-sed -i '/^gestures-setup /d' "$T/calls"
-XDG_CURRENT_DESKTOP=unknown sh "$here/nateli-look" set gestures off
-grep -q 'gesture swipe left 3 /usr/bin/i3-msg workspace next' "$T/libinput-gestures.conf" || fail "i3 gesture config"
-grep -q 'gestures-setup stop' "$T/calls" || fail "i3 gestures should stop"
-XDG_CURRENT_DESKTOP=unknown sh "$here/nateli-look" set gestures on
-grep -q 'gesture swipe right 3 /usr/bin/i3-msg workspace prev' "$T/libinput-gestures.conf" || fail "i3 gesture config right"
-grep -q 'gestures-setup restart' "$T/calls" || fail "i3 gestures should start"
+XDG_CURRENT_DESKTOP=i3 sh "$here/nateli-look" set accel off
+grep -q 'xinput set-prop 20 libinput Accel Profile Enabled 0 1 0' "$T/calls" || fail "i3 flat mouse"
+grep -q 'xinput set-prop 10 libinput Accel Profile Enabled' "$T/calls" && fail "i3 flat set on the touchpad"
+XDG_CURRENT_DESKTOP=i3 sh "$here/nateli-look" set tap off
+grep -q 'xinput set-prop 10 libinput Tapping Enabled 0' "$T/calls" || fail "i3 tap"
+grep -q 'xset r rate 600 25' "$T/calls" || fail "i3 key repeat"
+grep -q 'setxkbmap -layout us -option  -option grp:alt_shift_toggle' "$T/calls" || fail "i3 layout"
+XDG_CURRENT_DESKTOP=i3 sh "$here/nateli-look" set gestures off
+grep -q '^gestures' "$T/calls" && fail "i3 should not run libinput-gestures"
 rm -f "$T/nateli/look"
 rm -f "$T/bin/pgrep"
 

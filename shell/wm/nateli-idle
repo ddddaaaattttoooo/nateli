@@ -57,7 +57,11 @@ if [ -z "${WAYLAND_DISPLAY:-}" ] && [ -n "${DISPLAY:-}" ]; then
 	xss-lock -- nateli-lock >/dev/null 2>&1 </dev/null &
 	if [ "$sleep" -gt 0 ]; then
 		mkdir -p -m 700 "$RUN"
-		( sleep "$sleep"; dbus-send --system --print-reply --dest=org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager.Suspend boolean:false ) >/dev/null 2>&1 </dev/null &
+		# Suspend once nobody has touched the keyboard or mouse for the sleep time (checked every 30 s).
+		( while sleep 30; do
+			[ "$(xprintidle 2>/dev/null || echo 0)" -ge "$((sleep * 1000))" ] || continue
+			dbus-send --system --print-reply --dest=org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager.Suspend boolean:false
+		done ) >/dev/null 2>&1 </dev/null &
 		echo $! > "$PIDF"
 	fi
 	exit 0

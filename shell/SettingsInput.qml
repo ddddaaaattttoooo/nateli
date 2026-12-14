@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import Quickshell.Io
 
@@ -13,7 +14,7 @@ SettingsPage {
     readonly property bool niri: wm.includes("niri")
     readonly property bool river: wm.includes("river")
     readonly property bool i3: !Quickshell.env("WAYLAND_DISPLAY") && wm.includes("i3")
-    readonly property bool gesturesAvailable: sway || i3
+    readonly property bool gesturesAvailable: sway
     readonly property bool scrollAvailable: sway || niri || i3
     function get() { read.running = true }
     Process {
@@ -102,7 +103,7 @@ SettingsPage {
     }
     Text {
         Layout.fillWidth: true; wrapMode: Text.Wrap
-        text: I18n.t("Niri gestures are always on. River and driftwm do not expose this control.")
+        text: I18n.t("Niri gestures are always on. River, driftwm and i3 do not expose this control.")
         color: Theme.dim; font.family: Theme.font; font.pixelSize: 11
     }
     Item { Layout.fillHeight: true }

@@ -214,12 +214,12 @@ grep -q '^eDP-1 ' "$T/config/nateli/displays" || fail "displays: not saved"
 grep -q -- '--scale' "$T/config/nateli/displays" && fail "displays: scale saved"
 grep -q -- '--adaptive-sync' "$T/config/nateli/displays" && fail "displays: VRR saved"
 : > "$LOG"
-python3 "$here/nateli-displays" set eDP-1 --mode 1920x1080@60.00Hz --pos 0,0 --scale 1.5
-grep -q '^xrandr --output eDP-1 --mode 1920x1080 --rate 60.00 --pos 0x0 --scale 1.5x1.5$' "$LOG" || fail "displays: scale"
-grep -q -- '--scale 1.5' "$T/config/nateli/displays" || fail "displays: scale not saved"
+python3 "$here/nateli-displays" set eDP-1 --mode 1920x1080@60.00Hz --pos 0,0 --scale 2
+grep -q '^xrandr --output eDP-1 --mode 1920x1080 --rate 60.00 --pos 0x0 --scale 0.5x0.5$' "$LOG" || fail "displays: scale"
+grep -q -- '--scale 2' "$T/config/nateli/displays" || fail "displays: scale not saved"
 : > "$LOG"
-XRANDR_NO_SCALE=1 python3 "$here/nateli-displays" set eDP-1 --mode 1920x1080@60.00Hz --scale 1.5
-grep -q '^xrandr --output eDP-1 --mode 1920x1080 --rate 60.00 --scale 1.5x1.5$' "$LOG" || fail "displays: scale tried"
+XRANDR_NO_SCALE=1 python3 "$here/nateli-displays" set eDP-1 --mode 1920x1080@60.00Hz --scale 2
+grep -q '^xrandr --output eDP-1 --mode 1920x1080 --rate 60.00 --scale 0.5x0.5$' "$LOG" || fail "displays: scale tried"
 grep -q '^xrandr --output eDP-1 --mode 1920x1080 --rate 60.00$' "$LOG" || fail "displays: scale not skipped"
 grep -q -- '--scale' "$T/config/nateli/displays" && fail "displays: unsupported scale saved"
 : > "$LOG"

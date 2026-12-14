@@ -154,7 +154,8 @@ def xrandr_args(opts, drop_scale=False):
             i += 2
         elif o == "--scale":
             if not drop_scale:
-                s = opts[i + 1]
+                # xrandr scales the other way: Wayland scale 2 (twice as big) is xrandr 0.5.
+                s = f"{1 / float(opts[i + 1]):g}"
                 out += ["--scale", f"{s}x{s}"]
             i += 2
         elif o == "--transform":

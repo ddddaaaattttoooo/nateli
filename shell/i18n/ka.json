@@ -373,7 +373,7 @@
 "Scroll speed": "გადახვევის სიჩქარე",
 "Slower": "უფრო ნელი",
 "Touchpad and mouse speed are separate. Scroll speed changes both scrolling devices.": "სენსორული პანელისა და მაუსის სიჩქარე ცალ-ცალკე იცვლება. გადახვევის სიჩქარე ორივეზე მოქმედებს.",
-"Niri gestures are always on. River and driftwm do not expose this control.": "Niri-ში ჟესტები ყოველთვის ჩართულია. River-სა და driftwm-ში ეს პარამეტრი არ არის.",
+"Niri gestures are always on. River, driftwm and i3 do not expose this control.": "Niri-ში ჟესტები ყოველთვის ჩართულია. River-ში, driftwm-სა და i3-ში ეს პარამეტრი არ არის.",
 "Try": "ცდა",
 "Turn off": "გამორთვა",
 "Turn on": "ჩართვა",

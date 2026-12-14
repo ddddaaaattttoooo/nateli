@@ -51,7 +51,7 @@ pack_pkgs() {
 	# Extra environments: same package sets as the installer's environment page.
 	driftwm) echo "driftwm nautilus nateli-theme nateli-shell ly" ;;
 	river) echo "river nautilus nateli-theme nateli-shell xdg-desktop-portal-wlr xdg-desktop-portal-gtk ly" ;;
-	i3) echo "i3 nautilus nateli-theme nateli-shell xorg-minimal xauth feh picom i3lock xss-lock maim xclip redshift xrandr xset xinput xdg-desktop-portal-gtk ly" ;;
+	i3) echo "i3 nautilus nateli-theme nateli-shell xorg-minimal xauth feh picom i3lock xss-lock maim xclip redshift xrandr xset xinput xprintidle setxkbmap xdg-desktop-portal-gtk ly" ;;
 	sway) echo "sway nautilus nateli-theme nateli-shell xdg-desktop-portal-wlr xdg-desktop-portal-gtk ly" ;;
 	niri) echo "niri nautilus nateli-theme nateli-shell xdg-desktop-portal-gtk xwayland-satellite ly" ;;
 	xfce) echo "xfce4-panel xfce4-session xfce4-settings xfconf xfdesktop xfwm4 xfce4-power-manager xfce4-terminal xfce4-appfinder Thunar thunar-volman exo xfce4-notifyd xfce4-screensaver tumbler xdg-user-dirs-gtk upower elogind xfce-polkit xorg-minimal xauth labwc nateli-shell-ui network-manager-applet blueman xfce4-pulseaudio-plugin pavucontrol ly" ;;
