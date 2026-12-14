@@ -7,6 +7,10 @@ if [ "$(sed -n 's/^lock=//p' "$look" 2>/dev/null | tail -1)" = wallpaper ]; then
 	img=$(sed -n 's/^wallpaper=//p' "$look" | tail -1)
 	[ -f "$img" ] || img=/usr/share/backgrounds/nateli/nateli-eclipse.png
 fi
+# X11 (i3): same black screen, no wallpaper.
+if [ -z "${WAYLAND_DISPLAY:-}" ] && [ -n "${DISPLAY:-}" ]; then
+	exec i3lock -n -c 000000
+fi
 exec swaylock -f -c 000000 ${img:+-i "$img" -s fill} \
 	--inside-color 000000 --inside-clear-color 000000 --inside-ver-color 000000 \
 	--ring-color ffffff --ring-clear-color ffffff --ring-ver-color ffffff \

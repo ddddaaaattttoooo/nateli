@@ -16,6 +16,11 @@ if [ -r "$CONF" ]; then
 fi
 case "${1:-}" in
 wake)
+	# X11: DPMS back on; the X server also does this on the next input.
+	if [ -z "${WAYLAND_DISPLAY:-}" ] && [ -n "${DISPLAY:-}" ]; then
+		xset dpms force on 2>/dev/null || true
+		exit 0
+	fi
 	# Sway 1.12 sometimes leaves the screen dark after a power-on request (seen with wlopm and
 	# swaymsg alike): ask again until it reports every screen on.
 	if [ -z "${SWAYSOCK:-}" ]; then exec wlopm --on "*"; fi
@@ -36,6 +41,27 @@ set)
 '') ;;
 *) echo "usage: nateli-idle [get | set KEY SECONDS]" >&2; exit 2 ;;
 esac
+# X11 (i3): xss-lock locks on the X screensaver and before suspend (through logind);
+# xset gets the same lock and screen-off times, and a timer suspends after the sleep time.
+if [ -z "${WAYLAND_DISPLAY:-}" ] && [ -n "${DISPLAY:-}" ]; then
+	pkill -u "$(id -u)" -x xss-lock 2>/dev/null || true
+	RUN=${XDG_RUNTIME_DIR:-$HOME/.cache/nateli}
+	PIDF=$RUN/nateli-idle-sleep.pid
+	if [ -f "$PIDF" ]; then
+		p=$(cat "$PIDF" 2>/dev/null || true)
+		[ -z "$p" ] || kill "$p" 2>/dev/null || true
+		rm -f "$PIDF"
+	fi
+	if [ "$lock" -gt 0 ]; then xset s "$lock"; else xset s off; fi
+	if [ "$screen" -gt 0 ]; then xset dpms 0 0 "$screen"; else xset dpms 0 0 0; fi
+	xss-lock -- nateli-lock >/dev/null 2>&1 </dev/null &
+	if [ "$sleep" -gt 0 ]; then
+		mkdir -p -m 700 "$RUN"
+		( sleep "$sleep"; dbus-send --system --print-reply --dest=org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager.Suspend boolean:false ) >/dev/null 2>&1 </dev/null &
+		echo $! > "$PIDF"
+	fi
+	exit 0
+fi
 set -- -w
 [ "$lock" -gt 0 ] && set -- "$@" timeout "$lock" 'nateli-lock'
 [ "$screen" -gt 0 ] && set -- "$@" timeout "$screen" 'wlopm --off "*"' resume 'nateli-idle wake'
