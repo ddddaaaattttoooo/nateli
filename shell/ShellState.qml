@@ -48,6 +48,8 @@ Singleton {
     property alias popupSeconds: widgets.popupSeconds
     property alias barAutohide: widgets.barAutohide
     property alias barRight: widgets.barRight
+    property alias barLeft: widgets.barLeft
+    property alias barCenter: widgets.barCenter
     property alias barWorkspaces: widgets.barWorkspaces
     property alias barTitle: widgets.barTitle
     property alias barOffScreens: widgets.barOffScreens
@@ -104,8 +106,10 @@ Singleton {
             // Optional extras, all off until switched on (Settings > Look / Bar / Dock / Weather).
             property bool barAutohide: false         // bar slides in when the pointer touches its edge
             property var barRight: ["media", "tray", "updates", "network", "volume", "battery", "notifications", "control"]
+            property var barLeft: []                 // items after the workspaces and title
+            property var barCenter: []               // items next to the clock
             property bool barWorkspaces: true
-            property string workspaceStyle: "numbers" // numbers | dots
+            property string workspaceStyle: "numbers" // numbers | dots | icons
             property bool barTitle: true
             property var barOffScreens: []           // screen names without a bar
             property string font: ""                 // "" = Hack

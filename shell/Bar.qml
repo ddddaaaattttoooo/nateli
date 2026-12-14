@@ -52,14 +52,25 @@ PanelWindow {
         border.color: Theme.border
     }
     Island { target: startGroup }
-    Island { target: clockText }
+    Island { target: centerGroup }
     Island { target: endGroup }
 
     SystemClock { id: clock; precision: ShellState.clockSeconds ? SystemClock.Seconds : SystemClock.Minutes }
     // "Stay awake" in the control center: no screen-off/lock while on.
     IdleInhibitor { window: bar; enabled: ShellState.caffeine }
 
-    // Start: logo, workspaces, window title (title only when horizontal).
+    // Bar items by name (Settings > Bar and dock puts each on the left, center or right).
+    function item(name) {
+        return ({ media: media, tray: tray, updates: updates, network: network, volume: volume, battery: battery,
+                  weather: weather, notifications: notifications, control: control })[name] ?? null
+    }
+    component BarItem: Loader {
+        required property string modelData
+        Layout.alignment: Qt.AlignCenter
+        sourceComponent: bar.item(modelData)
+    }
+
+    // Start: logo, workspaces, window title (title only when horizontal), then the items put on the left.
     GridLayout {
         id: startGroup
         flow: bar.vertical ? GridLayout.TopToBottom : GridLayout.LeftToRight
@@ -90,22 +101,32 @@ PanelWindow {
             elide: Text.ElideRight
             text: ToplevelManager.activeToplevel?.title ?? ""
         }
+        Repeater { model: ShellState.barLeft; BarItem {} }
     }
 
-    // Middle: date and time (hours over minutes when vertical).
-    BarText {
-        id: clockText
+    // Middle: date and time (hours over minutes when vertical), with the items put in the center.
+    GridLayout {
+        id: centerGroup
         visible: bar.shown
         anchors.centerIn: parent
-        color: Theme.fg
-        font.bold: true
-        horizontalAlignment: Text.AlignHCenter
-        lineHeight: 0.9
-        text: bar.vertical
-              ? ShellState.hours(clock.date) + "\n" + Qt.formatTime(clock.date, "mm") + (ShellState.clockSeconds ? "\n" + Qt.formatTime(clock.date, "ss") : "")
-              : (ShellState.barDate === "none" ? "" : Qt.formatDate(clock.date, ShellState.barDate === "short" ? "d/M" : "ddd d MMM") + "  ")
-                + ShellState.time(clock.date, ShellState.clockSeconds)
-        MouseArea { anchors { fill: parent; margins: -6 } onClicked: ShellState.toggleDashboard() }
+        flow: bar.vertical ? GridLayout.TopToBottom : GridLayout.LeftToRight
+        rows: bar.vertical ? -1 : 1
+        columns: bar.vertical ? 1 : -1
+        rowSpacing: 12; columnSpacing: 14
+        BarText {
+            id: clockText
+            Layout.alignment: Qt.AlignCenter
+            color: Theme.fg
+            font.bold: true
+            horizontalAlignment: Text.AlignHCenter
+            lineHeight: 0.9
+            text: bar.vertical
+                  ? ShellState.hours(clock.date) + "\n" + Qt.formatTime(clock.date, "mm") + (ShellState.clockSeconds ? "\n" + Qt.formatTime(clock.date, "ss") : "")
+                  : (ShellState.barDate === "none" ? "" : Qt.formatDate(clock.date, ShellState.barDate === "short" ? "d/M" : "ddd d MMM") + "  ")
+                    + ShellState.time(clock.date, ShellState.clockSeconds)
+            MouseArea { anchors { fill: parent; margins: -6 } onClicked: ShellState.toggleDashboard() }
+        }
+        Repeater { model: ShellState.barCenter; BarItem {} }
     }
 
     // End: the items picked in Settings > Bar and dock, in their order.
@@ -122,15 +143,7 @@ PanelWindow {
         anchors.bottomMargin: 12
         anchors.horizontalCenter: bar.vertical ? parent.horizontalCenter : undefined
         rowSpacing: 12; columnSpacing: 14
-        Repeater {
-            model: ShellState.barRight
-            Loader {
-                required property string modelData
-                Layout.alignment: Qt.AlignCenter
-                sourceComponent: ({ media: media, tray: tray, updates: updates, network: network, volume: volume, battery: battery,
-                                    weather: weather, notifications: notifications, control: control })[modelData] ?? null
-            }
-        }
+        Repeater { model: ShellState.barRight; BarItem {} }
     }
     // Now playing: title while something plays; click = play/pause, opens nothing.
     Component {

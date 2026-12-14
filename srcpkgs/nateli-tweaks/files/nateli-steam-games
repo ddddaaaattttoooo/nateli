@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""nateli-steam-games: let every installed Steam game start with game-performance (power profile + GameMode).
+  nateli-steam-games status   "steam=missing|running|ready games=N set=M own=K"
+  nateli-steam-games apply    sets the launch option "game-performance %command%" on games that have none
+  nateli-steam-games undo     removes exactly that launch option again
+Steam keeps launch options in userdata/<id>/config/localconfig.vdf and rewrites that file when it quits,
+so this only runs while Steam is closed. Games with their own launch options are left alone.
+A copy of each file is kept next to it as localconfig.vdf.nateli-backup before the first change."""
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+OPTION = "game-performance %command%"
+# Steam's own tools show up as installed apps too; launch options mean nothing for them.
+TOOLS = re.compile(r"^(Proton|Steam Linux Runtime|Steamworks Common|Steam Audio)", re.I)
+STEAM = Path(os.environ.get("NATELI_STEAM_DIR") or Path.home() / ".local/share/Steam")
+
+
+def parse(text):
+    """Valve's text KeyValues as nested dicts (insertion order kept). Comments and #include are not used here."""
+    tokens = re.findall(r'"((?:[^"\\]|\\.)*)"|([{}])', text)
+    pos = 0
+
+    def block():
+        nonlocal pos
+        out = {}
+        while pos < len(tokens):
+            s, brace = tokens[pos]
+            pos += 1
+            if brace == "}":
+                return out
+            if brace == "{":
+                raise ValueError("unexpected {")
+            if pos < len(tokens) and tokens[pos][1] == "{":
+                pos += 1
+                out[s] = block()
+            elif pos < len(tokens):
+                out[s] = tokens[pos][0]
+                pos += 1
+        return out
+    return block()
+
+
+def dump(d, depth=0):
+    tab = "\t" * depth
+    lines = []
+    for k, v in d.items():
+        if isinstance(v, dict):
+            lines += [f'{tab}"{k}"', tab + "{", dump(v, depth + 1), tab + "}"]
+        else:
+            lines.append(f'{tab}"{k}"\t\t"{v}"')
+    return "\n".join(x for x in lines if x != "")
+
+
+def get(d, *path):
+    """Case-insensitive walk (Steam writes "Software"/"Valve"/"Steam" or lowercase, depending on age)."""
+    for p in path:
+        if not isinstance(d, dict):
+            return None
+        d = next((v for k, v in d.items() if k.lower() == p.lower()), None)
+    return d
+
+
+def games():
+    """{appid: name} for installed games in every Steam library folder."""
+    libs = [STEAM]
+    try:
+        lf = parse((STEAM / "steamapps/libraryfolders.vdf").read_text(errors="replace"))
+        libs += [Path(v["path"]) for v in (get(lf, "libraryfolders") or {}).values() if isinstance(v, dict) and v.get("path")]
+    except (OSError, ValueError):
+        pass
+    found = {}
+    for lib in dict.fromkeys(libs):
+        for acf in (lib / "steamapps").glob("appmanifest_*.acf"):
+            try:
+                st = get(parse(acf.read_text(errors="replace")), "AppState") or {}
+            except (OSError, ValueError):
+                continue
+            appid, name = st.get("appid", ""), st.get("name", "")
+            if appid.isdigit() and not TOOLS.match(name):
+                found[appid] = name
+    return found
+
+
+def configs():
+    return sorted((STEAM / "userdata").glob("*/config/localconfig.vdf"))
+
+
+def running():
+    if "NATELI_STEAM_RUNNING" in os.environ:   # tests
+        return os.environ["NATELI_STEAM_RUNNING"] == "1"
+    return subprocess.run(["pgrep", "-x", "steam"], capture_output=True).returncode == 0
+
+
+def apps_block(cfg):
+    """The apps block of a parsed localconfig.vdf, created if missing."""
+    steam = get(cfg, "UserLocalConfigStore", "Software", "Valve", "Steam")
+    if steam is None:
+        raise ValueError("not a Steam localconfig.vdf")
+    apps = get(steam, "apps")
+    if apps is None:
+        apps = steam["apps"] = {}
+    return apps
+
+
+def change(apply):
+    if running():
+        sys.exit("nateli-steam-games: close Steam first (it rewrites its settings when it quits)")
+    ids = games()
+    changed = 0
+    for path in configs():
+        text = path.read_text(errors="replace")
+        try:
+            cfg = parse(text)
+            apps = apps_block(cfg)
+        except ValueError as e:
+            print(f"nateli-steam-games: skipped {path}: {e}", file=sys.stderr)
+            continue
+        n = 0
+        for appid in ids:
+            app = apps.setdefault(appid, {})
+            cur = app.get("LaunchOptions", "")
+            if apply and cur == "":
+                app["LaunchOptions"] = OPTION
+                n += 1
+            elif not apply and cur == OPTION:
+                del app["LaunchOptions"]
+                n += 1
+        if n:
+            backup = path.with_name(path.name + ".nateli-backup")
+            if not backup.exists():
+                shutil.copy2(path, backup)
+            tmp = path.with_name(path.name + ".new")
+            tmp.write_text(dump(cfg) + "\n")
+            tmp.replace(path)
+            changed += n
+    print(f"{'set' if apply else 'removed'} for {changed} game(s)")
+
+
+def status():
+    if not STEAM.is_dir():
+        print("steam=missing games=0 set=0 own=0")
+        return
+    ids = games()
+    is_set = own = 0
+    for path in configs():
+        try:
+            apps = apps_block(parse(path.read_text(errors="replace")))
+        except (OSError, ValueError):
+            continue
+        for appid in ids:
+            cur = (apps.get(appid) or {}).get("LaunchOptions", "")
+            is_set += cur == OPTION
+            own += cur not in ("", OPTION)
+    print(f"steam={'running' if running() else 'ready'} games={len(ids)} set={is_set} own={own}")
+
+
+def main():
+    cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+    if cmd == "status":
+        status()
+    elif cmd in ("apply", "undo"):
+        change(cmd == "apply")
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main()

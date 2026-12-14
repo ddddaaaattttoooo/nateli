@@ -1,0 +1,53 @@
+#!/bin/sh
+# nateli-steam-games on a fake Steam folder. Run: sh srcpkgs/nateli-tweaks/tests/run
+set -u
+here=$(cd "$(dirname "$0")/.." && pwd)
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+fail() { echo "FAIL: $1"; exit 1; }
+S=$T/Steam; mkdir -p "$S/steamapps" "$T/lib2/steamapps" "$S/userdata/123/config"
+export NATELI_STEAM_DIR=$S NATELI_STEAM_RUNNING=0
+g() { python3 "$here/files/nateli-steam-games" "$@"; }
+printf '"libraryfolders"\n{\n\t"0"\n\t{\n\t\t"path"\t\t"%s"\n\t}\n\t"1"\n\t{\n\t\t"path"\t\t"%s"\n\t}\n}\n' "$S" "$T/lib2" > "$S/steamapps/libraryfolders.vdf"
+acf() { printf '"AppState"\n{\n\t"appid"\t\t"%s"\n\t"name"\t\t"%s"\n}\n' "$2" "$3" > "$1/steamapps/appmanifest_$2.acf"; }
+acf "$S" 10 "Counter-Strike"; acf "$T/lib2" 20 "Portal 2"; acf "$S" 30 "Own Options Game"; acf "$S" 1493710 "Proton Experimental"
+c=$S/userdata/123/config/localconfig.vdf
+cat > "$c" <<'VDF'
+"UserLocalConfigStore"
+{
+	"friends"
+	{
+		"name"		"say \"hi\""
+	}
+	"Software"
+	{
+		"Valve"
+		{
+			"Steam"
+			{
+				"apps"
+				{
+					"30"
+					{
+						"LaunchOptions"		"PROTON_LOG=1 %command%"
+						"LastPlayed"		"1700000000"
+					}
+				}
+			}
+		}
+	}
+}
+VDF
+g status | grep -qx "steam=ready games=3 set=0 own=1" || fail "status before: $(g status)"
+NATELI_STEAM_RUNNING=1 g apply 2>/dev/null && fail "applied while Steam runs"
+g apply | grep -q "set for 2 game" || fail "apply"
+g status | grep -qx "steam=ready games=3 set=2 own=1" || fail "status after: $(g status)"
+grep -q 'PROTON_LOG=1 %command%' "$c" || fail "own launch options changed"
+grep -q '"LastPlayed"		"1700000000"' "$c" || fail "other keys lost"
+grep -q 'say \\"hi\\"' "$c" || fail "escaped quotes changed"
+grep -q '1493710' "$c" && fail "Proton got a launch option"
+[ -f "$c.nateli-backup" ] || fail "no backup"
+g apply | grep -q "set for 0 game" || fail "second apply changed something"
+g undo | grep -q "removed for 2 game" || fail "undo"
+g status | grep -qx "steam=ready games=3 set=0 own=1" || fail "status after undo"
+NATELI_STEAM_DIR=$T/none g status | grep -qx "steam=missing games=0 set=0 own=0" || fail "missing steam"
+echo "nateli-steam-games: all checks passed"

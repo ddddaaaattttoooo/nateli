@@ -15,9 +15,15 @@ SettingsPage {
 
     readonly property var names: ({ media: "Now playing", tray: "Tray icons", updates: "Updates", network: "Network", volume: "Volume",
                                     battery: "Battery", weather: "Weather", notifications: "Notifications", control: "Control center" })
-    readonly property var off: Object.keys(names).filter(k => !ShellState.barRight.includes(k))
-    function move(i, by): void {
-        const l = ShellState.barRight.slice(); const t = l[i]; l[i] = l[i + by]; l[i + by] = t; ShellState.barRight = l
+    // Each item sits on one side of the bar: left (after workspaces and title), center (next to the clock) or right.
+    readonly property var sides: [{ key: "barLeft", n: I18n.t("Left") }, { key: "barCenter", n: I18n.t("Center") }, { key: "barRight", n: I18n.t("Right") }]
+    readonly property var off: Object.keys(names).filter(k => !ShellState.barLeft.includes(k) && !ShellState.barCenter.includes(k) && !ShellState.barRight.includes(k))
+    function move(key, i, by): void {
+        const l = ShellState[key].slice(); const t = l[i]; l[i] = l[i + by]; l[i + by] = t; ShellState[key] = l
+    }
+    function toSide(from, name, to): void {
+        ShellState[from] = ShellState[from].filter(x => x !== name)
+        ShellState[to] = ShellState[to].concat([name])
     }
     property var places: []
     function search(q): void {
@@ -69,17 +75,38 @@ SettingsPage {
                 }
             }
 
-            Text { Layout.topMargin: 6; text: I18n.t("Right side, in this order"); color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }
             Repeater {
-                model: ShellState.barRight
-                RowLayout {
-                    required property string modelData
-                    required property int index
+                model: page.sides
+                ColumnLayout {
+                    id: side
+                    required property var modelData
+                    readonly property string key: modelData.key
                     spacing: 6
-                    Text { Layout.preferredWidth: 130; text: page.names[modelData] ?? modelData; color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }
-                    SettingsButton { implicitWidth: 40; label: "↑"; enabled: index > 0; onClicked: page.move(index, -1) }
-                    SettingsButton { implicitWidth: 40; label: "↓"; enabled: index < ShellState.barRight.length - 1; onClicked: page.move(index, 1) }
-                    SettingsButton { label: I18n.t("Remove"); onClicked: ShellState.barRight = ShellState.barRight.filter(x => x !== modelData) }
+                    Text {
+                        Layout.topMargin: 6
+                        text: side.modelData.n + (ShellState[side.key].length === 0 ? "  " + I18n.t("(empty)") : "")
+                        color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize
+                    }
+                    Repeater {
+                        model: ShellState[side.key]
+                        RowLayout {
+                            required property string modelData
+                            required property int index
+                            spacing: 6
+                            Text { Layout.preferredWidth: 130; text: page.names[modelData] ?? modelData; color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                            SettingsButton { implicitWidth: 40; label: "↑"; enabled: index > 0; onClicked: page.move(side.key, index, -1) }
+                            SettingsButton { implicitWidth: 40; label: "↓"; enabled: index < ShellState[side.key].length - 1; onClicked: page.move(side.key, index, 1) }
+                            Repeater {
+                                model: page.sides.filter(o => o.key !== side.key)
+                                SettingsButton {
+                                    required property var modelData
+                                    label: "→ " + modelData.n
+                                    onClicked: page.toSide(side.key, parent.modelData, modelData.key)
+                                }
+                            }
+                            SettingsButton { label: I18n.t("Remove"); onClicked: ShellState[side.key] = ShellState[side.key].filter(x => x !== modelData) }
+                        }
+                    }
                 }
             }
             Flow {

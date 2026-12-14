@@ -227,7 +227,7 @@ RESETS = {
     "look": (["gaps", "border", "tear", "lock", "slideshow", "bordercolor", "opacity"],
              ["barDate", "barPosition", "barStyle", "clock12h", "clockSeconds", "font", "fontSize", "round",
               "workspaceStyle", "barSize", "barMargin", "barOpacity"]),
-    "bar": ([], ["barAutohide", "barOffScreens", "barRight", "barTitle", "barWorkspaces", "dock", "dockAutohide"]),
+    "bar": ([], ["barAutohide", "barCenter", "barLeft", "barOffScreens", "barRight", "barTitle", "barWorkspaces", "dock", "dockAutohide"]),
     "input": (["tap", "natural", "accel", "speed", "repeat", "layout"], []),
 }
 

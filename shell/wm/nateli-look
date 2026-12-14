@@ -294,6 +294,7 @@ slideshow-loop)
 	# Next picture every $2 minutes, in name order, starting after the current one.
 	dir=$HOME/Pictures/Wallpapers
 	while sleep "${NATELI_SLIDE_SECONDS:-$(( ${2:-30} * 60 ))}"; do   # override for tests
+		[ -e "$RUN/nateli-game" ] && continue   # paused while a game runs (nateli-game-mode)
 		cur=$(cat "${PIDF%.pid}.cur" 2>/dev/null || val wallpaper "")
 		next=$(find "$dir" -maxdepth 1 -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) 2>/dev/null | sort |
 			awk -v c="$cur" 'NR == 1 { first = $0 } found && !done { print; done = 1 } $0 == c { found = 1 } END { if (!done) print first }')

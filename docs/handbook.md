@@ -59,7 +59,7 @@ Bigger bundles (gaming, office, other desktops) are one click in **Settings > Ex
 
 Install the **Gaming** bundle in **Settings > Extras**: Steam, Lutris, ProtonPlus, GameMode, MangoHud, Gamescope and the 32-bit drivers.
 
-- **Steam:** in a game's Properties > Launch options, write `game-performance %command%`. Lutris does this by itself.
+- **Steam:** Settings > Toggles > **Set up all Steam games** (with Steam closed) gives every installed game the launch option `game-performance %command%`; press it again after installing new games. Games that already have their own launch options are left alone, and **Undo** takes it back. By hand: a game's Properties > Launch options. Lutris does this by itself. While a game runs, the wallpaper slideshow and the bar animations pause.
 - **While a game runs** (Settings > Toggles): notifications are hidden and a gaming CPU scheduler is switched on. It switches back when you quit.
 - **Mouse:** turn off **Mouse acceleration** in Settings > Keyboard and mouse for shooters.
 - **Screen:** turn on **Variable refresh** (FreeSync / G-Sync) in Settings > Displays if your monitor has it. On Sway, fullscreen games may tear for lower input lag (Settings > Look > Tearing).
@@ -74,7 +74,7 @@ On the window managers:
 - **Colors:** Settings > Themes. Pick one, take colors from your wallpaper, or let it **Follow the sun** (light by day, dark at night).
 - **Wallpaper, gaps and borders:** Settings > Look. Ready-made looks change everything at once; **Reset this page** (also on Bar and dock and on Keyboard and mouse) goes back to the defaults, and **Undo** goes back again.
 - **Fewer pages:** **Simple** at the bottom of Settings hides keys, kernel, boot and performance; **All** shows them again.
-- **Bar and dock:** Settings > Bar and dock. Weather, clock and music widgets are in Settings > Toggles.
+- **Bar and dock:** Settings > Bar and dock. Each bar item can sit on the left, in the center next to the clock, or on the right. Workspaces can show numbers, dots or the icon of the app on them (Settings > Look). Weather, clock and music widgets are in Settings > Toggles.
 - **Shortcuts:** Settings > Keybinds.
 - **Language:** with Georgian as the system language (Settings > Language and input), the shell and Settings are in Georgian after logging in again. Other languages: copy `shell/i18n/ka.json` in the Nateli repo, translate it and send it in.
 - **Take it with you:** Settings > Look > Your setup > **Save** makes `nateli-setup.tar.gz` in your home folder. On another Nateli, put it in the home folder and press **Load**. Installing again? Put the file on the USB stick (open it in the file manager once) or in the live system's Downloads before you start the installer, and your new system starts with your setup.

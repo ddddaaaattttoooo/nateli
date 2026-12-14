@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<!-- Nateli: games that ask for it may tear for lower input lag (XFCE's Wayland session runs on labwc).
+     Your own ~/.config/labwc/rc.xml replaces this file. -->
+<labwc_config>
+  <core>
+    <allowTearing>yes</allowTearing>
+  </core>
+</labwc_config>

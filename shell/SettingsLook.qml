@@ -148,7 +148,7 @@ SettingsPage {
                 spacing: 8
                 Text { Layout.preferredWidth: 130; elide: Text.ElideRight; text: I18n.t("Workspaces"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
                 Repeater {
-                    model: [{id: "numbers", n: I18n.t("Numbers")}, {id: "dots", n: I18n.t("Dots")}]
+                    model: [{id: "numbers", n: I18n.t("Numbers")}, {id: "dots", n: I18n.t("Dots")}, {id: "icons", n: I18n.t("App icons")}]
                     SettingsButton { required property var modelData; label: modelData.n; selected: ShellState.workspaceStyle === modelData.id; onClicked: ShellState.workspaceStyle = modelData.id }
                 }
             }

@@ -2,6 +2,17 @@
 
 All notable changes to Nateli Linux. Newest first.
 
+## 0.2.1 "Anarekli" (2026-12-14)
+
+An update for 0.2 (no new ISO): run `nateli-update`.
+
+- Bar items can sit on the left, in the center next to the clock, or on the right (Settings > Bar and dock).
+- Workspaces can show the icon of the app on each one (Settings > Look; Sway and Niri).
+- Steam: one button in Settings > Toggles sets up all installed games with `game-performance %command%`
+  (power profile and GameMode while you play). Steam has to be closed; Undo takes it back.
+- While a game runs, the wallpaper slideshow and the workspace animations pause.
+- XFCE's Wayland session lets games that ask for it tear for lower input lag.
+
 ## 0.2 "Anarekli" (2026-12-14)
 
 Updating from 0.1: run `nateli-update` (or Update in the welcome window). Your settings and theme are kept.

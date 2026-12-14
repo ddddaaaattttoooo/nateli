@@ -153,5 +153,47 @@ SettingsPage {
         SettingsButton { label: I18n.t("Do not disturb"); selected: page.gameOn("DND"); onClicked: page.gameToggle("DND") }
         SettingsButton { label: I18n.t("Gaming CPU scheduler"); selected: page.gameOn("SCHED"); onClicked: page.gameToggle("SCHED") }
     }
+    // Steam: game-performance as the launch option of every installed game (nateli-steam-games, Steam closed).
+    property var steam: ({})
+    Process {
+        id: steamState
+        running: true
+        command: ["nateli-steam-games", "status"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const o = {}
+                for (const kv of text.trim().split(" ")) { const i = kv.indexOf("="); if (i > 0) o[kv.slice(0, i)] = kv.slice(i + 1) }
+                page.steam = o
+            }
+        }
+    }
+    property string steamMsg: ""
+    Process {
+        id: steamSet
+        stdout: StdioCollector { id: steamOut }
+        stderr: StdioCollector { id: steamErr }
+        onExited: code => { page.steamMsg = code === 0 ? steamOut.text.trim() : steamErr.text.trim().replace(/^nateli-steam-games: /, ""); steamState.running = true }
+    }
+    Text {
+        Layout.topMargin: 8
+        visible: page.steam.steam !== undefined && page.steam.steam !== "missing"
+        Layout.fillWidth: true
+        wrapMode: Text.Wrap
+        color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
+        text: I18n.t("Steam games") + ": " + (page.steam.set ?? 0) + " / " + (page.steam.games ?? 0) + "  ·  " +
+              I18n.t("Adds \"game-performance %command%\" to installed games without launch options of their own. Steam has to be closed; press it again after installing new games.")
+    }
+    RowLayout {
+        visible: page.steam.steam !== undefined && page.steam.steam !== "missing"
+        SettingsButton { label: I18n.t("Set up all Steam games"); enabled: !steamSet.running; onClicked: { steamSet.command = ["nateli-steam-games", "apply"]; steamSet.running = true } }
+        SettingsButton { label: I18n.t("Undo"); visible: Number(page.steam.set ?? 0) > 0; enabled: !steamSet.running; onClicked: { steamSet.command = ["nateli-steam-games", "undo"]; steamSet.running = true } }
+    }
+    Text {
+        visible: page.steamMsg !== ""
+        Layout.fillWidth: true
+        wrapMode: Text.Wrap
+        color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize
+        text: page.steamMsg
+    }
     Item { Layout.fillHeight: true }   // keeps everything at the top
 }
