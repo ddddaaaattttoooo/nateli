@@ -50,6 +50,24 @@ g apply | grep -q "set for 0 game" || fail "second apply changed something"
 g undo | grep -q "removed for 2 game" || fail "undo"
 g status | grep -qx "steam=ready games=3 set=0 own=1" || fail "status after undo"
 NATELI_STEAM_DIR=$T/none g status | grep -qx "steam=missing games=0 set=0 own=0" || fail "missing steam"
+# Game mode: XFCE and LXQt get Do not disturb during a game, then back to what it was
+B=$T/bin; mkdir -p "$B"
+printf '#!/bin/sh\nfor a; do n=$a; done; [ "$n" = "$PG" ]\n' > "$B/pgrep"   # pgrep -u UID -x NAME
+printf '#!/bin/sh\nfor a; do v=$a; done; case "$*" in *" -s "*) echo "$v" > %s/xf;; *) cat %s/xf;; esac\n' "$T" "$T" > "$B/xfconf-query"
+chmod +x "$B/pgrep" "$B/xfconf-query"; echo false > "$T/xf"
+gm() { PATH="$B:$PATH" XDG_RUNTIME_DIR=$T XDG_CONFIG_HOME=$T/cfg HOME=$T PG=$1 sh "$here/files/nateli-game-mode" "$2"; }
+gm xfce4-notifyd start; [ "$(cat "$T/xf")" = true ] || fail "xfce dnd on"
+gm xfce4-notifyd end; [ "$(cat "$T/xf")" = false ] || fail "xfce dnd back"
+mkdir -p "$T/cfg/lxqt"; printf '[General]\nserver_decides=1\n' > "$T/cfg/lxqt/notifications.conf"
+gm bin/lxqt-notificationd start; grep -qx 'doNotDisturb=true' "$T/cfg/lxqt/notifications.conf" || fail "lxqt dnd on"
+grep -qx 'server_decides=1' "$T/cfg/lxqt/notifications.conf" || fail "lxqt other keys lost"
+gm bin/lxqt-notificationd end; grep -qx 'doNotDisturb=false' "$T/cfg/lxqt/notifications.conf" || fail "lxqt dnd back"
+rm -f "$T/cfg/lxqt/notifications.conf"; gm bin/lxqt-notificationd start
+[ "$(head -1 "$T/cfg/lxqt/notifications.conf")" = "[General]" ] || fail "lxqt new file"
+gm bin/lxqt-notificationd end
+mkdir -p "$T/cfg/nateli"; printf 'DND=0\n' > "$T/cfg/nateli/gamemode"
+gm xfce4-notifyd start; [ "$(cat "$T/xf")" = false ] || fail "dnd off in settings but turned on"
+gm xfce4-notifyd end
 # Gaming sysctls the games need
 grep -qx 'vm.max_map_count = 2147483642' "$here/files/70-nateli.conf" || fail "max_map_count"
 grep -qx 'kernel.split_lock_mitigate = 0' "$here/files/70-nateli.conf" || fail "split_lock_mitigate"

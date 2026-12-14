@@ -15,6 +15,7 @@ An update for 0.2 (no new ISO): run `nateli-update`.
 - Niri: variable refresh (Settings > Displays) turns on only while a game shows, not all the time.
 - GameMode works without password prompts: every user joins the gamemode group (also on existing installs),
   and games run at a higher priority while it is on.
+- XFCE and LXQt: Do not disturb turns on while a game runs (KDE and Cinnamon already hide notifications over fullscreen games).
 - Games that need many memory maps no longer crash (Counter-Strike 2, Star Citizen, DayZ, Hogwarts Legacy),
   and Intel's split-lock slowdown is off (stutter in some games).
 

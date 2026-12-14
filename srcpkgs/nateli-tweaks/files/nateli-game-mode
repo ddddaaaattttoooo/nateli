@@ -8,14 +8,46 @@ conf=${XDG_CONFIG_HOME:-$HOME/.config}/nateli/gamemode
 on() { ! grep -qx "$1=0" "$conf" 2>/dev/null; }
 flag=${XDG_RUNTIME_DIR:-}/nateli-game
 sched() { sudo -n /usr/libexec/nateli/nateli-game-sched "$1" >/dev/null 2>&1; }
+# Desktops that do not hide notifications over fullscreen games by themselves (KDE and Cinnamon do):
+# XFCE and LXQt get their own Do not disturb switched on, and back to what it was afterwards.
+prev=${XDG_RUNTIME_DIR:-/tmp}/nateli-game-dnd
+lxconf=${XDG_CONFIG_HOME:-$HOME/.config}/lxqt/notifications.conf
+lxset() {   # doNotDisturb in [General] of LXQt's notifications.conf (LXQt rereads the file)
+	mkdir -p "${lxconf%/*}"; [ -f "$lxconf" ] || printf '[General]\n' > "$lxconf"
+	grep -q '^\[General\]' "$lxconf" || printf '[General]\n%s\n' "$(cat "$lxconf")" > "$lxconf"
+	if grep -q '^doNotDisturb=' "$lxconf"; then sed -i "s/^doNotDisturb=.*/doNotDisturb=$1/" "$lxconf"
+	else sed -i "/^\[General\]/a doNotDisturb=$1" "$lxconf"; fi
+}
+desk_dnd() {
+	if pgrep -u "$(id -u)" -x xfce4-notifyd >/dev/null; then
+		if [ "$1" = on ]; then
+			echo "xfce $(xfconf-query -c xfce4-notifyd -p /do-not-disturb 2>/dev/null || echo false)" > "$prev"
+			xfconf-query -c xfce4-notifyd -p /do-not-disturb -n -t bool -s true
+		elif [ -f "$prev" ]; then
+			xfconf-query -c xfce4-notifyd -p /do-not-disturb -n -t bool -s "$(awk '$1 == "xfce" { print $2 }' "$prev")"
+		fi
+	fi
+	if pgrep -u "$(id -u)" -f "bin/lxqt-notificationd" >/dev/null; then   # -f: the name is longer than the 15 characters -x sees
+		if [ "$1" = on ]; then
+			echo "lxqt $(sed -n 's/^doNotDisturb=//p' "$lxconf" 2>/dev/null | grep . || echo false)" >> "$prev"
+			lxset true
+		elif [ -f "$prev" ]; then
+			lxset "$(awk '$1 == "lxqt" { print $2 }' "$prev")"
+		fi
+	fi
+	[ "$1" = off ] && rm -f "$prev"
+	return 0
+}
 case ${1:-} in
 start)
 	if [ -n "${XDG_RUNTIME_DIR:-}" ]; then on DND && echo dnd > "$flag" || : > "$flag"; fi
+	rm -f "$prev"; on DND && desk_dnd on
 	# Only when the user picked a scheduler; a sudoers rule allows exactly this helper's start/end.
 	on SCHED && [ -e /etc/scx_loader.toml ] && sched start
 	;;
 end)
 	[ -n "${XDG_RUNTIME_DIR:-}" ] && rm -f "$flag"
+	desk_dnd off
 	on SCHED && [ -e /etc/scx_loader.toml ] && sched end
 	;;
 *) echo "usage: nateli-game-mode start|end" >&2; exit 2 ;;
