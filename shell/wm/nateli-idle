@@ -54,7 +54,7 @@ if [ -z "${WAYLAND_DISPLAY:-}" ] && [ -n "${DISPLAY:-}" ]; then
 	fi
 	if [ "$lock" -gt 0 ]; then xset s "$lock"; else xset s off; fi
 	if [ "$screen" -gt 0 ]; then xset dpms 0 0 "$screen"; else xset dpms 0 0 0; fi
-	xss-lock -- nateli-lock >/dev/null 2>&1 </dev/null &
+	xss-lock --transfer-sleep-lock -- nateli-lock >/dev/null 2>&1 </dev/null &
 	if [ "$sleep" -gt 0 ]; then
 		mkdir -p -m 700 "$RUN"
 		# Suspend once nobody has touched the keyboard or mouse for the sleep time (checked every 30 s).

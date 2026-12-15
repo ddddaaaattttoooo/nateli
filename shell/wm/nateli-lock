@@ -9,6 +9,14 @@ if [ "$(sed -n 's/^lock=//p' "$look" 2>/dev/null | tail -1)" = wallpaper ]; then
 fi
 # X11 (i3): same black screen, no wallpaper.
 if [ -z "${WAYLAND_DISPLAY:-}" ] && [ -n "${DISPLAY:-}" ]; then
+	# Before sleep, xss-lock holds sleep back until we close its fd: i3lock without -n returns
+	# only once the screen is locked, so the PC never sleeps unlocked.
+	if [ -n "${XSS_SLEEP_LOCK_FD:-}" ]; then
+		case $XSS_SLEEP_LOCK_FD in *[!0-9]*) exit 1 ;; esac
+		eval "i3lock -c 000000 $XSS_SLEEP_LOCK_FD<&-"
+		eval "exec $XSS_SLEEP_LOCK_FD<&-"
+		exit 0
+	fi
 	exec i3lock -n -c 000000
 fi
 exec swaylock -f -c 000000 ${img:+-i "$img" -s fill} \

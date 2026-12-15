@@ -142,7 +142,7 @@ sh "$here/nateli-idle"
 sleep 0.2
 grep -q '^xset s 300$' "$LOG" || fail "idle: lock time"
 grep -q '^xset dpms 0 0 600$' "$LOG" || fail "idle: screen time"
-grep -q '^xss-lock -- nateli-lock$' "$LOG" || fail "idle: xss-lock"
+grep -q '^xss-lock --transfer-sleep-lock -- nateli-lock$' "$LOG" || fail "idle: xss-lock"
 : > "$LOG"
 sh "$here/nateli-idle" wake
 grep -q '^xset dpms force on$' "$LOG" || fail "idle: wake"
