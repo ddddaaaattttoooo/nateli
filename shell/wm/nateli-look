@@ -344,7 +344,8 @@ apply)
 	i=$(val icons "") ; safe_name "$i" && icons "$i"
 	cu=$(val cursor "") ; safe_name "$cu" && cursor "$cu"
 	ss=$(val slideshow off) ; [ "$ss" != off ] && slideshow_start "$ss"
-	grep -Eq '^(tap|natural|accel|gestures|speed|mouse_speed|touchpad_speed|scroll_speed|repeat|layout)=' "$F" && input
+	# i3 always: its gestures (Touchegg client) and key repeat only start from here.
+	{ grep -Eq '^(tap|natural|accel|gestures|speed|mouse_speed|touchpad_speed|scroll_speed|repeat|layout)=' "$F" || [ "$(wm)" = i3 ]; } && input
 	exit 0
 	;;
 bordercolor-refresh)
