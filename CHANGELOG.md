@@ -2,6 +2,17 @@
 
 All notable changes to Nateli Linux. Newest first.
 
+## 0.2.2 "Anarekli" (2026-12-15)
+
+New ISO. Updating from 0.2 or 0.2.1: run `nateli-update`.
+
+- i3 is a new desktop (installer and Settings > Extras): X11, with the same bar, panels, keys and Welcome as Sway.
+  For older graphics cards and apps that need X11. Fullscreen games skip the compositor (no added lag).
+- Mouse and touchpad speed are now separate, and scroll speed can be changed (Settings > Keyboard and mouse).
+- Touchpad gestures: 3-finger swipe switches workspaces on Sway and i3 (can be turned off).
+- The installer showed version 0.2 instead of the real one.
+- The power menu locks and logs out on X11 too.
+
 ## 0.2.1 "Anarekli" (2026-12-14)
 
 An update for 0.2 (no new ISO): run `nateli-update`.
