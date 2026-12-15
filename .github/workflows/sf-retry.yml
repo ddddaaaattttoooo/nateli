@@ -1,0 +1,54 @@
+name: SourceForge retry
+
+# SourceForge's SSH upload service is down (site-support #28535). This tries the 0.2.2
+# upload every 30 minutes and does nothing once the release no longer points at the
+# temporary mirror. Remove this workflow after 0.2.2 is on SourceForge.
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Upload 0.2.2 once SourceForge answers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SF_SSH_KEY: ${{ secrets.SF_SSH_KEY }}
+          SF_USER: ${{ secrets.SF_USER }}
+          SF_API_KEY: ${{ secrets.SF_API_KEY }}
+        run: |
+          body=$(gh release view 0.2.2 --json body --jq .body)
+          case "$body" in *gofile.io*) ;; *) echo "already on SourceForge"; exit 0 ;; esac
+          if ! timeout 10 bash -c 'exec 3<>/dev/tcp/frs.sourceforge.net/22; head -c 4 <&3' | grep -q 'SSH'; then
+            echo "SourceForge SSH still down"; exit 0
+          fi
+          [ -n "$SF_SSH_KEY" ] && [ -n "$SF_USER" ] || { echo "SF secrets missing"; exit 1; }
+          gh run download 49493163754 -n nateli-live-iso -D iso
+          cd iso
+          sha256sum -c nateli-0.2.2-x86_64.iso.sha256
+          umask 077; mkdir -p ~/.ssh
+          printf '%s\n' "$SF_SSH_KEY" > ~/.ssh/sf
+          ssh-keyscan -t ed25519,rsa frs.sourceforge.net >> ~/.ssh/known_hosts 2>/dev/null || true
+          rsync -P -e "ssh -i $HOME/.ssh/sf -o UserKnownHostsFile=$HOME/.ssh/known_hosts -o StrictHostKeyChecking=accept-new" \
+            nateli-0.2.2-x86_64.iso nateli-0.2.2-x86_64.iso.sha256 \
+            "$SF_USER@frs.sourceforge.net:/home/frs/project/nateli/0.2.2/"
+          rm -f ~/.ssh/sf
+          if [ -n "$SF_API_KEY" ]; then
+            curl -fsS -X PUT --data-urlencode "api_key=$SF_API_KEY" -d default=windows -d default=mac -d default=linux \
+              -d default=bsd -d default=solaris -d default=others \
+              "https://sourceforge.net/projects/nateli/files/0.2.2/nateli-0.2.2-x86_64.iso" >/dev/null
+          fi
+          rest=$(printf '%s\n' "$body" | grep -v '^**Download:**')
+          {
+            echo '**Download:** [nateli-0.2.2-x86_64.iso](https://sourceforge.net/projects/nateli/files/0.2.2/nateli-0.2.2-x86_64.iso/download)'
+            echo
+            printf '%s\n' "$rest"
+          } > notes.md
+          gh release edit 0.2.2 --notes-file notes.md
