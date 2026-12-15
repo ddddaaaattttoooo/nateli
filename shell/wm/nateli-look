@@ -199,11 +199,37 @@ input() {
 	i3)
 		xset r rate "$delay" "$rate"
 		setxkbmap -layout "$layout" -option '' -option grp:alt_shift_toggle 2>/dev/null || true
+		# Gestures: Touchegg. Its daemon runs from the package's runit service as _touchegg, so this
+		# user is never in the input group; the session client below reads this config.
+		tc=$CFG/touchegg/touchegg.conf
+		if [ "$gestures" = on ]; then
+			mkdir -p "${tc%/*}"
+			cat > "$tc" <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<touchegg version="2.0">
+    <application name="All">
+        <gesture type="SWIPE" fingers="3" direction="LEFT">
+            <action type="RUN_COMMAND">
+                <command>i3-msg workspace next</command>
+            </action>
+        </gesture>
+        <gesture type="SWIPE" fingers="3" direction="RIGHT">
+            <action type="RUN_COMMAND">
+                <command>i3-msg workspace prev</command>
+            </action>
+        </gesture>
+    </application>
+</touchegg>
+EOF
+			pkill -u "$(id -u)" -x touchegg 2>/dev/null || true
+			touchegg >/dev/null 2>&1 </dev/null &
+		else
+			pkill -u "$(id -u)" -x touchegg 2>/dev/null || true
+		fi
 		case $scroll in 0.5) pixels=60 ;; 0.75) pixels=40 ;; 1.25) pixels=24 ;; 1.5) pixels=20 ;; 2) pixels=15 ;; *) pixels=30 ;; esac
 		if [ "$prof" = flat ]; then a3="0 1 0" a2="0 1"; else a3="1 0 0" a2="1 0"; fi
 		on01() { [ "$1" = on ] && echo 1 || echo 0; }
-		# Every input device; keyboards just refuse the pointer settings. Gestures: Sway only
-		# (on X11 they need the input group, which can read every key press).
+		# Every input device; keyboards just refuse the pointer settings.
 		for id in $(xinput list --id-only 2>/dev/null); do
 			case $(xinput list --name-only "$id" 2>/dev/null | tr '[:upper:]' '[:lower:]') in
 			*touchpad*)

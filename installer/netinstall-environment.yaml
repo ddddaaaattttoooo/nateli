@@ -20,7 +20,7 @@
     - name: "i3"
       description: "Classic tiling window manager on X11, with the Nateli shell. For older graphics cards and apps that need X11."
       selected: false
-      packages: [ i3, nautilus, nateli-theme, nateli-shell, xorg-minimal, xauth, feh, picom, i3lock, xss-lock, maim, xclip, redshift, xrandr, xset, xinput, xprintidle, setxkbmap, xdg-desktop-portal-gtk, ly ]
+      packages: [ i3, nautilus, nateli-theme, nateli-shell, xorg-minimal, xauth, feh, picom, i3lock, xss-lock, maim, xclip, redshift, xrandr, xset, xinput, xprintidle, setxkbmap, touchegg, xdg-desktop-portal-gtk, ly ]
     - name: "Niri"
       description: "Scrollable tiling window manager, with the Nateli shell."
       selected: false

@@ -104,7 +104,11 @@ def setup_services(root, cfg):
         link = os.path.join(svdir, sv)
         if os.path.islink(link):
             os.remove(link)
-    for sv in cfg.get("services", []):
+    services = list(cfg.get("services", []))
+    # i3 gestures: Touchegg's own service runs the daemon as _touchegg, so the user stays out of the input group.
+    if os.path.exists(os.path.join(root, "usr/bin/i3")):
+        services.append("touchegg")
+    for sv in services:
         link = os.path.join(svdir, sv)
         if os.path.isdir(os.path.join(root, "etc/sv", sv)) and not os.path.lexists(link):
             os.symlink("/etc/sv/" + sv, link)
