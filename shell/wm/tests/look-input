@@ -84,6 +84,9 @@ grep -q '^touchegg' "$T/calls" || fail "i3 touchegg client not started"
 : > "$T/calls"
 XDG_CURRENT_DESKTOP=i3 sh "$here/nateli-look" set gestures off
 grep -q '^pkill -u .* -x touchegg$' "$T/calls" || fail "i3 touchegg client not stopped"
+rm -f "$T/nateli/look" "$T/touchegg/touchegg.conf"
+XDG_CURRENT_DESKTOP=i3 sh "$here/nateli-look" apply
+grep -q 'workspace next' "$T/touchegg/touchegg.conf" || fail "i3 gestures not started at first login"
 rm -f "$T/nateli/look"
 rm -f "$T/bin/pgrep"
 

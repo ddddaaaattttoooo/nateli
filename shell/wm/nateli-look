@@ -197,7 +197,7 @@ input() {
 		toml_set "$c" input.mouse accel_speed "$mouse_speed"
 		toml_set "$c" input.mouse accel_profile "$([ "$prof" = flat ] && echo '"flat"' || echo '"adaptive"')" ;;
 	i3)
-		xset r rate "$delay" "$rate"
+		xset r rate "$delay" "$rate" || true
 		setxkbmap -layout "$layout" -option '' -option grp:alt_shift_toggle 2>/dev/null || true
 		# Gestures: Touchegg. Its daemon runs from the package's runit service as _touchegg, so this
 		# user is never in the input group; the session client below reads this config.
@@ -334,7 +334,8 @@ set)
 	;;
 apply)
 	# Only what was changed from the defaults; the WM configs already start with those.
-	[ -f "$F" ] || exit 0
+	# i3 is the exception: its gestures, key repeat and layout only start from input().
+	if [ ! -f "$F" ]; then [ "$(wm)" = i3 ] && input; exit 0; fi
 	w=$(val wallpaper "") ; [ -n "$w" ] && [ -f "$w" ] && safe_path "$w" && wall "$w"
 	g=$(val gaps "") ; [ -n "$g" ] && gaps "$g"
 	b=$(val border "") ; [ -n "$b" ] && border "$b"
