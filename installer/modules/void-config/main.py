@@ -92,11 +92,6 @@ def setup_pipewire(root):
         os.symlink(src, full)
 
 
-def has_bluetooth(sysfs="/sys/class/bluetooth"):
-    # Read on the live system: same hardware as the installed one.
-    return os.path.isdir(sysfs) and bool(os.listdir(sysfs))
-
-
 def setup_services(root, cfg):
     svdir = os.path.join(root, "etc/runit/runsvdir/default")
     os.makedirs(svdir, exist_ok=True)
@@ -108,6 +103,10 @@ def setup_services(root, cfg):
     # i3 gestures: Touchegg's own service runs the daemon as _touchegg, so the user stays out of the input group.
     if os.path.exists(os.path.join(root, "usr/bin/i3")):
         services.append("touchegg")
+    # BlueZ disables D-Bus activation, so the shell cannot start bluetoothd unless it is linked in
+    # runsvdir. Hardware may only appear after installation (firmware, USB dongles).
+    if os.path.isdir(os.path.join(root, "etc/sv/bluetoothd")) and "bluetoothd" not in services:
+        services.append("bluetoothd")
     for sv in services:
         link = os.path.join(svdir, sv)
         if os.path.isdir(os.path.join(root, "etc/sv", sv)) and not os.path.lexists(link):
@@ -386,8 +385,6 @@ def run():
         rebuild_initramfs(root)
     except (OSError, RuntimeError) as e:
         return ("Target configuration failed", str(e))
-    if has_bluetooth():
-        cfg.setdefault("services", []).append("bluetoothd")
     setup_services(root, cfg)
     setup_grub(root, cfg.get("kernel_params", ""))
     setup_skel(root)

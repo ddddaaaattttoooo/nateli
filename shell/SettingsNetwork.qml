@@ -6,7 +6,9 @@ import Quickshell.Io
 SettingsPage {
     id: page
     title: I18n.t("Network")
-    property bool wifiOn: true
+    property bool wifiOn: false
+    property bool hasWifi: false    // a wifi device exists (firmware loaded, not blocked)
+    property bool checked: false    // the first nmcli answers have arrived
     property var networks: []       // [{ssid, signal, secure, inUse, known}]
     property var known: []          // saved Wi-Fi connection names
     property string asking: ""      // network whose password box is open
@@ -44,6 +46,7 @@ SettingsPage {
                     if (!best[n.ssid] || n.inUse || n.signal > best[n.ssid].signal) best[n.ssid] = n
                 }
                 page.networks = Object.values(best).sort((a, b) => (b.inUse - a.inUse) || (b.signal - a.signal))
+                page.checked = true
             }
         }
     }
@@ -56,13 +59,27 @@ SettingsPage {
     }
     Process {
         id: dev
-        command: ["nmcli", "-t", "-f", "TYPE,STATE,CONNECTION", "device"]
+        command: ["nmcli", "-t", "-f", "DEVICE,TYPE,STATE,CONNECTION", "device"]
         stdout: StdioCollector {
             onStreamFinished: {
-                const w = text.split("\n").map(l => page.fields(l)).find(f => f[0] === "ethernet" && f[1] === "connected")
-                page.wired = w ? w[2] : ""
+                let wifi = false
+                let wired = ""
+                for (const line of text.split("\n")) {
+                    const f = page.fields(line)
+                    if (f[1] === "wifi") wifi = true
+                    if (f[1] === "ethernet" && f[2] === "connected") wired = f[3]
+                }
+                page.hasWifi = wifi
+                page.wired = wired
             }
         }
+    }
+    // The adapter can appear after login (firmware loads, rfkill unblocked): look again while it's missing.
+    Timer {
+        interval: 5000
+        repeat: true
+        running: page.checked && !page.hasWifi
+        onTriggered: page.rescan()
     }
     // The password is passed on stdin, never as an argument (arguments are visible to every user in ps).
     Process {
@@ -101,6 +118,12 @@ SettingsPage {
         }
     }
 
+    Text {
+        visible: page.checked && !page.hasWifi
+        text: I18n.t("No Wi-Fi adapter found.")
+        color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
+    }
+
     Flickable {
         Layout.fillWidth: true
         Layout.fillHeight: true
@@ -113,7 +136,7 @@ SettingsPage {
             width: parent.width
             spacing: 6
             Text {
-                visible: page.networks.length === 0
+                visible: page.checked && page.networks.length === 0
                 text: I18n.t("No networks found yet.")
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
             }

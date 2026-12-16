@@ -34,6 +34,7 @@ while IFS= read -r line; do
 	packages) add "Some installed files are damaged or changed ($msg). Reinstall the package it names: sudo xbps-install -f <package>." "" ;;
 	nvidia) add "The Nvidia driver is not built for every kernel ($msg), so the screen may stay black on that kernel." "dkms autoinstall" ;;
 	updates) add "The system is out of date ($msg). Installing new apps can fail with \"unresolvable shlib\" until it is updated." "nateli-update" ;;
+	netfirmware) add "Wi-Fi, Bluetooth and GPU firmware (linux-base) is missing, so networks and Bluetooth may not work." "xbps-install -Sy linux-base" ;;
 	zram) add "Compressed memory (zram) is not running, so the PC freezes sooner when memory is full." "sv restart nateli-zram" ;;
 	firmware) add "Firmware updates are available for this PC or its devices." "fwupdmgr update" ;;
 	*) add "$msg" "" ;;

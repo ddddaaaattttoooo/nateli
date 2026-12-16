@@ -9,13 +9,54 @@ SettingsPage {
     readonly property var adapter: Bluetooth.defaultAdapter
     readonly property var devices: (adapter?.devices.values ?? []).slice()
         .sort((a, b) => (b.connected - a.connected) || (b.paired - a.paired) || (a.name || "").localeCompare(b.name || ""))
+    // bluetoothd is only linked when an adapter was seen at install, and BlueZ does not D-Bus activate.
+    property bool service: true
+    property bool wantOn: false
+    function checkService() { serviceCheck.running = true }
+    Component.onCompleted: checkService()
+    onAdapterChanged: if (adapter && wantOn) { adapter.enabled = true; wantOn = false }
     // Stop searching when the page closes: it drains the battery.
     Component.onDestruction: if (adapter) adapter.discovering = false
 
-    Text {
+    Process {
+        id: serviceCheck
+        command: ["sh", "-c", "[ -e /var/service/bluetoothd ]"]
+        onExited: code => page.service = code === 0
+    }
+    Process {
+        id: startService
+        command: ["nateli-ctl", "service", "on", "bluetoothd"]
+        stderr: StdioCollector { id: startErr }
+        onExited: code => {
+            if (code === 0) {
+                page.message = ""
+                page.wantOn = true
+                page.checkService()
+                if (page.adapter) { page.adapter.enabled = true; page.wantOn = false }
+            } else {
+                page.wantOn = false
+                page.message = startErr.text.trim() || I18n.t("Could not start Bluetooth")
+            }
+        }
+    }
+
+    RowLayout {
         visible: !page.adapter
-        text: I18n.t("No Bluetooth adapter found.")
-        color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
+        spacing: 10
+        SettingsButton {
+            visible: !page.service
+            label: I18n.t("Turn on Bluetooth")
+            selected: true
+            onClicked: if (!startService.running) {
+                page.message = I18n.t("Applying…")
+                startService.running = true
+            }
+        }
+        Text {
+            visible: page.service
+            text: I18n.t("No Bluetooth adapter found.")
+            color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
+        }
     }
     RowLayout {
         visible: !!page.adapter

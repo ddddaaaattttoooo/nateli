@@ -34,7 +34,7 @@ mk("etc/rc.conf", '#KEYMAP="es"\nHARDWARECLOCK="UTC"\n')
 mk("usr/share/kbd/keymaps/i386/qwerty/us.map.gz")
 mk("usr/share/zoneinfo/Asia/Tbilisi")
 mk("etc/default/grub", 'GRUB_TIMEOUT=5\nGRUB_DISTRIBUTOR="Void"\nGRUB_CMDLINE_LINUX_DEFAULT="loglevel=4"\n')
-for sv in ("dbus", "NetworkManager", "sddm"):
+for sv in ("dbus", "NetworkManager", "sddm", "bluetoothd"):
     os.makedirs(os.path.join(root, "etc/sv", sv))
 os.makedirs(os.path.join(root, "etc/runit/runsvdir/default"))
 os.symlink("/etc/sv/dhcpcd", os.path.join(root, "etc/runit/runsvdir/default/dhcpcd"))
@@ -56,7 +56,7 @@ assert os.readlink(os.path.join(root, "etc/localtime")) == "/usr/share/zoneinfo/
 rc = read("etc/rc.conf")
 assert 'KEYMAP="us"' in rc and "es" not in rc and 'HARDWARECLOCK="UTC"' in rc, rc
 sv = sorted(os.listdir(os.path.join(root, "etc/runit/runsvdir/default")))
-assert sv == ["NetworkManager", "dbus", "sddm"], sv
+assert sv == ["NetworkManager", "bluetoothd", "dbus", "sddm"], sv
 grub = read("etc/default/grub")
 assert 'GRUB_DISTRIBUTOR="Nateli"' in grub and "Void" not in grub, grub
 assert 'GRUB_CMDLINE_LINUX_DEFAULT="loglevel=4 preempt=full"' in grub and grub.count("GRUB_DISABLE_OS_PROBER") == 1, grub
@@ -86,11 +86,6 @@ mk("etc/ly/config.ini", "animation = doom\nbox_title = null\nfg = 0x00FFFFFF\n")
 vc.setup_ly(root)
 ly = read("etc/ly/config.ini")
 assert "box_title = ნათელი" in ly and "animation = none" in ly and "lua_animation_file = /usr/share/nateli/ly/nateli-night.lua" in ly and "fg = 0x00FFFFFF" in ly and "bigclock = none" in ly and "border_fg = 0x00333333" in ly and "bg = 0x00000000" in ly, ly
-bt = os.path.join(root, "fake-bt")
-os.makedirs(bt)
-assert not vc.has_bluetooth(bt)
-os.makedirs(os.path.join(bt, "hci0"))
-assert vc.has_bluetooth(bt) and not vc.has_bluetooth(os.path.join(root, "missing"))
 mk("usr/share/examples/wireplumber/10-wireplumber.conf"); mk("usr/share/examples/pipewire/20-pipewire-pulse.conf"); mk("usr/share/applications/pipewire.desktop")
 vc.setup_pipewire(root); vc.setup_pipewire(root)  # twice: must not fail on existing links
 assert os.readlink(os.path.join(root, "etc/pipewire/pipewire.conf.d/20-pipewire-pulse.conf")) == "/usr/share/examples/pipewire/20-pipewire-pulse.conf"

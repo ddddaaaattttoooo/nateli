@@ -43,6 +43,14 @@ else
 	fail kernel "missing: $miss"
 fi
 
+# Void's kernel base: the versioned kernel packages don't pull linux-base, which carries
+# linux-firmware-network (Wi-Fi, Bluetooth, Ethernet), GPU firmware and SOF audio firmware.
+if installed linux-base; then
+	ok netfirmware "linux-base installed"
+else
+	warn netfirmware "linux-base missing: install it for Wi-Fi, Bluetooth and GPU firmware"
+fi
+
 # Runit services that are linked but not up.
 svout=$(run sv sv status "$R"/var/service/*)
 svchecked=1

@@ -25,5 +25,8 @@ out=$(NATELI_HEALTH_OUT="" NATELI_INSTALLED="lutris mesa-dri" NATELI_VKPURGE_OUT
 printf '%s\n' "$out" | grep -q "umu-launcher is missing" || fail "lutris umu"
 printf '%s\n' "$out" | grep -q "missing: intel-ucode" || fail "missing driver"
 printf '%s\n' "$out" | grep -q "2 old kernel" || fail "old kernels"
+out=$(NATELI_HEALTH_OUT="warn netfirmware: linux-base missing: install it for Wi-Fi, Bluetooth and GPU firmware" doc || true)
+printf '%s\n' "$out" | grep -q "linux-base) is missing" || fail "netfirmware not explained"
+printf '%s\n' "$out" | grep -q "Fix: sudo xbps-install -Sy linux-base" || fail "netfirmware fix"
 NATELI_HEALTH_OUT="ok services: not checked, needs root" doc | grep -q "Some checks need root" || fail "needs-root hint"
 echo "nateli-doctor: all checks passed"

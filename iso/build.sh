@@ -43,7 +43,7 @@ cp "$repo"/*.xbps "$repo"/x86_64-repodata "$inc/usr/share/nateli/repo/"
 # Live desktop: Sway with the Nateli shell (lighter than Plasma: smaller ISO, faster start).
 pkgs="calamares opendoas gparted nateli-installer nateli-hw nateli-repo nateli-theme nateli-shell nateli-tweaks
 	 sway xorg-server-xwayland qt6-wayland kitty fastfetch
- noto-fonts-ttf noto-fonts-cjk font-hack-ttf nerd-fonts-symbols-ttf NetworkManager dbus elogind polkit
+ noto-fonts-ttf noto-fonts-cjk font-hack-ttf nerd-fonts-symbols-ttf NetworkManager bluez linux-base dbus elogind polkit
  pipewire wireplumber mesa-dri mesa-vulkan-radeon mesa-vulkan-intel mesa-vulkan-nouveau
  xmirror curl btrfs-progs cryptsetup ntfs-3g os-prober
  nvidia linux7.3-headers"
@@ -65,7 +65,7 @@ cd "$work/mklive"
 	-v linux7.3 \
 	-s zstd \
 	-p "$(echo $pkgs)" \
-	-S "dbus elogind NetworkManager" \
+	-S "dbus elogind polkitd NetworkManager bluetoothd" \
 	-I "$inc" \
 	-x "$here/postsetup-nvidia.sh" \
 	-T "Nateli Linux" \

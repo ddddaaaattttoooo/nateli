@@ -13,11 +13,28 @@ Overlay {
 
     property bool wifiOn: false
     property bool nightOn: false
+    property bool btLinked: false     // /var/service/bluetoothd is linked (BlueZ does not D-Bus activate)
+    property bool wantBt: false       // the user asked for Bluetooth: power it on when the adapter shows up
     property real brightness: -1          // -1 = no backlight (desktop PC): row hidden
     readonly property var sink: Pipewire.defaultAudioSink
     readonly property var bt: Bluetooth.defaultAdapter
 
     PwObjectTracker { objects: [cc.sink] }
+
+    Component.onCompleted: btCheck.running = true
+    onBtChanged: if (cc.bt && cc.wantBt) { cc.bt.enabled = true; cc.wantBt = false }
+
+    Process { id: btCheck; command: ["sh", "-c", "[ -e /var/service/bluetoothd ]"]
+        onExited: code => cc.btLinked = code === 0 }
+    Process {
+        id: btOn
+        command: ["nateli-ctl", "service", "on", "bluetoothd"]
+        onExited: code => {
+            if (code !== 0) { cc.wantBt = false; return }
+            btCheck.running = true
+            if (cc.bt) { cc.bt.enabled = true; cc.wantBt = false }
+        }
+    }
 
     Process { id: wifiState; running: true; command: ["nmcli", "radio", "wifi"]
         stdout: StdioCollector { onStreamFinished: cc.wifiOn = text.trim() === "enabled" } }
@@ -52,8 +69,11 @@ Overlay {
                 columnSpacing: 8; rowSpacing: 8
                 Tile { icon: cc.wifiOn ? "󰤨" : "󰤭"; label: I18n.t("Wi-Fi"); detail: cc.wifiOn ? I18n.t("On") : I18n.t("Off"); on: cc.wifiOn
                        onClicked: cc.run(["nmcli", "radio", "wifi", cc.wifiOn ? "off" : "on"], wifiState) }
-                Tile { icon: "󰂯"; label: I18n.t("Bluetooth"); detail: cc.bt ? (cc.bt.enabled ? I18n.t("On") : I18n.t("Off")) : I18n.t("No adapter"); on: cc.bt?.enabled ?? false
-                       onClicked: if (cc.bt) cc.bt.enabled = !cc.bt.enabled }
+                Tile { icon: "󰂯"; label: I18n.t("Bluetooth"); detail: cc.bt ? (cc.bt.enabled ? I18n.t("On") : I18n.t("Off")) : cc.btLinked ? I18n.t("No adapter") : I18n.t("Off"); on: cc.bt?.enabled ?? false
+                       onClicked: {
+                           if (cc.bt) cc.bt.enabled = !cc.bt.enabled
+                           else if (!cc.btLinked && !btOn.running) { cc.wantBt = true; btOn.running = true }
+                       } }
                 Tile { icon: "󰖔"; label: I18n.t("Night light"); detail: cc.nightOn ? I18n.t("On") : I18n.t("Off"); on: cc.nightOn
                        onClicked: cc.run(["nateli-nightlight"], nightState) }
                 Tile { icon: ShellState.dnd ? "󰂛" : "󰂚"; label: I18n.t("Do not disturb"); detail: ShellState.dnd ? I18n.t("Silenced") : I18n.t("Off"); on: ShellState.dnd
