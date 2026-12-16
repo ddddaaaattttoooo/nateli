@@ -6,6 +6,7 @@ import os
 import re
 import shutil
 import subprocess
+import time
 
 import libcalamares
 from libcalamares.utils import target_env_call, debug
@@ -113,11 +114,52 @@ def setup_services(root, cfg):
             os.symlink("/etc/sv/" + sv, link)
 
 
-def setup_drivers(root):
+def detected_drivers():
+    """Packages nateli-hw picks for this machine (also works when the install itself failed)."""
+    try:
+        r = subprocess.run(["nateli-hw"], capture_output=True, text=True, timeout=10)
+        return r.stdout.split()
+    except (OSError, subprocess.SubprocessError):
+        return []
+
+
+def warn(message):
+    # Calamares has utils.warning; the test mock only needs debug.
+    getattr(libcalamares.utils, "warning", debug)(message)
+
+
+def setup_drivers(root, attempts=3):
     # Runs on the live system: it reads the real hardware, installs into the target.
-    r = subprocess.run(["nateli-hw", "-r", root, "install"], capture_output=True, text=True)
-    debug(r.stdout + r.stderr)
-    return r.returncode == 0
+    # Transient mirror failures happen; retry before giving up.
+    r = None
+    for attempt in range(1, attempts + 1):
+        r = subprocess.run(["nateli-hw", "-r", root, "install"], capture_output=True, text=True)
+        debug(r.stdout + r.stderr)
+        if r.returncode == 0:
+            break
+        if attempt < attempts:
+            warn("void-config: GPU driver install failed (attempt {}/{}), retrying".format(attempt, attempts))
+            time.sleep(2)
+    if r is None or r.returncode != 0:
+        # Leaving without a driver is bad, but aborting here used to skip the runit service
+        # links (ly, NetworkManager, dbus): a fresh Nvidia install then booted to a bare tty.
+        warn("void-config: GPU driver install failed: " + (r.stderr or r.stdout)[-400:] if r else "void-config: GPU driver install failed")
+        return False
+    # The xbps trigger can skip kernels whose headers arrived in the same transaction.
+    rc = target_env_call(["dkms", "autoinstall"])
+    if rc:
+        warn("void-config: dkms autoinstall failed ({})".format(rc))
+    return True
+
+
+def kernel_params(base, drivers):
+    """Boot options for the target, including Nvidia KMS for the 580 branch (modeset off by default)."""
+    params = base.split()
+    if any(d in ("nvidia", "nvidia580") for d in drivers):
+        for p in ("nvidia-drm.modeset=1", "nvidia-drm.fbdev=1"):
+            if p not in params:
+                params.append(p)
+    return " ".join(params)
 
 
 def setup_grub(root, params):
@@ -375,8 +417,8 @@ def run():
         return ("Locale setup failed", str(e))
     setup_timezone(root)
     setup_keymap(root)
-    if not setup_drivers(root):
-        return ("GPU driver install failed", "nateli-hw could not install the drivers; see the install log.")
+    drivers = detected_drivers()
+    setup_drivers(root)
     setup_ly(root)
     setup_admin_password(root)
     setup_pipewire(root)
@@ -386,7 +428,7 @@ def run():
     except (OSError, RuntimeError) as e:
         return ("Target configuration failed", str(e))
     setup_services(root, cfg)
-    setup_grub(root, cfg.get("kernel_params", ""))
+    setup_grub(root, kernel_params(cfg.get("kernel_params", ""), drivers))
     setup_skel(root)
     setup_restore(root, find_setup())
     setup_terminal(root)

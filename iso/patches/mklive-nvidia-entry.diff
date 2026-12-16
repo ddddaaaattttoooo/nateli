@@ -42,7 +42,7 @@ index 6094bd5..58bca27 100644
 +LABEL linuxnvidia
 +MENU LABEL @@BOOT_TITLE@@ @@KERNVER@@ @@ARCH@@ (Nvidia driver)
 +KERNEL /boot/vmlinuz
-+APPEND initrd=/boot/initrd root=live:CDLABEL=VOID_LIVE init=/sbin/init ro rd.luks=0 rd.md=0 rd.dm=0 loglevel=4 vconsole.unicode=1 vconsole.keymap=@@KEYMAP@@ locale.LANG=@@LOCALE@@ @@BOOT_CMDLINE@@ modprobe.blacklist=nouveau nvidia-drm.modeset=1
++APPEND initrd=/boot/initrd root=live:CDLABEL=VOID_LIVE init=/sbin/init ro rd.luks=0 rd.md=0 rd.dm=0 loglevel=4 vconsole.unicode=1 vconsole.keymap=@@KEYMAP@@ locale.LANG=@@LOCALE@@ @@BOOT_CMDLINE@@ modprobe.blacklist=nouveau nvidia-drm.modeset=1 nvidia-drm.fbdev=1
  
  LABEL c
  MENU LABEL Boot first HD found by BIOS
@@ -72,7 +72,7 @@ index 82ac4c7..4bbb172 100755
 +        root=live:CDLABEL=VOID_LIVE ro init=/sbin/init \\
 +        rd.luks=0 rd.md=0 rd.dm=0 loglevel=4 gpt add_efi_memmap \\
 +        vconsole.unicode=1 vconsole.keymap=${KEYMAP} locale.LANG=${LOCALE} $BOOT_CMDLINE \\
-+        modprobe.blacklist=nouveau nvidia-drm.modeset=1
++        modprobe.blacklist=nouveau nvidia-drm.modeset=1 nvidia-drm.fbdev=1
 +    initrd (\${voidlive})/boot/initrd
 +}
 +EOF

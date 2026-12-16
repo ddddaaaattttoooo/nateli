@@ -53,7 +53,7 @@ xbps-query -Rs video             # search
 sudo xbps-remove -R firefox      # remove with what it pulled in
 ```
 
-Bigger bundles (gaming, office, other desktops) are one click in **Settings > Extras**. Flatpak works too if you install it: `sudo xbps-install -S flatpak`.
+Bigger bundles (gaming, office, other desktops) are one click in **Settings > Extras**. **Extras > Flatpak** installs Flatpak and adds Flathub for apps Void does not package.
 
 ## Gaming
 

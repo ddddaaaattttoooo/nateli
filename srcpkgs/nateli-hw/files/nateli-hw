@@ -22,7 +22,9 @@ done
 ACTION=${ACTION:-list}
 
 pkgs=""
+headers=""
 add() { for p; do case " $pkgs " in *" $p "*) ;; *) pkgs="$pkgs $p" ;; esac; done; }
+addh() { for p; do headers="$headers $p"; add "$p"; done; }
 
 for dev in "$SYS"/bus/pci/devices/*; do
 	[ -r "$dev/class" ] || continue
@@ -51,7 +53,7 @@ case " $pkgs " in
 *" nvidia "*|*" nvidia580 "*)
 	# DKMS needs headers for every installed kernel series (linux7.3, linux6.18, ...).
 	for k in $(xbps-query -r "$ROOT" -l 2>/dev/null | awk '{print $2}' | sed -n 's/^\(linux[0-9][0-9.]*\)-[0-9].*/\1/p'); do
-		add "$k-headers"
+		addh "$k-headers"
 	done
 	;;
 esac
@@ -66,6 +68,10 @@ pkgs=${pkgs# }
 if [ "$ACTION" = list ]; then
 	echo "$pkgs"
 else
+	# Headers first: if they come in the same xbps transaction as the DKMS package, its
+	# trigger can run before the kernel's build symlink exists and skip that kernel.
+	# shellcheck disable=SC2086
+	[ -z "$headers" ] || xbps-install -r "$ROOT" -Sy $headers
 	# shellcheck disable=SC2086
 	xbps-install -r "$ROOT" -Sy $pkgs
 fi

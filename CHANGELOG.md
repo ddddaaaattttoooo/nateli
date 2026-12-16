@@ -2,6 +2,19 @@
 
 All notable changes to Nateli Linux. Newest first.
 
+## 0.2.3 "Anarekli" (2026-12-17)
+
+New ISO. Updating from 0.2.2: run `nateli-update`.
+
+- Nvidia installs no longer end at a bare tty: the installer keeps linking the login screen and
+  services even if the driver install fails, retries the driver install, builds the DKMS module
+  after installing kernel headers, and adds `nvidia-drm.modeset=1 nvidia-drm.fbdev=1` to the boot options.
+- Nvidia on the installed system: a `modprobe.d` drop-in enables KMS and framebuffer for both the
+  current and 580 driver branches (Sway, the Nateli bar, Settings and rofi on Nvidia cards, including
+  older GTX 10-series cards on the 580 branch).
+- Login screen: boot self-repair links `ly` and removes a competing tty2 getty after an interrupted install.
+- Existing installs get the driver/KMS repair from `nateli-tweaks` on the next boot.
+
 ## 0.2.2 "Anarekli" (2026-12-15)
 
 New ISO. Updating from 0.2 or 0.2.1: run `nateli-update`.

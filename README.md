@@ -37,7 +37,7 @@ It is built on [Void Linux](https://voidlinux.org), a fast and simple Linux that
 | **File system** | Btrfs with snapshots (or ext4), optional disk encryption |
 | **Login** | ly |
 | **Sound** | PipeWire |
-| **Release** | 0.2 "Anarekli" |
+| **Release** | 0.2.3 "Anarekli" |
 
 ## Highlights
 
@@ -150,7 +150,7 @@ No. Packages, kernels and security updates come straight from Void Linux's offic
 No. Like Void, Nateli uses runit, which starts fast and is easy to understand.
 
 **Will my Nvidia card work?**
-Yes. The installer detects it and installs Nvidia's driver, including on laptops with two graphics chips.
+Yes. The installer detects it and installs the right Nvidia driver (the 580 branch on older cards such as GTX 10-series), including on laptops with two graphics chips. On the live USB, pick the normal boot entry for those older cards, not "Nvidia driver".
 
 **Can I go back if an update breaks something?**
 Yes, on Btrfs (the default): pick an older snapshot in the boot menu.

@@ -13,6 +13,7 @@ lc.globalstorage = types.SimpleNamespace(value=lambda k: gs.get(k))
 lc.utils = types.ModuleType("libcalamares.utils")
 lc.utils.target_env_call = lambda cmd: calls.append(cmd) or 0
 lc.utils.debug = lambda msg: None
+lc.utils.warning = lambda msg: None
 sys.modules["libcalamares"] = lc
 sys.modules["libcalamares.utils"] = lc.utils
 
@@ -60,6 +61,23 @@ assert sv == ["NetworkManager", "bluetoothd", "dbus", "sddm"], sv
 grub = read("etc/default/grub")
 assert 'GRUB_DISTRIBUTOR="Nateli"' in grub and "Void" not in grub, grub
 assert 'GRUB_CMDLINE_LINUX_DEFAULT="loglevel=4 preempt=full"' in grub and grub.count("GRUB_DISABLE_OS_PROBER") == 1, grub
+# Nvidia users get KMS parameters on the installed system (580 defaults modeset to off).
+assert vc.kernel_params("preempt=full", ["sway"]) == "preempt=full"
+assert vc.kernel_params("preempt=full", ["nvidia", "intel-ucode"]) == "preempt=full nvidia-drm.modeset=1 nvidia-drm.fbdev=1"
+assert vc.kernel_params("preempt=full", ["nvidia580"]) == "preempt=full nvidia-drm.modeset=1 nvidia-drm.fbdev=1"
+# Driver install: retries, then reports failure without aborting the installer (ly still gets linked).
+orig_run = vc.subprocess.run
+try:
+    vc.subprocess.run = lambda *a, **k: types.SimpleNamespace(returncode=1, stdout="", stderr="no network")
+    calls.clear()
+    assert vc.setup_drivers(root, attempts=2) is False
+    assert ["dkms", "autoinstall"] not in calls
+    vc.subprocess.run = lambda *a, **k: types.SimpleNamespace(returncode=0, stdout="", stderr="")
+    calls.clear()
+    assert vc.setup_drivers(root, attempts=1) is True
+    assert ["dkms", "autoinstall"] in calls
+finally:
+    vc.subprocess.run = orig_run
 mk("etc/default/grub", 'GRUB_DISTRIBUTOR="Void"\nGRUB_DISABLE_OS_PROBER=true\nGRUB_BACKGROUND=/usr/share/void-artwork/splash.png\n')
 vc.setup_grub(root, "")
 grub = read("etc/default/grub")

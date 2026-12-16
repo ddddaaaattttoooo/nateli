@@ -248,7 +248,7 @@ extras)
 			# Desktops: existing users get the Nateli configs (shell, keys, theme) that new users get from /etc/skel.
 			inlist "$2" "driftwm river sway i3 niri xfce lxqt cinnamon kde" && skel_to_users
 			if [ "$2" = flatpak ]; then
-				run flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+				run flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 			fi
 		else
 			envs="driftwm river sway i3 niri xfce lxqt cinnamon kde"

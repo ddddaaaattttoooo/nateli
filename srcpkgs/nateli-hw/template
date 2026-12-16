@@ -1,7 +1,7 @@
 # Template file for 'nateli-hw'
 pkgname=nateli-hw
 version=0.1.0
-revision=2
+revision=3
 # Firmware for Wi-Fi, Bluetooth, GPUs and audio. The versioned kernels don't pull Void's linux-base,
 # and existing installs that only got linux7.3/linux6.18 pick it up with the next package update.
 depends="linux-base"
