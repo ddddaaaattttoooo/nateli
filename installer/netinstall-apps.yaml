@@ -36,9 +36,11 @@
       selected: false
       packages: [ zen-browser-bin ]
     - name: "Firefox"
+      description: "Open source, by Mozilla"
       selected: false
       packages: [ firefox ]
     - name: "Chromium"
+      description: "Open source base of Chrome"
       selected: false
       packages: [ chromium ]
 - name: "Gaming"
