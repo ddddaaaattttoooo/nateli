@@ -12,6 +12,9 @@ All notable changes to Nateli Linux. Newest first.
   rebuilds the Nvidia driver when it is missing for a kernel instead of only warning.
 - Settings > Accessibility: bigger text (bar, menus, Settings and apps in one switch), a high-contrast theme,
   and the Orca screen reader (also in the installer's app list), which starts at every login once added.
+- Settings works from the keyboard: Tab moves between buttons (the focused one has a ring), Enter or Space
+  presses it, Ctrl+Tab / Ctrl+Shift+Tab change the page, Ctrl+Home goes back to the page list. Buttons and
+  pages have names for the screen reader.
 - Snapshots say what changed: "Before: Updated 178 packages, installed lutris" after an update, and
   "Before: adding gaming" when an Extras pack is added or removed (a restore point is now taken then too).
 - Restore in Settings > Snapshots: one click (and a Yes) makes a snapshot the system from the next restart.

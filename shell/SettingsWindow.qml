@@ -20,6 +20,10 @@ Window {
         if (i >= 0) selectedIndex = i
         ShellState.settingsPage = ""
     }
+    // Keyboard: Ctrl+Tab / Ctrl+Shift+Tab next and previous page, Ctrl+Home the page list.
+    Shortcut { sequence: "Ctrl+Tab"; onActivated: window.selectedIndex = (window.selectedIndex + 1) % window.pages.length }
+    Shortcut { sequence: "Ctrl+Shift+Tab"; onActivated: window.selectedIndex = window.selectedIndex <= 0 ? window.pages.length - 1 : window.selectedIndex - 1 }
+    Shortcut { sequence: "Ctrl+Home"; onActivated: window.selectedIndex = -1 }
     // true in the standalone app (desktops): hide pages that only make sense on the window managers
     property bool nateliOnly: false
     // Snapshots exist only on Btrfs installs.
@@ -100,6 +104,9 @@ Window {
                         color: window.selectedIndex === index ? Theme.bg : "transparent"
                         Text { anchors.left: parent.left; anchors.leftMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: I18n.t(modelData.name); color: window.selectedIndex === index ? Theme.fg : Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
                         MouseArea { anchors.fill: parent; onClicked: window.selectedIndex = index }
+                        Accessible.role: Accessible.PageTab
+                        Accessible.name: I18n.t(modelData.name)
+                        Accessible.onPressAction: window.selectedIndex = index
                     }
                 }
                 RowLayout {
