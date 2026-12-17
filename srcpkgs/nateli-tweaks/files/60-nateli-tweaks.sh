@@ -44,7 +44,8 @@ if getent group gamemode >/dev/null && [ ! -e /var/lib/nateli/gamemode-group ]; 
 	mkdir -p /var/lib/nateli && : > /var/lib/nateli/gamemode-group
 fi
 # Installs from before these noextract lines (30-nateli-sessions.conf) still have the files: remove them.
-for f in xembedsniproxy kaccess gmenudbusmenuproxy at-spi-dbus-bus localsearch-3; do
+for f in xembedsniproxy kaccess gmenudbusmenuproxy at-spi-dbus-bus localsearch-3 \
+	cinnamon-settings-daemon-housekeeping cinnamon-settings-daemon-clipboard; do
 	rm -f "/etc/xdg/autostart/$f.desktop"
 done
 [ -e /usr/share/wayland-sessions/nateli-sway.desktop ] && rm -f /usr/share/wayland-sessions/sway.desktop
