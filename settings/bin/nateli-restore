@@ -1,0 +1,38 @@
+#!/bin/sh
+# nateli-restore N: make Snapper snapshot N the running system from the next start (Settings > Snapshots).
+# The current system is kept as @old-<date> (Btrfs top level) and /home is not touched. Needs root.
+# Standard Nateli layout only: / on the @ subvolume, snapshots in @/.snapshots.
+set -eu
+die() { echo "nateli-restore: $*" >&2; exit 1; }
+n=${1:-}
+case $n in ''|*[!0-9]*) die "usage: nateli-restore <snapshot number>" ;; esac
+[ "$n" != 0 ] || die "snapshot 0 is the current state"
+[ "$(id -u)" = 0 ] || die "needs root"
+[ "$(findmnt -no FSTYPE /)" = btrfs ] || die "snapshots need a Btrfs system"
+src=$(findmnt -no SOURCE /); dev=${src%%\[*}; sub=${src#*\[}; sub=${sub%\]}
+[ "$sub" = /@ ] || die "/ is on $sub, not on @: restore from the boot menu instead"
+top=$(mktemp -d /run/nateli-restore.XXXXXX); new=$top.root
+cleanup() { umount -R "$new" 2>/dev/null || true; umount "$top" 2>/dev/null || true; rmdir "$new" "$top" 2>/dev/null || true; }
+esp=$(findmnt -no TARGET /boot/efi 2>/dev/null || findmnt -no TARGET /efi 2>/dev/null || true)
+trap cleanup EXIT
+mount -o subvolid=5 "$dev" "$top"
+[ -d "$top/@/.snapshots/$n/snapshot" ] || die "there is no snapshot $n"
+[ ! -e "$top/@new" ] || btrfs subvolume delete "$top/@new" >/dev/null
+stamp=$(date +%Y%m%d-%H%M%S)
+echo ":: Copying snapshot $n"
+btrfs subvolume snapshot "$top/@/.snapshots/$n/snapshot" "$top/@new" >/dev/null
+# Snapshots stay with the system: move the .snapshots subvolume into the new root.
+rmdir "$top/@new/.snapshots" 2>/dev/null || true
+mv "$top/@/.snapshots" "$top/@new/.snapshots"
+# Only the last replaced system is kept (it takes space); older ones go.
+for o in "$top"/@old-*; do [ -d "$o" ] && btrfs subvolume delete "$o" >/dev/null 2>&1 || true; done
+mv "$top/@" "$top/@old-$stamp"
+mv "$top/@new" "$top/@"
+echo ":: Boot menu for the restored system (its kernels)"
+mkdir -p "$new"; mount -o subvol=@ "$dev" "$new"
+for d in proc sys dev; do mount --rbind "/$d" "$new/$d"; done
+if [ -n "$esp" ]; then mkdir -p "$new$esp"; mount --bind "$esp" "$new$esp"; fi
+if [ -x "$new/usr/sbin/nateli-limine" ] && [ -n "$esp" ]; then chroot "$new" nateli-limine >/dev/null
+elif [ -x "$new/usr/bin/grub-mkconfig" ]; then chroot "$new" grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1
+fi
+echo ":: Done. Restart to use snapshot $n. The system from before is kept as @old-$stamp; your files in /home were not touched."

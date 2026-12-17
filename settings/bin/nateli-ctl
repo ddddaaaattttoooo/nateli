@@ -475,7 +475,15 @@ snapshots)
 		run snapper -c root delete "$n"
 		echo "snapshot $n deleted"
 		run snapper -c root list ;;
-	*) die "usage: nateli-ctl snapshots list|refresh|create <description>|delete <number>" ;;
+	restore)
+		[ $# = 2 ] || die "usage: nateli-ctl snapshots restore <number>"
+		n=$2
+		case $n in ''|*[!0-9]*) die "snapshot number must be a whole number" ;; esac
+		[ ${#n} -le 9 ] || die "snapshot number is too large"
+		[ "$n" != 0 ] || die "snapshot 0 is the current state"
+		needroot snapshots restore "$n"
+		run nateli-restore "$n" ;;
+	*) die "usage: nateli-ctl snapshots list|refresh|create <description>|delete <number>|restore <number>" ;;
 	esac
 	;;
 battery)

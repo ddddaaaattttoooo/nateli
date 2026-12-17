@@ -14,6 +14,8 @@ All notable changes to Nateli Linux. Newest first.
   and the Orca screen reader (also in the installer's app list), which starts at every login once added.
 - Snapshots say what changed: "Before: Updated 178 packages, installed lutris" after an update, and
   "Before: adding gaming" when an Extras pack is added or removed (a restore point is now taken then too).
+- Restore in Settings > Snapshots: one click (and a Yes) makes a snapshot the system from the next restart.
+  Your files in /home are not touched, and the system from before is kept once as a way back.
 - Anti-cheat: Proton games with Easy Anti-Cheat or BattlEye also work in Lutris, umu and Heroic once Steam
   has the runtimes (Steam > Library > Tools); Nateli points Proton at them. The handbook says which games work.
 - Shared looks: Settings > Look > Shared looks lists full setups people shared on GitHub and uses one in a

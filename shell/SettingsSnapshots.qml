@@ -9,6 +9,8 @@ SettingsPage {
     property string error: ""
     property var pendingCmd: []
     property int confirm: -1
+    property int restoreAsk: -1   // snapshot whose restore waits for Yes
+    property bool restored: false
     property var listCmd: ["nateli-ctl", "snapshots", "list"]
 
     function parse(txt) {
@@ -51,11 +53,15 @@ SettingsPage {
         id: action
         command: page.pendingCmd
         // Create and delete print the list afterwards (they already ran as admin).
-        stdout: StdioCollector { onStreamFinished: if (/[|│]/.test(text)) page.snaps = page.parse(text) }
+        stdout: StdioCollector { onStreamFinished: {
+            if (/[|│]/.test(text)) page.snaps = page.parse(text)
+            if (text.indexOf("Restart to use snapshot") >= 0) page.restored = true
+        } }
         stderr: StdioCollector { id: actionErr }
         onExited: exitCode => {
             page.error = exitCode === 0 ? "" : (actionErr.text.trim() || "Failed (exit code " + exitCode + ")")
             page.confirm = -1
+            page.restoreAsk = -1
         }
     }
 
@@ -113,6 +119,15 @@ SettingsPage {
         desc.text = ""
     }
     Text {
+        visible: page.restored || action.running && page.pendingCmd[2] === "restore"
+        Layout.fillWidth: true
+        wrapMode: Text.Wrap
+        text: page.restored ? I18n.t("Restored. Restart the PC to use it; the system from before is kept once, and your files in /home were not touched.") : I18n.t("Restoring…")
+        color: Theme.fg
+        font.family: Theme.font
+        font.pixelSize: Theme.fontSize
+    }
+    Text {
         visible: page.error.length > 0
         Layout.fillWidth: true
         wrapMode: Text.Wrap
@@ -162,9 +177,31 @@ SettingsPage {
                     font.pixelSize: Theme.fontSize
                 }
                 SettingsButton {
-                    visible: page.confirm !== row.modelData.number
+                    visible: page.confirm !== row.modelData.number && page.restoreAsk !== row.modelData.number
+                    label: I18n.t("Restore")
+                    onClicked: { page.confirm = -1; page.restoreAsk = row.modelData.number }
+                }
+                SettingsButton {
+                    visible: page.confirm !== row.modelData.number && page.restoreAsk !== row.modelData.number
                     label: I18n.t("Delete")
-                    onClicked: page.confirm = row.modelData.number
+                    onClicked: { page.restoreAsk = -1; page.confirm = row.modelData.number }
+                }
+                Text {
+                    visible: page.restoreAsk === row.modelData.number
+                    text: I18n.t("Go back to #") + row.modelData.number + I18n.t("? Takes effect after a restart; /home stays.")
+                    color: Theme.fg
+                    font.family: Theme.font
+                    font.pixelSize: Theme.fontSize
+                }
+                SettingsButton {
+                    visible: page.restoreAsk === row.modelData.number
+                    label: I18n.t("Yes, restore")
+                    onClicked: page.act(["nateli-ctl", "snapshots", "restore", "" + row.modelData.number])
+                }
+                SettingsButton {
+                    visible: page.restoreAsk === row.modelData.number
+                    label: I18n.t("Cancel")
+                    onClicked: page.restoreAsk = -1
                 }
                 Text {
                     visible: page.confirm === row.modelData.number
