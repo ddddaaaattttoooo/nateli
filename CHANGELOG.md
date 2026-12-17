@@ -7,6 +7,11 @@ All notable changes to Nateli Linux. Newest first.
 - Hardware check: the live USB says right away whether Wi-Fi, graphics, sound, Bluetooth, touchpad and webcam
   work on this PC, in plain words (for example a Broadcom card that needs its driver). The same list is in
   Settings > Health (`nateli-hwcheck`).
+- Self-repair: every start puts back what a broken or interrupted install left out (the login screen,
+  network, logins, Nvidia KMS), so a PC stuck at a text login fixes itself after one reboot. `nateli-update`
+  rebuilds the Nvidia driver when it is missing for a kernel instead of only warning.
+- `nateli-rescue` on the live USB (`nateli-fix-wifi` still works): fixes an installed Nateli that has no
+  login screen, a black screen on Nvidia, or no Wi-Fi/Bluetooth, using the live system's internet.
 
 ## 0.2.3 "Anarekli" (2026-12-17)
 

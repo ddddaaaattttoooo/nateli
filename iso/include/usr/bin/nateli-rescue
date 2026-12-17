@@ -1,0 +1,34 @@
+#!/bin/sh
+# nateli-rescue (also nateli-fix-wifi): run from the live USB when an installed Nateli is broken:
+# only a text login (no login screen), black screen on Nvidia, or no Wi-Fi/Bluetooth.
+# Uses the live system's internet to update the installed system and put back what it is missing:
+# firmware, drivers for this PC (nateli-hw), services and the login screen (nateli-repair), Nvidia driver build.
+set -eu
+[ "$(id -u)" = 0 ] || exec sudo "$0" "$@"
+m=/mnt/nateli-rescue; mkdir -p "$m"
+found=""
+for dev in $(lsblk -rnpo NAME,FSTYPE | awk '$2=="btrfs"||$2=="ext4"||$2=="xfs"{print $1}'); do
+	for opt in subvol=@ ""; do
+		mount ${opt:+-o $opt} "$dev" "$m" 2>/dev/null || continue
+		if grep -qs '^ID=nateli' "$m/etc/os-release"; then found=$dev; break 2; fi
+		umount "$m"
+	done
+done
+[ -n "$found" ] || { echo "No installed Nateli found."; exit 1; }
+echo ":: Installed Nateli on $found"
+for d in proc sys dev; do mount --rbind /$d "$m/$d"; done
+cp -L /etc/resolv.conf "$m/etc/resolv.conf" 2>/dev/null || true
+trap 'umount -R "$m"' EXIT
+echo ":: Updating it with the live system's internet (firmware, Nateli fixes)"
+xbps-install -r "$m" -Syu xbps
+xbps-install -r "$m" -Syu
+xbps-install -r "$m" -Sy linux-base wifi-firmware nateli-hw nateli-tweaks
+echo ":: Wi-Fi and graphics drivers for this PC"
+chroot "$m" nateli-hw install
+echo ":: Services and the login screen"
+chroot "$m" /usr/libexec/nateli/nateli-repair
+if chroot "$m" sh -c 'command -v dkms' >/dev/null 2>&1; then
+	echo ":: Building drivers (Nvidia, Broadcom) for every kernel"
+	for k in "$m"/usr/lib/modules/*; do chroot "$m" dkms autoinstall -k "${k##*/}" || true; done
+fi
+echo ":: Done. Reboot into the installed system."

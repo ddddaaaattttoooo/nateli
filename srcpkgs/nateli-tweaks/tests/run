@@ -84,3 +84,15 @@ assert m.parse(m.dump(d)) == d, m.dump(d)
 assert m.dump(d) + "\n" == src, repr(m.dump(d))
 PY
 echo "nateli-steam-games: all checks passed"
+
+# nateli-repair: links missing services, removes the tty2 getty, writes Nvidia KMS; second run changes nothing.
+r=$T/repair; mkdir -p "$r"
+mkdir -p "$r/etc/sv/dbus" "$r/etc/sv/elogind" "$r/etc/sv/NetworkManager" "$r/etc/sv/ly" "$r/etc/runit/runsvdir/default" "$r/usr/lib/modprobe.d"
+ln -s /etc/sv/agetty-tty2 "$r/etc/runit/runsvdir/default/agetty-tty2"; : > "$r/usr/lib/modprobe.d/nvidia.conf"
+NATELI_ROOT=$r sh "$here/files/nateli-repair" && NATELI_ROOT=$r sh "$here/files/nateli-repair" || { echo "FAIL nateli-repair exit"; exit 1; }
+for s in dbus elogind NetworkManager ly; do [ "$(readlink "$r/etc/runit/runsvdir/default/$s")" = "/etc/sv/$s" ] || { echo "FAIL nateli-repair: $s not linked"; exit 1; }; done
+[ ! -e "$r/etc/runit/runsvdir/default/agetty-tty2" ] && [ ! -L "$r/etc/runit/runsvdir/default/agetty-tty2" ] || { echo "FAIL nateli-repair: tty2 getty kept"; exit 1; }
+grep -qx 'options nvidia_drm modeset=1 fbdev=1' "$r/etc/modprobe.d/90-nateli-nvidia.conf" || { echo "FAIL nateli-repair: no Nvidia KMS"; exit 1; }
+r2=$T/repair2; mkdir -p "$r2/etc/sv/dbus"; NATELI_ROOT=$r2 sh "$here/files/nateli-repair" || { echo "FAIL nateli-repair: no-ly system"; exit 1; }
+[ ! -e "$r2/etc/runit/runsvdir/default/ly" ] && [ ! -e "$r2/etc/modprobe.d" ] || { echo "FAIL nateli-repair: added what is not installed"; exit 1; }
+echo "nateli-repair: all checks passed"

@@ -13,19 +13,8 @@ printf 'Nateli Linux \\r (\\l)\n\n' > /etc/issue
 # (re-applied after runit-void updates).
 [ -w /etc/runit/1 ] && sed -i 's/^msg "Welcome to Void!"$/msg "Welcome to Nateli!"/' /etc/runit/1
 
-# Login screen: an interrupted install could leave ly unlinked while the tty2 getty stays on,
-# which is just a text login. Make sure the login screen runs on tty2 (and no getty fights it).
-if [ -d /etc/sv/ly ]; then
-	[ -d /etc/runit/runsvdir/default ] || mkdir -p /etc/runit/runsvdir/default
-	[ -e /etc/runit/runsvdir/default/ly ] || ln -s /etc/sv/ly /etc/runit/runsvdir/default/ly || true
-	rm -f /etc/runit/runsvdir/default/agetty-tty2
-fi
-# Nvidia (both the current and 580 branches): Wayland needs KMS. The 580 branch leaves
-# modeset off unless told otherwise, and the installer only passed it on the live ISO entry.
-if [ -e /usr/lib/modprobe.d/nvidia.conf ] || [ -e /etc/modprobe.d/nvidia.conf ]; then
-	mkdir -p /etc/modprobe.d
-	[ -e /etc/modprobe.d/90-nateli-nvidia.conf ] || printf 'options nvidia_drm modeset=1 fbdev=1\n' > /etc/modprobe.d/90-nateli-nvidia.conf || true
-fi
+# Services, login screen and Nvidia KMS that an interrupted or broken install can leave out.
+[ -x /usr/libexec/nateli/nateli-repair ] && /usr/libexec/nateli/nateli-repair
 # Battery charge limit chosen in Nateli Settings (laptops that support it): firmware forgets it on power loss.
 command -v nateli-ctl >/dev/null && nateli-ctl battery apply 2>/dev/null
 # elogind race fix: elogind's runit wrapper mounts a fresh tmpfs on /run/user if it isn't a mount yet.

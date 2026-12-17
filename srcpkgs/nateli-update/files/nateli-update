@@ -52,6 +52,13 @@ if command -v dkms >/dev/null 2>&1 && dkms status 2>/dev/null | grep -q '^nvidia
 	done
 fi
 if [ -n "$bad" ]; then
+	say "Building the Nvidia driver for kernel(s):$bad"
+	dkms autoinstall >/dev/null 2>&1 || true
+	nb=""
+	for k in $bad; do dkms status -m nvidia -k "$k" 2>/dev/null | grep -q installed || nb="$nb $k"; done
+	bad=$nb
+fi
+if [ -n "$bad" ]; then
 	# shortcut: only warns; switching the GRUB/Limine default kernel automatically comes with the boot options page (T23).
 	say "WARNING: the Nvidia driver did not build for kernel(s):$bad"
 	echo "   Pick another kernel in the boot menu after reboot, and report this."
