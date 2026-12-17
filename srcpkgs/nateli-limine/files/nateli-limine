@@ -21,7 +21,11 @@ def config(kernels, snapshots=(), others=(), cmdline="preempt=full",
              # Nateli look: white on black, "Nateli Linux" on top.
              "interface_branding: Nateli Linux", "interface_branding_colour: ffffff",
              "interface_help_colour: 9a9a9a", "interface_help_colour_bright: ffffff",
-             "term_background: 000000", "term_foreground: ffffff"]
+             "term_background: 000000", "term_foreground: ffffff",
+             # Same size on every screen: on high-resolution laptops the native mode made the menu tiny
+             # and pushed it into a corner, and the 1080p wallpaper didn't line up. Screens without
+             # this mode keep their own. The key help line covered the wallpaper's logo: hidden.
+             "interface_resolution: 1920x1080", "interface_help_hidden: yes"]
     if wallpaper:
         # Dimmed eclipse behind the menu; transparent terminal so it shows through.
         # The hash lets it show under Secure Boot too (Limine skips unhashed wallpapers there).
