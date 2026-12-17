@@ -47,3 +47,4 @@ fi
 for f in xembedsniproxy kaccess gmenudbusmenuproxy at-spi-dbus-bus localsearch-3; do
 	rm -f "/etc/xdg/autostart/$f.desktop"
 done
+[ -e /usr/share/wayland-sessions/nateli-sway.desktop ] && rm -f /usr/share/wayland-sessions/sway.desktop

@@ -7,5 +7,7 @@ if [ "$(tty)" = /dev/tty1 ] && [ -z "${WAYLAND_DISPLAY:-}" ] && [ "$(id -u)" != 
 		sudo install -d -m 0700 -o "$(id -u)" -g "$(id -g)" "$XDG_RUNTIME_DIR"
 	fi
 	export XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=sway
-	exec dbus-run-session sway -c /etc/nateli-live/sway.conf > "$HOME/.sway-start.log" 2>&1
+	# Nvidia boot entry: Sway only starts on Nvidia's driver with --unsupported-gpu.
+	_gpu=; [ -d /sys/module/nvidia ] && _gpu=--unsupported-gpu
+	exec dbus-run-session sway $_gpu -c /etc/nateli-live/sway.conf > "$HOME/.sway-start.log" 2>&1
 fi

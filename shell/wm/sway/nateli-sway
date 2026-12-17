@@ -1,0 +1,4 @@
+#!/bin/sh
+# Start Sway; on Nvidia's own driver Sway refuses to start without --unsupported-gpu.
+[ -d /sys/module/nvidia ] && set -- --unsupported-gpu "$@"
+exec sway "$@"
