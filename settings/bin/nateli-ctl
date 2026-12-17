@@ -24,7 +24,7 @@ MODES="Auto Gaming PowerSave LowLatency Server"
 SUDO_FILE=$R/etc/sudoers.d/90-nateli-nopasswd
 SVDIR=$R/var/service
 
-PACKS="gaming helium zen firefox chromium flatpak terminal firmware printing driftwm river sway i3 niri xfce lxqt cinnamon kde"
+PACKS="gaming helium zen firefox chromium flatpak terminal firmware printing screenreader driftwm river sway i3 niri xfce lxqt cinnamon kde"
 GRUB=$R/etc/default/grub
 
 installed() { # pkg -> 0 if installed
@@ -52,6 +52,7 @@ pack_pkgs() {
 	terminal) echo "fish-shell starship fastfetch" ;;
 	firmware) echo "fwupd" ;;   # firmware updates (BIOS, SSD, docks); starts only when used
 	printing) echo "cups cups-filters gutenprint hplip system-config-printer" ;;
+	screenreader) echo "orca espeak-ng" ;;   # reads the screen aloud; starts at login once installed
 	# Extra environments: same package sets as the installer's environment page.
 	driftwm) echo "driftwm nautilus nateli-theme nateli-shell ly" ;;
 	river) echo "river nautilus nateli-theme nateli-shell xdg-desktop-portal-wlr xdg-desktop-portal-gtk ly" ;;

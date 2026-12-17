@@ -5,9 +5,9 @@ case "${XDG_CURRENT_DESKTOP:-}" in
 	*)
 		export QT_QPA_PLATFORMTHEME=qt6ct
 		export QT_WAYLAND_DISABLE_WINDOWDECORATION=1
-		# No accessibility bus (at-spi) started by every GTK/Qt app: less RAM. Screen readers need it;
-		# remove these two lines to use one.
-		export NO_AT_BRIDGE=1 GTK_A11Y=none
+		# No accessibility bus (at-spi) started by every GTK/Qt app: less RAM. Kept when the screen
+		# reader (Orca, Settings > Accessibility) is installed, which needs it.
+		command -v orca >/dev/null 2>&1 || export NO_AT_BRIDGE=1 GTK_A11Y=none
 		# Cursor theme from Settings > Look, for apps that read it from the environment (X11 apps).
 		_c=$(sed -n 's/^cursor=\([A-Za-z0-9._ -]*\)$/\1/p' "${XDG_CONFIG_HOME:-$HOME/.config}/nateli/look" 2>/dev/null | tail -1)
 		[ -n "$_c" ] && export XCURSOR_THEME="$_c" XCURSOR_SIZE=24

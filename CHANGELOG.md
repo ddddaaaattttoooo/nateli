@@ -10,6 +10,8 @@ All notable changes to Nateli Linux. Newest first.
 - Self-repair: every start puts back what a broken or interrupted install left out (the login screen,
   network, logins, Nvidia KMS), so a PC stuck at a text login fixes itself after one reboot. `nateli-update`
   rebuilds the Nvidia driver when it is missing for a kernel instead of only warning.
+- Settings > Accessibility: bigger text (bar, menus, Settings and apps in one switch), a high-contrast theme,
+  and the Orca screen reader (also in the installer's app list), which starts at every login once added.
 - `nateli-rescue` on the live USB (`nateli-fix-wifi` still works): fixes an installed Nateli that has no
   login screen, a black screen on Nvidia, or no Wi-Fi/Bluetooth, using the live system's internet.
 

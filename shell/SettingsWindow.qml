@@ -39,6 +39,7 @@ Window {
         {name: "Sound", desc: I18n.t("Output, input, volume"), source: "SettingsSound.qml", wmOnly: true},
         {name: "Notifications", desc: I18n.t("Do not disturb, popup time, history"), source: "SettingsNotifications.qml", wmOnly: true},
         {name: "Default apps", desc: I18n.t("Browser, folders, pictures, videos"), source: "SettingsDefaults.qml", wmOnly: true},
+        {name: "Accessibility", desc: I18n.t("Bigger text, high contrast, screen reader"), source: "SettingsAccessibility.qml"},
         {name: "Language and input", desc: I18n.t("System language, input methods"), source: "SettingsLanguage.qml"},
         {name: "Updates", desc: I18n.t("What is waiting, update now"), source: "SettingsUpdates.qml"},
         {name: "Extras", desc: I18n.t("Gaming, browsers, Flatpak, more desktops"), source: "SettingsExtras.qml"},

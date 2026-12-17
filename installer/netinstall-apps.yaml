@@ -66,6 +66,10 @@
     - name: "Freebuff"
       selected: false
       packages: [ "nateli-ai:freebuff" ]
+- name: "Screen reader"
+  description: "Orca reads the screen aloud; starts at every login"
+  selected: false
+  packages: [ orca, espeak-ng ]
 - name: "Partition manager"
   description: "KDE Partition Manager"
   selected: true
