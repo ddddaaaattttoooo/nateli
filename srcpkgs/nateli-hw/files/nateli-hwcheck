@@ -1,0 +1,51 @@
+#!/bin/sh
+# nateli-hwcheck: does this PC's hardware work? One line per part, in plain words:
+#   ok <part>: <what was found>       works
+#   bad <part>: <what is wrong>       found but not working (no driver)
+#   none <part>: <note>               not in this PC (or switched off)
+# Parts: graphics, wifi, sound, bluetooth, touchpad, webcam. Used by the live USB and Settings > Health.
+# Test hooks: NATELI_HW_SYS (default /sys), NATELI_HW_INPUT (default /proc/bus/input/devices).
+set -u
+SYS=${NATELI_HW_SYS:-/sys}
+INPUT=${NATELI_HW_INPUT:-/proc/bus/input/devices}
+drv() { [ -e "$1/driver" ] && basename "$(readlink "$1/driver")"; }
+
+# Graphics: every display controller needs a driver.
+g_ok="" g_bad=""
+for d in "$SYS"/bus/pci/devices/*; do
+	case $(cat "$d/class" 2>/dev/null) in 0x03*) ;; *) continue ;; esac
+	v=$(cat "$d/vendor"); n=$(case $v in 0x10de) echo Nvidia ;; 0x1002) echo AMD ;; 0x8086) echo Intel ;; *) echo "$v" ;; esac)
+	if k=$(drv "$d"); then g_ok="$g_ok, $n ($k)"; else g_bad="$g_bad, $n"; fi
+done
+if [ -n "$g_bad" ]; then echo "bad graphics: no driver for${g_bad#,}: the screen works, but slowly and without games. Pick the driver in the installer (it is added for you)."
+elif [ -n "$g_ok" ]; then echo "ok graphics:${g_ok#,}"
+else echo "none graphics: no graphics card found"; fi
+
+# Wi-Fi: a wireless network device, or a Wi-Fi card without a driver.
+w=""
+for n in "$SYS"/class/net/*; do [ -d "$n/wireless" ] || [ -d "$n/phy80211" ] && w="${n##*/}"; done
+wbad=""
+for d in "$SYS"/bus/pci/devices/*; do
+	case $(cat "$d/class" 2>/dev/null) in 0x0280*) ;; *) continue ;; esac
+	drv "$d" >/dev/null || wbad=$(cat "$d/vendor")
+done
+if [ -n "$w" ]; then echo "ok wifi: works ($w)"
+elif [ "$wbad" = 0x14e4 ]; then echo "bad wifi: Broadcom card that needs Broadcom's own driver. Use a cable or phone tethering now; the installer adds the driver."
+elif [ -n "$wbad" ]; then echo "bad wifi: card found, but no driver or firmware for it. Use a cable or phone tethering, and tell us the card on Discord."
+else echo "none wifi: no Wi-Fi card found (USB Wi-Fi sticks show up once plugged in)"; fi
+
+# Sound: at least one sound card.
+if ls "$SYS"/class/sound/card[0-9]* >/dev/null 2>&1; then echo "ok sound: $(ls -d "$SYS"/class/sound/card[0-9]* | wc -l) sound device(s)"
+else echo "bad sound: no sound device works. Headphones over Bluetooth or USB may still work."; fi
+
+# Bluetooth
+if ls "$SYS"/class/bluetooth/hci* >/dev/null 2>&1; then echo "ok bluetooth: works"
+else echo "none bluetooth: not found (no Bluetooth in this PC, or it is switched off in the BIOS)"; fi
+
+# Touchpad: only laptops have one.
+if grep -qiE '^N: Name=.*(touchpad|trackpad|synaptics|glidepoint)' "$INPUT" 2>/dev/null; then echo "ok touchpad: works"
+else echo "none touchpad: none (fine on a desktop PC)"; fi
+
+# Webcam
+if ls "$SYS"/class/video4linux/video* >/dev/null 2>&1; then echo "ok webcam: works"
+else echo "none webcam: none found"; fi

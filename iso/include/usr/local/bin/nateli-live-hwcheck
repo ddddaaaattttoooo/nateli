@@ -1,0 +1,10 @@
+#!/bin/sh
+# Live ISO: before installing, say whether this PC's hardware works (nateli-hwcheck), in a notification.
+sleep 12   # the shell's notification popups are up by then
+out=$(nateli-hwcheck 2>/dev/null) || exit 0
+bad=$(printf '%s\n' "$out" | sed -n 's/^bad //p')
+if [ -n "$bad" ]; then
+	notify-send -u critical -a "Nateli" "Some hardware needs attention" "$bad"
+else
+	notify-send -a "Nateli" "This PC works with Nateli" "$(printf '%s\n' "$out" | sed -n 's/^ok \([a-z]*\):.*/\1/p' | tr '\n' ' ' | sed 's/ $//; s/ /, /g'): all working."
+fi

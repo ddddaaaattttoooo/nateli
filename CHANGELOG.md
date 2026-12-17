@@ -2,6 +2,12 @@
 
 All notable changes to Nateli Linux. Newest first.
 
+## Unreleased (0.3)
+
+- Hardware check: the live USB says right away whether Wi-Fi, graphics, sound, Bluetooth, touchpad and webcam
+  work on this PC, in plain words (for example a Broadcom card that needs its driver). The same list is in
+  Settings > Health (`nateli-hwcheck`).
+
 ## 0.2.3 "Anarekli" (2026-12-17)
 
 New ISO. Updating from 0.2.2: run `nateli-update`.

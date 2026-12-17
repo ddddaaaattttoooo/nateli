@@ -37,6 +37,17 @@ gpu bcm 1002 1901; wifi bcm 14e4 43a0;     check bcm AuthenticAMD broadcom-wl-dk
 gpu b43 1002 1901; wifi b43 14e4 4331;     check b43 AuthenticAMD vulkan-loader; refuse b43 broadcom-wl-dkms   # BCM4331: the kernel's b43 driver
 gpu iwl 8086 9a49; wifi iwl 8086 2725;     check iwl GenuineIntel intel-ucode; refuse iwl broadcom-wl-dkms
 
+# nateli-hwcheck: plain-word lines per part.
+hc() { NATELI_HW_SYS="$t/$1/sys" NATELI_HW_INPUT="$t/$1/input" sh "$here/../files/nateli-hwcheck"; }
+want() { echo "$2" | grep -q "$3" || { echo "FAIL hwcheck $1: no '$3' in: $2"; fail=1; }; }
+mkdir -p "$t/hc1/sys/bus/pci/drivers/amdgpu"; gpu hc1 1002 1901; ln -s "$t/hc1/sys/bus/pci/drivers/amdgpu" "$t/hc1/sys/bus/pci/devices/10021901/driver"
+wifi hc1 14e4 43a0; : > "$t/hc1/input"
+out=$(hc hc1); want hc1 "$out" "^ok graphics: AMD (amdgpu)"; want hc1 "$out" "^bad wifi: Broadcom"; want hc1 "$out" "^bad sound"; want hc1 "$out" "^none touchpad"
+gpu hc2 10de 2684; mkdir -p "$t/hc2/sys/class/net/wlan0/wireless" "$t/hc2/sys/class/sound/card0" "$t/hc2/sys/class/bluetooth/hci0"
+printf 'N: Name="SYNA2BA6:00 06CB:CEF5 Touchpad"\n' > "$t/hc2/input"
+mkdir -p "$t/hc3/sys"; printf 'N: Name="VirtualPS/2 VMware VMMouse"\n' > "$t/hc3/input"; want hc3 "$(hc hc3)" "^none touchpad"
+out=$(hc hc2); want hc2 "$out" "^bad graphics: no driver for Nvidia"; want hc2 "$out" "^ok wifi: works (wlan0)"; want hc2 "$out" "^ok sound"; want hc2 "$out" "^ok bluetooth"; want hc2 "$out" "^ok touchpad"
+
 # clean: moved from AMD to Nvidia, the Radeon parts go, Nvidia and mesa-dri stay.
 got=$(NATELI_HW_SYS="$t/turing/sys" NATELI_HW_CPUINFO="$t/turing/cpuinfo" NATELI_HW_DATA="$here/../files" \
 	NATELI_HW_INSTALLED="mesa-dri mesa-vulkan-radeon mesa-vulkan-radeon-32bit nvidia nvidia-libs-32bit" sh "$here/../files/nateli-hw" clean)

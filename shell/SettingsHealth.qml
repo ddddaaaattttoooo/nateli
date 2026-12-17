@@ -10,20 +10,23 @@ SettingsPage {
     property bool done: false
 
     function color(status) {
-        if (status === "fail") return Theme.red
+        if (status === "fail" || status === "bad") return Theme.red
         if (status === "warn") return Theme.fg
+        if (status === "none") return Theme.dim
         return Theme.accent
     }
     function mark(status) {
-        if (status === "fail") return "✕"
+        if (status === "fail" || status === "bad") return "✕"
         if (status === "warn") return "▲"
+        if (status === "none") return "○"
         return "●"
     }
 
     Process {
         id: health
         running: true
-        command: ["nateli-health"]
+        // System checks, then this PC's hardware (Wi-Fi, graphics, sound, Bluetooth, touchpad, webcam).
+        command: ["sh", "-c", "nateli-health; nateli-hwcheck"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const rows = []
@@ -56,7 +59,7 @@ SettingsPage {
         SettingsButton {
             // Always shown: the doctor also checks drivers, Lutris and old kernels, which this list doesn't.
             visible: page.done
-            label: I18n.t("Find and fix problems"); selected: page.checks.some(c => c.status !== "ok")
+            label: I18n.t("Find and fix problems"); selected: page.checks.some(c => c.status === "fail" || c.status === "warn" || c.status === "bad")
             onClicked: Quickshell.execDetached(["nateli-terminal", "-e", "sh", "-c",
                 "nateli-doctor; echo; nateli-doctor fix; echo; read -p 'Press Enter to close' x"])
         }
