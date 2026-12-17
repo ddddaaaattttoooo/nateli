@@ -2,6 +2,24 @@
 
 All notable changes to Nateli Linux. Newest first.
 
+## Unreleased
+
+- KDE: Super+Enter and Ctrl+Alt+T open the terminal; theme changes apply at once; the start button logo
+  turns black on light themes; logout and lock screen text stays readable on every theme.
+- KDE uses less memory: Xwayland starts with the first X11 app instead of at every login (~100 MB).
+- Settings: About shows the real version; Night light and desktop widgets are hidden on desktops where they
+  don't work (KDE, XFCE, LXQt, Cinnamon).
+- Settings > Performance: picking a scheduler or mode works and shows which one is set and which one runs;
+  a scheduler that can't start on the PC says so.
+- Settings > Extras: browsers are picked one by one (Helium, Zen, Firefox, Chromium).
+- Settings > Kernel: install other kernels from the Void repo (6.6 and newer) and remove ones you don't use.
+- Drivers left over from an old graphics card (e.g. AMD after moving to Nvidia) can be removed from
+  Settings > Health > Find and fix problems (`nateli-hw clean`).
+- Older Intel GPUs (Haswell and before) get the right video decoding driver.
+- driftwm: Proton games draw straight to Wayland, skipping the slower X11 bridge.
+- Limine boot menu: same size on every screen (was tiny in a corner on high-resolution laptops).
+- `iso/build.sh online` builds the ISO from the published packages (signatures checked).
+
 ## 0.2.3 "Anarekli" (2026-12-17)
 
 New ISO. Updating from 0.2.2: run `nateli-update`.
