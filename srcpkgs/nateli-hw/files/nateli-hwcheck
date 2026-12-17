@@ -14,7 +14,7 @@ drv() { [ -e "$1/driver" ] && basename "$(readlink "$1/driver")"; }
 g_ok="" g_bad=""
 for d in "$SYS"/bus/pci/devices/*; do
 	case $(cat "$d/class" 2>/dev/null) in 0x03*) ;; *) continue ;; esac
-	v=$(cat "$d/vendor"); n=$(case $v in 0x10de) echo Nvidia ;; 0x1002) echo AMD ;; 0x8086) echo Intel ;; *) echo "$v" ;; esac)
+	v=$(cat "$d/vendor"); n=$(case $v in 0x10de) echo Nvidia ;; 0x1002) echo AMD ;; 0x8086) echo Intel ;; 0x1af4|0x1234|0x15ad|0x80ee|0x1414) echo "Virtual machine" ;; *) echo "$v" ;; esac)
 	if k=$(drv "$d"); then g_ok="$g_ok, $n ($k)"; else g_bad="$g_bad, $n"; fi
 done
 if [ -n "$g_bad" ]; then echo "bad graphics: no driver for${g_bad#,}: the screen works, but slowly and without games. Pick the driver in the installer (it is added for you)."

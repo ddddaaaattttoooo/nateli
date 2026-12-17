@@ -26,7 +26,7 @@ xbps-install -r "$m" -Sy linux-base wifi-firmware nateli-hw nateli-tweaks
 echo ":: Wi-Fi and graphics drivers for this PC"
 chroot "$m" nateli-hw install
 echo ":: Services and the login screen"
-chroot "$m" /usr/libexec/nateli/nateli-repair
+NATELI_ROOT="$m" /usr/libexec/nateli/nateli-repair   # the USB's own copy: works on systems from before it existed
 if chroot "$m" sh -c 'command -v dkms' >/dev/null 2>&1; then
 	echo ":: Building drivers (Nvidia, Broadcom) for every kernel"
 	for k in "$m"/usr/lib/modules/*; do chroot "$m" dkms autoinstall -k "${k##*/}" || true; done
