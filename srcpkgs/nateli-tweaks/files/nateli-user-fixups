@@ -27,9 +27,18 @@ f=$c/xfce4/labwc/rc.xml
 [ -f "$f" ] && [ -f /usr/share/xfce4/labwc/labwc-rc.xml ] && ! grep -q nateli-terminal "$f" &&
 	grep -q 'command="xfce4-terminal"' "$f" && cp /usr/share/xfce4/labwc/labwc-rc.xml "$f"
 
-# LXQt: Super+E opens Files.
+# LXQt: Super+E opens Files; Print used screengrab (not installed); Super+Enter, Shift+Print and
+# Super+Shift+S were missing before 0.2.3.
 f=$c/lxqt/globalkeyshortcuts.conf
-[ -f "$f" ] && sed -i '/^\[Meta%2BE\.[0-9]*\]/,/^Exec=/s|^Exec=pcmanfm-qt$|Exec=nautilus, --new-window|' "$f"
+if [ -f "$f" ]; then
+	sed -i -e '/^\[Meta%2BE\.[0-9]*\]/,/^Exec=/s|^Exec=pcmanfm-qt$|Exec=nautilus, --new-window|' \
+		-e '/^\[Print\.[0-9]*\]/,/^Exec=/s|^Exec=screengrab.*|Exec=flameshot, gui|' "$f"
+	for kv in 'Meta%2BReturn.92=nateli-terminal' 'Shift%2BPrint.90=flameshot, full, --clipboard' \
+		'Meta%2BShift%2BS.91=flameshot, gui'; do
+		k=${kv%%=*}
+		grep -q "^\[${k%.*}\." "$f" || printf '\n[%s]\nComment=Nateli\nEnabled=true\nExec=%s\n' "$k" "${kv#*=}" >> "$f"
+	done
+fi
 
 # Cinnamon: the sound applet took Super+Shift+S (the screenshot key), only while it is still that.
 for f in "$c"/cinnamon/spices/sound@cinnamon.org/*.json; do

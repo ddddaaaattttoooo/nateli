@@ -28,6 +28,7 @@ New ISO. Updating from 0.2.2: run `nateli-update`.
   `nateli-update`). KDE had no file manager at all.
 - Super+Enter and Ctrl+Alt+T open the terminal picked in the installer (kitty, foot, Ghostty, Alacritty or
   WezTerm) on every desktop: KDE ignored the shortcut, XFCE opened xfce4-terminal, XFCE on Wayland had no keys.
+- LXQt installs from before 0.2.3 get the new keys too (Print used a screenshot tool that was never installed).
 - Super+Shift+S takes a screenshot of an area on every desktop (Cinnamon's sound menu had the key);
   `nateli-update` adds the screenshot tool to desktops installed before 0.2.3.
 - XFCE on Wayland: tearing for games now really applies.
