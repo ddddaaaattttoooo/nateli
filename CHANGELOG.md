@@ -2,7 +2,9 @@
 
 All notable changes to Nateli Linux. Newest first.
 
-## Unreleased
+## 0.2.3 "Anarekli" (2026-12-17)
+
+New ISO. Updating from 0.2.2: run `nateli-update`.
 
 - KDE: Super+Enter and Ctrl+Alt+T open the terminal; theme changes apply at once; the start button logo
   turns black on light themes; logout and lock screen text stays readable on every theme.
@@ -18,12 +20,10 @@ All notable changes to Nateli Linux. Newest first.
 - Older Intel GPUs (Haswell and before) get the right video decoding driver.
 - driftwm: Proton games draw straight to Wayland, skipping the slower X11 bridge.
 - Limine boot menu: same size on every screen (was tiny in a corner on high-resolution laptops).
+- Sway starts on Nvidia's driver (live ISO Nvidia entry and installs).
+- Screenshots (Print, Shift+Print, Super+Shift+S) and Super+Enter on every desktop.
+- Niri starts Xwayland only when an X11 app opens; Cinnamon starts two fewer helpers.
 - `iso/build.sh online` builds the ISO from the published packages (signatures checked).
-
-## 0.2.3 "Anarekli" (2026-12-17)
-
-New ISO. Updating from 0.2.2: run `nateli-update`.
-
 - Nvidia installs no longer end at a bare tty: the installer keeps linking the login screen and
   services even if the driver install fails, retries the driver install, builds the DKMS module
   after installing kernel headers, and adds `nvidia-drm.modeset=1 nvidia-drm.fbdev=1` to the boot options.
