@@ -24,7 +24,7 @@ jobs:
           SF_USER: ${{ secrets.SF_USER }}
           SF_API_KEY: ${{ secrets.SF_API_KEY }}
           TAG: "0.2.3"
-          RUN: "50107983572"   # the release's ISO build (artifact kept until 2026-12-24)
+          RUN: "50150844640"   # the release's ISO build (rebuilt; artifact kept 7 days)
         run: |
           body=$(gh release view "$TAG" --json body --jq .body)
           case "$body" in *"once its build and upload finish"*) ;; *) echo "already on SourceForge"; exit 0 ;; esac
