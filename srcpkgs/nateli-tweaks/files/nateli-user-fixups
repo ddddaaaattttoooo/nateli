@@ -1,0 +1,38 @@
+#!/bin/sh
+# nateli-user-fixups: bring one person's desktop config files (copied from /etc/skel at install, or made
+# at first login) up to date. Runs as that person (60-nateli-tweaks starts it with setpriv at boot):
+# never as root, so a link in a home folder can't point these edits at system files.
+# Every step changes a file only while it still has the old content, so running it again does nothing.
+c=${HOME:?}/.config
+
+# XFCE (X11): Super+Enter and Ctrl+Alt+T open the terminal picked in the installer, Super+E opens Files,
+# Print / Shift+Print / Super+Shift+S take screenshots. 0.2.2 files had none of these.
+f=$c/xfce4/xfconf/xfce-perchannel-xml/xfce4-keyboard-shortcuts.xml
+if [ -f "$f" ] && grep -q 'name="&lt;Super&gt;space"' "$f"; then
+	sed -i 's|\(name="&lt;Super&gt;e" type="string" value="\)thunar"|\1nautilus --new-window"|' "$f"
+	for kv in '&lt;Super&gt;Return=nateli-terminal' '&lt;Primary&gt;&lt;Alt&gt;t=nateli-terminal' \
+		'&lt;Super&gt;e=nautilus --new-window' 'Print=xfce4-screenshooter -r' \
+		'&lt;Shift&gt;Print=xfce4-screenshooter -f' '&lt;Super&gt;&lt;Shift&gt;s=xfce4-screenshooter -r'; do
+		k=${kv%%=*} v=${kv#*=}
+		grep -q "name=\"$k\"" "$f" && continue
+		k=$(printf '%s' "$k" | sed 's/&/\\&/g')
+		sed -i "s|^\( *\)\(<property name=\"&lt;Super&gt;space\".*\)|\1\2\n\1<property name=\"$k\" type=\"string\" value=\"$v\"/>|" "$f"
+	done
+fi
+f=$c/xfce4/helpers.rc
+[ -f "$f" ] && ! grep -q '^FileManager=' "$f" && echo FileManager=nautilus >> "$f"
+
+# XFCE (Wayland): labwc's copy of xfce4-session's default config.
+f=$c/xfce4/labwc/rc.xml
+[ -f "$f" ] && [ -f /usr/share/xfce4/labwc/labwc-rc.xml ] && ! grep -q nateli-terminal "$f" &&
+	grep -q 'command="xfce4-terminal"' "$f" && cp /usr/share/xfce4/labwc/labwc-rc.xml "$f"
+
+# LXQt: Super+E opens Files.
+f=$c/lxqt/globalkeyshortcuts.conf
+[ -f "$f" ] && sed -i '/^\[Meta%2BE\.[0-9]*\]/,/^Exec=/s|^Exec=pcmanfm-qt$|Exec=nautilus, --new-window|' "$f"
+
+# Cinnamon: the sound applet took Super+Shift+S (the screenshot key), only while it is still that.
+for f in "$c"/cinnamon/spices/sound@cinnamon.org/*.json; do
+	[ -f "$f" ] && sed -i '/"keyOpen"/,/}/{s|"default": "<Shift><Super>s"|"default": ""|;s|"value": "<Shift><Super>s"|"value": ""|}' "$f"
+done
+exit 0
