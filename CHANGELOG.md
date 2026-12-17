@@ -34,6 +34,8 @@ New ISO. Updating from 0.2.2: run `nateli-update`.
 - Broadcom Wi-Fi cards that only work with Broadcom's driver (BCM4360, BCM4352, BCM4321/4322, ...) get it
   at install (`broadcom-wl-dkms`).
 - Settings > Kernel lists the kernels the repo has (the list was always empty).
+- No Wi-Fi on an installed system (0.2.2 installs, or cards that need a driver): boot the live USB and run
+  `sudo nateli-fix-wifi`. It uses the live system's internet to install the firmware and drivers.
 - `iso/build.sh online` builds the ISO from the published packages (signatures checked).
 - Nvidia installs no longer end at a bare tty: the installer keeps linking the login screen and
   services even if the driver install fails, retries the driver install, builds the DKMS module
