@@ -26,6 +26,8 @@ Singleton {
         else if (!gaming && gameDnd) { dnd = dndBeforeGame; gameDnd = false }
     }
     property bool caffeine: false
+    // true in the standalone Settings app on desktops (KDE, XFCE, ...): hide window-manager-only options.
+    property bool desktopApp: false
     // Newest first, at most 50: { app, summary, body, time }
     property ListModel history: ListModel {}
 

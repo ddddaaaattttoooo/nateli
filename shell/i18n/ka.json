@@ -1,5 +1,5 @@
 {
-"  0.2.1 \"Anarekli\"": "  0.2.1 „ანარეკლი“",
+"Anarekli": "ანარეკლი",
 "  · connected": "  · დაკავშირებულია",
 "  · default": "  · ნაგულისხმევი",
 "  · installed": "  · დაყენებულია",
@@ -439,5 +439,8 @@
 "up": "ზემოთ",
 "იყოს ნათელი · Let there be light": "იყოს ნათელი",
 "󰂚  All caught up": "󰂚  ახალი არაფერია",
-"󰔟  up ": "󰔟  ჩართულია "
+"󰔟  up ": "󰔟  ჩართულია ",
+"Running now: ": "ახლა მუშაობს: ",
+"Still applying the last change, wait a moment…": "წინა ცვლილება ჯერ სრულდება, მოიცადეთ…",
+"Sudo, battery, game mode": "Sudo, ბატარეა, თამაშის რეჟიმი"
 }

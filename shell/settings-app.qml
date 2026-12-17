@@ -7,6 +7,7 @@ import Quickshell
 ShellRoot {
     SettingsWindow {
         nateliOnly: true
+        Component.onCompleted: ShellState.desktopApp = true
         onClosing: Qt.quit()
     }
 }

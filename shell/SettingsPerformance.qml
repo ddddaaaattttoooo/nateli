@@ -34,6 +34,11 @@ SettingsPage {
             }
         }
         Text { text: I18n.t("Scheduler"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15; Layout.topMargin: 8 }
+        Text {
+            visible: page.value("scheduler.running", "") !== ""
+            text: I18n.t("Running now: ") + page.value("scheduler.running", "")
+            color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
+        }
         Flow {
             spacing: 8
             Repeater {
@@ -53,6 +58,8 @@ SettingsPage {
                 SettingsButton {
                     required property string modelData
                     label: modelData
+                    visible: page.value("scheduler", "off") !== "off"
+                    selected: page.value("scheduler.mode", "Auto") === modelData
                     onClicked: {
                         const scheduler = page.value("scheduler", "off")
                         page.run(["nateli-ctl", "scheduler", scheduler === "off" ? "lavd" : scheduler, modelData])

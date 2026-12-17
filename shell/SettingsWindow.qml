@@ -47,7 +47,7 @@ Window {
         {name: "Boot", desc: I18n.t("Menu timeout, kernel options"), source: "SettingsBoot.qml", advanced: true},
         {name: "Snapshots", desc: I18n.t("Restore points before updates"), source: "SettingsSnapshots.qml", btrfsOnly: true},
         {name: "Health", desc: I18n.t("Quick check of the system"), source: "SettingsHealth.qml"},
-        {name: "Toggles", desc: I18n.t("Night light, desktop widgets, sudo"), source: "SettingsToggles.qml"},
+        {name: "Toggles", desc: nateliOnly ? I18n.t("Sudo, battery, game mode") : I18n.t("Night light, desktop widgets, sudo"), source: "SettingsToggles.qml"},
         {name: "About", desc: I18n.t("Version"), source: "SettingsAbout.qml"}
     ]
     Process {

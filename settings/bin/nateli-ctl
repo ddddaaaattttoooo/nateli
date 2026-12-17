@@ -153,6 +153,9 @@ status)
 	command -v powerprofilesctl >/dev/null 2>&1 && echo "power=$(powerprofilesctl get 2>/dev/null || echo unknown)"
 	sched=$(sed -n 's/^default_sched *= *"scx_\(.*\)"/\1/p' "$R/etc/scx_loader.toml" 2>/dev/null | head -1)
 	echo "scheduler=${sched:-off}"
+	echo "scheduler.mode=$(sed -n 's/^default_mode *= *"\(.*\)"/\1/p' "$R/etc/scx_loader.toml" 2>/dev/null | head -1)"
+	# What really runs now (the loader can fall back or a scheduler can fail to start).
+	[ "$DRY" = 1 ] || echo "scheduler.running=$(scxctl get 2>/dev/null | head -1)"
 	[ -f "$SUDO_FILE" ] && echo "sudo-nopasswd=on" || echo "sudo-nopasswd=off"
 	echo "locale=$(sed -n 's/^LANG=//p' "$R/etc/locale.conf" 2>/dev/null | head -n 1)"
 	if [ -f "$GRUB" ]; then
@@ -193,6 +196,11 @@ scheduler)
 	[ "$DRY" = 1 ] || { i=0; until scxctl get >/dev/null 2>&1 || [ $i -ge 20 ]; do sleep 0.5; i=$((i + 1)); done; }
 	m=$(echo "$mode" | tr '[:upper:]' '[:lower:]')   # scxctl wants lowercase; the toml file the names
 	run scxctl switch -s "$1" -m "$m" || run scxctl start -s "$1" -m "$m"
+	# Some schedulers don't start on every CPU/kernel: say so instead of looking like nothing happened.
+	if [ "$DRY" != 1 ]; then
+		sleep 1
+		scxctl get 2>/dev/null | grep -qi "$1" || die "scx_$1 did not start on this PC; try another scheduler"
+	fi
 	;;
 sudo-nopasswd)
 	[ $# = 1 ] || die "usage: nateli-ctl sudo-nopasswd on|off"

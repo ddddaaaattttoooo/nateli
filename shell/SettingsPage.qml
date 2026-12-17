@@ -15,7 +15,8 @@ Item {
 
     function refresh() { statusProcess.running = true }
     function run(args) {
-        if (action.running) return
+        // One change at a time (the first scheduler pick installs packages): say so instead of ignoring the click.
+        if (action.running) { message = I18n.t("Still applying the last change, wait a moment…"); return }
         pendingCommand = args
         action.running = true
         message = I18n.t("Applying…")

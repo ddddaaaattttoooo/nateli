@@ -37,14 +37,16 @@ SettingsPage {
     Component.onCompleted: { nightState.running = true; batState.running = true }
     onMessageChanged: if (message === "") { nightState.running = true; batState.running = true }
 
-    Text { Layout.topMargin: 16; text: I18n.t("Night light"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
+    Text { Layout.topMargin: 16; visible: !ShellState.desktopApp; text: I18n.t("Night light"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
     Text {
         Layout.fillWidth: true
         wrapMode: Text.Wrap
         color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
+        visible: !ShellState.desktopApp
         text: I18n.t("Warmer colors in the evening, easier on the eyes. Window managers only.")
     }
     RowLayout {
+        visible: !ShellState.desktopApp
         SettingsButton {
             label: page.nightOn ? I18n.t("Turn off") : I18n.t("Turn on")
             selected: page.nightOn
@@ -53,15 +55,17 @@ SettingsPage {
     }
 
     // Desktop widgets on the wallpaper (DesktopWidgets.qml); saved by ShellState.
-    Text { Layout.topMargin: 16; text: I18n.t("Desktop widgets"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
+    Text { Layout.topMargin: 16; visible: !ShellState.desktopApp; text: I18n.t("Desktop widgets"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
     Text {
         Layout.fillWidth: true
         wrapMode: Text.Wrap
         color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
+        visible: !ShellState.desktopApp
         text: I18n.t("On the wallpaper, behind your windows. All off until you switch them on. The music player shows only while something plays. Window managers only.")
     }
     Flow {
         Layout.fillWidth: true
+        visible: !ShellState.desktopApp
         spacing: 8
         SettingsButton { label: I18n.t("Clock"); selected: ShellState.widgetClock; onClicked: ShellState.widgetClock = !ShellState.widgetClock }
         SettingsButton { label: I18n.t("Music player"); selected: ShellState.widgetMedia; onClicked: ShellState.widgetMedia = !ShellState.widgetMedia }
@@ -69,7 +73,7 @@ SettingsPage {
         SettingsButton { label: I18n.t("Calendar"); selected: ShellState.widgetCalendar; onClicked: ShellState.widgetCalendar = !ShellState.widgetCalendar }
     }
     RowLayout {
-        visible: ShellState.widgetClock
+        visible: ShellState.widgetClock && !ShellState.desktopApp
         spacing: 8
         Text { text: I18n.t("Clock style"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
         Repeater {
