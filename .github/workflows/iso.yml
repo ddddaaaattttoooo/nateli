@@ -90,7 +90,13 @@ jobs:
           # The scan can come back empty (it failed the 0.2 and 0.2.2 uploads): ssh then takes the key on first connect.
           ssh-keyscan -t ed25519,rsa frs.sourceforge.net >> ~/.ssh/known_hosts 2>/dev/null || true
           # ssh reads known_hosts from root's home, not the container's $HOME: point it there.
-          rsync -e "ssh -i $HOME/.ssh/sf -o UserKnownHostsFile=$HOME/.ssh/known_hosts -o StrictHostKeyChecking=accept-new" "$ISO" "$ISO.sha256" "$SF_USER@frs.sourceforge.net:/home/frs/project/nateli/$VER/"   # one folder per version, like 0.1/
+          # SourceForge's upload service goes down for days at a time: then the ISO stays an artifact and the
+          # SourceForge retry workflow uploads it later (point it at this run), instead of failing the release.
+          if ! rsync -e "ssh -i $HOME/.ssh/sf -o UserKnownHostsFile=$HOME/.ssh/known_hosts -o StrictHostKeyChecking=accept-new" "$ISO" "$ISO.sha256" "$SF_USER@frs.sourceforge.net:/home/frs/project/nateli/$VER/"; then   # one folder per version, like 0.1/
+            rm -f ~/.ssh/sf
+            echo "::warning::SourceForge upload failed (service down?): ISO kept as an artifact of run $GITHUB_RUN_ID for the SourceForge retry workflow"
+            exit 0
+          fi
           rm -f ~/.ssh/sf
           # Make it the file behind the "Download" button.
           if [ -n "$SF_API_KEY" ]; then
