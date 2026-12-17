@@ -2,7 +2,7 @@
 # Settings based on CachyOS-Settings (https://github.com/CachyOS/CachyOS-Settings, GPL-3.0).
 pkgname=nateli-tweaks
 version=0.1.0
-revision=13
+revision=14
 depends="zramen earlyoom irqbalance power-profiles-daemon xmirror curl python3"
 short_desc="Nateli Linux performance tweaks (zram, sysctl, I/O schedulers, ntsync)"
 maintainer="Nateli Linux <nateli@invalid>"

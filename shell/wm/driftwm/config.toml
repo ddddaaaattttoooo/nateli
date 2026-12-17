@@ -97,6 +97,14 @@ app_id = "kitty"
 decoration = "server"
 
 [[window_rules]]
+app_id = "foot"
+decoration = "server"
+
+[[window_rules]]
+app_id = "Alacritty"
+decoration = "server"
+
+[[window_rules]]
 app_id = "org.gnome.Nautilus"
 decoration = "server"
 

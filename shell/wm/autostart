@@ -50,6 +50,10 @@ niri|Niri) if [ -f "$C/niri/config.kdl" ] && ! grep -q 'quickshell' "$C/niri/con
 driftwm) # Games fullscreen (direct scan-out) and Proton on Wayland, for configs copied before these existed.
 	if [ -f "$C/driftwm/config.toml" ] && ! grep -q 'steam_app_' "$C/driftwm/config.toml"; then
 		printf '\n# Games open fullscreen: straight to the screen instead of composited (Nateli)\n[[window_rules]]\napp_id = "steam_app_*"\nfullscreen = true\n\n[[window_rules]]\napp_id = "gamescope"\nfullscreen = true\n\n[[window_rules]]\napp_id = "*.exe"\nfullscreen = true\n' >> "$C/driftwm/config.toml"
+	fi
+	# The other terminals on the installer's Apps page get the same titlebar as kitty.
+	if [ -f "$C/driftwm/config.toml" ] && ! grep -q 'app_id = "foot"' "$C/driftwm/config.toml"; then
+		printf '\n[[window_rules]]\napp_id = "foot"\ndecoration = "server"\n\n[[window_rules]]\napp_id = "Alacritty"\ndecoration = "server"\n' >> "$C/driftwm/config.toml"
 	fi ;;
 esac
 # Wallpaper, gaps and borders picked in Settings > Look (after the default wallpaper above).
