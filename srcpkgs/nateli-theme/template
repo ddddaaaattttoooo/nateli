@@ -64,11 +64,13 @@ do_install() {
 	vinstall ${src}/logo/nateli-logo-512.png 644 usr/share/plasma/look-and-feel/org.nateli.desktop/contents/splash/images nateli-logo.png
 	vinstall ${src}/kde/splash-preview.png 644 usr/share/plasma/look-and-feel/org.nateli.desktop/contents/previews splash.png
 	vinstall ${src}/kde/ksplashrc 644 etc/xdg
-	# Super+Enter and Ctrl+Alt+T open the terminal on KDE too (KDE global shortcut defaults).
+	# Super+Enter and Ctrl+Alt+T open the terminal, Super+E opens Files, on KDE too (KDE global shortcut defaults).
 	# KWin reads a shortcut from kglobalaccel/ only when the same file is an installed app too.
-	vinstall ${src}/kde/nateli-terminal.desktop 644 usr/share/applications
 	vmkdir usr/share/kglobalaccel
-	ln -s ../applications/nateli-terminal.desktop ${DESTDIR}/usr/share/kglobalaccel/nateli-terminal.desktop
+	for f in nateli-terminal nateli-files; do
+		vinstall ${src}/kde/$f.desktop 644 usr/share/applications
+		ln -s ../applications/$f.desktop ${DESTDIR}/usr/share/kglobalaccel/$f.desktop
+	done
 	for f in ${src}/templates/*; do
 		vinstall "$f" 644 usr/share/nateli/theme-templates
 	done

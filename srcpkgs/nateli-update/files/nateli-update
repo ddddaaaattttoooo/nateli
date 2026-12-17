@@ -31,6 +31,17 @@ if xbps-query lutris >/dev/null 2>&1 && ! xbps-query umu-launcher >/dev/null 2>&
 	xbps-install $YES umu-launcher
 fi
 
+# Desktops installed before 0.2.3 lack their screenshot tool or Files (the file manager on every desktop).
+miss=""
+for pair in plasma-desktop:spectacle xfce4-session:xfce4-screenshooter lxqt-session:flameshot cinnamon:gnome-screenshot \
+	plasma-desktop:nautilus xfce4-session:nautilus lxqt-session:nautilus cinnamon:nautilus; do
+	xbps-query "${pair%%:*}" >/dev/null 2>&1 && ! xbps-query "${pair#*:}" >/dev/null 2>&1 && miss="$miss ${pair#*:}"
+done
+if [ -n "$miss" ]; then
+	say "Adding Files / the screenshot tool:$miss"
+	xbps-install $YES $miss
+fi
+
 # 3. Nvidia: the DKMS module must exist for every installed kernel.
 bad=""
 if command -v dkms >/dev/null 2>&1 && dkms status 2>/dev/null | grep -q '^nvidia'; then

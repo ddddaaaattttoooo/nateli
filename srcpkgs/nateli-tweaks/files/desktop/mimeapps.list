@@ -1,0 +1,4 @@
+# Nateli: folders open in Files (GNOME Files) on every desktop and window manager.
+# Settings > Default apps writes your own choice to ~/.config/mimeapps.list, which wins over this.
+[Default Applications]
+inode/directory=org.gnome.Nautilus.desktop

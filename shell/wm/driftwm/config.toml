@@ -34,6 +34,7 @@ accel_profile = "adaptive"
 # >>> nateli keybinds
 "mod+return" = "exec nateli-terminal"
 "ctrl+alt+t" = "exec nateli-terminal"
+"mod+e" = "exec nautilus --new-window"
 "mod+space" = "exec rofi -show drun"
 "mod+x" = "exec rofi-power-menu"
 "mod+ctrl+w" = "exec rofi-wifi-menu"

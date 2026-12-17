@@ -9,6 +9,10 @@ gpu() { # case vendor device
 	d="$t/$1/sys/bus/pci/devices/$2$3"; mkdir -p "$d"
 	echo 0x030000 > "$d/class"; echo "0x$2" > "$d/vendor"; echo "0x$3" > "$d/device"
 }
+wifi() { # case vendor device
+	d="$t/$1/sys/bus/pci/devices/w$2$3"; mkdir -p "$d"
+	echo 0x028000 > "$d/class"; echo "0x$2" > "$d/vendor"; echo "0x$3" > "$d/device"
+}
 check() { # case cpu expected...
 	c=$1 cpu=$2; shift 2
 	echo "vendor_id : $cpu" > "$t/$c/cpuinfo"
@@ -29,6 +33,9 @@ gpu pascal 10de 1b80;                      check pascal AuthenticAMD nvidia580 l
 gpu kepler 10de 1180;                      check kepler AuthenticAMD mesa-vulkan-nouveau; refuse kepler nvidia580
 gpu haswell 8086 0416;                     check haswell GenuineIntel libva-intel-driver mesa-vulkan-intel; refuse haswell intel-media-driver
 gpu amd 1002 1901;                         check amd AuthenticAMD mesa-vulkan-radeon mesa-vaapi; refuse amd nvidia
+gpu bcm 1002 1901; wifi bcm 14e4 43a0;     check bcm AuthenticAMD broadcom-wl-dkms
+gpu b43 1002 1901; wifi b43 14e4 4331;     check b43 AuthenticAMD vulkan-loader; refuse b43 broadcom-wl-dkms   # BCM4331: the kernel's b43 driver
+gpu iwl 8086 9a49; wifi iwl 8086 2725;     check iwl GenuineIntel intel-ucode; refuse iwl broadcom-wl-dkms
 
 # clean: moved from AMD to Nvidia, the Radeon parts go, Nvidia and mesa-dri stay.
 got=$(NATELI_HW_SYS="$t/turing/sys" NATELI_HW_CPUINFO="$t/turing/cpuinfo" NATELI_HW_DATA="$here/../files" \

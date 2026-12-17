@@ -49,6 +49,45 @@ for f in xembedsniproxy kaccess gmenudbusmenuproxy at-spi-dbus-bus localsearch-3
 	rm -f "/etc/xdg/autostart/$f.desktop"
 done
 [ -e /usr/share/wayland-sessions/nateli-sway.desktop ] && rm -f /usr/share/wayland-sessions/sway.desktop
+# 0.2.3: Files (GNOME Files) is the file manager on every desktop: Super+E opens it on XFCE and LXQt
+# too, once per person (their shortcut files were copied from /etc/skel at install).
+for f in /home/*/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-keyboard-shortcuts.xml; do
+	[ -f "$f" ] && sed -i 's|\(name="&lt;Super&gt;e" type="string" value="\)thunar"|\1nautilus --new-window"|' "$f"
+done
+for f in /home/*/.config/xfce4/helpers.rc; do
+	[ -f "$f" ] && ! grep -q '^FileManager=' "$f" && echo 'FileManager=nautilus' >> "$f"
+done
+for f in /home/*/.config/lxqt/globalkeyshortcuts.conf; do
+	[ -f "$f" ] && sed -i '/^\[Meta%2BE\.[0-9]*\]/,/^Exec=/s|^Exec=pcmanfm-qt$|Exec=nautilus, --new-window|' "$f"
+done
+# LXQt runs Openbox, whose default config takes Super+E for Konqueror (not installed): open Files instead.
+# Every boot: an Openbox update restores the file.
+[ -f /etc/xdg/openbox/rc.xml ] && sed -i 's|<command>kfmclient openProfile filemanagement</command>|<command>nautilus --new-window</command>|' /etc/xdg/openbox/rc.xml
+# Cinnamon's sound applet takes Super+Shift+S, the screenshot key everywhere else: free it in the
+# applet default (every boot: updates restore it) and in each person's copy, only while it is still that.
+f=/usr/share/cinnamon/applets/sound@cinnamon.org/settings-schema.json
+[ -f "$f" ] && sed -i '/"keyOpen"/,/}/s|"default": "<Shift><Super>s"|"default": ""|' "$f"
+for f in /home/*/.config/cinnamon/spices/sound@cinnamon.org/*.json; do
+	[ -f "$f" ] && sed -i '/"keyOpen"/,/}/{s|"default": "<Shift><Super>s"|"default": ""|;s|"value": "<Shift><Super>s"|"value": ""|}' "$f"
+done
+# 0.2.3: Ctrl+Alt+T on XFCE opened xfce4-terminal, not the terminal picked in the installer. Once per
+# person: add it next to Super+Enter in their XFCE shortcuts (copied from /etc/skel at install).
+for f in /home/*/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-keyboard-shortcuts.xml; do
+	[ -f "$f" ] || continue
+	grep -q 'Primary&gt;&lt;Alt&gt;t' "$f" && continue
+	sed -i 's|^\( *\)<property name="&lt;Super&gt;Return" type="string" value="nateli-terminal"/>|&\n\1<property name="\&lt;Primary\&gt;\&lt;Alt\&gt;t" type="string" value="nateli-terminal"/>|' "$f"
+done
+# XFCE's Wayland session runs labwc with a copy of xfce4-session's default config, made at first login
+# (~/.config/xfce4/labwc/rc.xml): Super+Enter opened xfce4-terminal, and it had no Ctrl+Alt+T, no
+# screenshot keys and no tearing for games. Patch the default (every boot: updates restore it) and copies.
+nateli_labwc() {
+	[ -f "$1" ] && ! grep -q 'nateli-terminal' "$1" || return 0
+	sed -i -e 's|command="xfce4-terminal"|command="nateli-terminal"|' \
+		-e '0,/<keyboard>/s|<keyboard>|<keyboard>\n    <!-- Nateli: same terminal and screenshot keys as XFCE on X11 -->\n    <keybind key="C-A-t"><action name="Execute" command="nateli-terminal" /></keybind>\n    <keybind key="Print"><action name="Execute" command="xfce4-screenshooter -r" /></keybind>\n    <keybind key="S-Print"><action name="Execute" command="xfce4-screenshooter -f" /></keybind>\n    <keybind key="W-S-s"><action name="Execute" command="xfce4-screenshooter -r" /></keybind>\n    <keybind key="W-e"><action name="Execute" command="nautilus --new-window" /></keybind>|' \
+		-e '0,/<labwc_config>/s|<labwc_config>|<labwc_config>\n  <core><allowTearing>yes</allowTearing></core>|' "$1"
+}
+nateli_labwc /usr/share/xfce4/labwc/labwc-rc.xml
+for f in /home/*/.config/xfce4/labwc/rc.xml; do nateli_labwc "$f"; done
 # ly appends to its log at every login and nothing rotates it: keep the newest part only (over 1 MB).
 if [ -f /var/log/ly.log ] && [ "$(stat -c %s /var/log/ly.log)" -gt 1048576 ]; then
 	tail -c 262144 /var/log/ly.log > /var/log/ly.log.new && mv /var/log/ly.log.new /var/log/ly.log

@@ -48,6 +48,7 @@ do_install() {
 	vinstall ${d}/gtk-settings.ini 644 etc/gtk-3.0 settings.ini
 	vinstall ${d}/gtk-settings.ini 644 etc/gtk-4.0 settings.ini
 	vinstall ${d}/zz-nateli.gschema.override 644 usr/share/glib-2.0/schemas
+	vinstall ${d}/mimeapps.list 644 etc/xdg
 	vinstall ${d}/xfwm4.xml 644 etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml
 	vinstall ${d}/xfce4-keyboard-shortcuts.xml 644 etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml
 	# Default terminal = nateli-terminal (the one picked in the installer) in XFCE, LXQt, Cinnamon; KDE via kdeglobals.

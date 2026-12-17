@@ -1,5 +1,5 @@
 #!/bin/sh
-# nateli-hw: detect GPUs and CPU, pick the right driver and microcode packages.
+# nateli-hw: detect GPUs, Wi-Fi and CPU, pick the right driver and microcode packages.
 #   nateli-hw            print the packages this machine needs
 #   nateli-hw install    install them (needs root)
 #   nateli-hw -r DIR install   install into another root (installer chroot)
@@ -57,9 +57,19 @@ for dev in "$SYS"/bus/pci/devices/*; do
 done
 add vulkan-loader
 
+# Broadcom Wi-Fi chips the kernel has no driver for (BCM4321/4322, 4331-era 0x435x, 4360, 4352, ...): only
+# Broadcom's own wl driver works, so without it there is no Wi-Fi at all after install.
+for dev in "$SYS"/bus/pci/devices/*; do
+	[ -r "$dev/class" ] && [ "$(cat "$dev/vendor" 2>/dev/null)" = 0x14e4 ] || continue
+	case $(cat "$dev/class") in 0x0280*) ;; *) continue ;; esac
+	case $(cat "$dev/device") in
+	0x4328|0x4329|0x432a|0x432b|0x432c|0x432d|0x4353|0x4357|0x4358|0x4359|0x4365|0x43a0|0x43b1) add broadcom-wl-dkms ;;
+	esac
+done
+
 case " $pkgs " in
-*" nvidia "*|*" nvidia580 "*)
-	# DKMS needs headers for every installed kernel series (linux7.3, linux6.18, ...).
+*" nvidia "*|*" nvidia580 "*|*" broadcom-wl-dkms "*)
+	# DKMS (Nvidia, Broadcom wl) needs headers for every installed kernel series (linux7.3, linux6.18, ...).
 	for k in $(xbps-query -r "$ROOT" -l 2>/dev/null | awk '{print $2}' | sed -n 's/^\(linux[0-9][0-9.]*\)-[0-9].*/\1/p'); do
 		addh "$k-headers"
 	done

@@ -23,6 +23,17 @@ New ISO. Updating from 0.2.2: run `nateli-update`.
 - Sway starts on Nvidia's driver (live ISO Nvidia entry and installs).
 - Screenshots (Print, Shift+Print, Super+Shift+S) and Super+Enter on every desktop.
 - Niri starts Xwayland only when an X11 app opens; Cinnamon starts two fewer helpers.
+- Files (GNOME Files) is the file manager on every desktop and window manager: installed with KDE, XFCE,
+  LXQt and Cinnamon too, opens folders everywhere, and Super+E opens it (existing installs get it with
+  `nateli-update`). KDE had no file manager at all.
+- Super+Enter and Ctrl+Alt+T open the terminal picked in the installer (kitty, foot, Ghostty, Alacritty or
+  WezTerm) on every desktop: KDE ignored the shortcut, XFCE opened xfce4-terminal, XFCE on Wayland had no keys.
+- Super+Shift+S takes a screenshot of an area on every desktop (Cinnamon's sound menu had the key);
+  `nateli-update` adds the screenshot tool to desktops installed before 0.2.3.
+- XFCE on Wayland: tearing for games now really applies.
+- Broadcom Wi-Fi cards that only work with Broadcom's driver (BCM4360, BCM4352, BCM4321/4322, ...) get it
+  at install (`broadcom-wl-dkms`).
+- Settings > Kernel lists the kernels the repo has (the list was always empty).
 - `iso/build.sh online` builds the ISO from the published packages (signatures checked).
 - Nvidia installs no longer end at a bare tty: the installer keeps linking the login screen and
   services even if the driver install fails, retries the driver install, builds the DKMS module

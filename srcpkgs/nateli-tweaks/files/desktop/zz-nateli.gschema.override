@@ -26,6 +26,10 @@ exec-arg='--'
 [org.cinnamon.desktop.keybindings.media-keys]
 # Super+Enter opens the terminal too (same as the window managers); Print uses gnome-screenshot.
 terminal=['<Primary><Alt>t', '<Super>Return']
+# Super+E opens your home folder in Files, as on the window managers.
+home=['<Super>e', 'XF86Explorer']
+# Super+Shift+S: screenshot of an area, as everywhere else (Shift+Print stays).
+area-screenshot=['<Shift>Print', '<Super><Shift>s']
 
 [org.cinnamon.muffin]
 # Fullscreen games skip the compositor (lower input lag, higher frame rate).

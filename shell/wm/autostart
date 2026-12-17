@@ -3,6 +3,15 @@
 # First login: load a setup file brought along while installing, or write the default theme
 # files (rofi, kitty, shell, Qt, GTK). Window managers skip the XDG autostart that runs it on desktops.
 [ -e "$HOME/.config/nateli/theme" ] || nateli-first-login >/dev/null 2>&1 || nateli-theme set mono >/dev/null 2>&1
+# 0.2.3 added Super+E (Files): once, rewrite the key files of configs made before (your own keys are kept).
+if [ ! -e "$HOME/.config/nateli/keys-0.2.3" ] && nateli-keybinds apply >/dev/null 2>&1; then
+	mkdir -p "$HOME/.config/nateli" && : > "$HOME/.config/nateli/keys-0.2.3"
+	case "${XDG_CURRENT_DESKTOP:-}" in
+	sway*) swaymsg reload >/dev/null 2>&1 ;;
+	i3) i3-msg reload >/dev/null 2>&1 ;;
+	river|River) sh "$HOME/.config/river/nateli-keybinds" >/dev/null 2>&1 ;;
+	esac
+fi
 # pipewire starts wireplumber and the PulseAudio bridge itself (links set up by the installer).
 # Screen settings saved in Settings > Displays (resolution, refresh, rotation, placement).
 nateli-displays restore >/dev/null 2>&1

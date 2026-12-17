@@ -1,6 +1,7 @@
 binds {
     Mod+return { spawn "nateli-terminal"; }
     Ctrl+Alt+t { spawn "nateli-terminal"; }
+    Mod+e { spawn "nautilus" "--new-window"; }
     Mod+space { spawn "rofi" "-show" "drun"; }
     Mod+x { spawn "rofi-power-menu"; }
     Mod+Ctrl+w { spawn "rofi-wifi-menu"; }

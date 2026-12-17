@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Files
+Comment=Open Files (Super+E)
+Icon=org.gnome.Nautilus
+Exec=nautilus --new-window
+NoDisplay=true
+X-KDE-Shortcuts=Meta+E
