@@ -23,6 +23,10 @@ exec-arg='--'
 exec='nateli-terminal'
 exec-arg='--'
 
+[org.cinnamon.desktop.keybindings.media-keys]
+# Super+Enter opens the terminal too (same as the window managers); Print uses gnome-screenshot.
+terminal=['<Primary><Alt>t', '<Super>Return']
+
 [org.cinnamon.muffin]
 # Fullscreen games skip the compositor (lower input lag, higher frame rate).
 unredirect-fullscreen-windows=true
