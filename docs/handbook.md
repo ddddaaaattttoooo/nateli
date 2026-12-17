@@ -63,7 +63,8 @@ Install the **Gaming** bundle in **Settings > Extras**: Steam, Lutris, ProtonPlu
 - **While a game runs** (Settings > Toggles): notifications are hidden and a gaming CPU scheduler is switched on. It switches back when you quit.
 - **Mouse:** turn off **Mouse acceleration** in Settings > Keyboard and mouse for shooters.
 - **Screen:** turn on **Variable refresh** (FreeSync / G-Sync) in Settings > Displays if your monitor has it. On Sway, fullscreen games may tear for lower input lag (Settings > Look > Tearing).
-- **Windows games:** Steam's Proton runs most of them. Check [ProtonDB](https://www.protondb.com/) for a game. Games with some anti-cheats (Fortnite, Valorant) don't work yet.
+- **Windows games:** Steam's Proton runs most of them. Check [ProtonDB](https://www.protondb.com/) for a game.
+- **Anti-cheat:** games whose makers turned on Easy Anti-Cheat or BattlEye for Proton work; Steam adds what they need by itself. For the same games in Lutris or Heroic, install "Proton EasyAntiCheat Runtime" (and "Proton BattlEye Runtime") once from Steam > Library > Tools, log out and back in: Nateli points Proton at them. See which games work on [Are We Anti-Cheat Yet?](https://areweanticheatyet.com/). Games with kernel anti-cheat (Valorant, and Fortnite for now) refuse Linux on every distro.
 
 ## Making it yours
 

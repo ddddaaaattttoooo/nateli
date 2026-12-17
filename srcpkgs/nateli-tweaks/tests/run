@@ -96,3 +96,11 @@ grep -qx 'options nvidia_drm modeset=1 fbdev=1' "$r/etc/modprobe.d/90-nateli-nvi
 r2=$T/repair2; mkdir -p "$r2/etc/sv/dbus"; NATELI_ROOT=$r2 sh "$here/files/nateli-repair" || { echo "FAIL nateli-repair: no-ly system"; exit 1; }
 [ ! -e "$r2/etc/runit/runsvdir/default/ly" ] && [ ! -e "$r2/etc/modprobe.d" ] || { echo "FAIL nateli-repair: added what is not installed"; exit 1; }
 echo "nateli-repair: all checks passed"
+
+# nateli-anticheat.sh: finds Steam's EAC/BattlEye runtimes for Proton outside Steam; keeps a value already set.
+h=$T/ac; mkdir -p "$h/.local/share/Steam/steamapps/common/Proton EasyAntiCheat Runtime" "$h/.steam/steam/steamapps/common/Proton BattlEye Runtime"
+out=$(HOME=$h sh -c '. "$1"; echo "$PROTON_EAC_RUNTIME|$PROTON_BATTLEYE_RUNTIME"' x "$here/files/nateli-anticheat.sh")
+[ "$out" = "$h/.local/share/Steam/steamapps/common/Proton EasyAntiCheat Runtime|$h/.steam/steam/steamapps/common/Proton BattlEye Runtime" ] || { echo "FAIL nateli-anticheat: $out"; exit 1; }
+out=$(HOME=$h PROTON_EAC_RUNTIME=/mine sh -c '. "$1"; echo "$PROTON_EAC_RUNTIME"' x "$here/files/nateli-anticheat.sh")
+[ "$out" = /mine ] || { echo "FAIL nateli-anticheat: overrode the user's value"; exit 1; }
+echo "nateli-anticheat: all checks passed"

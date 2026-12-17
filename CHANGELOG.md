@@ -14,6 +14,8 @@ All notable changes to Nateli Linux. Newest first.
   and the Orca screen reader (also in the installer's app list), which starts at every login once added.
 - Snapshots say what changed: "Before: Updated 178 packages, installed lutris" after an update, and
   "Before: adding gaming" when an Extras pack is added or removed (a restore point is now taken then too).
+- Anti-cheat: Proton games with Easy Anti-Cheat or BattlEye also work in Lutris, umu and Heroic once Steam
+  has the runtimes (Steam > Library > Tools); Nateli points Proton at them. The handbook says which games work.
 - `nateli-rescue` on the live USB (`nateli-fix-wifi` still works): fixes an installed Nateli that has no
   login screen, a black screen on Nvidia, or no Wi-Fi/Bluetooth, using the live system's internet.
 
