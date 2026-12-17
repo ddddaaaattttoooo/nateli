@@ -48,3 +48,7 @@ for f in xembedsniproxy kaccess gmenudbusmenuproxy at-spi-dbus-bus localsearch-3
 	rm -f "/etc/xdg/autostart/$f.desktop"
 done
 [ -e /usr/share/wayland-sessions/nateli-sway.desktop ] && rm -f /usr/share/wayland-sessions/sway.desktop
+# ly appends to its log at every login and nothing rotates it: keep the newest part only (over 1 MB).
+if [ -f /var/log/ly.log ] && [ "$(stat -c %s /var/log/ly.log)" -gt 1048576 ]; then
+	tail -c 262144 /var/log/ly.log > /var/log/ly.log.new && mv /var/log/ly.log.new /var/log/ly.log
+fi
