@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Terminal
+Comment=Open the terminal (Super+Enter, Ctrl+Alt+T)
+Icon=utilities-terminal
+Exec=nateli-terminal
+NoDisplay=true
+X-KDE-Shortcuts=Meta+Return,Ctrl+Alt+T

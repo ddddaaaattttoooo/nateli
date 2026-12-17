@@ -141,8 +141,12 @@ BackgroundNormal=$bgalt
 ForegroundNormal=$fg
 
 [Colors:Complementary]
-BackgroundNormal=$bg
-ForegroundNormal=$fg
+# Logout, lock and OSD screens sit on a dark veil: always white on black so their text stays readable.
+BackgroundNormal=0,0,0
+BackgroundAlternate=20,20,20
+ForegroundNormal=255,255,255
+ForegroundInactive=190,190,190
+ForegroundActive=255,255,255
 
 [WM]
 activeBackground=$bg
@@ -156,6 +160,18 @@ inactiveFrame=$border
 EOF
 	} > "$tmp"
 	mkdir -p "$(dirname "$2")"; mv "$tmp" "$2"
+}
+
+# Start-button logo on KDE's panel: white N on dark themes, black N on light ones (the panel follows the theme).
+kde_start_icon() { # theme
+	bg=$(sed -n 's/^bg=#\([0-9A-Fa-f]\{6\}\)$/\1/p' "$1" | tail -1)
+	luma=$(( (299 * 0x$(printf %s "$bg" | cut -c1-2) + 587 * 0x$(printf %s "$bg" | cut -c3-4) + 114 * 0x$(printf %s "$bg" | cut -c5-6)) / 1000 ))
+	icon=nateli-start; [ "$luma" -gt 140 ] && icon=nateli-start-dark
+	# Change the launcher icon in the running panel; a new panel reads the same value from its config.
+	command -v dbus-send >/dev/null 2>&1 || return 0
+	dbus-send --session --dest=org.kde.plasmashell --type=method_call /PlasmaShell org.kde.PlasmaShell.evaluateScript \
+		"string:var p = panels(); for (var i = 0; i < p.length; i++) { var w = p[i].widgets('org.kde.plasma.kickoff'); for (var j = 0; j < w.length; j++) { w[j].currentConfigGroup = ['General']; var c = w[j].readConfig('icon', 'nateli-start'); if (c === 'nateli-start' || c === 'nateli-start-dark') w[j].writeConfig('icon', '$icon'); } }" \
+		>/dev/null 2>&1 || true
 }
 
 set_cinnamon_color() {
@@ -231,7 +247,13 @@ set)
 	managed_render "$f" "$TPL/gtk.css" "$CFG/gtk-4.0/gtk.css"
 	if command -v plasma-apply-colorscheme >/dev/null 2>&1; then
 		if render_kde "$f" "${XDG_DATA_HOME:-$HOME/.local/share}/color-schemes/Nateli.colors"; then
+			# plasma-apply-colorscheme does nothing when "Nateli" is already the scheme, so the new colors
+			# only showed after the next login: switch away for a moment, then back.
+			if [ "$(kreadconfig6 --group General --key ColorScheme 2>/dev/null)" = Nateli ]; then
+				plasma-apply-colorscheme BreezeDark >/dev/null 2>&1 || plasma-apply-colorscheme BreezeLight >/dev/null 2>&1 || true
+			fi
 			plasma-apply-colorscheme Nateli >/dev/null 2>&1 || true
+			kde_start_icon "$f"
 		fi
 	fi
 	if command -v lxqt-session >/dev/null 2>&1 || [ -f "$CFG/lxqt/lxqt.conf" ]; then
