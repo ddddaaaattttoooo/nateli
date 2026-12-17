@@ -2,7 +2,7 @@
 # ly needs zig >= 0.17; Void ships 0.13, so the official zig release is fetched as a build tool only.
 pkgname=ly
 version=1.5.0
-revision=2
+revision=3
 _zigver=0.17.1
 archs="x86_64"
 create_wrksrc=yes
@@ -22,7 +22,7 @@ nopie=yes
 
 _zig() {
 	ZIG_GLOBAL_CACHE_DIR="${wrksrc}/.zig-cache" \
-		"${wrksrc}/zig-x86_64-linux-${_zigver}/zig" build -Doptimize=ReleaseSafe \
+		"${wrksrc}/zig-x86_64-linux-${_zigver}/zig" build -Doptimize=ReleaseSafe -Dcpu=baseline \
 		-Dinit_system=runit -Dprefix_directory=/usr "$@"
 }
 

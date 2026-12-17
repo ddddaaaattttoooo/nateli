@@ -14,6 +14,10 @@ New ISO. Updating from 0.2.2: run `nateli-update`.
   older GTX 10-series cards on the 580 branch).
 - Login screen: boot self-repair links `ly` and removes a competing tty2 getty after an interrupted install.
 - Existing installs get the driver/KMS repair from `nateli-tweaks` on the next boot.
+- Login screen now runs on older CPUs too: `ly` is built for the baseline x86-64 instruction set
+  (fixes "Illegal instruction" crash loops and the blank tty2 on older machines).
+- Wi-Fi and Bluetooth firmware: the installer and live ISO install `linux-base` (firmware), and
+  `nateli-hw` depends on it so existing 0.2.2 installs get it with the next package update.
 
 ## 0.2.2 "Anarekli" (2026-12-15)
 
