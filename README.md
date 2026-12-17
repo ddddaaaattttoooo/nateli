@@ -160,8 +160,11 @@ Yes, on Btrfs (the default): pick an older snapshot in the boot menu.
 Packages are built with Void's [xbps-src](https://github.com/void-linux/void-packages); the templates are in [`srcpkgs/`](srcpkgs). The ISO is made with [void-mklive](https://github.com/void-linux/void-mklive):
 
 ```sh
-sudo sh iso/build.sh <repo-dir> nateli.iso
+sudo sh iso/build.sh online nateli.iso      # uses the published Nateli packages
+sudo sh iso/build.sh <repo-dir> nateli.iso  # or your own built packages
 ```
+
+It needs a Void Linux system (xbps, git, curl) and about 10 GB free.
 
 ## Community
 

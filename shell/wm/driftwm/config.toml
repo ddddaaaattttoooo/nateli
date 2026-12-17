@@ -14,6 +14,8 @@ QT_QPA_PLATFORM = "wayland"
 XDG_CURRENT_DESKTOP = "driftwm"
 TERMINAL = "nateli-terminal"
 LAUNCHER = "rofi -show drun"
+# Proton games draw straight to Wayland: driftwm's X11 bridge (xwayland-satellite) costs them frames.
+PROTON_ENABLE_WAYLAND = "1"
 
 [input.keyboard]
 layout = "us"

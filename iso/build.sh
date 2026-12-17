@@ -1,13 +1,28 @@
 #!/bin/sh
 # Build the Nateli live ISO with Void's void-mklive. Run as root (homelab or privileged CI).
-#   iso/build.sh <nateli-repo-dir> [output.iso]
+#   iso/build.sh [nateli-repo-dir|online] [output.iso]
 # <nateli-repo-dir>: directory with Nateli's .xbps files + x86_64-repodata (CI artifact or published repo).
+# "online" or nothing: download the published Nateli packages first (no local build needed).
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
-repo=$(cd "$1" && pwd)
 out=${2:-$PWD/nateli-live-x86_64-$(date +%Y%m%d).iso}
 [ "$(id -u)" = 0 ] || { echo "run as root" >&2; exit 1; }
-[ -e "$repo/x86_64-repodata" ] || { echo "$repo has no x86_64-repodata" >&2; exit 1; }
+if [ -z "${1:-}" ] || [ "$1" = online ]; then
+	url=https://github.com/ddddaaaattttoooo/nateli/releases/download/repo-x86_64
+	repo=$(dirname "$out")/nateli-repo-online
+	echo "Downloading the Nateli packages from $url"
+	rm -rf "$repo"; mkdir -p "$repo"
+	curl -fsSL -o "$repo/x86_64-repodata" "$url/x86_64-repodata" || { echo "could not download $url/x86_64-repodata" >&2; exit 1; }
+	# Newest version of every package, by name from the repo's own index.
+	for p in $(xbps-query -i --repository="$repo" -Rs '' | awk '{print $2}'); do
+		curl -fsSL -o "$repo/$p.x86_64.xbps" "$url/$p.x86_64.xbps" || { echo "could not download $p" >&2; exit 1; }
+	done
+	rm -f "$repo/x86_64-repodata"; (cd "$repo" && xbps-rindex -a ./*.xbps >/dev/null)
+else
+	[ -d "$1" ] || { echo "no such folder: $1 (or use: iso/build.sh online)" >&2; exit 1; }
+	repo=$(cd "$1" && pwd)
+fi
+[ -e "$repo/x86_64-repodata" ] || { echo "$repo has no x86_64-repodata: run xbps-rindex -a $repo/*.xbps, or use: iso/build.sh online" >&2; exit 1; }
 
 # Build on disk, not /tmp: /tmp is often RAM and too small for the root filesystem + squashfs.
 work=$(mktemp -d "${NATELI_WORKDIR:-$(dirname "$out")}/nateli-iso-work.XXXXXX"); trap 'rm -rf "$work"' EXIT

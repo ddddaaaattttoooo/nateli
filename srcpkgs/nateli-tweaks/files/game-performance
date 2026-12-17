@@ -3,6 +3,9 @@
 # Steam launch option: game-performance %command%
 # GameMode too (gaming extra): it turns on Do not disturb and the gaming scheduler (nateli-game-mode).
 command -v gamemoderun >/dev/null 2>&1 && set -- gamemoderun "$@"
+# driftwm runs X11 apps through xwayland-satellite, which costs games frames and adds lag:
+# Proton games draw straight to Wayland there instead (PROTON_ENABLE_WAYLAND=0 in the launch option turns it off).
+case ${XDG_CURRENT_DESKTOP:-} in driftwm) export PROTON_ENABLE_WAYLAND="${PROTON_ENABLE_WAYLAND:-1}" ;; esac
 command -v powerprofilesctl >/dev/null 2>&1 || exec "$@"
 # The CPU driver may not offer a performance profile
 powerprofilesctl list 2>/dev/null | grep -q 'performance:' || exec "$@"
