@@ -11,11 +11,15 @@ SettingsPage {
     readonly property var groups: [
         { name: "Apps and tools", packs: [
             { id: "gaming", name: "Gaming", desc: I18n.t("Steam, Lutris, ProtonPlus, GameMode, MangoHud, gamescope, 32-bit drivers") },
-            { id: "browsers", name: "Browsers", desc: I18n.t("Helium, Zen, Firefox and Chromium") },
             { id: "flatpak", name: "Flatpak", desc: I18n.t("Flatpak with Flathub, for apps Void doesn't package") },
             { id: "terminal", name: "Terminal extras", desc: I18n.t("fish shell, starship prompt, fastfetch") },
             { id: "printing", name: "Printing", desc: I18n.t("Printer drivers and setup (CUPS); the print service starts with it") },
             { id: "firmware", name: "Firmware updates", desc: I18n.t("fwupd: BIOS, SSD and dock updates; runs only when used") } ] },
+        { name: "Browsers", packs: [
+            { id: "helium", name: "Helium", desc: I18n.t("Light Chromium-based browser with ad blocking") },
+            { id: "zen", name: "Zen", desc: I18n.t("Firefox-based browser with vertical tabs") },
+            { id: "firefox", name: "Firefox", desc: I18n.t("Mozilla's browser") },
+            { id: "chromium", name: "Chromium", desc: I18n.t("Open-source base of Chrome") } ] },
         { name: "More environments", packs: [
             { id: "driftwm", name: "driftwm", desc: I18n.t("Infinite canvas window manager") },
             { id: "river", name: "River", desc: I18n.t("Dynamic tiling window manager") },
@@ -43,7 +47,7 @@ SettingsPage {
         }
     }
     Component.onCompleted: list.running = true
-    onMessageChanged: if (message !== "Applying…") { busy = ""; list.running = true }
+    onMessageChanged: if (message !== I18n.t("Applying…") && message !== I18n.t("Still applying the last change, wait a moment…")) { busy = ""; list.running = true }
 
     Text {
         Layout.fillWidth: true

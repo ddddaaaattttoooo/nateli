@@ -442,5 +442,11 @@
 "󰔟  up ": "󰔟  ჩართულია ",
 "Running now: ": "ახლა მუშაობს: ",
 "Still applying the last change, wait a moment…": "წინა ცვლილება ჯერ სრულდება, მოიცადეთ…",
-"Sudo, battery, game mode": "Sudo, ბატარეა, თამაშის რეჟიმი"
+"Sudo, battery, game mode": "Sudo, ბატარეა, თამაშის რეჟიმი",
+"Light Chromium-based browser with ad blocking": "მსუბუქი Chromium-ზე დაფუძნებული ბრაუზერი რეკლამის ბლოკით",
+"Firefox-based browser with vertical tabs": "Firefox-ზე დაფუძნებული ბრაუზერი ვერტიკალური ჩანართებით",
+"Mozilla's browser": "Mozilla-ს ბრაუზერი",
+"Open-source base of Chrome": "Chrome-ის ღია კოდის საფუძველი",
+"More kernels": "სხვა ბირთვები",
+"Other kernel versions from the Void repo that work with Nateli. Installing one adds it to the boot menu.": "Void-ის საცავის სხვა ბირთვის ვერსიები, რომლებიც ნათელთან მუშაობს. დაყენებისას ჩატვირთვის მენიუში დაემატება."
 }

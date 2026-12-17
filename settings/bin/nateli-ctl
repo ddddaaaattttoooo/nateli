@@ -8,7 +8,7 @@
 #   nateli-ctl extras list | install <pack> | remove <pack>
 #   nateli-ctl locale <ll_CC.UTF-8>                     (system language, e.g. ka_GE.UTF-8)
 #   nateli-ctl inputmethod add|remove <zh|ja|ko|vi|m17n>
-#   nateli-ctl kernel list | default <linuxX.Y|newest> | apply   (apply: run by the kernel hook)
+#   nateli-ctl kernel list | available | install|remove <linuxX.Y> | default <linuxX.Y|newest> | apply   (apply: run by the kernel hook)
 #   nateli-ctl battery get | limit <60-100> | apply   (charge limit on laptops that support it; apply: at boot)
 #   nateli-ctl battery auto on|off | plug   (power saver on battery; plug: run by udev when the charger changes)
 #   nateli-ctl boot get | set timeout <0-30> | set cmdline <params>   (then update-grub)
@@ -24,7 +24,7 @@ MODES="Auto Gaming PowerSave LowLatency Server"
 SUDO_FILE=$R/etc/sudoers.d/90-nateli-nopasswd
 SVDIR=$R/var/service
 
-PACKS="gaming browsers flatpak terminal firmware printing driftwm river sway i3 niri xfce lxqt cinnamon kde"
+PACKS="gaming helium zen firefox chromium flatpak terminal firmware printing driftwm river sway i3 niri xfce lxqt cinnamon kde"
 GRUB=$R/etc/default/grub
 
 installed() { # pkg -> 0 if installed
@@ -43,7 +43,11 @@ pack_pkgs() {
 		installed mesa-vulkan-radeon && p="$p mesa-vulkan-radeon-32bit"
 		installed mesa-vulkan-intel && p="$p mesa-vulkan-intel-32bit"
 		echo "$p" ;;
-	browsers) echo "helium-bin zen-browser-bin firefox chromium" ;;
+	# One pack per browser: people pick the ones they want.
+	helium) echo "helium-bin" ;;
+	zen) echo "zen-browser-bin" ;;
+	firefox) echo "firefox" ;;
+	chromium) echo "chromium" ;;
 	flatpak) echo "flatpak" ;;
 	terminal) echo "fish-shell starship fastfetch" ;;
 	firmware) echo "fwupd" ;;   # firmware updates (BIOS, SSD, docks); starts only when used
@@ -325,6 +329,41 @@ kernel)
 		done
 		[ "$def" = newest ] && echo "newest default" || echo "newest"
 		;;
+	available)
+		# Kernel series in the repo that aren't installed. 6.6 and newer only: older ones lack
+		# drivers for current hardware. With Nvidia's driver installed, only series that have headers
+		# (the driver is built for each kernel).
+		have=$(installed_series | tr "\n" " ")
+		if [ -n "${NATELI_AVAILABLE+x}" ]; then echo "$NATELI_AVAILABLE" | tr ' ' '\n'
+		else xbps-query -Rs 'linux[0-9]' 2>/dev/null | awk '{print $2}'; fi |
+			sed -n 's/^\(linux[0-9][0-9]*\.[0-9][0-9]*\)-[0-9].*/\1/p' | sort -uV |
+			while read -r k; do
+				inlist "$k" "$have" && continue
+				v=${k#linux}; maj=${v%%.*}; min=${v#*.}
+				[ "$maj" -gt 6 ] || { [ "$maj" = 6 ] && [ "$min" -ge 6 ]; } || continue
+				echo "$k"
+			done
+		;;
+	install|remove)
+		[ $# = 2 ] && echo "$2" | grep -qE '^linux[0-9]+\.[0-9]+$' || die "usage: nateli-ctl kernel install|remove <linuxX.Y>"
+		if [ "$1" = install ]; then
+			needroot kernel "$@"
+			pkgs="$2"
+			# Headers too when a driver is built per kernel (Nvidia), so it works after the switch.
+			{ installed nvidia || installed nvidia580 || installed nvidia-dkms || installed dkms; } && pkgs="$pkgs $2-headers"
+			# shellcheck disable=SC2086
+			install_pkgs $pkgs
+		else
+			installed_series | grep -qx "$2" || die "$2 is not installed"
+			[ "$(installed_series | wc -l)" -gt 1 ] || die "$2 is your only kernel"
+			case "$(uname -r)" in "${2#linux}".*) die "$2 is running now: start another kernel first" ;; esac
+			[ "$(sed -n 's/^SERIES=//p' "$KERNEL_CHOICE" 2>/dev/null)" != "$2" ] || die "$2 is the default: pick another default first"
+			needroot kernel "$@"
+			run xbps-remove -y "$2" $(installed "$2-headers" && echo "$2-headers")
+		fi
+		command -v update-grub >/dev/null && [ "$DRY" != 1 ] && update-grub
+		echo "done"
+		;;
 	default)
 		[ $# = 2 ] || die "usage: nateli-ctl kernel default <linuxX.Y|newest>"
 		if [ "$2" != newest ]; then
@@ -348,7 +387,7 @@ kernel)
 		[ -n "$img" ] && echo "GRUB_TOP_LEVEL=\"$img\"" >> "$g"
 		exit 0
 		;;
-	*) die "usage: nateli-ctl kernel list|default <series>|apply" ;;
+	*) die "usage: nateli-ctl kernel list|available|install|remove|default <series>|apply" ;;
 	esac
 	;;
 boot)

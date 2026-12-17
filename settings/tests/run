@@ -27,6 +27,11 @@ $ctl scheduler 'lavd"; rm -rf /' 2>/dev/null && fail "bad scheduler accepted"
 $ctl scheduler off >/dev/null
 $ctl status | grep -qx "scheduler=off" || fail "scheduler off"
 
+# Kernels: only uninstalled series from 6.6 up are offered.
+avail=$(NATELI_INSTALLED="linux7.3 linux6.18" NATELI_AVAILABLE="linux5.15-5.15.1_1 linux6.1-6.1.1_1 linux6.12-6.12.1_1 linux6.18-6.18.1_1 linux7.3-7.3.8_1" $ctl kernel available | tr '\n' ' ')
+[ "$avail" = "linux6.12 " ] || fail "kernel available: $avail"
+NATELI_INSTALLED="linux7.3" $ctl kernel remove linux7.3 2>/dev/null && fail "removed the only kernel"
+
 SUDO_USER=dato $ctl sudo-nopasswd on >/dev/null
 grep -qx "dato ALL=(ALL:ALL) NOPASSWD: ALL" "$t/etc/sudoers.d/90-nateli-nopasswd" || fail "sudo on"
 [ "$(stat -c %a "$t/etc/sudoers.d/90-nateli-nopasswd")" = 440 ] || fail "sudoers mode"
