@@ -6,7 +6,8 @@
 off=${XDG_CONFIG_HOME:-$HOME/.config}/nateli/no-update-notify
 # One per user: a second login (or desktop) leaves it to the first.
 if [ "${NATELI_NOTIFY_ONCE:-}" != 1 ]; then
-	exec 9>"${XDG_RUNTIME_DIR:-/tmp}/nateli-update-notify.$(id -u).lock"
+	d=${XDG_RUNTIME_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}}
+	mkdir -p -m 700 "$d" && exec 9>>"$d/nateli-update-notify.lock" || exit 0
 	flock -n 9 || exit 0
 fi
 last=0
