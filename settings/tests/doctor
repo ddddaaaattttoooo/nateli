@@ -4,7 +4,7 @@ set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)
 fail() { echo "FAIL: $*"; exit 1; }
 doc() { NATELI_DRY=1 NATELI_YES=1 sh "$here/bin/nateli-doctor" "$@"; }
-export NATELI_HW_OUT="mesa-dri intel-ucode" NATELI_VKPURGE_OUT="" NATELI_INSTALLED="mesa-dri intel-ucode"
+export NATELI_HW_CLEAN_OUT="nothing to remove" NATELI_HW_OUT="mesa-dri intel-ucode" NATELI_VKPURGE_OUT="" NATELI_INSTALLED="mesa-dri intel-ucode"
 
 NATELI_HEALTH_OUT="ok kernel: fine" doc | grep -qx "No problems found." || fail "healthy system"
 
@@ -29,4 +29,6 @@ out=$(NATELI_HEALTH_OUT="warn netfirmware: linux-base missing: install it for Wi
 printf '%s\n' "$out" | grep -q "linux-base) is missing" || fail "netfirmware not explained"
 printf '%s\n' "$out" | grep -q "Fix: sudo xbps-install -Sy linux-base" || fail "netfirmware fix"
 NATELI_HEALTH_OUT="ok services: not checked, needs root" doc | grep -q "Some checks need root" || fail "needs-root hint"
+out=$(NATELI_HEALTH_OUT="" NATELI_HW_CLEAN_OUT="mesa-vulkan-radeon mesa-vulkan-radeon-32bit" doc || true)
+printf '%s\n' "$out" | grep -q "Fix: sudo nateli-hw clean -y" || fail "old driver fix"
 echo "nateli-doctor: all checks passed"

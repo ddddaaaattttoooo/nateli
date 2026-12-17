@@ -29,5 +29,13 @@ gpu pascal 10de 1b80;                      check pascal AuthenticAMD nvidia580 l
 gpu kepler 10de 1180;                      check kepler AuthenticAMD mesa-vulkan-nouveau; refuse kepler nvidia580
 gpu amd 1002 1901;                         check amd AuthenticAMD mesa-vulkan-radeon mesa-vaapi; refuse amd nvidia
 
+# clean: moved from AMD to Nvidia, the Radeon parts go, Nvidia and mesa-dri stay.
+got=$(NATELI_HW_SYS="$t/turing/sys" NATELI_HW_CPUINFO="$t/turing/cpuinfo" NATELI_HW_DATA="$here/../files" \
+	NATELI_HW_INSTALLED="mesa-dri mesa-vulkan-radeon mesa-vulkan-radeon-32bit nvidia nvidia-libs-32bit" sh "$here/../files/nateli-hw" clean)
+[ "$got" = "mesa-vulkan-radeon mesa-vulkan-radeon-32bit" ] || { echo "FAIL clean: got '$got'"; fail=1; }
+got=$(NATELI_HW_SYS="$t/amd/sys" NATELI_HW_CPUINFO="$t/amd/cpuinfo" NATELI_HW_DATA="$here/../files" \
+	NATELI_HW_INSTALLED="mesa-dri mesa-vulkan-radeon" sh "$here/../files/nateli-hw" clean)
+[ "$got" = "nothing to remove" ] || { echo "FAIL clean amd: got '$got'"; fail=1; }
+
 [ "$fail" = 0 ] && echo "nateli-hw: all checks passed"
 exit "$fail"

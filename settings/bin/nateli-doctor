@@ -2,8 +2,8 @@
 # nateli-doctor: find common problems, explain them in plain words, and fix them.
 #   nateli-doctor        list problems and how each is fixed (changes nothing)
 #   nateli-doctor fix    fix them, asking before each one (needs root; asks for the password)
-# Builds on nateli-health and adds: graphics drivers, Lutris and Proton, old kernels.
-# Test hooks: NATELI_HEALTH_OUT (health lines), NATELI_INSTALLED (packages), NATELI_HW_OUT (nateli-hw list),
+# Builds on nateli-health and adds: graphics drivers (missing or left from an old card), Lutris and Proton, old kernels.
+# Test hooks: NATELI_HEALTH_OUT (health lines), NATELI_INSTALLED (packages), NATELI_HW_OUT (nateli-hw list), NATELI_HW_CLEAN_OUT (nateli-hw clean),
 #   NATELI_VKPURGE_OUT (vkpurge list), NATELI_DRY=1 (print fixes instead of running them), NATELI_YES=1 (no questions).
 set -eu
 inlist() { case " $2 " in *" $1 "*) return 0 ;; esac; return 1; }
@@ -48,6 +48,12 @@ hw=${NATELI_HW_OUT-$(nateli-hw 2>/dev/null || true)}
 miss=
 for p in $hw; do safe "$p" && ! installed "$p" && miss="$miss $p"; done
 [ -n "$miss" ] && add "Drivers for this PC are missing:$miss. Games and videos may be slow or not start." "nateli-hw install"
+
+# Drivers for graphics cards no longer in this PC (e.g. AMD's after moving to Nvidia).
+gone=${NATELI_HW_CLEAN_OUT-$(nateli-hw clean 2>/dev/null || true)}
+if [ -n "$gone" ] && [ "$gone" != "nothing to remove" ]; then
+	add "Drivers for a graphics card that is no longer in this PC are installed:$(printf ' %s' $gone). They only take space." "nateli-hw clean -y"
+fi
 
 # Lutris runs Windows games with Proton through umu-launcher.
 if installed lutris && ! installed umu-launcher; then

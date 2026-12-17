@@ -3,6 +3,8 @@
 #   nateli-hw            print the packages this machine needs
 #   nateli-hw install    install them (needs root)
 #   nateli-hw -r DIR install   install into another root (installer chroot)
+#   nateli-hw clean      list graphics drivers for cards no longer in this PC (e.g. AMD after moving to Nvidia)
+#   nateli-hw clean -y   remove them (needs root)
 # Env for testing: NATELI_HW_SYS (default /sys), NATELI_HW_CPUINFO, NATELI_HW_DATA.
 set -eu
 
@@ -15,7 +17,9 @@ while [ $# -gt 0 ]; do
 	case $1 in
 	-r) ROOT=$2; shift 2 ;;
 	install) ACTION=install; shift ;;
-	-h|--help) sed -n '2,6p' "$0"; exit 0 ;;
+	clean) ACTION=clean; shift ;;
+	-y) YES=1; shift ;;
+	-h|--help) sed -n '2,8p' "$0"; exit 0 ;;
 	*) echo "nateli-hw: unknown argument: $1" >&2; exit 2 ;;
 	esac
 done
@@ -65,6 +69,25 @@ elif grep -q AuthenticAMD "$CPUINFO"; then
 fi
 
 pkgs=${pkgs# }
+if [ "$ACTION" = clean ]; then
+	# Only GPU drivers (never mesa-dri, Vulkan or firmware), with their 32-bit parts from the Gaming extra.
+	old=""
+	for p in nvidia nvidia580 mesa-vulkan-radeon mesa-vulkan-intel mesa-vulkan-nouveau intel-media-driver; do
+		case " $pkgs " in *" $p "*) continue ;; esac
+		case $p in nvidia*) p32="$p-libs-32bit" ;; *) p32="$p-32bit" ;; esac
+		for x in $p $p32; do
+			if [ -n "${NATELI_HW_INSTALLED+x}" ]; then
+				case " $NATELI_HW_INSTALLED " in *" $x "*) old="$old $x" ;; esac
+			elif xbps-query -r "$ROOT" "$x" >/dev/null 2>&1; then old="$old $x"; fi
+		done
+	done
+	old=${old# }
+	if [ -z "$old" ]; then echo "nothing to remove"; exit 0; fi
+	echo "$old"
+	# shellcheck disable=SC2086
+	[ "${YES:-0}" = 1 ] && xbps-remove -r "$ROOT" -Ry $old
+	exit 0
+fi
 if [ "$ACTION" = list ]; then
 	echo "$pkgs"
 else
