@@ -1,0 +1,16 @@
+#!/bin/sh
+# nateli-snap-note <before> <after>: what changed between two `xbps-query -l` lists, in plain words,
+# for snapshot descriptions: "Updated 178 packages, installed lutris, removed foo" (max 128 characters).
+awk '
+function name(p) { sub(/-[^-]*$/, "", p); return p }
+NR == FNR { b[name($2)] = $2; next }
+{ n = name($2); if (!(n in b)) add = add (add ? ", " : "") n; else if (b[n] != $2) up++; seen[n] = 1 }
+END {
+	for (n in b) if (!(n in seen)) rm = rm (rm ? ", " : "") n
+	s = up ? "Updated " up " package" (up > 1 ? "s" : "") : ""
+	if (add) s = s (s ? ", installed " : "Installed ") add
+	if (rm) s = s (s ? ", removed " : "Removed ") rm
+	if (s == "") s = "No changes"
+	if (length(s) > 128) s = substr(s, 1, 125) "..."
+	print s
+}' "$1" "$2"

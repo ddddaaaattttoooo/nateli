@@ -9,4 +9,5 @@ homepage="https://github.com/ddddaaaattttoooo/nateli"
 
 do_install() {
 	vbin ${FILESDIR}/nateli-update
+	vbin ${FILESDIR}/nateli-snap-note
 }

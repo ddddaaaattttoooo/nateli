@@ -1,0 +1,13 @@
+#!/bin/sh
+# Self-checks for nateli-snap-note.
+here=$(cd "$(dirname "$0")/.." && pwd)
+t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
+note() { printf "$1" > "$t/a"; printf "$2" > "$t/b"; sh "$here/files/nateli-snap-note" "$t/a" "$t/b"; }
+want() { [ "$1" = "$2" ] || { echo "FAIL nateli-snap-note: got '$1', want '$2'"; exit 1; }; }
+want "$(note 'ii linux7.3-7.3.9_1 x\nii mesa-25.1_1 x\nii foo-1_1 x\n' 'ii linux7.3-7.3.10_1 x\nii mesa-25.2_1 x\nii lutris-0.5.19_1 x\n')" "Updated 2 packages, installed lutris, removed foo"
+want "$(note 'ii a-1_1 x\n' 'ii a-1_2 x\n')" "Updated 1 package"
+want "$(note 'ii a-1_1 x\n' 'ii a-1_1 x\nii gnome-screenshot-41_1 x\n')" "Installed gnome-screenshot"
+want "$(note 'ii a-1_1 x\n' 'ii a-1_1 x\n')" "No changes"
+long=$(i=0; while [ $i -lt 60 ]; do printf 'ii package%s-1_1 x\\n' $i; i=$((i+1)); done)
+[ "$(note '' "$long" | wc -c)" -le 129 ] || { echo "FAIL nateli-snap-note: too long"; exit 1; }
+echo "nateli-update: all checks passed"

@@ -103,6 +103,12 @@ run() { [ "$DRY" = 1 ] && echo "would run: $*" || "$@"; }
 # Install packages on an up-to-date system: a Void system that wasn't updated for a while fails
 # new installs with "unresolvable shlib". xbps must update itself first, then all else plus the new packages.
 install_pkgs() { run xbps-install -Syu xbps && run xbps-install -yu "$@"; }
+# Restore point before adding or removing a pack, named in plain words for Settings > Snapshots.
+snap() {
+	[ "$DRY" = 1 ] && return 0
+	command -v snapper >/dev/null 2>&1 && snapper -c root list >/dev/null 2>&1 && snapper -c root create -c number -d "$1" >/dev/null 2>&1
+	return 0
+}
 
 # GameMode only lets the gamemode group change the CPU governor and GPU clocks without a password,
 # and raise game priority (its polkit rule and limits file). Every person with a home joins it.
@@ -248,6 +254,7 @@ extras)
 		[ $# = 2 ] && inlist "$2" "$PACKS" || die "usage: nateli-ctl extras install|remove <$(echo $PACKS | tr ' ' '|')>"
 		needroot extras "$@"
 		pkgs=$(pack_pkgs "$2")
+		if [ "$1" = install ]; then snap "Before: adding $2 (and updates)"; else snap "Before: removing $2"; fi
 		if [ "$1" = install ]; then
 			# shellcheck disable=SC2086
 			install_pkgs $pkgs

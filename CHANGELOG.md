@@ -12,6 +12,8 @@ All notable changes to Nateli Linux. Newest first.
   rebuilds the Nvidia driver when it is missing for a kernel instead of only warning.
 - Settings > Accessibility: bigger text (bar, menus, Settings and apps in one switch), a high-contrast theme,
   and the Orca screen reader (also in the installer's app list), which starts at every login once added.
+- Snapshots say what changed: "Before: Updated 178 packages, installed lutris" after an update, and
+  "Before: adding gaming" when an Extras pack is added or removed (a restore point is now taken then too).
 - `nateli-rescue` on the live USB (`nateli-fix-wifi` still works): fixes an installed Nateli that has no
   login screen, a black screen on Nvidia, or no Wi-Fi/Bluetooth, using the live system's internet.
 
