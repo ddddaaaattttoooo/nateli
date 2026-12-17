@@ -1,0 +1,17 @@
+#!/bin/sh
+# nateli-look gallery/install against a local gallery (file://). Run: sh shell/wm/tests/gallery
+set -eu
+here=$(cd "$(dirname "$0")/.." && pwd)
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+export XDG_CONFIG_HOME=$T/cfg HOME=$T NATELI_GALLERY=file://$T/g
+mkdir -p "$T/bin" "$T/g/islands-blue" "$T/cfg"; export PATH="$T/bin:$PATH"
+printf '#!/bin/sh\necho "imported $(cat "$2")"\n' > "$T/bin/nateli-setup"; chmod +x "$T/bin/nateli-setup"
+printf 'islands-blue\nBad Name\n../evil\n' > "$T/g/looks.txt"
+echo setupdata > "$T/g/islands-blue/nateli-setup.tar.gz"
+look() { sh "$here/nateli-look" "$@"; }
+[ "$(look gallery)" = islands-blue ] || { echo "FAIL gallery: bad names listed"; exit 1; }
+[ "$(look install islands-blue)" = "imported setupdata" ] || { echo "FAIL install"; exit 1; }
+look install missing 2>/dev/null && { echo "FAIL install: missing look accepted"; exit 1; }
+look install ../evil 2>/dev/null && { echo "FAIL install: path accepted"; exit 1; }
+look install 2>/dev/null && { echo "FAIL install: no name accepted"; exit 1; }
+echo "gallery: all checks passed"

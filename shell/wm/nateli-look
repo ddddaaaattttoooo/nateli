@@ -5,6 +5,7 @@
 #   nateli-look set icons NAME | set cursor NAME | list icons|cursors
 #   nateli-look set bordercolor white|accent|dim (focused window; accent and dim follow the theme)
 #   nateli-look set opacity 1|0.95|0.9|0.8 (windows without focus; Niri)
+#   nateli-look gallery | install NAME (shared looks from github.com/ddddaaaattttoooo/nateli-looks)
 #   nateli-look set tap|natural|accel|gestures on|off | speed|mouse_speed|touchpad_speed -1..1 | scroll_speed 0.5..2 | repeat "RATE DELAY" | layout us,ge
 # Saved in ~/.config/nateli/look; `apply` runs at login from the autostart.
 set -eu
@@ -13,6 +14,7 @@ F=$CFG/nateli/look
 DEF_WALL=/usr/share/backgrounds/nateli/nateli-eclipse.png
 
 die() { echo "nateli-look: $*" >&2; exit 1; }
+GALLERY=${NATELI_GALLERY:-https://raw.githubusercontent.com/ddddaaaattttoooo/nateli-looks/main}
 val() { v=$(sed -n "s/^$1=//p" "$F" 2>/dev/null | tail -1); echo "${v:-$2}"; }
 wm() { case "${XDG_CURRENT_DESKTOP:-}" in *[Ss]way*) echo sway ;; *[Rr]iver*) echo river ;; *[Nn]iri*) echo niri ;; *driftwm*) echo driftwm ;; *[Ii]3*) echo i3 ;; *) if [ -z "${WAYLAND_DISPLAY:-}" ] && [ -n "${DISPLAY:-}" ] && pgrep -x i3 >/dev/null 2>&1; then echo i3; fi ;; esac; }   # may be "sway:wlroots"
 
@@ -355,6 +357,18 @@ bordercolor-refresh)
 	;;
 list)
 	case ${2:-} in icons | cursors) themes "$2" ;; *) die "usage: nateli-look list icons|cursors" ;; esac
+	;;
+gallery)
+	# Looks other people shared (github.com/ddddaaaattttoooo/nateli-looks): one name per line.
+	curl -fsSL --max-time 20 "$GALLERY/looks.txt" | grep -E '^[a-z0-9-]{1,40}$' || die "could not reach the Looks gallery"
+	;;
+install)
+	# A shared look: its setup file goes through nateli-setup import (checked first; nateli-setup undo goes back).
+	n=${2:-}
+	printf '%s' "$n" | grep -Eqx '[a-z0-9-]{1,40}' || die "usage: nateli-look install NAME (see nateli-look gallery)"
+	f=$(mktemp); trap 'rm -f "$f"' EXIT
+	curl -fsSL --max-time 120 --max-filesize 52428800 -o "$f" "$GALLERY/$n/nateli-setup.tar.gz" || die "no look called $n in the gallery"
+	nateli-setup import "$f"
 	;;
 slideshow-loop)
 	# Next picture every $2 minutes, in name order, starting after the current one.

@@ -11,6 +11,14 @@ SettingsPage {
     title: I18n.t("Look")
     property var look: ({wallpaper: "", gaps: "4", border: "1"})
     property var walls: []
+    property var gallery: []
+    property string galleryError: ""
+    Process {
+        id: galleryList
+        command: ["nateli-look", "gallery"]
+        stdout: StdioCollector { onStreamFinished: page.gallery = text.split("\n").filter(l => l.length > 0) }
+        onExited: code => page.galleryError = code === 0 ? "" : I18n.t("Could not reach the gallery. Check the internet connection.")
+    }
     readonly property string picDir: Quickshell.env("HOME") + "/Pictures/Wallpapers"
 
     Process {
@@ -64,6 +72,22 @@ SettingsPage {
             Text {
                 Layout.fillWidth: true; wrapMode: Text.Wrap
                 text: I18n.t("Changes the bar, corners, gaps and colors at once. Your wallpaper and keys stay.")
+                color: Theme.dim; font.family: Theme.font; font.pixelSize: 10
+            }
+
+            // Looks other people shared on GitHub (nateli-look gallery); loaded only when asked, it uses the internet.
+            Heading { text: I18n.t("Shared looks") }
+            Flow {
+                Layout.fillWidth: true; spacing: 8
+                SettingsButton { visible: page.gallery.length === 0; label: galleryList.running ? I18n.t("Loading…") : I18n.t("Show shared looks"); onClicked: galleryList.running = true }
+                Repeater {
+                    model: page.gallery
+                    SettingsButton { required property string modelData; label: modelData; onClicked: page.run(["nateli-look", "install", modelData]) }
+                }
+            }
+            Text {
+                Layout.fillWidth: true; wrapMode: Text.Wrap
+                text: page.galleryError || I18n.t("Full setups people shared: wallpaper, bar, colors and keys. Undo goes back.")
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: 10
             }
 

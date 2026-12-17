@@ -16,6 +16,8 @@ All notable changes to Nateli Linux. Newest first.
   "Before: adding gaming" when an Extras pack is added or removed (a restore point is now taken then too).
 - Anti-cheat: Proton games with Easy Anti-Cheat or BattlEye also work in Lutris, umu and Heroic once Steam
   has the runtimes (Steam > Library > Tools); Nateli points Proton at them. The handbook says which games work.
+- Shared looks: Settings > Look > Shared looks lists full setups people shared on GitHub and uses one in a
+  click (`nateli-look gallery`, `nateli-look install NAME`; Undo goes back).
 - `nateli-rescue` on the live USB (`nateli-fix-wifi` still works): fixes an installed Nateli that has no
   login screen, a black screen on Nvidia, or no Wi-Fi/Bluetooth, using the live system's internet.
 
