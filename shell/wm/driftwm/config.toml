@@ -111,3 +111,17 @@ decoration = "server"
 [[window_rules]]
 app_id = "*quickshell*"
 decoration = "server"
+
+# Games open fullscreen: their frames then go straight to the screen (direct scan-out) instead of
+# being composited onto the canvas, like on KDE. Super+F still switches back to a window.
+[[window_rules]]
+app_id = "steam_app_*"
+fullscreen = true
+
+[[window_rules]]
+app_id = "gamescope"
+fullscreen = true
+
+[[window_rules]]
+app_id = "*.exe"
+fullscreen = true

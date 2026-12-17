@@ -44,6 +44,10 @@ niri|Niri) if [ -f "$C/niri/config.kdl" ] && ! grep -q 'quickshell' "$C/niri/con
 	if [ -f "$C/niri/config.kdl" ] && ! grep -q 'variable-refresh-rate' "$C/niri/config.kdl"; then
 		printf '\n// Games: variable refresh while they show (Settings > Displays)\nwindow-rule {\n    match app-id=r#"^steam_app_"#\n    match app-id=r#"^gamescope$"#\n    match app-id=r#"\\.exe$"#\n    variable-refresh-rate true\n}\n' >> "$C/niri/config.kdl"
 	fi ;;
+driftwm) # Games fullscreen (direct scan-out) and Proton on Wayland, for configs copied before these existed.
+	if [ -f "$C/driftwm/config.toml" ] && ! grep -q 'steam_app_' "$C/driftwm/config.toml"; then
+		printf '\n# Games open fullscreen: straight to the screen instead of composited (Nateli)\n[[window_rules]]\napp_id = "steam_app_*"\nfullscreen = true\n\n[[window_rules]]\napp_id = "gamescope"\nfullscreen = true\n\n[[window_rules]]\napp_id = "*.exe"\nfullscreen = true\n' >> "$C/driftwm/config.toml"
+	fi ;;
 esac
 # Wallpaper, gaps and borders picked in Settings > Look (after the default wallpaper above).
 nateli-look apply >/dev/null 2>&1 || true
