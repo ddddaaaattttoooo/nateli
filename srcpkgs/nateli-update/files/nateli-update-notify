@@ -1,0 +1,27 @@
+#!/bin/sh
+# nateli-update-notify: at login on every desktop, says when updates are waiting (5 min after login, then
+# every 3 hours): "12 updates are available" with an Update now button that opens nateli-update in a terminal.
+# Says it again only when the number changes. Off: Settings > Updates (touch ~/.config/nateli/no-update-notify).
+# Test hooks: NATELI_UPDATES_OUT (the xbps-install -Mun list), NATELI_NOTIFY_ONCE=1 (one check, no waiting).
+off=${XDG_CONFIG_HOME:-$HOME/.config}/nateli/no-update-notify
+# One per user: a second login (or desktop) leaves it to the first.
+if [ "${NATELI_NOTIFY_ONCE:-}" != 1 ]; then
+	exec 9>"${XDG_RUNTIME_DIR:-/tmp}/nateli-update-notify.$(id -u).lock"
+	flock -n 9 || exit 0
+fi
+last=0
+check() {
+	[ -e "$off" ] && return
+	list=${NATELI_UPDATES_OUT-$(xbps-install -Mun 2>/dev/null)}
+	n=$(printf '%s\n' "$list" | grep -c .)
+	[ "$n" -gt 0 ] && [ "$n" != "$last" ] || { last=$n; return; }
+	last=$n
+	body="$n updates are available."
+	[ "$n" = 1 ] && body="1 update is available."
+	printf '%s\n' "$list" | grep -q '^nateli-' && body="$body Includes Nateli improvements."
+	a=$(notify-send -a "Nateli" -i system-software-update -A update="Update now" -A later="Later" "Updates available" "$body" 2>/dev/null)
+	[ "$a" = update ] && { nateli-terminal -e nateli-update || ${TERMINAL:-xterm} -e nateli-update; } >/dev/null 2>&1 &
+}
+if [ "${NATELI_NOTIFY_ONCE:-}" = 1 ]; then check; exit 0; fi
+sleep 300
+while :; do check; sleep 10800; done

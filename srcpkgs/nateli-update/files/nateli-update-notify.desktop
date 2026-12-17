@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Nateli update notifications
+Comment=Says when updates are available
+Exec=/usr/bin/nateli-update-notify
+X-KDE-StartupNotify=false
+NoDisplay=true

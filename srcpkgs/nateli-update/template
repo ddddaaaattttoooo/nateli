@@ -2,6 +2,7 @@
 pkgname=nateli-update
 version=0.1.0
 revision=4
+depends="libnotify"
 short_desc="Nateli Linux system updater (snapshot, update, driver check)"
 maintainer="Nateli Linux <nateli@invalid>"
 license="GPL-3.0-or-later"
@@ -10,4 +11,6 @@ homepage="https://github.com/ddddaaaattttoooo/nateli"
 do_install() {
 	vbin ${FILESDIR}/nateli-update
 	vbin ${FILESDIR}/nateli-snap-note
+	vbin ${FILESDIR}/nateli-update-notify
+	vinstall ${FILESDIR}/nateli-update-notify.desktop 644 etc/xdg/autostart
 }
