@@ -27,6 +27,7 @@ gpu turing 10de 1e04;                      check turing GenuineIntel nvidia inte
 gpu hybrid 8086 9a49; gpu hybrid 10de 2684; check hybrid GenuineIntel nvidia mesa-vulkan-intel
 gpu pascal 10de 1b80;                      check pascal AuthenticAMD nvidia580 linux-firmware-amd; refuse pascal nvidia
 gpu kepler 10de 1180;                      check kepler AuthenticAMD mesa-vulkan-nouveau; refuse kepler nvidia580
+gpu haswell 8086 0416;                     check haswell GenuineIntel libva-intel-driver mesa-vulkan-intel; refuse haswell intel-media-driver
 gpu amd 1002 1901;                         check amd AuthenticAMD mesa-vulkan-radeon mesa-vaapi; refuse amd nvidia
 
 # clean: moved from AMD to Nvidia, the Radeon parts go, Nvidia and mesa-dri stay.

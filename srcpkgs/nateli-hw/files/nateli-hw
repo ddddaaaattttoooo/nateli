@@ -37,7 +37,11 @@ for dev in "$SYS"/bus/pci/devices/*; do
 	id=$(sed 's/^0x//' "$dev/device")
 	case $vendor in
 	0x1002) add mesa-dri mesa-vulkan-radeon mesa-vaapi ;;
-	0x8086) add mesa-dri mesa-vulkan-intel intel-media-driver ;;
+	0x8086)
+		# Video decoding: intel-media-driver covers Broadwell (device 0x16xx) and newer;
+		# Haswell, Ivy Bridge, Sandy Bridge and Bay Trail need the older libva-intel-driver.
+		if [ $((0x$id)) -lt $((0x1600)) ]; then add mesa-dri mesa-vulkan-intel libva-intel-driver
+		else add mesa-dri mesa-vulkan-intel intel-media-driver; fi ;;
 	0x10de)
 		if grep -qx "$id" "$DATA/nvidia.ids"; then
 			add nvidia
@@ -72,7 +76,7 @@ pkgs=${pkgs# }
 if [ "$ACTION" = clean ]; then
 	# Only GPU drivers (never mesa-dri, Vulkan or firmware), with their 32-bit parts from the Gaming extra.
 	old=""
-	for p in nvidia nvidia580 mesa-vulkan-radeon mesa-vulkan-intel mesa-vulkan-nouveau intel-media-driver; do
+	for p in nvidia nvidia580 mesa-vulkan-radeon mesa-vulkan-intel mesa-vulkan-nouveau intel-media-driver libva-intel-driver; do
 		case " $pkgs " in *" $p "*) continue ;; esac
 		case $p in nvidia*) p32="$p-libs-32bit" ;; *) p32="$p-32bit" ;; esac
 		for x in $p $p32; do
