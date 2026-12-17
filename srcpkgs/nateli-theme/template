@@ -2,7 +2,7 @@
 # Themes, nateli-theme command, rofi theme and menus, default user configs (theme/ in the Nateli repo).
 pkgname=nateli-theme
 version=0.1.0
-revision=6
+revision=7
 depends="font-hack-ttf nerd-fonts-symbols-ttf libnotify git python3"
 short_desc="Nateli Linux themes, rofi menus and theme switcher"
 maintainer="Nateli Linux <nateli@invalid>"
@@ -65,7 +65,10 @@ do_install() {
 	vinstall ${src}/kde/splash-preview.png 644 usr/share/plasma/look-and-feel/org.nateli.desktop/contents/previews splash.png
 	vinstall ${src}/kde/ksplashrc 644 etc/xdg
 	# Super+Enter and Ctrl+Alt+T open the terminal on KDE too (KDE global shortcut defaults).
-	vinstall ${src}/kde/nateli-terminal.desktop 644 usr/share/kglobalaccel
+	# KWin reads a shortcut from kglobalaccel/ only when the same file is an installed app too.
+	vinstall ${src}/kde/nateli-terminal.desktop 644 usr/share/applications
+	vmkdir usr/share/kglobalaccel
+	ln -s ../applications/nateli-terminal.desktop ${DESTDIR}/usr/share/kglobalaccel/nateli-terminal.desktop
 	for f in ${src}/templates/*; do
 		vinstall "$f" 644 usr/share/nateli/theme-templates
 	done
