@@ -170,6 +170,10 @@ It needs a Void Linux system (xbps, git, curl) and about 10 GB free.
 
 Questions, ideas and bug reports are welcome on [Discord](https://discord.gg/gr4uwUyYTG) and in [issues](https://github.com/ddddaaaattttoooo/nateli/issues). If Nateli is useful to you, you can support it on [Ko-fi](https://ko-fi.com/ddddaaaattttoooo).
 
+## Author
+
+Nateli Linux is made by **Dato Datukishvili** ([ddddaaaattttoooo](https://github.com/ddddaaaattttoooo)).
+
 ## License
 
 Nateli's own code is under the [GNU GPL v3](LICENSE). The Nateli name and logo identify the project and are not covered by that license. Packages from Void Linux and other projects keep their own licenses; see [CREDITS.md](CREDITS.md).

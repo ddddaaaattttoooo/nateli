@@ -1,5 +1,7 @@
 # Credits
 
+Nateli Linux is made by **Dato Datukishvili** ([ddddaaaattttoooo](https://github.com/ddddaaaattttoooo)).
+
 Nateli Linux is built on the work of many projects. Thank you to everyone behind them.
 
 Packages marked **Void** come straight from Void Linux's repositories; Nateli does not modify or redistribute them itself. Packages marked **Nateli** are built or repackaged by Nateli from the upstream source or official releases, unchanged unless noted.
