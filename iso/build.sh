@@ -13,11 +13,19 @@ if [ -z "${1:-}" ] || [ "$1" = online ]; then
 	echo "Downloading the Nateli packages from $url"
 	rm -rf "$repo"; mkdir -p "$repo"
 	curl -fsSL -o "$repo/x86_64-repodata" "$url/x86_64-repodata" || { echo "could not download $url/x86_64-repodata" >&2; exit 1; }
-	# Newest version of every package, by name from the repo's own index.
-	for p in $(xbps-query -i --repository="$repo" -Rs '' | awk '{print $2}'); do
-		curl -fsSL -o "$repo/$p.x86_64.xbps" "$url/$p.x86_64.xbps" || { echo "could not download $p" >&2; exit 1; }
+	# Every package must carry a valid signature from the Nateli key pinned in this repo (nateli-repo).
+	key=$(ls "$here"/../srcpkgs/nateli-repo/files/*.plist | head -1)
+	sed -n '/<key>public-key<\/key>/,/<\/data>/p' "$key" | sed '1,2d;$d' | tr -d ' \t' | base64 -d > "$repo/nateli.pem"
+	# Names come from the downloaded index: only plain package file names are used.
+	set -f
+	xbps-query -i --repository="$repo" -Rs '' | awk '{print $2}' | while read -r p; do
+		case $p in ''|.*|*[!A-Za-z0-9._+-]*) echo "bad package name in the index: $p" >&2; exit 1 ;; esac
+		f=$repo/$p.x86_64.xbps
+		curl -fsSL -o "$f" "$url/$p.x86_64.xbps" && curl -fsSL -o "$f.sig2" "$url/$p.x86_64.xbps.sig2" || { echo "could not download $p" >&2; exit 1; }
+		openssl dgst -sha256 -verify "$repo/nateli.pem" -signature "$f.sig2" "$f" >/dev/null || { echo "$p: bad signature, stopping" >&2; exit 1; }
 	done
-	rm -f "$repo/x86_64-repodata"; (cd "$repo" && xbps-rindex -a ./*.xbps >/dev/null)
+	set +f
+	rm -f "$repo/x86_64-repodata" "$repo"/*.sig2 "$repo/nateli.pem"; (cd "$repo" && xbps-rindex -a ./*.xbps >/dev/null)
 else
 	[ -d "$1" ] || { echo "no such folder: $1 (or use: iso/build.sh online)" >&2; exit 1; }
 	repo=$(cd "$1" && pwd)
