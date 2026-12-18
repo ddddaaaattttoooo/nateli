@@ -58,6 +58,7 @@ SettingsPage {
         Layout.fillWidth: true
         Text {
             Layout.fillWidth: true
+            wrapMode: Text.Wrap   // three buttons share the row: wrap instead of running under them
             text: page.done ? I18n.t("This only reads the system, nothing is changed.") : I18n.t("Checking…")
             color: Theme.dim
             font.family: Theme.font
