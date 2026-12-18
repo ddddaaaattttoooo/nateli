@@ -7,6 +7,10 @@ set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 out=${2:-$PWD/nateli-live-x86_64-$(date +%Y%m%d).iso}
 [ "$(id -u)" = 0 ] || { echo "run as root" >&2; exit 1; }
+# Needs a Void Linux host (xbps, and void-mklive runs xbps-install).
+miss=""
+for t in xbps-install xbps-query xbps-rindex curl openssl git mksquashfs xorriso; do command -v "$t" >/dev/null 2>&1 || miss="$miss $t"; done
+[ -z "$miss" ] || { echo "missing:$miss. Build on Void Linux, with: xbps-install -S xbps curl openssl git squashfs-tools xorriso dosfstools mtools e2fsprogs grub-x86_64-efi grub-i386-efi liblz4 kmod" >&2; exit 1; }
 if [ -z "${1:-}" ] || [ "$1" = online ]; then
 	url=https://github.com/ddddaaaattttoooo/nateli/releases/download/repo-x86_64
 	repo=$(dirname "$out")/nateli-repo-online
