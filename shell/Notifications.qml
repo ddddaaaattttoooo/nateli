@@ -96,9 +96,27 @@ Scope {
                         visible: text !== ""
                         color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize - 2
                     }
+                    // Buttons the app offers ("Update now", "Later"); clicking the card runs the default one.
+                    Flow {
+                        Layout.fillWidth: true
+                        Layout.topMargin: 4
+                        spacing: 6
+                        visible: btns.count > 0
+                        Repeater {
+                            id: btns
+                            model: modelData.actions.filter(a => a.identifier !== "default")
+                            SettingsButton {
+                                required property var modelData
+                                implicitHeight: 28
+                                label: modelData.text
+                                onClicked: modelData.invoke()
+                            }
+                        }
+                    }
                 }
                 MouseArea {
                     anchors.fill: parent
+                    z: -1   // under the action buttons
                     // Click: run the default action if there is one, then close.
                     onClicked: {
                         const def = modelData.actions.find(a => a.identifier === "default")

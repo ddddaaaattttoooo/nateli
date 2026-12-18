@@ -20,8 +20,9 @@ check() {
 	body="$n updates are available."
 	[ "$n" = 1 ] && body="1 update is available."
 	printf '%s\n' "$list" | grep -q '^nateli-' && body="$body Includes Nateli improvements."
-	a=$(notify-send -a "Nateli" -i system-software-update -A update="Update now" -A later="Later" "Updates available" "$body" 2>/dev/null)
-	[ "$a" = update ] && { nateli-terminal -e nateli-update || ${TERMINAL:-xterm} -e nateli-update; } >/dev/null 2>&1 &
+	# default = a click on the notification itself, which also updates.
+	a=$(notify-send -a "Nateli" -i system-software-update -A default="Update now" -A update="Update now" -A later="Later" "Updates available" "$body" 2>/dev/null)
+	{ [ "$a" = update ] || [ "$a" = default ]; } && { nateli-terminal -e nateli-update || ${TERMINAL:-xterm} -e nateli-update; } >/dev/null 2>&1 &
 }
 if [ "${NATELI_NOTIFY_ONCE:-}" = 1 ]; then check; exit 0; fi
 sleep 300
