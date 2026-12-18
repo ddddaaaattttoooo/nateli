@@ -9,12 +9,19 @@ if [ -z "$XDG_CURRENT_DESKTOP" ]; then
 	river|niri|sway|driftwm) export XDG_CURRENT_DESKTOP="$XDG_SESSION_DESKTOP" ;;
 	esac
 fi
+start=$(date +%s)
 if [ -z "$DBUS_SESSION_BUS_ADDRESS" ] && command -v dbus-run-session >/dev/null; then
 	dbus-run-session /etc/ly/setup.sh "$@"
 else
 	/etc/ly/setup.sh "$@"
 fi
 rc=$?
+# A login that failed (error or over within a minute): keep its log, the next login overwrites
+# ~/.ly-session.log. nateli-report adds it to the report.
+if [ "$rc" != 0 ] || [ $(( $(date +%s) - start )) -lt 60 ]; then
+	d=${XDG_STATE_HOME:-$HOME/.local/state}/nateli
+	mkdir -p "$d" && { echo "$(date '+%F %T') $* (exit $rc)"; tail -n 300 "$HOME/.ly-session.log"; } > "$d/failed-login.log" 2>/dev/null
+fi
 # Logout: end what the session started (pipewire, swayidle, shell, ...). They detach from the
 # window manager but keep ly's session id; left running, the next login found pipewire "already
 # running" without its socket and had no sound. Only this user's processes; ly runs as root.
