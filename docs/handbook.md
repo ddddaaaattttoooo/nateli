@@ -46,11 +46,11 @@ The window managers (Niri, Sway, River, driftwm) come with the Nateli bar, dock,
 
 **If an update breaks something:**
 
-**Go back for good:** in Settings > Snapshots, **Restore** next to a snapshot makes it the system after a restart. Your files in /home are not touched, and the system from before is kept once.
-
 1. Restart. In the boot menu, pick a snapshot from before the update (on GRUB they are in the "snapshots" submenu).
 2. The snapshot starts read-only, as it was before the update. Save anything you need.
 3. Ask on [Discord](https://discord.gg/gr4uwUyYTG) or in [issues](https://github.com/ddddaaaattttoooo/nateli/issues). Often the next update already fixes it.
+
+**Go back for good:** in Settings > Snapshots, **Restore** next to a snapshot makes it the system after a restart. Your files in /home are not touched, and the system from before is kept once.
 
 **Firmware** (BIOS, SSD, dock): **Settings > Updates > Check firmware**, if your computer supports it.
 
