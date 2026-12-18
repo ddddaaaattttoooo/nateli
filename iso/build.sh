@@ -66,6 +66,7 @@ cp "$repo"/*.xbps "$repo"/x86_64-repodata "$inc/usr/share/nateli/repo/"
 # Live desktop: Sway with the Nateli shell (lighter than Plasma: smaller ISO, faster start).
 pkgs="calamares opendoas gparted nateli-installer nateli-hw nateli-repo nateli-theme nateli-shell nateli-tweaks
 	 sway xorg-server-xwayland qt6-wayland kitty fastfetch
+	 nautilus gvfs udisks2 firefox
  noto-fonts-ttf noto-fonts-cjk font-hack-ttf nerd-fonts-symbols-ttf NetworkManager bluez linux-base dbus elogind polkit
  pipewire wireplumber mesa-dri mesa-vulkan-radeon mesa-vulkan-intel mesa-vulkan-nouveau
  xmirror curl btrfs-progs cryptsetup ntfs-3g os-prober
