@@ -8,6 +8,7 @@ SettingsPage {
     title: I18n.t("Health")
     property var checks: []
     property bool done: false
+    property string report: ""
 
     function color(status) {
         if (status === "fail" || status === "bad") return Theme.red
@@ -20,6 +21,13 @@ SettingsPage {
         if (status === "warn") return "▲"
         if (status === "none") return "○"
         return "●"
+    }
+
+    // nateli-report prints the file it wrote; the path is also copied when wl-copy is there.
+    Process {
+        id: reporter
+        command: ["sh", "-c", "f=$(nateli-report) && echo \"$f\" && { printf %s \"$f\" | wl-copy 2>/dev/null || true; }"]
+        stdout: StdioCollector { onStreamFinished: page.report = text.trim() }
     }
 
     Process {
@@ -64,12 +72,26 @@ SettingsPage {
                 "nateli-doctor; echo; nateli-doctor fix; echo; read -p 'Press Enter to close' x"])
         }
         SettingsButton {
+            label: I18n.t("Report a problem")
+            onClicked: { page.report = "…"; reporter.running = true }
+        }
+        SettingsButton {
             label: I18n.t("Refresh")
             onClicked: {
                 page.done = false
                 health.running = true
             }
         }
+    }
+    Text {
+        visible: page.report !== ""
+        Layout.fillWidth: true
+        wrapMode: Text.Wrap
+        text: page.report === "…" ? I18n.t("Writing the report…")
+            : I18n.t("Report saved: %1. Send this file on Discord or in a GitHub issue. Your name, network addresses and serial numbers are left out.").arg(page.report)
+        color: Theme.fg
+        font.family: Theme.font
+        font.pixelSize: Theme.fontSize
     }
     Text {
         visible: page.done && page.checks.length === 0
