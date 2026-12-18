@@ -104,3 +104,17 @@ out=$(HOME=$h sh -c '. "$1"; echo "$PROTON_EAC_RUNTIME|$PROTON_BATTLEYE_RUNTIME"
 out=$(HOME=$h PROTON_EAC_RUNTIME=/mine sh -c '. "$1"; echo "$PROTON_EAC_RUNTIME"' x "$here/files/nateli-anticheat.sh")
 [ "$out" = /mine ] || { echo "FAIL nateli-anticheat: overrode the user's value"; exit 1; }
 echo "nateli-anticheat: all checks passed"
+
+# game-performance: the dedicated GPU on two-chip laptops, the FPS counter.
+G=$T/gp; mkdir -p "$G/bin" "$G/sys/class/drm/card0/device" "$G/sys/class/drm/card1/device" "$G/sys/module/nvidia" "$G/cfg/nateli"
+for c in powerprofilesctl gamemoderun; do printf '#!/bin/sh\n[ "$1" = list ] && exit 0\nexec "$@"\n' > "$G/bin/$c"; done
+printf '#!/bin/sh\necho MANGOHUD\nexec "$@"\n' > "$G/bin/mangohud"; chmod +x "$G/bin/"*
+echo 0x8086 > "$G/sys/class/drm/card0/device/vendor"; echo 0x10de > "$G/sys/class/drm/card1/device/vendor"
+gp() { PATH="$G/bin:$PATH" XDG_CONFIG_HOME=$G/cfg NATELI_SYS=$G/sys sh "$here/files/game-performance" sh -c 'echo "nv=${__NV_PRIME_RENDER_OFFLOAD:-} dri=${DRI_PRIME:-}"'; }
+gp | grep -qx "nv=1 dri=" || { echo "FAIL game-performance: Nvidia not used on a two-chip laptop"; exit 1; }
+rmdir "$G/sys/module/nvidia"; gp | grep -qx "nv= dri=1" || { echo "FAIL game-performance: DRI_PRIME not set without the Nvidia driver"; exit 1; }
+echo igpu > "$G/cfg/nateli/games-gpu"; gp | grep -qx "nv= dri=" || { echo "FAIL game-performance: igpu choice ignored"; exit 1; }
+rm "$G/cfg/nateli/games-gpu" "$G/sys/class/drm/card1/device/vendor"; gp | grep -qx "nv= dri=" || { echo "FAIL game-performance: one-chip PC changed"; exit 1; }
+gp | grep -q MANGOHUD && { echo "FAIL game-performance: FPS counter on by itself"; exit 1; }
+touch "$G/cfg/nateli/fps-counter"; gp | grep -q MANGOHUD || { echo "FAIL game-performance: FPS counter not started"; exit 1; }
+echo "game-performance: all checks passed"

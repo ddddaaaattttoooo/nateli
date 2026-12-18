@@ -27,6 +27,9 @@ All notable changes to Nateli Linux. Newest first.
   after login and then every 3 hours (only again when the number changes). Off in Settings > Updates.
 - Notification popups on the window managers show the buttons apps offer (like Update now).
 - Bigger text (Settings > Accessibility) also makes Qt apps bigger on the window managers.
+- Laptops with two graphics chips (Intel/AMD + Nvidia or AMD): games set up with game-performance run on the faster chip. Settings > Toggles can switch them to the built-in one to save battery.
+- FPS counter for games (Settings > Toggles): MangoHud shows FPS, CPU/GPU load and temperatures; installed when first switched on.
+- nateli-update also updates Flatpak apps (system and your own); the update notice and Settings > Updates count them.
 - Settings > Snapshots > Your files: a copy of /home every day, the last 7 kept, to get back deleted or changed files (Btrfs installs; off by default).
 - Settings > Health > Report a problem: saves one file with what helps find a problem (versions, checks, devices, login log), without your name, network addresses or serial numbers. Also `nateli-report` in a terminal.
 - The update notice stays 15 seconds and comes back at the next check if nobody answered it.

@@ -2,6 +2,19 @@
 # Run a game with the performance power profile, back to normal when it exits.
 # Steam launch option: game-performance %command%
 # GameMode too (gaming extra): it turns on Do not disturb and the gaming scheduler (nateli-game-mode).
+cfg=${XDG_CONFIG_HOME:-$HOME/.config}/nateli
+# Laptops with two graphics chips: games run on the dedicated one (Settings > Toggles; off: games-gpu = igpu).
+S=${NATELI_SYS:-/sys}   # test hook
+vendors=$(cat "$S"/class/drm/card[0-9]*/device/vendor 2>/dev/null | sort -u)
+if [ "$(printf '%s\n' "$vendors" | grep -c .)" -gt 1 ] && [ "$(cat "$cfg/games-gpu" 2>/dev/null)" != igpu ]; then
+	if printf '%s\n' "$vendors" | grep -qx 0x10de && [ -d "$S/module/nvidia" ]; then
+		export __NV_PRIME_RENDER_OFFLOAD=1 __VK_LAYER_NV_optimus=NVIDIA_only __GLX_VENDOR_LIBRARY_NAME=nvidia
+	else
+		export DRI_PRIME=1
+	fi
+fi
+# FPS counter (Settings > Toggles, MangoHud).
+[ -e "$cfg/fps-counter" ] && command -v mangohud >/dev/null 2>&1 && set -- mangohud "$@"
 command -v gamemoderun >/dev/null 2>&1 && set -- gamemoderun "$@"
 # driftwm runs X11 apps through xwayland-satellite, which costs games frames and adds lag:
 # Proton games draw straight to Wayland there instead (PROTON_ENABLE_WAYLAND=0 in the launch option turns it off).

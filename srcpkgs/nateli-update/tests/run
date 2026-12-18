@@ -13,11 +13,14 @@ long=$(i=0; while [ $i -lt 60 ]; do printf 'ii package%s-1_1 x\\n' $i; i=$((i+1)
 # nateli-update-notify: says how many updates wait, mentions Nateli packages, stays quiet with none or when off.
 mkdir -p "$t/bin" "$t/cfg/nateli"
 printf '#!/bin/sh\necho "$*" >> "%s/sent"\n' "$t" > "$t/bin/notify-send"; chmod +x "$t/bin/notify-send"
-un() { PATH="$t/bin:$PATH" XDG_CONFIG_HOME="$t/cfg" NATELI_NOTIFY_ONCE=1 NATELI_UPDATES_OUT="$1" sh "$here/files/nateli-update-notify"; }
+un() { PATH="$t/bin:$PATH" XDG_CONFIG_HOME="$t/cfg" NATELI_NOTIFY_ONCE=1 NATELI_UPDATES_OUT="$1" NATELI_FLATPAK_OUT="${2:-}" sh "$here/files/nateli-update-notify"; }
 un 'mesa-25.2_1 update x86_64 https://repo
 nateli-shell-0.1.0_13 update x86_64 https://repo'
 grep -q "2 updates are available. Includes Nateli improvements." "$t/sent" || { echo "FAIL notify: $(cat "$t/sent")"; exit 1; }
 rm -f "$t/sent"; un ''; [ ! -e "$t/sent" ] || { echo "FAIL notify: told about no updates"; exit 1; }
 un 'a-1_1 update x86_64 r'; grep -q "1 update is available." "$t/sent" || { echo "FAIL notify: singular"; exit 1; }
+rm -f "$t/sent"; un 'a-1_1 update x86_64 r' 'org.gimp.GIMP
+com.valvesoftware.Steam'; grep -q "3 updates are available." "$t/sent" || { echo "FAIL notify: Flatpak apps not counted"; exit 1; }
+rm -f "$t/sent"; un '' 'org.gimp.GIMP'; grep -q "1 update is available." "$t/sent" || { echo "FAIL notify: Flatpak-only update"; exit 1; }
 rm -f "$t/sent"; : > "$t/cfg/nateli/no-update-notify"; un 'a-1_1 update x86_64 r'; [ ! -e "$t/sent" ] || { echo "FAIL notify: ignored off switch"; exit 1; }
 echo "nateli-update: all checks passed"

@@ -1,5 +1,5 @@
 #!/bin/sh
-# nateli-update: snapshot, update everything, check the GPU driver built for every kernel.
+# nateli-update: snapshot, update everything (Flatpak apps too), check the GPU driver built for every kernel.
 #   nateli-update        ask before installing
 #   nateli-update -y     no questions
 set -eu
@@ -30,6 +30,15 @@ xbps-install -Su $YES
 if xbps-query lutris >/dev/null 2>&1 && ! xbps-query umu-launcher >/dev/null 2>&1; then
 	say "Adding umu-launcher (lets Lutris use Proton)"
 	xbps-install $YES umu-launcher
+fi
+
+# Flatpak apps: the system's, then the user's who ran this (their own installs).
+if command -v flatpak >/dev/null 2>&1; then
+	say "Updating Flatpak apps"
+	flatpak update --system --noninteractive || echo "   Flatpak (system) update failed; the rest is done."
+	if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; then
+		runuser -u "$SUDO_USER" -- flatpak update --user --noninteractive || echo "   Flatpak (your apps) update failed; the rest is done."
+	fi
 fi
 
 # Desktops installed before 0.2.3 lack their screenshot tool or Files (the file manager on every desktop).

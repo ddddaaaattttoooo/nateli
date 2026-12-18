@@ -2,7 +2,7 @@
 # nateli-update-notify: at login on every desktop, says when updates are waiting (5 min after login, then
 # every 3 hours): "12 updates are available" with an Update now button that opens nateli-update in a terminal.
 # Says it again when the number changes, or when the last notice timed out unanswered. Off: Settings > Updates (touch ~/.config/nateli/no-update-notify).
-# Test hooks: NATELI_UPDATES_OUT (the xbps-install -Mun list), NATELI_NOTIFY_ONCE=1 (one check, no waiting).
+# Test hooks: NATELI_UPDATES_OUT (the xbps-install -Mun list), NATELI_FLATPAK_OUT (Flatpak apps with updates), NATELI_NOTIFY_ONCE=1 (one check, no waiting).
 off=${XDG_CONFIG_HOME:-$HOME/.config}/nateli/no-update-notify
 # One per user: a second login (or desktop) leaves it to the first.
 if [ "${NATELI_NOTIFY_ONCE:-}" != 1 ]; then
@@ -14,7 +14,10 @@ last=0
 check() {
 	[ -e "$off" ] && return
 	list=${NATELI_UPDATES_OUT-$(xbps-install -Mun 2>/dev/null)}
-	n=$(printf '%s\n' "$list" | grep -c .)
+	fp=""
+	command -v flatpak >/dev/null 2>&1 && fp=$(flatpak remote-ls --updates --columns=application 2>/dev/null)
+	fp=${NATELI_FLATPAK_OUT-$fp}
+	n=$(printf '%s\n%s\n' "$list" "$fp" | grep -c .)
 	[ "$n" -gt 0 ] && [ "$n" != "$last" ] || { last=$n; return; }
 	body="$n updates are available."
 	[ "$n" = 1 ] && body="1 update is available."

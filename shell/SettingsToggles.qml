@@ -35,7 +35,7 @@ SettingsPage {
         onExited: exitCode => page.nightOn = exitCode === 0
     }
     Component.onCompleted: { nightState.running = true; batState.running = true }
-    onMessageChanged: if (message === "") { nightState.running = true; batState.running = true }
+    onMessageChanged: if (message === "") { nightState.running = true; batState.running = true; gpuState.running = true }
 
     Text { Layout.topMargin: 16; visible: !ShellState.desktopApp; text: I18n.t("Night light"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
     Text {
@@ -198,6 +198,56 @@ SettingsPage {
         wrapMode: Text.Wrap
         color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize
         text: page.steamMsg
+    }
+
+    // Games started through game-performance: dedicated graphics on two-chip laptops, FPS counter (MangoHud).
+    property bool twoGpus: false
+    property bool igpuOnly: false
+    property bool fpsOn: false
+    property bool hasMango: false
+    Process {
+        id: gpuState
+        running: true
+        command: ["sh", "-c", "c=${XDG_CONFIG_HOME:-$HOME/.config}/nateli; " +
+            "echo gpus=$(cat /sys/class/drm/card[0-9]*/device/vendor 2>/dev/null | sort -u | grep -c .); " +
+            "echo games-gpu=$(cat $c/games-gpu 2>/dev/null); [ -e $c/fps-counter ] && echo fps=on; command -v mangohud >/dev/null && echo mango=yes"]
+        stdout: StdioCollector { onStreamFinished: {
+            page.twoGpus = /gpus=([2-9])/.test(text)
+            page.igpuOnly = text.indexOf("games-gpu=igpu") >= 0
+            page.fpsOn = text.indexOf("fps=on") >= 0
+            page.hasMango = text.indexOf("mango=yes") >= 0
+        } }
+    }
+    Process { id: gameFile; onExited: gpuState.running = true }
+    function setFile(name, content) {
+        // content "" removes the file
+        gameFile.command = ["sh", "-c", "d=${XDG_CONFIG_HOME:-$HOME/.config}/nateli; mkdir -p \"$d\"; " +
+            "if [ -n \"$2\" ]; then printf '%s\\n' \"$2\" > \"$d/$1\"; else rm -f \"$d/$1\"; fi", "sh", name, content]
+        gameFile.running = true
+    }
+    Text {
+        Layout.topMargin: 8
+        Layout.fillWidth: true
+        wrapMode: Text.Wrap
+        color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
+        text: I18n.t("These apply to games started with \"game-performance %command%\" (Set up all Steam games).")
+    }
+    RowLayout {
+        visible: page.twoGpus
+        Text { Layout.preferredWidth: 170; text: I18n.t("Graphics for games"); color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+        SettingsButton { label: I18n.t("Fast (dedicated)"); selected: !page.igpuOnly; onClicked: page.setFile("games-gpu", "") }
+        SettingsButton { label: I18n.t("Battery saver (built-in)"); selected: page.igpuOnly; onClicked: page.setFile("games-gpu", "igpu") }
+    }
+    RowLayout {
+        Text { Layout.preferredWidth: 170; text: I18n.t("FPS counter"); color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+        SettingsButton { label: I18n.t("Off"); selected: !page.fpsOn; onClicked: page.setFile("fps-counter", "") }
+        SettingsButton {
+            label: I18n.t("On"); selected: page.fpsOn
+            onClicked: {
+                page.setFile("fps-counter", "on")
+                if (!page.hasMango) page.run(["nateli-ctl", "extras", "install", "fpscounter"])   // MangoHud, asks for the password
+            }
+        }
     }
     Item { Layout.fillHeight: true }   // keeps everything at the top
 }

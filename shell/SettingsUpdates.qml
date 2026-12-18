@@ -13,10 +13,11 @@ SettingsPage {
     Process {
         id: check
         // -M: package lists in memory only, -u: updates, -n: dry run. Lines: "name-version update arch repo ..."
-        command: ["xbps-install", "-Mun"]
+        // Flatpak apps with updates follow as "app.id update flatpak".
+        command: ["sh", "-c", "xbps-install -Mun; r=$?; command -v flatpak >/dev/null && flatpak remote-ls --updates --columns=application 2>/dev/null | sed 's/$/ update flatpak/'; exit $r"]
         stdout: StdioCollector {
             onStreamFinished: {
-                page.updates = text.split("\n").map(l => l.trim().split(/\s+/)).filter(f => f[1] === "update").map(f => f[0])
+                page.updates = text.split("\n").map(l => l.trim().split(/\s+/)).filter(f => f[1] === "update").map(f => f[2] === "flatpak" ? f[0] + " (Flatpak)" : f[0])
                 page.checking = false
             }
         }
