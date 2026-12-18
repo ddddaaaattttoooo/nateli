@@ -496,14 +496,15 @@ snapshots)
 				[ "$(findmnt -no FSTYPE /home)" = btrfs ] && btrfs subvolume show /home >/dev/null 2>&1 ||
 					die "/home is not a Btrfs subvolume: copies of your files need a Btrfs install"
 			fi
-			# The person who asked can open the copies (their own files only: permissions inside are kept).
+			# The person who asked can open the copies read-only (ACL on .snapshots, no snapper rights; permissions inside are kept).
 			uid=${PKEXEC_UID:-${SUDO_UID:-}}
 			u=""; [ -n "$uid" ] && [ "$uid" != 0 ] && u=$(id -un "$uid" 2>/dev/null || true)
 			case $u in *[!a-z0-9_-]*) u="" ;; esac
 			[ -e "$R/etc/snapper/configs/home" ] || run snapper -c home create-config /home
 			run snapper -c home set-config TIMELINE_CREATE=yes TIMELINE_CLEANUP=yes TIMELINE_LIMIT_HOURLY=0 \
 				TIMELINE_LIMIT_DAILY=7 TIMELINE_LIMIT_WEEKLY=0 TIMELINE_LIMIT_MONTHLY=0 TIMELINE_LIMIT_YEARLY=0 \
-				NUMBER_CLEANUP=yes NUMBER_LIMIT=10 SYNC_ACL=yes ${u:+ALLOW_USERS=$u}
+				NUMBER_CLEANUP=yes NUMBER_LIMIT=10
+			[ -n "$u" ] && run setfacl -m "u:$u:rx" "$R/home/.snapshots"
 			[ -d "$R/etc/sv/nateli-snaptimer" ] && svc on nateli-snaptimer
 			run snapper -c home create -c timeline -d "timeline"
 			echo "home=on" ;;
