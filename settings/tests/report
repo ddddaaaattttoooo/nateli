@@ -5,11 +5,11 @@ here=$(cd "$(dirname "$0")/.." && pwd)
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/home"
 u=$(id -un)
-printf 'session started for %s in %s/x\nwlan0 aa:bb:cc:dd:ee:ff 192.168.1.20 fe80:0:0:0:1:2:3:4\nSerial: ABC123\nDRM: no backend\n' "$u" "$T/home" > "$T/home/.ly-session.log"
+printf 'session started for %s in %s/x\nwlan0 aa:bb:cc:dd:ee:ff 192.168.1.20 fe80:0:0:0:1:2:3:4 fe80::abcd:12ff:fe34 2a02:810d::1\nSerial: ABC123\n  iSerial 3 XYZ987\nSerialNumber=QQQ555\nDRM: no backend at 12:30:45\n' "$u" "$T/home" > "$T/home/.ly-session.log"
 f=$(HOME=$T/home NATELI_REPORT_DIR=$T/out NATELI_REPORT_CMDS=0 sh "$here/bin/nateli-report")
 [ -f "$f" ] || { echo "FAIL no report file"; exit 1; }
-grep -q "DRM: no backend" "$f" || { echo "FAIL login log missing"; exit 1; }
-for bad in "$u" "$T/home" "aa:bb:cc" "192.168.1.20" "fe80:" "ABC123"; do
+grep -q "DRM: no backend at 12:30:45" "$f" && grep -q "Serial" "$f" || { echo "FAIL login log missing"; exit 1; }
+for bad in "$u" "$T/home" "aa:bb:cc" "192.168.1.20" "fe80:" "abcd:12ff" "2a02:" "ABC123" "XYZ987" "QQQ555"; do
 	grep -qF "$bad" "$f" && { echo "FAIL not taken out: $bad"; exit 1; }
 done
 [ "$(stat -c %a "$f")" = 600 ] || { echo "FAIL report readable by others"; exit 1; }

@@ -32,16 +32,26 @@ run() { command -v "$1" >/dev/null 2>&1 && "$@" 2>&1 | head -n 400 || echo "($1:
 	part "X log errors"; grep -E '\((EE|WW)\)' "$HOME/.local/share/xorg/Xorg.0.log" 2>/dev/null | tail -n 50 || echo "(none)"
 } > "$out.tmp" 2>&1
 
-# Take out what identifies you or this PC.
+# Take out what identifies you or this PC; no report at all if that fails.
 u=$(id -un); h=$(cat /etc/hostname 2>/dev/null || hostname 2>/dev/null || echo)
-sed -E -e "s|$HOME|~|g" \
-	-e "s/([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}/xx:xx:xx:xx:xx:xx/g" \
-	-e "s/\b([0-9]{1,3}\.){3}[0-9]{1,3}\b/x.x.x.x/g" \
-	-e "s/\b([0-9a-fA-F]{1,4}:){3,7}[0-9a-fA-F]{1,4}\b/x:x:x:x/g" \
-	-e "s/([Ss]erial[^:=]*[:=] *)[^ ]+/\1xxx/g" \
-	"$out.tmp" > "$out"
-[ -n "$u" ] && sed -i "s/\b$u\b/user/g" "$out"
-[ -n "$h" ] && sed -i "s/\b$h\b/computer/g" "$out"
+(umask 077; NR_HOME=$HOME NR_USER=$u NR_HOST=$h python3 - "$out.tmp" "$out" <<'PY'
+import os, re, sys
+t = open(sys.argv[1], errors="replace").read()
+home, user, host = os.environ["NR_HOME"], os.environ["NR_USER"], os.environ["NR_HOST"].strip()
+if home and home != "/": t = t.replace(home, "~")
+t = re.sub(r"\b([0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2}\b", "xx:xx:xx:xx:xx:xx", t)
+t = re.sub(r"\b(\d{1,3}\.){3}\d{1,3}\b", "x.x.x.x", t)
+# IPv6, also with ::; times like 12:30:45 (digits, three parts) are left alone.
+v6 = re.compile(r"(?<![\w:])(?:[0-9a-fA-F]{0,4}:){2,7}[0-9a-fA-F]{0,4}(?![\w:])")
+t = v6.sub(lambda m: "x:x::x" if ("::" in m.group(0) or re.search("[a-fA-F]", m.group(0)) or m.group(0).count(":") >= 3) else m.group(0), t)
+t = re.sub(r"(?i)(\biSerial\s+\d+\s+)\S+", r"\1xxx", t)
+t = re.sub(r"(?i)((?:i?serial(?:[ _]?number)?|serialnumber|uuid)[^:=\n]*[:=]\s*)\S+", r"\1xxx", t)
+for word, by in ((user, "user"), (host, "computer")):
+    if word and word not in ("root", "localhost"):
+        t = re.sub(r"(?<![\w-])" + re.escape(word) + r"(?![\w-])", by, t)
+open(sys.argv[2], "w").write(t)
+PY
+) || { rm -f "$out.tmp" "$out"; echo "nateli-report: could not take out personal details; no report written" >&2; exit 1; }
 rm -f "$out.tmp"
 chmod 600 "$out"
 echo "$out"
