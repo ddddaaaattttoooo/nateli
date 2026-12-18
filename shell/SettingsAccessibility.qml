@@ -28,8 +28,8 @@ SettingsPage {
     function setBig(on) {
         ShellState.fontSize = on ? 14 : 11
         ShellState.barSize = on ? 34 : 28
-        // GTK apps (Files, most apps); a desktop's own settings take over on KDE/XFCE/LXQt/Cinnamon.
-        Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", "text-scaling-factor", on ? "1.25" : "1.0"])
+        // GTK and Qt apps; a desktop's own settings take over on KDE/XFCE/LXQt/Cinnamon.
+        Quickshell.execDetached(["nateli-look", "set", "bigtext", on ? "on" : "off"])
     }
 
     component Row: RowLayout {

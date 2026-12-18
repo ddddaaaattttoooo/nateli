@@ -26,6 +26,8 @@ All notable changes to Nateli Linux. Newest first.
 - Update notifications on every desktop: "12 updates are available" with an Update now button, 5 minutes
   after login and then every 3 hours (only again when the number changes). Off in Settings > Updates.
 - Notification popups on the window managers show the buttons apps offer (like Update now).
+- Bigger text (Settings > Accessibility) also makes Qt apps bigger on the window managers.
+- The update notice stays 15 seconds and comes back at the next check if nobody answered it.
 - `nateli-rescue` on the live USB (`nateli-fix-wifi` still works): fixes an installed Nateli that has no
   login screen, a black screen on Nvidia, or no Wi-Fi/Bluetooth, using the live system's internet.
 
