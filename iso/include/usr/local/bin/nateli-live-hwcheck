@@ -6,7 +6,7 @@ out=$(nateli-hwcheck 2>/dev/null) || exit 0
 nice() { sed -E 's/^graphics(:|$)/Graphics\1/; s/^wifi(:|$)/Wi-Fi\1/; s/^sound(:|$)/Sound\1/; s/^bluetooth(:|$)/Bluetooth\1/; s/^touchpad(:|$)/Touchpad\1/; s/^webcam(:|$)/Webcam\1/'; }
 bad=$(printf '%s\n' "$out" | sed -n 's/^bad //p' | nice)
 if [ -n "$bad" ]; then
-	notify-send -u critical -a "Nateli" "Some hardware needs attention" "$bad"
+	notify-send -t 20000 -a "Nateli" "Some hardware needs attention" "$bad"
 else
 	notify-send -a "Nateli" "This PC works with Nateli" "$(printf '%s\n' "$out" | sed -n 's/^ok \([a-z]*\):.*/\1/p' | nice | tr '\n' ' ' | sed 's/ $//; s/ /, /g'): all working."
 fi
