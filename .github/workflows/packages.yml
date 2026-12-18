@@ -9,8 +9,14 @@ on:
         type: boolean
         default: false
   push:
+    # Everything that ends up in a package: tools/prep-srcpkgs copies installer, theme, settings and shell in.
     paths:
       - srcpkgs/**
+      - installer/**
+      - theme/**
+      - settings/**
+      - shell/**
+      - tools/prep-srcpkgs
       - .github/workflows/packages.yml
 
 jobs:
