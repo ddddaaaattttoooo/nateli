@@ -33,9 +33,11 @@ The window managers (Niri, Sway, River, driftwm) come with the Nateli bar, dock,
 
 ## Updates and snapshots
 
-**Update** with **Settings > Updates** or `nateli-update` in a terminal. Update about once a week. It takes a snapshot first, updates everything and checks your drivers.
+**Update** with **Settings > Updates** or `nateli-update` in a terminal. Update about once a week. It takes a snapshot first, updates everything (Flatpak apps too) and checks your drivers. A notification says when updates are waiting; **Update now** starts it (off in Settings > Updates).
 
 **Snapshots** (Btrfs installs only) are restore points. See and make them in **Settings > Snapshots**; press **Refresh** and type your password to see the list.
+
+**Your files** (Settings > Snapshots, off by default): a copy of /home every day, the last 7 kept. Turn it on, then **Open copies** to get back a file you deleted or changed; each copy is a folder named by number. Deleted files keep using disk space until their last copy is gone.
 
 **If an update breaks something:**
 
@@ -60,6 +62,8 @@ Bigger bundles (gaming, office, other desktops) are one click in **Settings > Ex
 Install the **Gaming** bundle in **Settings > Extras**: Steam, Lutris, ProtonPlus, GameMode, MangoHud, Gamescope and the 32-bit drivers.
 
 - **Steam:** Settings > Toggles > **Set up all Steam games** (with Steam closed) gives every installed game the launch option `game-performance %command%`; press it again after installing new games. Games that already have their own launch options are left alone, and **Undo** takes it back. By hand: a game's Properties > Launch options. Lutris does this by itself. While a game runs, the wallpaper slideshow and the bar animations pause.
+- **Laptops with two graphics chips** (Intel or AMD plus Nvidia): games set up as above run on the faster chip. **Graphics for games > Battery saver** (Settings > Toggles) keeps them on the built-in one.
+- **FPS counter** (Settings > Toggles): shows FPS, CPU and GPU load and temperatures in games set up as above.
 - **While a game runs** (Settings > Toggles): notifications are hidden and a gaming CPU scheduler is switched on. It switches back when you quit.
 - **Mouse:** turn off **Mouse acceleration** in Settings > Keyboard and mouse for shooters.
 - **Screen:** turn on **Variable refresh** (FreeSync / G-Sync) in Settings > Displays if your monitor has it. On Sway, fullscreen games may tear for lower input lag (Settings > Look > Tearing).
@@ -85,4 +89,5 @@ On the window managers:
 - **Settings > Health** checks disk space, kernels, services and snapshots.
 - **Find and fix problems** (or `nateli-doctor` in a terminal) explains problems in plain words and fixes them when you say yes.
 - Void Linux's [handbook](https://docs.voidlinux.org/) covers everything under the hood: Nateli is Void with extras.
-- Ask on [Discord](https://discord.gg/gr4uwUyYTG) or open an [issue](https://github.com/ddddaaaattttoooo/nateli/issues). Include what `nateli-health` prints.
+- **Report a problem** (Settings > Health, or `nateli-report`) saves one file with what helps find the cause: versions, checks, devices, and the log of the last failed login. Your name, network addresses and serial numbers are left out.
+- Ask on [Discord](https://discord.gg/gr4uwUyYTG) or open an [issue](https://github.com/ddddaaaattttoooo/nateli/issues), and attach that file.
