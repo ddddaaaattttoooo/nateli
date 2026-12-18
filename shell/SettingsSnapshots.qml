@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Io
 
 SettingsPage {
@@ -12,6 +13,8 @@ SettingsPage {
     property int restoreAsk: -1   // snapshot whose restore waits for Yes
     property bool restored: false
     property var listCmd: ["nateli-ctl", "snapshots", "list"]
+    property bool homeOn: false
+    property string homeError: ""
 
     function parse(txt) {
         const rows = []
@@ -222,6 +225,64 @@ SettingsPage {
                 }
             }
         }
+    }
+    // Your files: a copy of /home every day, the last 7 kept (nateli-ctl snapshots home).
+    Process {
+        id: homeStatus
+        running: true
+        command: ["nateli-ctl", "snapshots", "home", "status"]
+        stdout: StdioCollector { onStreamFinished: page.homeOn = text.indexOf("home=on") >= 0 }
+    }
+    Process {
+        id: homeSet
+        property string want: ""
+        command: ["nateli-ctl", "snapshots", "home", want]
+        stderr: StdioCollector { id: homeErr }
+        onExited: exitCode => {
+            page.homeError = exitCode === 0 ? "" : (homeErr.text.trim() || "Failed (exit code " + exitCode + ")")
+            homeStatus.running = true
+        }
+    }
+    Text {
+        Layout.topMargin: 16
+        text: I18n.t("Your files")
+        color: Theme.fg
+        font.family: Theme.font
+        font.pixelSize: 15
+    }
+    Text {
+        Layout.fillWidth: true
+        wrapMode: Text.Wrap
+        text: I18n.t("A copy of /home every day, the last 7 kept, to get back a file you deleted or changed. Deleted files keep using disk space until their last copy is gone. Turning this off deletes the copies.")
+        color: Theme.dim
+        font.family: Theme.font
+        font.pixelSize: Theme.fontSize
+    }
+    RowLayout {
+        spacing: 8
+        SettingsButton { label: I18n.t("Off"); selected: !page.homeOn; onClicked: if (page.homeOn && !homeSet.running) { homeSet.want = "off"; homeSet.running = true } }
+        SettingsButton { label: I18n.t("On"); selected: page.homeOn; onClicked: if (!page.homeOn && !homeSet.running) { homeSet.want = "on"; homeSet.running = true } }
+        SettingsButton {
+            visible: page.homeOn
+            label: I18n.t("Open copies")
+            onClicked: Quickshell.execDetached(["xdg-open", "/home/.snapshots"])
+        }
+        Text {
+            visible: homeSet.running
+            text: I18n.t("Working…")
+            color: Theme.dim
+            font.family: Theme.font
+            font.pixelSize: Theme.fontSize
+        }
+    }
+    Text {
+        visible: page.homeError.length > 0
+        Layout.fillWidth: true
+        wrapMode: Text.Wrap
+        text: page.homeError
+        color: Theme.dim
+        font.family: Theme.font
+        font.pixelSize: Theme.fontSize
     }
     Item { Layout.fillHeight: true }   // keeps everything at the top
 }

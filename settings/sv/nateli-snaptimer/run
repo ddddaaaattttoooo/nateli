@@ -1,0 +1,8 @@
+#!/bin/sh
+# Runs snapper's hourly timeline and cleanup (Void has no cron by default).
+# On only while Settings > Snapshots > Your files is on.
+exec 2>&1
+while :; do
+	sleep 3600
+	/etc/cron.hourly/snapper
+done

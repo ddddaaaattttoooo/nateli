@@ -27,6 +27,7 @@ All notable changes to Nateli Linux. Newest first.
   after login and then every 3 hours (only again when the number changes). Off in Settings > Updates.
 - Notification popups on the window managers show the buttons apps offer (like Update now).
 - Bigger text (Settings > Accessibility) also makes Qt apps bigger on the window managers.
+- Settings > Snapshots > Your files: a copy of /home every day, the last 7 kept, to get back deleted or changed files (Btrfs installs; off by default).
 - Settings > Health > Report a problem: saves one file with what helps find a problem (versions, checks, devices, login log), without your name, network addresses or serial numbers. Also `nateli-report` in a terminal.
 - The update notice stays 15 seconds and comes back at the next check if nobody answered it.
 - `nateli-rescue` on the live USB (`nateli-fix-wifi` still works): fixes an installed Nateli that has no

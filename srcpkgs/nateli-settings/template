@@ -37,4 +37,6 @@ do_install() {
 	vinstall ${src}/hooks/45-nateli-default-kernel 755 etc/kernel.d/post-install
 	vinstall ${src}/hooks/55-nateli-secureboot 755 etc/kernel.d/post-install
 	vinstall ${src}/udev/90-nateli-power.rules 644 usr/lib/udev/rules.d
+	vinstall ${src}/sv/nateli-snaptimer/run 755 etc/sv/nateli-snaptimer
+	ln -s /run/runit/supervise.nateli-snaptimer ${DESTDIR}/etc/sv/nateli-snaptimer/supervise
 }

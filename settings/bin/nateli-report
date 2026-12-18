@@ -4,7 +4,7 @@
 # kernel errors. Your user name, the computer's name, network addresses and serial numbers are taken out.
 # Prints the file's path. Test hooks: NATELI_REPORT_DIR (where it goes), NATELI_REPORT_CMDS=0 (skip system commands).
 set -u
-dir=${NATELI_REPORT_DIR:-$HOME}
+dir=${NATELI_REPORT_DIR:-$HOME}; case $dir in /*) ;; *) dir=$PWD/$dir ;; esac
 out=$dir/nateli-report-$(date +%Y%m%d-%H%M).txt
 mkdir -p "$dir" || exit 1
 cmds=${NATELI_REPORT_CMDS:-1}
@@ -34,7 +34,7 @@ run() { command -v "$1" >/dev/null 2>&1 && "$@" 2>&1 | head -n 400 || echo "($1:
 
 # Take out what identifies you or this PC; no report at all if that fails.
 u=$(id -un); h=$(cat /etc/hostname 2>/dev/null || hostname 2>/dev/null || echo)
-(umask 077; NR_HOME=$HOME NR_USER=$u NR_HOST=$h python3 - "$out.tmp" "$out" <<'PY'
+(cd / && umask 077 && NR_HOME=$HOME NR_USER=$u NR_HOST=$h python3 -I - "$out.tmp" "$out" <<'PY'
 import os, re, sys
 t = open(sys.argv[1], errors="replace").read()
 home, user, host = os.environ["NR_HOME"], os.environ["NR_USER"], os.environ["NR_HOST"].strip()

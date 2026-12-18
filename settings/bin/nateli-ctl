@@ -13,12 +13,13 @@
 #   nateli-ctl battery auto on|off | plug   (power saver on battery; plug: run by udev when the charger changes)
 #   nateli-ctl boot get | set timeout <0-30> | set cmdline <params>   (then update-grub)
 #   nateli-ctl snapshots list|create <description>|delete <number>    (snapper -c root)
+#   nateli-ctl snapshots home status|on|off    (daily copies of /home kept 7 days; off deletes them)
 # Test hooks: NATELI_ROOT (file prefix), NATELI_DRY=1 (skip sv/pkexec/scxctl/powerprofilesctl/xbps),
 #             NATELI_INSTALLED (space-separated package list instead of asking xbps).
 set -eu
 R=${NATELI_ROOT:-}
 DRY=${NATELI_DRY:-0}
-SERVICES="nateli-zram earlyoom irqbalance power-profiles-daemon ananicy-cpp scx-loader grub-btrfs bluetoothd cupsd"
+SERVICES="nateli-zram nateli-snaptimer earlyoom irqbalance power-profiles-daemon ananicy-cpp scx-loader grub-btrfs bluetoothd cupsd"
 SCHEDS="lavd bpfland cosmos flash p2dq rusty"
 MODES="Auto Gaming PowerSave LowLatency Server"
 SUDO_FILE=$R/etc/sudoers.d/90-nateli-nopasswd
@@ -483,7 +484,38 @@ snapshots)
 		[ "$n" != 0 ] || die "snapshot 0 is the current state"
 		needroot snapshots restore "$n"
 		run nateli-restore "$n" ;;
-	*) die "usage: nateli-ctl snapshots list|refresh|create <description>|delete <number>|restore <number>" ;;
+	home)
+		# Your files: a copy of /home every day, the last 7 kept (snapper -c home, run hourly by nateli-snaptimer).
+		[ $# = 2 ] || die "usage: nateli-ctl snapshots home status|on|off"
+		case $2 in
+		status) [ -e "$R/etc/snapper/configs/home" ] && echo "home=on" || echo "home=off" ;;
+		on)
+			needroot snapshots home on
+			command -v snapper >/dev/null 2>&1 || [ "$DRY" = 1 ] || die "copies of your files need snapper (Btrfs installs have it)"
+			if [ "$DRY" != 1 ]; then
+				[ "$(findmnt -no FSTYPE /home)" = btrfs ] && btrfs subvolume show /home >/dev/null 2>&1 ||
+					die "/home is not a Btrfs subvolume: copies of your files need a Btrfs install"
+			fi
+			# The person who asked can open the copies (their own files only: permissions inside are kept).
+			uid=${PKEXEC_UID:-${SUDO_UID:-}}
+			u=""; [ -n "$uid" ] && [ "$uid" != 0 ] && u=$(id -un "$uid" 2>/dev/null || true)
+			case $u in *[!a-z0-9_-]*) u="" ;; esac
+			[ -e "$R/etc/snapper/configs/home" ] || run snapper -c home create-config /home
+			run snapper -c home set-config TIMELINE_CREATE=yes TIMELINE_CLEANUP=yes TIMELINE_LIMIT_HOURLY=0 \
+				TIMELINE_LIMIT_DAILY=7 TIMELINE_LIMIT_WEEKLY=0 TIMELINE_LIMIT_MONTHLY=0 TIMELINE_LIMIT_YEARLY=0 \
+				NUMBER_CLEANUP=yes NUMBER_LIMIT=10 SYNC_ACL=yes ${u:+ALLOW_USERS=$u}
+			[ -d "$R/etc/sv/nateli-snaptimer" ] && svc on nateli-snaptimer
+			run snapper -c home create -c timeline -d "timeline"
+			echo "home=on" ;;
+		off)
+			needroot snapshots home off
+			[ -L "$SVDIR/nateli-snaptimer" ] && rm "$SVDIR/nateli-snaptimer"
+			[ -e "$R/etc/snapper/configs/home" ] && run snapper -c home delete-config
+			echo "home=off" ;;
+		*) die "usage: nateli-ctl snapshots home status|on|off" ;;
+		esac
+		;;
+	*) die "usage: nateli-ctl snapshots list|refresh|create <description>|delete <number>|restore <number>|home status|on|off" ;;
 	esac
 	;;
 battery)
