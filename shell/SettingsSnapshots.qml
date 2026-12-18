@@ -148,6 +148,7 @@ SettingsPage {
     }
     ColumnLayout {
         Layout.fillWidth: true
+        Layout.fillHeight: false   // layouts fill by default: an empty list pushed "Your files" down
         spacing: 6
         Repeater {
             model: page.snaps
@@ -259,6 +260,7 @@ SettingsPage {
         font.pixelSize: Theme.fontSize
     }
     RowLayout {
+        Layout.fillHeight: false
         spacing: 8
         SettingsButton { label: I18n.t("Off"); selected: !page.homeOn; onClicked: if (page.homeOn && !homeSet.running) { homeSet.want = "off"; homeSet.running = true } }
         SettingsButton { label: I18n.t("On"); selected: page.homeOn; onClicked: if (!page.homeOn && !homeSet.running) { homeSet.want = "on"; homeSet.running = true } }
