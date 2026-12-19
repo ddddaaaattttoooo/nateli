@@ -8,6 +8,7 @@
 <p align="center"><b>A fast, minimal Linux for laptops and desktops, built on Void Linux.</b><br>Nateli (ნათელი) is Georgian for "light".</p>
 
 <p align="center">
+  <a href="https://gofile.io/d/QBN7YWR7"><img alt="Download Nateli 0.2.3 (temporary mirror)" src="https://img.shields.io/badge/Download-0.2.3%20(mirror)-2E7D32?style=for-the-badge&logo=linux&logoColor=white" /></a>
   <a href="https://sourceforge.net/projects/nateli/files/latest/download"><img alt="Download Nateli Linux on SourceForge" src="https://img.shields.io/badge/Download-on%20SourceForge-FF6600?style=for-the-badge&logo=sourceforge&logoColor=white" /></a>
   <a href="https://ko-fi.com/ddddaaaattttoooo"><img src="https://img.shields.io/badge/Support-on%20Ko--fi-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white" alt="Support Nateli Linux on Ko-fi"></a>
   <a href="https://discord.gg/gr4uwUyYTG"><img alt="Join the Discord" src="https://img.shields.io/badge/Join-on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" /></a>
@@ -91,7 +92,7 @@ The four window managers come with the **Nateli shell**: a black-and-white bar w
 
 **You need:** a 64-bit PC, 4 GB of RAM (8 GB is better), 30 GB of free disk space, a USB stick of 4 GB or more, and internet while installing.
 
-1. **Download** the ISO from [SourceForge](https://sourceforge.net/projects/nateli/files/) (about 2.5 GB). To check the download, compare its SHA-256 with the one in the
+1. **Download** the ISO from [SourceForge](https://sourceforge.net/projects/nateli/files/) (about 2.5 GB). While SourceForge is down, 0.2.3 is on a [temporary mirror](https://gofile.io/d/QBN7YWR7). To check the download, compare its SHA-256 with the one in the
    [release notes](https://github.com/ddddaaaattttoooo/nateli/releases).
 2. **Write it to the USB stick** with [Ventoy](https://www.ventoy.net/) (copy the ISO onto the stick), [Rufus](https://rufus.ie/) on Windows (pick "DD Image mode" when it asks) or [balenaEtcher](https://etcher.balena.io/) on any system. On Linux you can also use `dd`:
    ```sh
