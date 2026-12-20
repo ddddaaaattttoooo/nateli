@@ -4,6 +4,11 @@ import QtQuick.Layouts
 SettingsPage {
     id: page
     title: I18n.t("Performance")
+    readonly property var serviceNames: ({
+        "nateli-zram": "Compressed RAM (zram)", "nateli-snaptimer": "Automatic snapshots", "nateli-firewall": "Firewall",
+        "nateli-trim": "Weekly SSD trim", "earlyoom": "Out-of-memory guard", "irqbalance": "CPU interrupt balancing",
+        "power-profiles-daemon": "Power profiles", "ananicy-cpp": "Process priorities (ananicy)", "scx-loader": "CPU scheduler (sched_ext)",
+        "grub-btrfs": "Snapshots in the boot menu", "bluetoothd": "Bluetooth", "cupsd": "Printing" })
     ColumnLayout {
         Layout.fillWidth: true
         Text { text: I18n.t("Services"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
@@ -12,7 +17,7 @@ SettingsPage {
             RowLayout {
                 required property string modelData
                 Layout.fillWidth: true
-                Text { Layout.fillWidth: true; text: parent.modelData; color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Text { Layout.fillWidth: true; text: page.serviceNames[parent.modelData] ? I18n.t(page.serviceNames[parent.modelData]) : parent.modelData; color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }
                 SettingsButton {
                     label: page.value("service." + parent.modelData, "off") === "on" ? I18n.t("On") : I18n.t("Off")
                     selected: page.value("service." + parent.modelData, "off") === "on"
