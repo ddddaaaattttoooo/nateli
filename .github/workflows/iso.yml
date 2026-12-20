@@ -34,7 +34,7 @@ jobs:
         run: |
           xbps-install -Syu xbps
           xbps-install -yu
-          xbps-install -y git bash github-cli squashfs-tools xorriso dosfstools mtools e2fsprogs grub-x86_64-efi grub-i386-efi liblz4 kmod
+          xbps-install -y git bash github-cli curl openssl squashfs-tools xorriso dosfstools mtools e2fsprogs grub-x86_64-efi grub-i386-efi liblz4 kmod
 
       - uses: actions/checkout@v4
         with:
