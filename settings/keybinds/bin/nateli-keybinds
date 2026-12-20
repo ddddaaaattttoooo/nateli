@@ -81,7 +81,19 @@ def chords(key, wm):
              "shift": "Shift", "ctrl": "Ctrl" if wm != "river" else "Control", "alt": "Alt"}
     if wm == "driftwm":
         names["super"] = "mod"
-    return "+".join(names.get(p, p.upper() if p.startswith("xf86") else p) for p in parts)
+    return "+".join(names.get(p, keysym(p)) for p in parts)
+
+# Real keysym names: i3 looks them up case-sensitively ("return" or "XF86AUDIOMUTE" never match).
+KEYSYMS = {"return": "Return", "print": "Print", "escape": "Escape", "tab": "Tab", "backspace": "BackSpace",
+           "delete": "Delete", "left": "Left", "right": "Right", "up": "Up", "down": "Down", "home": "Home", "end": "End",
+           "xf86audioraisevolume": "XF86AudioRaiseVolume", "xf86audiolowervolume": "XF86AudioLowerVolume",
+           "xf86audiomute": "XF86AudioMute", "xf86monbrightnessup": "XF86MonBrightnessUp",
+           "xf86monbrightnessdown": "XF86MonBrightnessDown"}
+
+def keysym(p):
+    if p in KEYSYMS: return KEYSYMS[p]
+    if len(p) > 1 and p[0] == "f" and p[1:].isdigit(): return p.upper()
+    return p
 
 def command(action):
     table = {"terminal": "nateli-terminal", "files": "nautilus --new-window", "launcher": "rofi -show drun", "power-menu": "rofi-power-menu",
@@ -102,6 +114,8 @@ def command(action):
     if action.startswith("workspace-"): return "workspace " + action.rsplit("-", 1)[1]
     if action.startswith("move-to-workspace-"): return "move container to workspace number " + action.rsplit("-", 1)[1]
     return action
+
+OPENS_APP = {"terminal", "files", "launcher", "power-menu", "wifi-menu", "bluetooth-menu"}
 
 def render(wm, binds):
     lines = []
@@ -124,7 +138,7 @@ def render(wm, binds):
             val = val or command(action)
             lines.append(f"bindsym {chord} {'exec ' + val if action not in {'close','fullscreen','float','quit'} and not action.startswith(('focus-','move-','workspace-','move-to-workspace-')) else val}")
         elif wm == "river":
-            keybits = " ".join(p.upper() if p.startswith("xf86") else p for p in key.split('+') if p not in MODS)
+            keybits = " ".join(keysym(p) for p in key.split('+') if p not in MODS)
             mods = "None" if not any(p in MODS for p in key.split('+')) else "+".join({"super":"Super","shift":"Shift","ctrl":"Control","alt":"Alt"}[p] for p in key.split('+') if p in MODS)
             act = {"close":"close", "fullscreen":"toggle-fullscreen", "float":"toggle-float", "quit":"exit"}.get(action)
             # move-to-workspace before move-*: both start with "move-".
@@ -151,7 +165,8 @@ def render(wm, binds):
             if action.startswith("focus-"): act = "center-nearest " + action.split("-", 1)[1]
             elif action.startswith("move-"): act = "nudge-window " + action.split("-", 1)[1]
             elif action.startswith("workspace-"): act = "go-to-bookmark " + action.rsplit("-", 1)[1]
-            if not act: act = 'exec ' + command(action)
+            # spawn: repeats while held and keeps a fullscreen game fullscreen; exec is for opening apps.
+            if not act: act = ('exec ' if action in OPENS_APP else 'spawn ') + command(action)
             lines.append(f'"{chord.lower()}" = "{act}"')
     if wm in ("sway", "i3"): return "\n".join(lines) + "\n"
     if wm == "river": return "#!/bin/sh\n" + "\n".join(lines) + "\n"
