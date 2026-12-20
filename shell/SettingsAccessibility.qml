@@ -61,9 +61,9 @@ SettingsPage {
     }
     Row {
         label: I18n.t("Screen reader")
-        desc: I18n.t("Orca reads the screen aloud. It starts at every login once added; log out and back in after adding it.")
-        SettingsButton { label: I18n.t("Off"); selected: !page.reader; onClicked: if (page.reader) page.run(["nateli-ctl", "extras", "remove", "screenreader"]) }
-        SettingsButton { label: I18n.t("On"); selected: page.reader; onClicked: if (!page.reader) page.run(["nateli-ctl", "extras", "install", "screenreader"]) }
+        desc: I18n.t("Orca reads the screen aloud and starts right away and at every login when enabled.")
+        SettingsButton { label: I18n.t("Off"); selected: !page.reader; onClicked: if (page.reader) page.run(["sh", "-c", 'pkill -u "$(id -u)" -x orca; rm -f "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/nateli-orca.desktop"; nateli-ctl extras remove screenreader']) }
+        SettingsButton { label: I18n.t("On"); selected: page.reader; onClicked: if (!page.reader) page.run(["sh", "-c", 'nateli-ctl extras install screenreader && f="${XDG_CONFIG_HOME:-$HOME/.config}/autostart/nateli-orca.desktop" && mkdir -p "${f%/*}" && printf "[Desktop Entry]\\nType=Application\\nName=Screen Reader\\nExec=orca\\n" > "$f" && { pgrep -u "$(id -u)" -x orca >/dev/null || setsid -f orca >/dev/null 2>&1; }']) }
     }
     Item { Layout.fillHeight: true }
 }

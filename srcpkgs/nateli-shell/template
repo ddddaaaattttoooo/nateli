@@ -19,9 +19,10 @@ do_install() {
 	vinstall ${wm}/autostart 755 usr/share/nateli/wm
 	vinstall ${wm}/nateli-wm-env.sh 644 etc/profile.d
 	vinstall ${wm}/sway/sway-portals.conf 644 usr/share/xdg-desktop-portal
-	# Sway's own login entry is replaced by one that also starts on Nvidia's driver (30-nateli-sessions.conf).
+	# Sway's own login entry is replaced by one that also starts on Nvidia's driver (30-nateli-sessions.conf);
+	# nateli-tweaks links this one into wayland-sessions at boot only while sway is installed.
 	vbin ${wm}/sway/nateli-sway
-	vinstall ${wm}/sway/nateli-sway.desktop 644 usr/share/wayland-sessions
+	vinstall ${wm}/sway/nateli-sway.desktop 644 usr/share/nateli/wm/sessions
 	vinstall ${wm}/river/river-portals.conf 644 usr/share/xdg-desktop-portal
 	vbin ${wm}/nateli-lock
 	vbin ${wm}/nateli-idle

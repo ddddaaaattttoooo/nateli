@@ -342,6 +342,12 @@ extras)
 			fi
 			# desktops: existing users get the Nateli configs new users get from /etc/skel
 			inlist "$2" "driftwm river sway i3 niri xfce lxqt cinnamon kde" && skel_to_users
+			# Sway's login entry is otherwise linked in only at the next boot (60-nateli-tweaks.sh).
+			if [ "$2" = sway ] && [ -e "$R/usr/share/nateli/wm/sessions/nateli-sway.desktop" ]; then
+				mkdir -p "$R/usr/share/wayland-sessions"
+				ln -sf /usr/share/nateli/wm/sessions/nateli-sway.desktop "$R/usr/share/wayland-sessions/nateli-sway.desktop"
+				rm -f "$R/usr/share/wayland-sessions/sway.desktop"
+			fi
 			if [ "$2" = flatpak ]; then
 				run flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 			fi
@@ -364,6 +370,7 @@ extras)
 			[ -n "$own" ] || die "nothing to remove: other packs use all of $2's packages"
 			# shellcheck disable=SC2086
 			run xbps-remove -Ry $own
+			[ "$2" = sway ] && [ ! -x "$R/usr/bin/sway" ] && rm -f "$R/usr/share/wayland-sessions/nateli-sway.desktop"
 			# a removed desktop leaves the login screen at the next logout
 			inlist "$2" "$envs" && [ -z "$R" ] && [ "$(id -u)" = 0 ] && : > /run/nateli-ly-refresh || true
 		fi ;;

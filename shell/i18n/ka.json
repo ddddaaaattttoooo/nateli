@@ -337,6 +337,7 @@
 "Open copies": "ასლების გახსნა",
 "Open-source base of Chrome": "Chrome-ის ღია კოდის საფუძველი",
 "Orca reads the screen aloud. It starts at every login once added; log out and back in after adding it.": "Orca ეკრანს ხმამაღლა კითხულობს. დამატების შემდეგ ყოველ შესვლაზე ირთვება; დამატების შემდეგ გამოდით და თავიდან შედით.",
+"Orca reads the screen aloud and starts right away and at every login when enabled.": "Orca ეკრანს ხმამაღლა კითხულობს და ჩართვისთანავე და ყოველ შესვლაზე ირთვება.",
 "Other font": "სხვა შრიფტი",
 "Other kernel versions from the Void repo that work with Nateli. Installing one adds it to the boot menu.": "Void-ის საცავის სხვა ბირთვის ვერსიები, რომლებიც ნათელთან მუშაობს. დაყენებისას ჩატვირთვის მენიუში დაემატება.",
 "Other windows": "სხვა ფანჯრები",

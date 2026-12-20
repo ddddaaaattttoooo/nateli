@@ -21,8 +21,9 @@ pgrep -u "$USER" -f "quickshell -p /usr/share/nateli/shell" >/dev/null || nateli
 command -v fcitx5 >/dev/null && { pgrep -u "$USER" -x fcitx5 >/dev/null || fcitx5 -d; }
 # Password prompts for settings changes (polkit); desktops bring their own agent.
 pgrep -u "$USER" -f polkit-gnome-authentication-agent-1 >/dev/null || /usr/libexec/polkit-gnome-authentication-agent-1 &
-# Screen reader (Settings > Accessibility): starts at every login once installed.
-command -v orca >/dev/null && { pgrep -u "$USER" -f /usr/bin/orca >/dev/null || orca & }
+# Screen reader (Settings > Accessibility): runs whenever Orca is installed. Desktops start it from
+# ~/.config/autostart instead, which window managers do not read.
+command -v orca >/dev/null && { pgrep -u "$USER" -x orca >/dev/null || setsid -f orca >/dev/null 2>&1; }
 # Lock, screen off and sleep after the times set in Settings > Screen and sleep.
 pgrep -u "$USER" -x swayidle >/dev/null || nateli-idle
 # Clipboard history is kept in cliphist's user data directory.
