@@ -10,7 +10,7 @@ if [ -e "$state" ]; then
 	else
 		pkill -x wlsunset 2>/dev/null || true
 	fi
-	notify-send "Night light" "Disabled"
+	notify-send "Night light" "Disabled" || true
 else
 	: > "$state"
 	if x11; then
@@ -18,5 +18,5 @@ else
 	else
 		pgrep -x wlsunset >/dev/null || wlsunset >/dev/null 2>&1 &
 	fi
-	notify-send "Night light" "Enabled"
+	notify-send "Night light" "Enabled" || true
 fi

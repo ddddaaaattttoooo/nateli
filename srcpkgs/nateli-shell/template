@@ -41,6 +41,7 @@ do_install() {
 	# Default keys, generated from settings/keybinds/default.conf (tools/gen-wm-keybinds).
 	vinstall ${wm}/sway/nateli-keybinds 644 etc/skel/.config/sway
 	vinstall ${wm}/i3/nateli-keybinds 644 etc/skel/.config/i3
+	vinstall ${wm}/i3/nateli-look 644 etc/skel/.config/i3
 	vinstall ${wm}/i3/picom.conf 644 etc/skel/.config/picom
 	vinstall ${wm}/river/nateli-keybinds 755 etc/skel/.config/river
 	vinstall ${wm}/niri/nateli-keybinds.kdl 644 etc/skel/.config/niri
