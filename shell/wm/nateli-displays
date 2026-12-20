@@ -3,6 +3,7 @@
 
   nateli-displays set OUTPUT OPTION...   apply wlr-randr options to one screen, then save its state
   nateli-displays restore                re-apply the saved state of every connected screen (autostart)
+  nateli-displays list                   every connected screen as wlr-randr --json (xrandr on X11/i3)
   nateli-displays vrr                    "OUTPUT enabled|disabled" per saved screen (Niri: VRR is on demand)
 
 Saved in ~/.config/nateli/displays, one line per screen: OUTPUT then wlr-randr options.
@@ -257,12 +258,14 @@ def main():
                 except SystemExit:
                     continue
                 apply(name, opts)
+    elif a == ["list"]:
+        print(json.dumps(heads()))
     elif a == ["vrr"]:
         for name, opts in load().items():
             if "--adaptive-sync" in opts:
                 print(name, opts[opts.index("--adaptive-sync") + 1])
     else:
-        fail("usage: nateli-displays set OUTPUT OPTION... | restore | vrr")
+        fail("usage: nateli-displays set OUTPUT OPTION... | list | restore | vrr")
 
 
 if __name__ == "__main__":

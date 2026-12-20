@@ -10,6 +10,8 @@ SettingsPage {
     readonly property bool big: ShellState.fontSize >= 14
     property string theme: ""
     property bool reader: false
+    // What this login started with: NO_AT_BRIDGE is set at login when Orca is missing, so a change needs a new login.
+    property var readerAtLogin: undefined
 
     Process {
         id: read
@@ -20,6 +22,7 @@ SettingsPage {
                 const l = text.split("\n")
                 page.theme = l[0].trim()
                 page.reader = l.includes("reader")
+                if (page.readerAtLogin === undefined) page.readerAtLogin = page.reader
             }
         }
     }
@@ -62,8 +65,15 @@ SettingsPage {
     Row {
         label: I18n.t("Screen reader")
         desc: I18n.t("Orca reads the screen aloud. It starts at every login once added; log out and back in after adding it.")
-        SettingsButton { label: I18n.t("Off"); selected: !page.reader; onClicked: if (page.reader) page.run(["nateli-ctl", "extras", "remove", "screenreader"]) }
+        SettingsButton { label: I18n.t("Off"); selected: !page.reader; onClicked: if (page.reader) page.run(["sh", "-c", "pkill -u \"$USER\" -f /usr/bin/orca; nateli-ctl extras remove screenreader"]) }
         SettingsButton { label: I18n.t("On"); selected: page.reader; onClicked: if (!page.reader) page.run(["nateli-ctl", "extras", "install", "screenreader"]) }
+    }
+    Text {
+        visible: page.readerAtLogin !== undefined && page.reader !== page.readerAtLogin
+        Layout.fillWidth: true
+        wrapMode: Text.WordWrap
+        text: I18n.t("Log out and back in to finish the screen reader change.")
+        color: Theme.accent; font.family: Theme.font; font.pixelSize: Theme.fontSize
     }
     Item { Layout.fillHeight: true }
 }

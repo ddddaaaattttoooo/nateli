@@ -33,11 +33,12 @@ SettingsPage {
     Process {
         id: list
         running: true
-        command: ["wlr-randr", "--json"]
+        // On X11 (i3) nateli-displays reads xrandr and answers in the same shape.
+        command: Quickshell.env("WAYLAND_DISPLAY") ? ["wlr-randr", "--json"] : ["nateli-displays", "list"]
         stdout: StdioCollector { onStreamFinished: { try { page.outputs = JSON.parse(text) } catch (e) { page.outputs = [] } } }
         stderr: StdioCollector { id: listErr }
         onExited: exitCode => {
-            page.error = exitCode === 0 ? "" : (listErr.text.trim() || "Could not read the displays. This needs a Wayland window manager.")
+            page.error = exitCode === 0 ? "" : (listErr.text.trim() || "Could not read the displays.")
         }
     }
     // Niri turns variable refresh on only while a game shows, and reports it off until then: show what was picked.

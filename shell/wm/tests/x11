@@ -234,4 +234,7 @@ python3 "$here/nateli-displays" restore
 grep -q '^xrandr --output eDP-1 ' "$LOG" || fail "displays: restore"
 grep -q '^xrandr --output HDMI-1 ' "$LOG" && fail "displays: restore touched a screen without saved state"
 
+# Settings > Displays on i3 reads the screens through list, in wlr-randr --json shape.
+python3 "$here/nateli-displays" list | python3 -c 'import json,sys; h=json.load(sys.stdin); assert h and h[0]["name"]=="eDP-1" and h[0]["modes"]' || fail "displays: list"
+
 echo "nateli X11 helpers: all checks passed"

@@ -172,3 +172,53 @@ vc.setup_restore(root, found)
 assert read("home/dato/nateli-setup.tar.gz") == "setup"   # never overwritten
 vc.setup_restore(root, None)
 print("void-config: all checks passed")
+
+
+def test_gaming_32bit_libs_match_driver():
+    orig_run = vc.subprocess.run
+    cmds = []
+    vc.subprocess.run = lambda cmd, **k: cmds.append(cmd) or types.SimpleNamespace(returncode=0, stdout="", stderr="")
+    try:
+        gs["packageOperations"] = [{"install": ["steam", "lutris"]}]
+        vc.setup_gaming_32bit(root, ["nvidia", "mesa-dri", "mesa-vulkan-radeon", "mesa-vulkan-intel"])
+        assert cmds == [["xbps-install", "-y", "-r", root, "nvidia-libs-32bit", "mesa-dri-32bit",
+                         "vulkan-loader-32bit", "mesa-vulkan-radeon-32bit", "mesa-vulkan-intel-32bit"]], cmds
+        cmds.clear()
+        vc.setup_gaming_32bit(root, ["nvidia580"])
+        assert cmds == [["xbps-install", "-y", "-r", root, "nvidia580-libs-32bit"]], cmds
+        cmds.clear()
+        gs.pop("packageOperations")
+        vc.setup_gaming_32bit(root, ["nvidia"])
+        assert cmds == []
+    finally:
+        vc.subprocess.run = orig_run
+        gs.pop("packageOperations", None)
+
+
+def test_gaming_32bit_runs_after_drivers():
+    order = []
+    gs["rootMountPoint"] = root
+    lc.job = types.SimpleNamespace(configuration={})
+    names = ("setup_locales", "setup_timezone", "setup_keymap", "setup_drivers", "setup_gaming_32bit",
+             "setup_ly", "setup_admin_password", "setup_pipewire", "setup_snapshots", "rebuild_initramfs",
+             "setup_services", "setup_grub", "setup_skel", "setup_restore", "setup_terminal",
+             "remove_install_repo")
+    orig = {name: getattr(vc, name) for name in names}
+    orig_detected = vc.detected_drivers
+    orig_find = vc.find_setup
+    orig_kernel_params = vc.kernel_params
+    try:
+        for name in names:
+            setattr(vc, name, lambda r=None, d=None, n=name: order.append(n))
+        vc.detected_drivers = lambda: ["nvidia"]
+        vc.find_setup = lambda: None
+        vc.kernel_params = lambda base, drivers: base
+        assert vc.run() is None
+        assert order.index("setup_gaming_32bit") == order.index("setup_drivers") + 1, order
+    finally:
+        for name, fn in orig.items():
+            setattr(vc, name, fn)
+        vc.detected_drivers = orig_detected
+        vc.find_setup = orig_find
+        vc.kernel_params = orig_kernel_params
+        gs.pop("rootMountPoint", None)

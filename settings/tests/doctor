@@ -28,6 +28,8 @@ printf '%s\n' "$out" | grep -q "2 old kernel" || fail "old kernels"
 out=$(NATELI_HEALTH_OUT="warn netfirmware: linux-base missing: install it for Wi-Fi, Bluetooth and GPU firmware" doc || true)
 printf '%s\n' "$out" | grep -q "linux-base) is missing" || fail "netfirmware not explained"
 printf '%s\n' "$out" | grep -q "Fix: sudo xbps-install -Sy linux-base" || fail "netfirmware fix"
+out=$(NATELI_HEALTH_OUT="warn kernelrun: running 7.3.7_1, its modules were replaced by an update: restart" doc || true)
+printf '%s\n' "$out" | grep -q "until you restart" || fail "kernelrun not explained"
 NATELI_HEALTH_OUT="ok services: not checked, needs root" doc | grep -q "Some checks need root" || fail "needs-root hint"
 out=$(NATELI_HEALTH_OUT="" NATELI_HW_CLEAN_OUT="mesa-vulkan-radeon mesa-vulkan-radeon-32bit" doc || true)
 printf '%s\n' "$out" | grep -q "Fix: sudo nateli-hw clean -y" || fail "old driver fix"

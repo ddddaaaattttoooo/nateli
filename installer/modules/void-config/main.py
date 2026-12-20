@@ -393,17 +393,58 @@ def pick_terminal(root):
     return None
 
 
+def xbps_install(root, packages):
+    r = subprocess.run(["xbps-install", "-y", "-r", root] + packages, capture_output=True, text=True)
+    if r.returncode != 0:
+        warn("void-config: install failed ({}): {}".format(" ".join(packages), r.stderr[-400:]))
+        return False
+    return True
+
+
 def setup_terminal(root):
     # The terminal picked on the apps page is the default (nateli-terminal reads this file).
     # None ticked: install kitty so there is always a terminal.
     t = pick_terminal(root)
     if t is None:
-        r = subprocess.run(["xbps-install", "-y", "-r", root, "kitty"], capture_output=True, text=True)
-        if r.returncode != 0:
-            libcalamares.utils.warning("void-config: kitty install failed: " + r.stderr[-500:])
+        if not xbps_install(root, ["kitty"]):
             return
         t = "kitty"
     write(root, "/etc/nateli/terminal", t + "\n")
+
+
+def gaming_selected():
+    operations = libcalamares.globalstorage.value("packageOperations") or []
+    for operation in operations:
+        for action, packages in operation.items():
+            if action in ("install", "try_install") and isinstance(packages, list):
+                if any(p in ("steam", "lutris") for p in packages):
+                    return True
+    return False
+
+
+def gaming_32bit_packages(drivers):
+    packages = []
+    if "nvidia" in drivers:
+        packages.append("nvidia-libs-32bit")
+    if "nvidia580" in drivers:
+        packages.append("nvidia580-libs-32bit")
+    if "mesa-dri" in drivers:
+        packages += ["mesa-dri-32bit", "vulkan-loader-32bit"]
+    if "mesa-vulkan-radeon" in drivers:
+        packages.append("mesa-vulkan-radeon-32bit")
+    if "mesa-vulkan-intel" in drivers:
+        packages.append("mesa-vulkan-intel-32bit")
+    return packages
+
+
+def setup_gaming_32bit(root, drivers):
+    # The Gaming pack installs the 32-bit libs before the GPU driver is known; add the
+    # driver-matched ones here, after setup_drivers has picked and installed the driver.
+    if not gaming_selected():
+        return
+    packages = gaming_32bit_packages(drivers)
+    if packages:
+        xbps_install(root, packages)
 
 
 def run():
@@ -419,6 +460,7 @@ def run():
     setup_keymap(root)
     drivers = detected_drivers()
     setup_drivers(root)
+    setup_gaming_32bit(root, drivers)
     setup_ly(root)
     setup_admin_password(root)
     setup_pipewire(root)

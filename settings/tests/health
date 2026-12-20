@@ -42,6 +42,14 @@ run
 [ "$rc" = 2 ] || fail "missing kernel exited $rc"
 line 'fail kernel: missing: linux6.18'
 
+# Running kernel: ok on Nateli's series with modules, warn on another series or removed modules.
+base
+echo 7.3.8_1 > "$t/fake/uname"; run; line 'ok kernelrun: running linux7.3 (7.3.8_1)'
+echo 6.12.40_1 > "$t/fake/uname"; run; [ "$rc" = 1 ] || fail "other kernel series exited $rc"
+line 'warn kernelrun: running 6.12.40_1, not linux7.3 or linux6.18: pick one of them in the boot menu'
+echo 7.3.7_1 > "$t/fake/uname"; run; [ "$rc" = 1 ] || fail "removed modules exited $rc"
+line 'warn kernelrun: running 7.3.7_1, its modules were replaced by an update: restart'
+
 # No linux-base: warn (Wi-Fi/Bluetooth firmware missing).
 base
 printf 'linux7.3\nlinux6.18\n' > "$t/fake/installed"

@@ -42,6 +42,19 @@ else
 	fail kernel "missing: $miss"
 fi
 
+# Running kernel: one of the two Nateli keeps, with its modules still on disk (an update can remove them).
+krun=$(run uname uname -r)
+if [ -n "$krun" ]; then
+	kser=$(printf '%s' "$krun" | cut -d. -f1,2)
+	if [ "$kser" != 7.3 ] && [ "$kser" != 6.18 ]; then
+		warn kernelrun "running $krun, not linux7.3 or linux6.18: pick one of them in the boot menu"
+	elif [ ! -d "$R/usr/lib/modules/$krun" ]; then
+		warn kernelrun "running $krun, its modules were replaced by an update: restart"
+	else
+		ok kernelrun "running linux$kser ($krun)"
+	fi
+fi
+
 # Void's versioned kernels don't pull linux-base, which carries network, GPU and audio firmware.
 if installed linux-base; then
 	ok netfirmware "linux-base installed"
