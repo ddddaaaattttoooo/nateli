@@ -1,0 +1,5 @@
+#!/bin/sh
+# load the Nateli firewall; turn off in Settings > Performance
+exec 2>&1
+nft -f /usr/share/nateli/firewall.nft || exit 1
+exec pause

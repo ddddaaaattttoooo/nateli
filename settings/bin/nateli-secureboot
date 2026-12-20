@@ -5,7 +5,8 @@
 # Limine: nateli-limine bakes the menu's BLAKE2b into the signed Limine, which then only boots files
 # whose hashes match (re-signed on every menu change).
 #   nateli-secureboot status       secureboot=on|off|unsupported, set-up=yes|no, key=enrolled|waiting|none
-#   nateli-secureboot enable       key, signed GRUB + kernels, shim boot entry, queue the key (asks a one-time password)
+#   nateli-secureboot enable [--hash-file F]   key, signed GRUB + kernels, shim boot entry, queue the key
+#                                  (blue screen password: nateli, or a mokutil --generate-hash file)
 #   nateli-secureboot sign-kernel VERSION   (kernel hook) sign /boot/vmlinuz-VERSION when set up
 #   nateli-secureboot disable      boot GRUB directly again; the key stays enrolled (harmless)
 # Test hooks: NATELI_ROOT (file prefix), NATELI_DRY=1 (print grub-install/efibootmgr/mokutil instead of running).
@@ -16,7 +17,7 @@ ESP=$R/boot/efi
 DIR=$ESP/EFI/nateli          # the installer's GRUB folder (efiBootloaderId "nateli")
 LOADER=grub
 # Limine installs (the installer removes GRUB): shim and the signed Limine live in Limine's folder.
-if [ -f "$ESP/EFI/limine/limine.conf" ] && [ ! -f "$R/boot/grub/grub.cfg" ]; then
+if [ -f "$ESP/EFI/limine/limine.conf" ] && { [ ! -f "$R/boot/grub/grub.cfg" ] || ! command -v grub-install >/dev/null; }; then
 	LOADER=limine; DIR=$ESP/EFI/limine
 fi
 SHIM=$R/usr/share/shim-signed
@@ -53,6 +54,7 @@ status)
 	;;
 enable)
 	root "$@"
+	HASH=; [ "${2:-}" = --hash-file ] && { HASH=${3:-}; [ -f "$HASH" ] || die "no password hash file"; }
 	[ -d /sys/firmware/efi ] || [ "${NATELI_DRY:-}" = 1 ] || die "this PC starts in legacy BIOS mode; Secure Boot needs UEFI"
 	[ "$LOADER" = limine ] || [ -f "$R/boot/grub/grub.cfg" ] || die "Secure Boot works with GRUB or Limine only (this system boots another way)"
 	# Checked before anything changes: mokutil cannot queue the key on firmware without Secure Boot.
@@ -124,13 +126,19 @@ enable)
 	if mokutil --test-key "$KEYDIR/MOK.cer" 2>&1 | grep -q "already enrolled"; then
 		echo ":: Your key is already enrolled. Turn on Secure Boot in the firmware settings and you are done."
 	else
-		echo ":: Pick a one-time password. After the restart a blue screen (MokManager) asks for it:"
-		run mokutil --import "$KEYDIR/MOK.cer"
+		# the blue screen waits for a key instead of 10 seconds
+		run mokutil --timeout -1 >/dev/null 2>&1 || true
+		# the blue screen's one-time password is always "nateli", like Garuda's "garuda"
+		if [ -z "$HASH" ]; then
+			HASH=$(mktemp); trap 'rm -f "$HASH"' EXIT
+			printf 'nateli\nnateli\n' | mokutil --generate-hash 2>/dev/null | grep -o '[$]6[$][^ ]*' > "$HASH" || true
+			[ -s "$HASH" ] || [ "${NATELI_DRY:-}" = 1 ] || die "mokutil could not make the password"
+		fi
+		run mokutil --import "$KEYDIR/MOK.cer" --hash-file "$HASH" || die "could not queue the key"
 		cat <<'EOT'
 :: Next:
-   1. Restart and watch: a blue screen waits only 10 seconds, press any key there.
-      Then choose "Enroll MOK", "Continue", "Yes", type the password, "Reboot".
-      Missed it? Run nateli-secureboot enable again and restart.
+   1. Restart. A blue screen asks to press a key: press one.
+      Then choose "Enroll MOK", "Continue", "Yes", type the password: nateli, then "Reboot".
    2. Open the firmware settings (often F2 or Del while starting) and turn Secure Boot on.
    If it does not start: turn Secure Boot off again, start Nateli and run: nateli-secureboot disable
 EOT

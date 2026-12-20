@@ -1,25 +1,28 @@
 #!/bin/sh
-# nateli-ctl: backend of the Nateli settings app. Every change goes through here.
+# nateli-ctl: backend of the Nateli settings app
 #   nateli-ctl status
 #   nateli-ctl service on|off <name>
 #   nateli-ctl power performance|balanced|power-saver
 #   nateli-ctl scheduler off|<lavd|bpfland|cosmos|flash|p2dq|rusty> [Auto|Gaming|PowerSave|LowLatency|Server]
 #   nateli-ctl sudo-nopasswd on|off     (passwordless sudo, turns itself off after 30 min and on reboot)
 #   nateli-ctl extras list | install <pack> | remove <pack>
+#   nateli-ctl apps search <words> | installed | install|remove xbps|flatpak <id>   (lines: source TAB id TAB name TAB version TAB installed TAB summary)
 #   nateli-ctl locale <ll_CC.UTF-8>                     (system language, e.g. ka_GE.UTF-8)
 #   nateli-ctl inputmethod add|remove <zh|ja|ko|vi|m17n>
 #   nateli-ctl kernel list | available | install|remove <linuxX.Y> | default <linuxX.Y|newest> | apply   (apply: run by the kernel hook)
 #   nateli-ctl battery get | limit <60-100> | apply   (charge limit on laptops that support it; apply: at boot)
 #   nateli-ctl battery auto on|off | plug   (power saver on battery; plug: run by udev when the charger changes)
-#   nateli-ctl boot get | set timeout <0-30> | set cmdline <params>   (then update-grub)
+#   nateli-ctl boot get | set timeout <0-30> | set cmdline <params>   (then update-grub / nateli-limine)
 #   nateli-ctl snapshots list|create <description>|delete <number>    (snapper -c root)
+#   nateli-ctl clean     (download cache, unused packages, old kernels, unused Flatpak runtimes; prints what it freed)
 #   nateli-ctl snapshots home status|on|off    (daily copies of /home kept 7 days; off deletes them)
-# Test hooks: NATELI_ROOT (file prefix), NATELI_DRY=1 (skip sv/pkexec/scxctl/powerprofilesctl/xbps),
-#             NATELI_INSTALLED (space-separated package list instead of asking xbps).
+# test hooks: NATELI_ROOT sets a file prefix; NATELI_DRY=1 skips sv/pkexec/scxctl/powerprofilesctl/xbps;
+# NATELI_INSTALLED gives a package list instead of asking xbps;
+# NATELI_XBPS_SEARCH, NATELI_FLATPAK_SEARCH, NATELI_XBPS_MANUAL, NATELI_FLATPAK_APPS and NATELI_REVDEPS fake output.
 set -eu
 R=${NATELI_ROOT:-}
 DRY=${NATELI_DRY:-0}
-SERVICES="nateli-zram nateli-snaptimer earlyoom irqbalance power-profiles-daemon ananicy-cpp scx-loader grub-btrfs bluetoothd cupsd"
+SERVICES="nateli-zram nateli-snaptimer nateli-firewall nateli-trim earlyoom irqbalance power-profiles-daemon ananicy-cpp scx-loader grub-btrfs bluetoothd cupsd"
 SCHEDS="lavd bpfland cosmos flash p2dq rusty"
 MODES="Auto Gaming PowerSave LowLatency Server"
 SUDO_FILE=$R/etc/sudoers.d/90-nateli-nopasswd
@@ -37,32 +40,32 @@ pack_pkgs() {
 	case $1 in
 	gaming)
 		p="steam lutris protonplus umu-launcher gamemode MangoHud gamescope libgcc-32bit libstdc++-32bit libdrm-32bit libglvnd-32bit"
-		# 32-bit graphics drivers matching the installed 64-bit ones (Steam and most games are 32-bit).
+		# 32-bit drivers matching the installed 64-bit ones; Steam and most games are 32-bit
 		installed nvidia && p="$p nvidia-libs-32bit"
 		installed nvidia580 && p="$p nvidia580-libs-32bit"
 		installed mesa-dri && p="$p mesa-dri-32bit vulkan-loader-32bit"
 		installed mesa-vulkan-radeon && p="$p mesa-vulkan-radeon-32bit"
 		installed mesa-vulkan-intel && p="$p mesa-vulkan-intel-32bit"
 		echo "$p" ;;
-	# One pack per browser: people pick the ones they want.
+	# one pack per browser
 	helium) echo "helium-bin" ;;
 	zen) echo "zen-browser-bin" ;;
 	firefox) echo "firefox" ;;
 	chromium) echo "chromium" ;;
 	flatpak) echo "flatpak" ;;
 	terminal) echo "fish-shell starship fastfetch" ;;
-	firmware) echo "fwupd" ;;   # firmware updates (BIOS, SSD, docks); starts only when used
+	firmware) echo "fwupd" ;;   # firmware updates for BIOS, SSD and docks; starts only when used
 	printing) echo "cups cups-filters gutenprint hplip system-config-printer" ;;
-	fpscounter) echo "MangoHud MangoHud-32bit" ;;   # FPS counter in games (Settings > Toggles)
+	fpscounter) echo "MangoHud MangoHud-32bit" ;;   # FPS counter in games, Settings > Toggles
 	screenreader) echo "orca espeak-ng" ;;   # reads the screen aloud; starts at login once installed
-	# Extra environments: same package sets as the installer's environment page.
+	# extra environments, same package sets as the installer
 	driftwm) echo "driftwm nautilus nateli-theme nateli-shell ly" ;;
 	river) echo "river nautilus nateli-theme nateli-shell xdg-desktop-portal-wlr xdg-desktop-portal-gtk ly" ;;
 	i3) echo "i3 nautilus nateli-theme nateli-shell xorg-minimal xauth feh picom i3lock xss-lock maim xclip redshift xrandr xset xinput xprintidle setxkbmap touchegg xdg-desktop-portal-gtk ly" ;;
 	sway) echo "sway nautilus nateli-theme nateli-shell xdg-desktop-portal-wlr xdg-desktop-portal-gtk ly" ;;
 	niri) echo "niri nautilus nateli-theme nateli-shell xdg-desktop-portal-gtk xwayland-satellite ly" ;;
-	xfce) echo "xfce4-panel xfce4-session xfce4-settings xfconf xfdesktop xfwm4 xfce4-power-manager xfce4-terminal xfce4-appfinder Thunar thunar-volman exo xfce4-notifyd xfce4-screensaver tumbler xdg-user-dirs-gtk upower elogind xfce-polkit xorg-minimal xauth labwc nateli-shell-ui network-manager-applet blueman xfce4-pulseaudio-plugin pavucontrol xfce4-screenshooter nautilus ly" ;;
-	lxqt) echo "lxqt-about lxqt-config lxqt-globalkeys lxqt-notificationd lxqt-openssh-askpass lxqt-panel lxqt-policykit lxqt-powermanagement lxqt-qtplugin lxqt-runner lxqt-session lxqt-sudo lxqt-themes obconf-qt pcmanfm-qt qterminal openbox breeze-icons xdg-desktop-portal-lxqt xdg-utils elogind upower xorg-minimal xauth nateli-shell-ui nm-tray blueman pavucontrol-qt flameshot nautilus ly" ;;
+	xfce) echo "papirus-icon-theme xfce4-panel xfce4-session xfce4-settings xfconf xfdesktop xfwm4 xfce4-power-manager xfce4-terminal xfce4-appfinder Thunar thunar-volman exo xfce4-notifyd xfce4-screensaver tumbler xdg-user-dirs-gtk upower elogind xfce-polkit xorg-minimal xauth labwc nateli-shell-ui network-manager-applet blueman xfce4-pulseaudio-plugin pavucontrol xfce4-screenshooter nautilus ly" ;;
+	lxqt) echo "papirus-icon-theme lxqt-about lxqt-config lxqt-globalkeys lxqt-notificationd lxqt-openssh-askpass lxqt-panel lxqt-policykit lxqt-powermanagement lxqt-qtplugin lxqt-runner lxqt-session lxqt-sudo lxqt-themes obconf-qt pcmanfm-qt qterminal openbox breeze-icons xdg-desktop-portal-lxqt xdg-utils elogind upower xorg-minimal xauth nateli-shell-ui nm-tray blueman pavucontrol-qt flameshot nautilus ly" ;;
 	cinnamon) echo "cinnamon xorg-minimal xauth nateli-shell-ui blueman gnome-screenshot nautilus ly" ;;
 	kde) echo "kde-plasma-base plasma-desktop nateli-shell-ui xdg-desktop-portal-kde plasma-nm bluedevil plasma-pa spectacle nautilus ly" ;;
 	*) return 1 ;;
@@ -85,7 +88,7 @@ installed_series() {
 		xbps-query -l | awk '{print $2}' | sed -n 's/^\(linux[0-9][0-9]*\.[0-9][0-9]*\)-[0-9].*/\1/p'
 	fi | sort -u
 }
-# Newest /boot/vmlinuz-<ver> of a series (linux6.18 -> 6.18.*), empty if none.
+# newest /boot/vmlinuz-<ver> of a series, empty if none
 series_image() {
 	v=${1#linux}
 	ls -1 "$R"/boot/vmlinuz-"$v".* 2>/dev/null | sed "s|^$R||" | sort -V | tail -n 1
@@ -102,18 +105,21 @@ die() { echo "nateli-ctl: $*" >&2; exit 1; }
 inlist() { case " $2 " in *" $1 "*) return 0 ;; esac; return 1; }
 run() { [ "$DRY" = 1 ] && echo "would run: $*" || "$@"; }
 
-# Install packages on an up-to-date system: a Void system that wasn't updated for a while fails
-# new installs with "unresolvable shlib". xbps must update itself first, then all else plus the new packages.
+# install packages on an up-to-date system: a stale Void fails new installs with "unresolvable shlib".
+# xbps updates itself first, then everything else plus the new packages.
+# rebuild the boot menu of whichever loader is installed
+update_boot() { if command -v update-grub >/dev/null; then update-grub; fi; if command -v nateli-limine >/dev/null; then nateli-limine; fi; }
+
 install_pkgs() { run xbps-install -Syu xbps && run xbps-install -yu "$@"; }
-# Restore point before adding or removing a pack, named in plain words for Settings > Snapshots.
+# restore point before adding or removing a pack
 snap() {
 	[ "$DRY" = 1 ] && return 0
 	command -v snapper >/dev/null 2>&1 && snapper -c root list >/dev/null 2>&1 && snapper -c root create -c number -d "$1" >/dev/null 2>&1
 	return 0
 }
 
-# GameMode only lets the gamemode group change the CPU governor and GPU clocks without a password,
-# and raise game priority (its polkit rule and limits file). Every person with a home joins it.
+# GameMode lets the gamemode group change the CPU governor and GPU clocks without a password
+# and raise game priority; every user with a home joins it.
 gamemode_users() {
 	for h in "$R"/home/*/; do
 		[ -d "$h" ] || continue
@@ -122,20 +128,20 @@ gamemode_users() {
 	done
 }
 
-# Copy /etc/skel files a user does not have yet into every user home (never overwrites a file).
+# copy /etc/skel files a user lacks into every home; never overwrites
 skel_to_users() {
 	for h in "$R"/home/*/; do
 		[ -d "$h" ] || continue
 		uid=$(stat -c %u "$h"); gid=$(stat -c %g "$h")
 		[ "$uid" -ge 1000 ] 2>/dev/null || continue
-		# Copied as the user, never as root: links planted in the home can't make root write or chown system files.
+		# copy as the user, never root: home links can't make root write system files
 		if [ "$(id -u)" = 0 ]; then
 			setpriv --reuid="$uid" --regid="$gid" --init-groups cp -r --update=none "$R/etc/skel/." "$h" || true
 		else
 			cp -r --update=none "$R/etc/skel/." "$h" || true
 		fi
 	done
-	# The login screen re-reads its desktop list at the next logout (ly-logout.sh from nateli-tweaks).
+	# login screen re-reads its desktop list at the next logout
 	[ -n "$R" ] || [ "$(id -u)" != 0 ] || : > /run/nateli-ly-refresh
 	echo "Log out and pick the new desktop on the login screen."
 }
@@ -156,8 +162,71 @@ svc() { # on|off name
 	return 0
 }
 
+# app store; output: source TAB id TAB name TAB version TAB installed TAB summary
+# packages the desktops and the base install need: never listed or removed by the app store
+CORE_PKGS="base-system xbps runit-void dbus elogind polkit NetworkManager ly pipewire wireplumber mesa-dri sudo opendoas grub limine efibootmgr os-prober dracut snapper btrfs-progs cryptsetup acl-progs linux-base linux-firmware void-repo-multilib void-repo-nonfree"
+system_pkgs() { echo $CORE_PKGS; for e in driftwm river sway i3 niri xfce lxqt cinnamon kde; do pack_pkgs "$e"; done; }
+have_flatpak() { [ -n "${NATELI_FLATPAK_APPS+x}${NATELI_FLATPAK_SEARCH+x}" ] || command -v flatpak >/dev/null 2>&1; }
+xbps_lines() { # xbps-query -Rs output to app lines
+	awk '$1 ~ /^\[[*-]\]$/ && NF >= 2 {
+		pv = $2; n = pv; sub(/-[^-]*$/, "", n); v = substr(pv, length(n) + 2)
+		d = $0; sub(/^\[[*-]\][ \t]+[^ \t]+[ \t]*/, "", d)
+		printf "xbps\t%s\t%s\t%s\t%d\t%s\n", n, n, v, ($1 == "[*]"), d }'
+}
+flatpak_apps() { if [ -n "${NATELI_FLATPAK_APPS+x}" ]; then printf '%s\n' "$NATELI_FLATPAK_APPS"; else flatpak list --app --columns=application,name,version 2>/dev/null; fi; }
+apps_cmd() {
+	act=${1:-}; [ $# -gt 0 ] && shift
+	case $act in
+	search)
+		q=$*; [ -n "$(printf %s "$q" | tr -d ' ')" ] || die "type something to search for"
+		have=$(flatpak_apps | cut -f1)
+		{
+			if [ -n "${NATELI_FLATPAK_SEARCH+x}" ]; then printf '%s\n' "$NATELI_FLATPAK_SEARCH"
+			elif have_flatpak; then flatpak search --columns=application,name,version,description -- "$q" 2>/dev/null; fi
+		} | awk -F '\t' -v have="$have" 'BEGIN { n = split(have, h, "\n"); for (i = 1; i <= n; i++) inst[h[i]] = 1 }
+			$1 ~ /^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)+$/ { printf "flatpak\t%s\t%s\t%s\t%d\t%s\n", $1, $2, $3, ($1 in inst), $4 }' | head -n 25
+		if [ -n "${NATELI_XBPS_SEARCH+x}" ]; then printf '%s\n' "$NATELI_XBPS_SEARCH"; else xbps-query -Rs "$q" 2>/dev/null; fi | xbps_lines | head -n 25
+		;;
+	installed)
+		if [ -n "${NATELI_XBPS_MANUAL+x}" ]; then printf '%s\n' "$NATELI_XBPS_MANUAL"; else xbps-query -m 2>/dev/null; fi |
+			awk 'NF { pv = $1; n = pv; sub(/-[^-]*$/, "", n); printf "xbps\t%s\t%s\t%s\t1\t\n", n, n, substr(pv, length(n) + 2) }' |
+			grep -Ev '^xbps	(base-[a-z-]+|linux[0-9.]*(-headers)?|linux-[a-z-]+|nateli-[a-z-]+)	' |
+			awk -F '\t' -v sys=" $(system_pkgs | tr '\n' ' ') " 'index(sys, " " $2 " ") == 0'
+		have_flatpak && flatpak_apps | awk -F '\t' 'NF >= 2 { printf "flatpak\t%s\t%s\t%s\t1\t\n", $1, $2, $3 }'
+		return 0
+		;;
+	install|remove)
+		[ $# = 2 ] || die "usage: nateli-ctl apps $act xbps|flatpak <id>"
+		src=$1 id=$2
+		case $src in
+		xbps) case $id in ''|-*|*[!A-Za-z0-9._+-]*) die "not a package name: $id" ;; esac ;;
+		flatpak) printf %s "$id" | grep -Eqx '[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+){2,}' || die "not a Flathub app id: $id" ;;
+		*) die "source must be xbps or flatpak" ;;
+		esac
+		if [ "$act" = remove ] && [ "$src" = xbps ]; then
+			case $id in base-*|nateli-*|linux|linux[0-9]*|linux-base|xbps|runit*|glibc|musl) die "$id is part of the system and stays." ;; esac
+			inlist "$id" "$(system_pkgs | tr '\n' ' ')" && die "$id is part of the system or a desktop and stays."
+			need=${NATELI_REVDEPS-$(xbps-query -X "$id" 2>/dev/null)}
+			[ -z "$need" ] || die "$id is needed by: $(printf '%s\n' "$need" | sed 's/-[^-]*$//' | head -5 | tr '\n' ' ')"
+		fi
+		needroot apps "$act" "$src" "$id"
+		case $src.$act in
+		xbps.install) install_pkgs "$id" ;;
+		xbps.remove) run xbps-remove -Ry "$id" ;;
+		flatpak.install)
+			f=/usr/share/nateli/flathub.flatpakrepo; [ -f "$f" ] || f=https://dl.flathub.org/repo/flathub.flatpakrepo
+			run flatpak remote-add --system --if-not-exists flathub "$f"
+			run flatpak install --system --noninteractive -y flathub "$id" ;;
+		flatpak.remove) run flatpak uninstall --system --noninteractive -y "$id" ;;
+		esac
+		;;
+	*) die "usage: nateli-ctl apps search <words>|installed|install|remove xbps|flatpak <id>" ;;
+	esac
+}
+
 cmd=${1:-}; [ $# -gt 0 ] && shift
 case $cmd in
+apps) apps_cmd "$@" ;;
 status)
 	for s in $SERVICES; do
 		[ -d "$R/etc/sv/$s" ] || continue
@@ -167,7 +236,7 @@ status)
 	sched=$(sed -n 's/^default_sched *= *"scx_\(.*\)"/\1/p' "$R/etc/scx_loader.toml" 2>/dev/null | head -1)
 	echo "scheduler=${sched:-off}"
 	echo "scheduler.mode=$(sed -n 's/^default_mode *= *"\(.*\)"/\1/p' "$R/etc/scx_loader.toml" 2>/dev/null | head -1)"
-	# What really runs now (the loader can fall back or a scheduler can fail to start).
+	# what really runs now: the loader can fall back or a scheduler can fail
 	[ "$DRY" = 1 ] || echo "scheduler.running=$(scxctl get 2>/dev/null | head -1)"
 	[ -f "$SUDO_FILE" ] && echo "sudo-nopasswd=on" || echo "sudo-nopasswd=off"
 	echo "locale=$(sed -n 's/^LANG=//p' "$R/etc/locale.conf" 2>/dev/null | head -n 1)"
@@ -191,25 +260,25 @@ scheduler)
 	if [ "$1" = off ]; then
 		[ -f "$R/etc/scx_loader.toml" ] && sed -i '/^default_sched/d; /^default_mode/d' "$R/etc/scx_loader.toml"
 		run scxctl stop || true
-		# scx_loader 1.1.3 says "stopped" but leaves the scheduler process running: end it too.
+		# scx_loader 1.1.3 says "stopped" but leaves the process running: end it too
 		for s in $SCHEDS; do run pkill -x "scx_$s" || true; done
 		exit 0
 	fi
 	inlist "$1" "$SCHEDS" || die "unknown scheduler: $1 (one of: $SCHEDS)"
 	mode=${2:-Auto}
 	inlist "$mode" "$MODES" || die "unknown mode: $mode (one of: $MODES)"
-	# Not preinstalled: the first pick installs Void's scx-loader (pulls in the scx schedulers).
+	# not preinstalled: the first pick installs Void's scx-loader and schedulers
 	[ -d "$R/etc/sv/scx-loader" ] || install_pkgs scx-loader || die "could not install scx-loader"
 	f="$R/etc/scx_loader.toml"
 	touch "$f"
 	sed -i '/^default_sched/d; /^default_mode/d' "$f"
 	printf 'default_sched = "scx_%s"\ndefault_mode = "%s"\n' "$1" "$mode" | cat - "$f" > "$f.tmp" && mv "$f.tmp" "$f"
 	svc on scx-loader
-	# runsvdir picks up a new service within about 5 s; wait for the loader before talking to it.
+	# runsvdir picks up a new service in about 5 s; wait before talking to it
 	[ "$DRY" = 1 ] || { i=0; until scxctl get >/dev/null 2>&1 || [ $i -ge 20 ]; do sleep 0.5; i=$((i + 1)); done; }
-	m=$(echo "$mode" | tr '[:upper:]' '[:lower:]')   # scxctl wants lowercase; the toml file the names
+	m=$(echo "$mode" | tr '[:upper:]' '[:lower:]')   # scxctl wants lowercase; the toml file keeps the names
 	run scxctl switch -s "$1" -m "$m" || run scxctl start -s "$1" -m "$m"
-	# Some schedulers don't start on every CPU/kernel: say so instead of looking like nothing happened.
+	# some schedulers don't start on every CPU/kernel: say so
 	if [ "$DRY" != 1 ]; then
 		sleep 1
 		scxctl get 2>/dev/null | grep -qi "$1" || die "scx_$1 did not start on this PC; try another scheduler"
@@ -220,11 +289,11 @@ sudo-nopasswd)
 	user=${SUDO_USER:-}
 	case $1 in
 	on)
-		# Must come from `nateli-sudo-toggle`: the user typed their password into sudo in a terminal.
+		# must come from nateli-sudo-toggle: the user typed their password in a terminal
 		[ "$DRY" = 1 ] || [ "$(id -u)" = 0 ] || die "run through nateli-sudo-toggle (asks for your password in a terminal)"
 		[ -n "$user" ] && [ "$user" != root ] || die "cannot tell which user to allow"
 		case $user in *[!a-z0-9_-]*) die "odd user name: $user" ;; esac
-		# Only users who are already admins (wheel) may skip the password; never grants new rights.
+		# only admins in wheel may skip the password; never grants new rights
 		if [ "$DRY" != 1 ] || [ -n "${NATELI_GROUPS+x}" ]; then
 			groups=${NATELI_GROUPS-$(id -nG "$user" 2>/dev/null)}
 			inlist wheel "$groups" || die "$user is not an administrator (wheel)"
@@ -236,7 +305,7 @@ sudo-nopasswd)
 		fi
 		install -m 0440 "$tmp" "$SUDO_FILE"; rm -f "$tmp"
 		if [ "$DRY" != 1 ]; then
-			# Auto-off after 30 minutes; the boot script removes it too if the PC restarts first.
+			# auto-off after 30 minutes; the boot script removes it too
 			setsid sh -c "sleep 1800; rm -f '$SUDO_FILE'" >/dev/null 2>&1 < /dev/null &
 		fi
 		echo "passwordless sudo on for $user (30 minutes)"
@@ -261,20 +330,20 @@ extras)
 			# shellcheck disable=SC2086
 			install_pkgs $pkgs
 			[ "$2" = gaming ] && gamemode_users
-			# Printing needs its service; nothing else runs until a pack asks for it.
+			# printing needs its service; others start only when asked
 			if [ "$2" = printing ]; then svc on cupsd; fi
-			# i3 gestures: Touchegg's own runit service runs its daemon as _touchegg, so the user stays out of the input group.
+			# i3 gestures: Touchegg's runit service runs as _touchegg, keeping the user out of the input group
 			if [ "$2" = i3 ] && [ -d "$R/etc/sv/touchegg" ] && [ ! -L "$SVDIR/touchegg" ]; then
 				ln -s /etc/sv/touchegg "$SVDIR/touchegg"
 			fi
-			# Desktops: existing users get the Nateli configs (shell, keys, theme) that new users get from /etc/skel.
+			# desktops: existing users get the Nateli configs new users get from /etc/skel
 			inlist "$2" "driftwm river sway i3 niri xfce lxqt cinnamon kde" && skel_to_users
 			if [ "$2" = flatpak ]; then
 				run flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 			fi
 		else
 			envs="driftwm river sway i3 niri xfce lxqt cinnamon kde"
-			# Never the last desktop: without one there is nothing to log in to.
+			# never the last desktop: nothing would be left to log in to
 			if inlist "$2" "$envs"; then
 				left=0
 				for k in $envs; do
@@ -284,14 +353,14 @@ extras)
 				done
 				[ "$left" = 1 ] || die "$2 is your only desktop: install another one first"
 			fi
-			# Only what no other pack lists: packs share the login screen (ly), the Nateli shell and theme,
-			# the file manager and portals. Removing River once took all of those with it.
+			# only what no other pack lists: packs share ly, the shell, theme, file manager and portals.
+			# removing River once took all of those with it.
 			shared=""; for k in $PACKS; do [ "$k" = "$2" ] || shared="$shared $(pack_pkgs "$k")"; done
 			own=""; for x in $pkgs; do inlist "$x" "$shared" || own="$own $x"; done
 			[ -n "$own" ] || die "nothing to remove: other packs use all of $2's packages"
 			# shellcheck disable=SC2086
 			run xbps-remove -Ry $own
-			# A removed desktop leaves the login screen at the next logout (ly-logout.sh).
+			# a removed desktop leaves the login screen at the next logout
 			inlist "$2" "$envs" && [ -z "$R" ] && [ "$(id -u)" = 0 ] && : > /run/nateli-ly-refresh || true
 		fi ;;
 	*) die "usage: nateli-ctl extras list|install|remove <pack>" ;;
@@ -321,7 +390,7 @@ inputmethod)
 		echo "input method added: $2 (log out to apply)" ;;
 	remove)
 		run xbps-remove -Ry "$addon"
-		# Drop the fcitx environment only when no input method addon is left.
+		# drop the fcitx environment only when no addon is left
 		left=0; for x in zh ja ko vi m17n; do installed "$(im_addon $x)" && left=1; done
 		if [ "$left" = 0 ] && [ -f "$IM_ENV" ]; then
 			sed -i '/^\(GTK_IM_MODULE\|QT_IM_MODULE\|SDL_IM_MODULE\)=fcitx$/d; /^XMODIFIERS=@im=fcitx$/d' "$IM_ENV"
@@ -340,9 +409,9 @@ kernel)
 		[ "$def" = newest ] && echo "newest default" || echo "newest"
 		;;
 	available)
-		# Kernel series in the repo that aren't installed. 6.6 and newer only: older ones lack
-		# drivers for current hardware. With Nvidia's driver installed, only series that have headers
-		# (the driver is built for each kernel).
+		# kernel series in the repo that aren't installed; 6.6 and newer only, older ones lack
+		# drivers for current hardware. With Nvidia's driver installed, only series with headers
+		# count, since the driver is built for each kernel.
 		have=$(installed_series | tr "\n" " ")
 		if [ -n "${NATELI_AVAILABLE+x}" ]; then echo "$NATELI_AVAILABLE" | tr ' ' '\n'
 		else xbps-query -Rs linux 2>/dev/null | awk '{print $2}'; fi |
@@ -359,7 +428,7 @@ kernel)
 		if [ "$1" = install ]; then
 			needroot kernel "$@"
 			pkgs="$2"
-			# Headers too when a driver is built per kernel (Nvidia), so it works after the switch.
+			# headers too when a driver is built per kernel, so it works after the switch
 			{ installed nvidia || installed nvidia580 || installed nvidia-dkms || installed dkms; } && pkgs="$pkgs $2-headers"
 			# shellcheck disable=SC2086
 			install_pkgs $pkgs
@@ -371,7 +440,7 @@ kernel)
 			needroot kernel "$@"
 			run xbps-remove -y "$2" $(installed "$2-headers" && echo "$2-headers")
 		fi
-		command -v update-grub >/dev/null && [ "$DRY" != 1 ] && update-grub
+		[ "$DRY" != 1 ] && update_boot
 		echo "done"
 		;;
 	default)
@@ -383,11 +452,11 @@ kernel)
 		needroot kernel "$@"
 		echo "SERIES=$2" > "$KERNEL_CHOICE"
 		"$0" kernel apply
-		command -v update-grub >/dev/null && [ "$DRY" != 1 ] && update-grub
+		[ "$DRY" != 1 ] && update_boot
 		echo "default kernel: $2"
 		;;
 	apply)
-		# GRUB puts GRUB_TOP_LEVEL first; re-pointed at the newest version of the chosen series on every kernel update.
+		# GRUB puts GRUB_TOP_LEVEL first; re-pointed to the newest version of the series on kernel updates
 		g=$R/etc/default/grub
 		[ -f "$g" ] || exit 0
 		series=$(sed -n 's/^SERIES=//p' "$KERNEL_CHOICE" 2>/dev/null)
@@ -424,11 +493,11 @@ boot)
 			else
 				echo "GRUB_TIMEOUT=$n" >> "$GRUB"
 			fi
-			run update-grub
+			run update_boot
 			echo "boot menu waits $n seconds"
 			;;
 		cmdline)
-			# Words of letters, digits and . _ = , : / - only: nothing a shell can read as syntax.
+			# letters, digits and . _ = , : / - only: nothing a shell reads as syntax
 			printf '%s\n' "$3" | grep -qE '^[A-Za-z0-9._=,:/+-]+( [A-Za-z0-9._=,:/+-]+)*$' || die "cmdline words may only use letters, digits and . _ = , : / -"
 			needroot boot set cmdline "$3"
 			if grep -q '^GRUB_CMDLINE_LINUX_DEFAULT=' "$GRUB"; then
@@ -436,7 +505,7 @@ boot)
 			else
 				printf 'GRUB_CMDLINE_LINUX_DEFAULT="%s"\n' "$3" >> "$GRUB"
 			fi
-			run update-grub
+			run update_boot
 			echo "kernel command line: $3"
 			;;
 		*) die "set timeout <0-30> or set cmdline <params>" ;;
@@ -445,11 +514,24 @@ boot)
 	*) die "usage: nateli-ctl boot get | set timeout <0-30> | set cmdline <params>" ;;
 	esac
 	;;
+clean)
+	needroot clean
+	free() { df -Pk "$R/" 2>/dev/null | awk 'NR == 2 { print $4 }'; }
+	cl() { if [ "$DRY" = 1 ]; then echo "would run: $*"; else "$@" >/dev/null 2>&1 || true; fi; }
+	before=$(free)
+	cl xbps-remove -Oy                 # downloaded packages
+	cl xbps-remove -oy                 # packages installed only for others that are gone
+	command -v vkpurge >/dev/null 2>&1 && cl vkpurge rm all   # keeps the running and the newest kernel
+	command -v flatpak >/dev/null 2>&1 && cl flatpak uninstall --system --unused -y --noninteractive
+	after=$(free)
+	mb=$(( (${after:-0} - ${before:-0}) / 1024 )); [ "$mb" -lt 0 ] && mb=0
+	echo "Freed $mb MB."
+	;;
 snapshots)
 	case ${1:-} in
 	list)
 		[ $# = 1 ] || die "usage: nateli-ctl snapshots list"
-		# Snapper stays root-only, so users see the list through refresh (admin password).
+		# snapper stays root-only; users see the list through refresh with the admin password
 		[ "$DRY" = 1 ] || [ "$(id -u)" = 0 ] || die "seeing snapshots needs the admin password: press Refresh"
 		run snapper -c root list ;;
 	refresh)
@@ -486,7 +568,7 @@ snapshots)
 		needroot snapshots restore "$n"
 		run nateli-restore "$n" ;;
 	home)
-		# Your files: a copy of /home every day, the last 7 kept (snapper -c home, run hourly by nateli-snaptimer).
+		# your files: a copy of /home daily, last 7 kept, run hourly by nateli-snaptimer
 		[ $# = 2 ] || die "usage: nateli-ctl snapshots home status|on|off"
 		case $2 in
 		status) [ -e "$R/etc/snapper/configs/home" ] && echo "home=on" || echo "home=off" ;;
@@ -497,7 +579,7 @@ snapshots)
 				[ "$(findmnt -no FSTYPE /home)" = btrfs ] && btrfs subvolume show /home >/dev/null 2>&1 ||
 					die "/home is not a Btrfs subvolume: copies of your files need a Btrfs install"
 			fi
-			# The person who asked can open the copies read-only (ACL on .snapshots, no snapper rights; permissions inside are kept).
+			# the person who asked can open the copies read-only; ACL on .snapshots, permissions kept
 			uid=${PKEXEC_UID:-${SUDO_UID:-}}
 			u=""; [ -n "$uid" ] && [ "$uid" != 0 ] && u=$(id -un "$uid" 2>/dev/null || true)
 			case $u in *[!a-z0-9_-]*) u="" ;; esac
@@ -524,7 +606,7 @@ battery)
 	case ${1:-} in
 	get)
 		if f=$(battery_file); then echo "battery=$(cat "$f")"; else echo "battery=unsupported"; fi
-		# Auto power saver needs a battery, not a charge limit control.
+		# auto power saver needs a battery, not a charge limit control
 		ls "$R"/sys/class/power_supply/BAT* >/dev/null 2>&1 || exit 0
 		grep -qx 'AUTO=1' "$R/etc/default/nateli-battery" 2>/dev/null && echo "auto=on" || echo "auto=off" ;;
 	auto)
@@ -535,7 +617,7 @@ battery)
 		echo "auto power saver: $2"
 		[ "$2" = on ] && "$0" battery plug || true ;;
 	plug)
-		# udev runs this when the charger is (un)plugged: power saver on battery, balanced on the charger.
+		# udev runs this when the charger changes: power saver on battery, balanced on charger
 		grep -qx 'AUTO=1' "$R/etc/default/nateli-battery" 2>/dev/null || exit 0
 		on=0; for m in "$R"/sys/class/power_supply/*; do
 			[ "$(cat "$m/type" 2>/dev/null)" = Mains ] && [ "$(cat "$m/online" 2>/dev/null)" = 1 ] && on=1
@@ -547,11 +629,12 @@ battery)
 		[ "$2" -ge 60 ] && [ "$2" -le 100 ] || die "limit must be 60-100"
 		f=$(battery_file) || die "this laptop has no charge limit control"
 		needroot battery "$@"
-		echo "LIMIT=$2" > "$R/etc/default/nateli-battery"
+		b="$R/etc/default/nateli-battery"
+		{ grep -v '^LIMIT=' "$b" 2>/dev/null || true; echo "LIMIT=$2"; } > "$b.new" && mv "$b.new" "$b"
 		echo "$2" > "$f"
 		echo "battery charges up to $2%" ;;
 	apply)
-		# At boot: firmware forgets the limit on power loss, so set it again from the saved value.
+		# at boot: firmware forgets the limit on power loss, so set it from the saved value
 		lim=$(sed -n 's/^LIMIT=\([0-9]*\)$/\1/p' "$R/etc/default/nateli-battery" 2>/dev/null)
 		[ -n "$lim" ] || exit 0
 		f=$(battery_file) || exit 0

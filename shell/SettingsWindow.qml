@@ -13,26 +13,26 @@ Window {
     color: Theme.bg
     title: I18n.t("Nateli Settings")
 
-    // -1 = home (tile grid)
+    // -1 = home, the tile grid
     property int selectedIndex: -1
     Component.onCompleted: {
         const i = pages.findIndex(p => p.name === ShellState.settingsPage)
         if (i >= 0) selectedIndex = i
         ShellState.settingsPage = ""
     }
-    // Keyboard: Ctrl+Tab / Ctrl+Shift+Tab next and previous page, Ctrl+Home the page list.
+    // Ctrl+Tab / Ctrl+Shift+Tab change page, Ctrl+Home goes to the list
     Shortcut { sequence: "Ctrl+Tab"; onActivated: window.selectedIndex = (window.selectedIndex + 1) % window.pages.length }
     Shortcut { sequence: "Ctrl+Shift+Tab"; onActivated: window.selectedIndex = window.selectedIndex <= 0 ? window.pages.length - 1 : window.selectedIndex - 1 }
     Shortcut { sequence: "Ctrl+Home"; onActivated: window.selectedIndex = -1 }
-    // true in the standalone app (desktops): hide pages that only make sense on the window managers
+    // standalone app: hide pages that only make sense on window managers
     property bool nateliOnly: false
-    // Snapshots exist only on Btrfs installs.
+    // snapshots exist only on Btrfs
     property bool btrfs: false
-    // Simple view hides the pages most people never need (advanced: true); All shows everything.
+    // simple view hides pages marked advanced; All shows everything
     readonly property var pages: allPages.filter(p => !(nateliOnly && p.wmOnly) && !(p.btrfsOnly && !btrfs) && !(ShellState.settingsSimple && p.advanced))
     readonly property var allPages: [
         {name: "Themes", desc: I18n.t("Colors, make your own"), source: "SettingsThemes.qml"},
-        {name: "Look", desc: I18n.t("Wallpaper, bar, gaps, borders"), source: "SettingsLook.qml", wmOnly: true},
+        {name: "Look", desc: nateliOnly ? I18n.t("Wallpaper, icons, cursor") : I18n.t("Wallpaper, bar, gaps, borders"), source: "SettingsLook.qml"},
         {name: "Bar and dock", desc: I18n.t("Bar items and order, auto-hide, dock, weather"), source: "SettingsBar.qml", wmOnly: true},
         {name: "Displays", desc: I18n.t("Resolution, scale, arrangement"), source: "SettingsDisplays.qml", wmOnly: true},
         {name: "Keybinds", desc: I18n.t("Keyboard shortcuts"), source: "SettingsKeybinds.qml", wmOnly: true, advanced: true},
@@ -47,6 +47,7 @@ Window {
         {name: "Language and input", desc: I18n.t("System language, input methods"), source: "SettingsLanguage.qml"},
         {name: "Updates", desc: I18n.t("What is waiting, update now"), source: "SettingsUpdates.qml"},
         {name: "Extras", desc: I18n.t("Gaming, browsers, Flatpak, more desktops"), source: "SettingsExtras.qml"},
+        {name: "Apps", desc: I18n.t("Search, install, remove"), source: "SettingsApps.qml"},
         {name: "Performance", desc: I18n.t("Power profile, scheduler, services"), source: "SettingsPerformance.qml", advanced: true},
         {name: "Kernel", desc: I18n.t("Default kernel and fallback"), source: "SettingsKernel.qml", advanced: true},
         {name: "Boot", desc: I18n.t("Menu timeout, kernel options"), source: "SettingsBoot.qml", advanced: true},
@@ -128,7 +129,7 @@ Window {
                 source: active ? window.pages[window.selectedIndex].source : ""
                 onLoaded: if (item && item.pageTitle !== undefined) item.pageTitle = window.pages[window.selectedIndex].name
             }
-            // Home: one tile per page.
+            // one tile per page
             Flickable {
                 anchors.fill: parent
                 anchors.margins: 28

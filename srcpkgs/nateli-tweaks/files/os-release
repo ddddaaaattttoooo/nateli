@@ -1,8 +1,8 @@
 NAME="Nateli Linux"
-PRETTY_NAME='Nateli Linux 0.2.3 "Anarekli"'
-VERSION='0.2.3 "Anarekli"'
-VERSION_ID=0.2.3
-VERSION_CODENAME=anarekli
+PRETTY_NAME='Nateli Linux 0.3 "Tsa"'
+VERSION='0.3 "Tsa"'
+VERSION_ID=0.3
+VERSION_CODENAME=tsa
 ID=nateli
 ID_LIKE=void
 HOME_URL="https://github.com/ddddaaaattttoooo/nateli"

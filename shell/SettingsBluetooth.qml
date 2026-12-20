@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Bluetooth
+import Quickshell.Io
 
 // Bluetooth: on/off, search, pair, connect, forget (BlueZ through Quickshell).
 SettingsPage {

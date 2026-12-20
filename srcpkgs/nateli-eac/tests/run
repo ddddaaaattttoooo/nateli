@@ -1,0 +1,72 @@
+#!/bin/sh
+# nateli-eac: shim + launcher with a fake service binary, CLI in a fake root. Run: sh srcpkgs/nateli-eac/tests/run
+set -u
+here=$(cd "$(dirname "$0")/.." && pwd)
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+fail() { echo "FAIL: $1"; exit 1; }
+cc -shared -fPIC -Wall -Werror -Wl,-soname,libsystemd.so.0 -o "$T/libsystemd.so.0" "$here/files/sd-shim.c" || fail "shim build"
+nm -D --defined-only "$T/libsystemd.so.0" | awk '{print $3}' | grep -x 'sd_[a-z_]*' | sort | tr '\n' ' ' | grep -qx 'sd_is_socket_unix sd_listen_fds sd_notify ' || fail "shim exports"
+cat > "$T/fake" <<'PY'
+#!/usr/bin/python3
+import ctypes, os, socket
+lib = ctypes.CDLL("libsystemd.so.0")
+assert os.environ["EAC_MODE_SERVICE"] == "1"
+n = lib.sd_listen_fds(1)
+assert n == 1, n
+assert "LISTEN_FDS" not in os.environ or lib.sd_listen_fds(0) == 0
+name = b"\0nateli-eac-test-" + os.environ["NATELI_EAC_SOCKET"].rsplit("-", 1)[1].encode()
+assert lib.sd_is_socket_unix(3, socket.SOCK_SEQPACKET, 1, name, len(name)) == 1
+assert lib.sd_is_socket_unix(3, socket.SOCK_STREAM, 1, name, len(name)) == 0
+assert lib.sd_is_socket_unix(3, socket.SOCK_SEQPACKET, 1, b"\0other", 6) == 0
+assert lib.sd_is_socket_unix(os.open("/dev/null", os.O_RDONLY), 0, -1, None, 0) == 0
+assert lib.sd_notify(0, b"READY=1") == 0
+print("fake-ok")
+PY
+chmod 755 "$T/fake"
+sock=nateli-eac-test-$$
+NATELI_EAC_ONCE=1 NATELI_EAC_LIB="$T" NATELI_EAC_BIN="$T/fake" NATELI_EAC_SOCKET=$sock python3 "$here/files/nateli-eac-run" > "$T/run.out" 2>&1 &
+p=$!
+python3 -c 'import socket,sys,time
+for _ in range(50):
+    try: c=socket.socket(socket.AF_UNIX,socket.SOCK_SEQPACKET); c.connect("\0"+sys.argv[1]); break
+    except OSError: time.sleep(.1)
+time.sleep(1)' "$sock"
+wait $p || fail "launcher exit"
+grep -qx fake-ok "$T/run.out" || fail "launcher: $(cat "$T/run.out")"
+grep -q 'service stopped (0)' "$T/run.out" || fail "launcher did not wait for the service"
+R=$T/root; mkdir -p "$R/var/service" "$T/bin"
+cat > "$T/epic" <<'EP'
+#!/bin/sh
+echo "$*" >> "$NATELI_EAC_ROOT/epic.log"; systemctl --version | grep -q nateli-eac || exit 9
+[ "$1" = install ] && { mkdir -p "$NATELI_EAC_ROOT/usr/local/bin"; : > "$NATELI_EAC_ROOT/usr/local/bin/easyanticheat_eos"; chmod 755 "$NATELI_EAC_ROOT/usr/local/bin/easyanticheat_eos"; }
+exit 0
+EP
+printf '#!/bin/sh\nwhile [ $# -gt 1 ]; do [ "$1" = -o ] && { cp "%s" "$2"; exit 0; }; shift; done\nexit 1\n' "$T/epic" > "$T/bin/curl"; chmod 755 "$T/bin/curl"
+mkdir -p "$T/lib/bin"; cp "$here/files/systemctl" "$T/lib/bin/"; chmod 755 "$T/lib/bin/systemctl"
+e() { NATELI_EAC_ROOT=$R NATELI_EAC_LIB=$T/lib NATELI_EAC_ESP=$R/esp PATH=$T/bin:$PATH SUDO_USER=$(id -un) sh "$here/files/nateli-eac-cli" "$@"; }
+e status | grep -q 'not installed' || fail "status before"
+e setup >/dev/null || fail setup
+[ -x "$R/var/lib/nateli-eac/easyanticheat_eos_setup" ] || fail "setup not saved"
+grep -qx "install standalone --immutable=0 --uid=$(id -u)" "$R/epic.log" || fail "Epic's setup not run: $(cat "$R/epic.log")"
+e status | grep -qx 'service: installed' || fail "service not installed"
+[ "$(readlink "$R/var/service/nateli-eac")" = /etc/sv/nateli-eac ] || fail "not enabled"
+e status | grep -q 'enabled: yes' || fail "status after"
+e off >/dev/null; [ -e "$R/var/service/nateli-eac" ] && fail "off"
+e allow no-such-user-x 2>/dev/null && fail "bad user accepted"
+cat > "$T/bin/efibootmgr" <<'EF'
+#!/bin/sh
+[ $# = 0 ] && { printf 'BootCurrent: 0001\nBoot0001* Nateli\tHD(1)\nBoot0004* Nateli (anti-cheat)\tHD(1)\n'; exit 0; }
+echo "efibootmgr $*" >> "$(dirname "$0")/../efi.log"
+EF
+chmod 755 "$T/bin/efibootmgr"
+e status | grep -q 'entry: no' || fail "entry before kernel"
+e boot --no-reboot 2>&1 | grep -q 'not set up' || fail "boot before kernel"
+mkdir -p "$R/esp/EFI/nateli/eac" "$R/var/lib/nateli-eac"; : > "$R/esp/EFI/nateli/eac/systemd-bootx64.efi"; echo 7 > "$R/var/lib/nateli-eac/entry"
+e status | grep -q 'entry: yes' || fail "entry not found"
+e secureboot 2>&1 | grep -q 'sbctl\|kernel first' || fail "secureboot without sbctl or kernel"
+NATELI_EAC_REBOOT="echo REBOOT" e boot | grep -q REBOOT || fail "no reboot"
+grep -qx 'efibootmgr -q -n 0004' "$T/efi.log" || fail "bootnext not set"
+printf '#!/bin/sh\nexit 0\n' > "$T/bin/efibootmgr"
+e boot --no-reboot 2>/dev/null && fail "boot without entry accepted"
+sh -n "$here/files/nateli-eac/run" || fail "run syntax"
+echo "nateli-eac: all checks passed"

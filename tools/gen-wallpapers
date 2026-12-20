@@ -1,0 +1,94 @@
+#!/usr/bin/python3
+# Builds the Nateli stock wallpapers (theme/wallpapers/): sky, sun, sunset and eclipse,
+# dark, light and one in each theme's colors. Needs python3-Pillow and python3-numpy.
+# Run: python3 tools/gen-wallpapers, then commit theme/wallpapers
+import glob, os, re
+import numpy as np
+from PIL import Image, ImageFilter
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "theme")
+OUT = os.path.join(ROOT, "wallpapers")
+W, H = 2560, 1600
+rng = np.random.default_rng(7)
+
+def hexrgb(h): h = h.lstrip("#"); return np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)], float)
+def vgrad(stops):   # stops: position 0..1 and #rrggbb, top to bottom
+    y = np.linspace(0, 1, H)[:, None]
+    img = np.zeros((H, 1, 3))
+    for (p0, c0), (p1, c1) in zip(stops, stops[1:]):
+        t = np.clip((y - p0) / max(p1 - p0, 1e-6), 0, 1)[..., None]
+        m = ((y >= p0) & (y <= p1))[..., None]
+        img = np.where(m, hexrgb(c0) * (1 - t) + hexrgb(c1) * t, img)
+    return np.repeat(img, W, axis=1)
+def dist(cx, cy):
+    yy, xx = np.mgrid[0:H, 0:W]
+    return np.hypot(xx - cx * W, yy - cy * H)
+def glow(img, cx, cy, r, color, strength, spread):
+    d = dist(cx, cy)
+    a = strength * np.exp(-np.maximum(d - r, 0) / (spread * H))[..., None]
+    return img * (1 - a) + hexrgb(color) * a
+def disc(img, cx, cy, r, color, soft=2.0):
+    a = np.clip((r - dist(cx, cy)) / soft + 0.5, 0, 1)[..., None]
+    return img * (1 - a) + hexrgb(color) * a
+def ring(img, cx, cy, r, color, width=3.0):
+    a = np.clip(1 - np.abs(dist(cx, cy) - r) / width, 0, 1)[..., None]
+    return img * (1 - a) + hexrgb(color) * a
+def save(img, name):
+    img = img + rng.uniform(-1.2, 1.2, img.shape)   # dither against banding
+    name = name[:-4] + ".jpg"
+    Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).save(os.path.join(OUT, name), quality=92, subsampling=0, optimize=True)
+    print("wrote", name)
+
+def eclipse(bg, edge, name, halo_strength=0.55):
+    cx, cy, r = 0.7, 0.45, 0.17 * H
+    img = vgrad([(0, bg), (1, bg)])
+    img = glow(img, cx, cy, r, edge, halo_strength, 0.05)
+    img = glow(img, cx, cy, r, edge, 0.9, 0.006)
+    img = disc(img, cx, cy, r, bg)
+    img = ring(img, cx, cy, r, edge, 2.2)
+    save(img, name)
+
+def sky():
+    img = vgrad([(0, "#1d4f91"), (0.55, "#4f8fd6"), (1, "#cfe4f5")])
+    img = glow(img, 0.78, 0.22, 0.03 * H, "#fff7e0", 0.6, 0.12)
+    img = disc(img, 0.78, 0.22, 0.03 * H, "#fffbef")
+    clouds = np.zeros((H // 8, W // 8))   # soft clouds from blurred noise, low in the sky
+    for s, w in ((40, 1.0), (14, 0.5)):
+        n = rng.random((H // 8 // s + 2, W // 8 // s + 2))
+        clouds += w * np.array(Image.fromarray((n * 255).astype(np.uint8)).resize((W // 8, H // 8), Image.BICUBIC)) / 255
+    c = np.array(Image.fromarray((np.clip(clouds / 1.5, 0, 1) * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC)
+                 .filter(ImageFilter.GaussianBlur(18))) / 255
+    band = np.clip(1 - np.abs(np.linspace(0, 1, H) - 0.72) / 0.22, 0, 1)[:, None]
+    a = (np.clip((c - 0.55) * 3, 0, 0.75) * band)[..., None]
+    save(img * (1 - a) + hexrgb("#ffffff") * a, "nateli-sky.png")
+
+def sun():
+    img = vgrad([(0, "#f6b26b"), (0.6, "#fbe3b4"), (1, "#fff6e6")])
+    img = glow(img, 0.5, 0.58, 0.16 * H, "#ffffff", 0.7, 0.08)
+    img = disc(img, 0.5, 0.58, 0.16 * H, "#fffaf0", 3)
+    save(img, "nateli-sun.png")
+
+def sunset():
+    hz = 0.66
+    img = vgrad([(0, "#1f1b3a"), (0.35, "#6b3a6e"), (0.55, "#e0685a"), (hz, "#f6b26b"), (hz, "#3a2346"), (1, "#120d1e")])
+    sky = glow(img.copy(), 0.5, hz, 0.12 * H, "#ffd08a", 0.75, 0.07)
+    sky = disc(sky, 0.5, hz, 0.12 * H, "#ffe2a8", 2.5)
+    y = np.arange(H)[:, None, None]
+    img = np.where(y < hz * H, sky, img)
+    # sun reflection on the water, broken stripes
+    yy, xx = np.mgrid[0:H, 0:W]
+    below = (yy > hz * H)
+    width = 0.12 * W * np.clip(1 - (yy - hz * H) / (0.34 * H), 0, 1)
+    stripes = (np.sin(yy * 0.9) > 0.2) & (np.abs(xx - W / 2) < width * (0.6 + 0.4 * np.sin(yy * 0.13)))
+    a = (below & stripes)[..., None] * 0.55
+    save(img * (1 - a) + hexrgb("#ffc27a") * a, "nateli-sunset.png")
+
+os.makedirs(OUT, exist_ok=True)
+sky(); sun(); sunset()
+# nateli-eclipse.png is the original artwork, not regenerated.
+eclipse("#f4f4f2", "#1a1a1a", "nateli-eclipse-light.png", 0.35)
+for t in sorted(glob.glob(os.path.join(ROOT, "themes", "*.theme"))):
+    v = dict(re.findall(r'^(\w+)="?(#[0-9a-fA-F]{6}|[^"\n]*)"?$', open(t).read(), re.M))
+    tid = os.path.basename(t)[:-6]
+    if tid in ("mono",) or "bg" not in v or "accent" not in v: continue
+    eclipse(v["bg"], v["accent"], f"nateli-eclipse-{tid}.png")

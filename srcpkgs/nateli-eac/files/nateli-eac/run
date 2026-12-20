@@ -1,0 +1,5 @@
+#!/bin/sh
+# only in the anti-cheat boot entry; every other boot it idles
+case $(uname -r) in *eac*) ;; *) exec pause ;; esac
+[ -x /usr/local/bin/easyanticheat_eos ] || exec pause
+exec /usr/libexec/nateli/nateli-eac-run 2>&1

@@ -185,8 +185,8 @@ sh "$here/nateli-look" set wallpaper "$wall"
 grep -q "^feh --no-fehbg --bg-fill $wall$" "$LOG" || fail "look: wallpaper"
 : > "$LOG"
 sh "$here/nateli-look" set gaps 12
-grep -q '^i3-msg -q gaps inner 12$' "$LOG" || fail "look: gaps"
-grep -q '^i3-msg -q gaps outer 0$' "$LOG" || fail "look: outer gaps"
+grep -q '^i3-msg -q gaps inner all set 12$' "$LOG" || fail "look: gaps"
+grep -q '^i3-msg -q gaps outer all set 0$' "$LOG" || fail "look: outer gaps"
 : > "$LOG"
 sh "$here/nateli-look" set border 2
 grep -q '^i3-msg -q default_border pixel 2$' "$LOG" || fail "look: border"

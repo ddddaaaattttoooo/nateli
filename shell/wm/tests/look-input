@@ -25,11 +25,12 @@ set-prop) echo "xinput $*" >> "$XDG_CONFIG_HOME/calls" ;;
 esac
 EOF
 chmod +x "$T/bin/swaymsg" "$T/bin/riverctl" "$T/bin/xinput"
+printf '#!/bin/sh\necho "i3 $*" >> "$XDG_CONFIG_HOME/calls"\n' > "$T/bin/i3-msg"
 printf '#!/bin/sh\necho "gestures $*" >> "$XDG_CONFIG_HOME/calls"\n' > "$T/bin/libinput-gestures"
 printf '#!/bin/sh\necho "gestures-setup $*" >> "$XDG_CONFIG_HOME/calls"\n' > "$T/bin/libinput-gestures-setup"
 printf '#!/bin/sh\necho "touchegg $*" >> "$XDG_CONFIG_HOME/calls"\n' > "$T/bin/touchegg"
 printf '#!/bin/sh\necho "pkill $*" >> "$XDG_CONFIG_HOME/calls"\n' > "$T/bin/pkill"
-chmod +x "$T/bin/libinput-gestures" "$T/bin/libinput-gestures-setup" "$T/bin/touchegg" "$T/bin/pkill"
+chmod +x "$T/bin/i3-msg" "$T/bin/libinput-gestures" "$T/bin/libinput-gestures-setup" "$T/bin/touchegg" "$T/bin/pkill"
 fail() { echo "look-input: $*" >&2; exit 1; }
 n() { shift; XDG_CURRENT_DESKTOP=niri sh "$here/nateli-look" "$@"; }
 
@@ -43,6 +44,11 @@ grep -q 'unbindgesture swipe:3:left' "$T/calls" || fail "sway gesture disable"
 grep -q 'pointer_accel 0.3' "$T/calls" || fail "sway mouse speed"
 grep -q 'pointer_accel -0.5' "$T/calls" || fail "sway touchpad speed"
 grep -q 'scroll_factor 1.5' "$T/calls" || fail "sway scroll speed"
+XDG_CURRENT_DESKTOP=sway sh "$here/nateli-look" set outergaps 12
+grep -q 'sway -q gaps outer all set 12' "$T/calls" || fail "sway outer gaps"
+[ "$(XDG_CURRENT_DESKTOP=sway sh "$here/nateli-look" get | sed -n 's/^outergaps=//p')" = 12 ] || fail "outergaps saved"
+XDG_CURRENT_DESKTOP=i3 sh "$here/nateli-look" set outergaps 6
+grep -q 'i3 -q gaps outer all set 6' "$T/calls" || fail "i3 outer gaps"
 XDG_CURRENT_DESKTOP=river sh "$here/nateli-look" set mouse_speed 0.3
 XDG_CURRENT_DESKTOP=river sh "$here/nateli-look" set touchpad_speed -0.5
 grep -q 'river input pointer-10 pointer-accel -0.5' "$T/calls" || fail "river touchpad speed"

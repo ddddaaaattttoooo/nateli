@@ -1,0 +1,101 @@
+#!/bin/sh
+# Self-check for nateli-rescue: a never-booted install is found, and its EFI partition is mounted.
+# Run: sh iso/tests/run
+set -eu
+here=$(cd "$(dirname "$0")/.." && pwd)
+t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
+fail() { echo "FAIL: $*"; exit 1; }
+B=$t/bin; mkdir -p "$B"
+printf '#!/bin/sh\necho 0\n' > "$B/id"
+printf '#!/bin/sh\necho "$*" >> "$FAKE_LOG"\n' > "$B/xbps-install"
+cat > "$B/chroot" <<'SH'
+#!/bin/sh
+echo "chroot $*" >> "$FAKE_LOG"
+case "$*" in *"command -v dkms"*) exit 1 ;; esac
+exit 0
+SH
+printf '#!/bin/sh\necho "repair $NATELI_ROOT" >> "$FAKE_LOG"\n' > "$B/nateli-repair"
+cat > "$B/lsblk" <<'SH'
+#!/bin/sh
+case "$*" in
+	"-rnpo NAME,FSTYPE") awk -F'|' -v OFS=' ' '{print $1, $3}' "$FAKE_LSBLK" ;;
+	"-rnpo NAME,PARTTYPE") awk -F'|' -v OFS=' ' '$4 != "" {print $1, $4}' "$FAKE_LSBLK" ;;
+	"-no PKNAME "*)
+		for a; do d=$a; done
+		awk -F'|' -v d="$d" '$1 == d {print $2}' "$FAKE_LSBLK" ;;
+esac
+SH
+cat > "$B/mount" <<'SH'
+#!/bin/sh
+echo "mount $*" >> "$FAKE_LOG"
+while [ $# -gt 0 ]; do
+	case "$1" in
+		-o) shift 2 ;;
+		-*) shift ;;
+		*) break ;;
+	esac
+done
+src=$1 dst=$2
+mkdir -p "$dst"
+case "$src" in /proc|/sys|/dev) exit 0 ;; esac
+if [ -d "$FAKE_IMAGES$src" ]; then
+	cp -a "$FAKE_IMAGES$src/." "$dst/"
+else
+	: > "$dst/.efi-mounted"
+fi
+SH
+cat > "$B/umount" <<'SH'
+#!/bin/sh
+echo "umount $*" >> "$FAKE_LOG"
+for a; do dst=$a; done
+[ -d "$dst" ] && find "$dst" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+exit 0
+SH
+chmod +x "$B"/*
+
+run() { # mnt lsblk-data
+	FAKE_LOG=$t/log FAKE_LSBLK=$2 FAKE_IMAGES=$t/img PATH="$B:$PATH" \
+		NATELI_RESCUE_MNT=$1 NATELI_REPAIR=$B/nateli-repair \
+		sh "$here/include/usr/bin/nateli-rescue"
+}
+
+# Fresh install (never booted): /etc/os-release is still Void's, only /usr/share/nateli/os-release says Nateli.
+# Its EFI partition is named in fstab.
+: > "$t/log"
+mkdir -p "$t/img/dev/sda1/etc" "$t/img/dev/sda1/usr/lib"
+printf 'ID=void\n' > "$t/img/dev/sda1/etc/os-release"
+mkdir -p "$t/img/dev/sdb2/etc" "$t/img/dev/sdb2/usr/lib" "$t/img/dev/sdb2/usr/share/nateli" "$t/img/dev/sdb2/boot"
+printf 'ID=void\n' > "$t/img/dev/sdb2/usr/lib/os-release"
+ln -s ../usr/lib/os-release "$t/img/dev/sdb2/etc/os-release"
+printf 'ID=nateli\nNAME="Nateli Linux"\n' > "$t/img/dev/sdb2/usr/share/nateli/os-release"
+printf 'UUID=1111 / btrfs defaults 0 0\nUUID=EFI-1234 /boot/efi vfat defaults 0 2\n' > "$t/img/dev/sdb2/etc/fstab"
+cat > "$t/lsblk1" <<'L'
+/dev/sda|
+/dev/sda1|sda|ext4|0fc63daf-8483-4772-8e79-3d69d8477de4
+/dev/sdb|
+/dev/sdb1|sdb|vfat|c12a7328-f81f-11d2-ba4b-00a0c93ec93b
+/dev/sdb2|sdb|btrfs|0fc63daf-8483-4772-8e79-3d69d8477de4
+L
+out=$(run "$t/m1" "$t/lsblk1") || fail "never-booted install not found"
+echo "$out" | grep -qx ":: Installed Nateli on /dev/sdb2" || fail "wrong install: $out"
+grep -qx "mount UUID=EFI-1234 $t/m1/boot/efi" "$t/log" || fail "fstab EFI not mounted: $(cat "$t/log")"
+grep -qx "repair $t/m1" "$t/log" || fail "repair not run on target"
+
+# No fstab entry: the EFI partition is found by its ESP type, preferring the root's disk.
+: > "$t/log"
+mkdir -p "$t/img/dev/sdc1/etc" "$t/img/dev/sdc1/usr/share/nateli"
+printf 'ID=void\n' > "$t/img/dev/sdc1/etc/os-release"
+printf 'ID=nateli\n' > "$t/img/dev/sdc1/usr/share/nateli/os-release"
+cat > "$t/lsblk2" <<'L'
+/dev/sdc|
+/dev/sdc1|sdc|ext4|0fc63daf-8483-4772-8e79-3d69d8477de4
+/dev/sdd|
+/dev/sdd1|sdd|vfat|c12a7328-f81f-11d2-ba4b-00a0c93ec93b
+/dev/sdc5|sdc|vfat|c12a7328-f81f-11d2-ba4b-00a0c93ec93b
+L
+out=$(run "$t/m2" "$t/lsblk2") || fail "install without fstab EFI not found"
+echo "$out" | grep -qx ":: Installed Nateli on /dev/sdc1" || fail "wrong ext4 install: $out"
+grep -qx "mount /dev/sdc5 $t/m2/boot/efi" "$t/log" || fail "ESP type not mounted on root disk: $(cat "$t/log")"
+grep -q "mount /dev/sdd1 $t/m2/boot/efi" "$t/log" && fail "mounted another disk's ESP"
+
+echo "nateli-rescue: all checks passed"

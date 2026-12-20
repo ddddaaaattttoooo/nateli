@@ -1,11 +1,11 @@
 #!/bin/sh
-# nateli-hw: detect GPUs, Wi-Fi and CPU, pick the right driver and microcode packages.
+# nateli-hw: detect GPUs, Wi-Fi and CPU, pick drivers and microcode.
 #   nateli-hw            print the packages this machine needs
 #   nateli-hw install    install them (needs root)
 #   nateli-hw -r DIR install   install into another root (installer chroot)
 #   nateli-hw clean      list graphics drivers for cards no longer in this PC (e.g. AMD after moving to Nvidia)
 #   nateli-hw clean -y   remove them (needs root)
-# Env for testing: NATELI_HW_SYS (default /sys), NATELI_HW_CPUINFO, NATELI_HW_DATA.
+# Env for testing: NATELI_HW_SYS defaults to /sys; also NATELI_HW_CPUINFO and NATELI_HW_DATA.
 set -eu
 
 SYS=${NATELI_HW_SYS:-/sys}
@@ -38,8 +38,8 @@ for dev in "$SYS"/bus/pci/devices/*; do
 	case $vendor in
 	0x1002) add mesa-dri mesa-vulkan-radeon mesa-vaapi ;;
 	0x8086)
-		# Video decoding: intel-media-driver covers Broadwell (device 0x16xx) and newer;
-		# Haswell, Ivy Bridge, Sandy Bridge and Bay Trail need the older libva-intel-driver.
+		# intel-media-driver covers Broadwell 0x16xx and newer; Haswell, Ivy Bridge,
+		# Sandy Bridge and Bay Trail need libva-intel-driver.
 		if [ $((0x$id)) -lt $((0x1600)) ]; then add mesa-dri mesa-vulkan-intel libva-intel-driver
 		else add mesa-dri mesa-vulkan-intel intel-media-driver; fi ;;
 	0x10de)
@@ -47,8 +47,14 @@ for dev in "$SYS"/bus/pci/devices/*; do
 			add nvidia
 		elif grep -qx "$id" "$DATA/nvidia580.ids"; then
 			add nvidia580
+		elif [ $((0x$id)) -ge $((0x1e00)) ]; then
+			# newer GPU missing from a stale ID list: use the current driver
+			add nvidia
+		elif [ $((0x$id)) -ge $((0x1380)) ]; then
+			# unknown Maxwell/Pascal/Volta card: the 580 branch
+			add nvidia580
 		else
-			# Kepler, Fermi and older: the open nouveau driver only.
+			# Kepler, Fermi and older: nouveau only
 			add mesa-dri mesa-vulkan-nouveau
 		fi
 		;;
@@ -57,8 +63,8 @@ for dev in "$SYS"/bus/pci/devices/*; do
 done
 add vulkan-loader
 
-# Broadcom Wi-Fi chips the kernel has no driver for (BCM4321/4322, 4331-era 0x435x, 4360, 4352, ...): only
-# Broadcom's own wl driver works, so without it there is no Wi-Fi at all after install.
+# Broadcom Wi-Fi chips with no kernel driver need Broadcom's wl driver; without it
+# there is no Wi-Fi after install.
 for dev in "$SYS"/bus/pci/devices/*; do
 	[ -r "$dev/class" ] && [ "$(cat "$dev/vendor" 2>/dev/null)" = 0x14e4 ] || continue
 	case $(cat "$dev/class") in 0x0280*) ;; *) continue ;; esac
@@ -69,7 +75,7 @@ done
 
 case " $pkgs " in
 *" nvidia "*|*" nvidia580 "*|*" broadcom-wl-dkms "*)
-	# DKMS (Nvidia, Broadcom wl) needs headers for every installed kernel series (linux7.3, linux6.18, ...).
+	# DKMS needs headers for every installed kernel series
 	for k in $(xbps-query -r "$ROOT" -l 2>/dev/null | awk '{print $2}' | sed -n 's/^\(linux[0-9][0-9.]*\)-[0-9].*/\1/p'); do
 		addh "$k-headers"
 	done
@@ -84,7 +90,7 @@ fi
 
 pkgs=${pkgs# }
 if [ "$ACTION" = clean ]; then
-	# Only GPU drivers (never mesa-dri, Vulkan or firmware), with their 32-bit parts from the Gaming extra.
+	# only GPU drivers, never mesa-dri, Vulkan or firmware; 32-bit parts come from the Gaming extra
 	old=""
 	for p in nvidia nvidia580 mesa-vulkan-radeon mesa-vulkan-intel mesa-vulkan-nouveau intel-media-driver libva-intel-driver; do
 		case " $pkgs " in *" $p "*) continue ;; esac
@@ -105,8 +111,8 @@ fi
 if [ "$ACTION" = list ]; then
 	echo "$pkgs"
 else
-	# Headers first: if they come in the same xbps transaction as the DKMS package, its
-	# trigger can run before the kernel's build symlink exists and skip that kernel.
+	# headers first: in the same xbps transaction as DKMS, its trigger can run before
+	# the kernel's build symlink exists and skip that kernel.
 	# shellcheck disable=SC2086
 	[ -z "$headers" ] || xbps-install -r "$ROOT" -Sy $headers
 	# shellcheck disable=SC2086

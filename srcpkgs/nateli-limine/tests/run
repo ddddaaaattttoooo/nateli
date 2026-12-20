@@ -1,0 +1,39 @@
+#!/bin/sh
+# Settings > Boot on Limine: timeout and default kernel reach limine.conf; 0 waits for a key.
+set -eu
+here=$(cd "$(dirname "$0")" && pwd)
+t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
+printf 'GRUB_TIMEOUT=0\nGRUB_CMDLINE_LINUX_DEFAULT="quiet"\nGRUB_TOP_LEVEL="/boot/vmlinuz-6.18.64_1"\n' > "$t/grub"
+printf 'GRUB_TIMEOUT=12\n' > "$t/grub12"
+python3 -I - "$here/../files/nateli-limine" "$t" <<'PY'
+import importlib.machinery, importlib.util, sys
+loader = importlib.machinery.SourceFileLoader("nl", sys.argv[1])
+spec = importlib.util.spec_from_loader("nl", loader); m = importlib.util.module_from_spec(spec); loader.exec_module(m)
+t = sys.argv[2]
+def fail(msg): sys.exit("nateli-limine: FAIL " + msg)
+cmd, to, dv = m.boot_settings([t + "/grub"])
+if (cmd, to, dv) != ("quiet", 0, "6.18.64_1"): fail("boot_settings read %r" % ((cmd, to, dv),))
+if m.boot_settings([t + "/grub12"])[1] != 12: fail("timeout 12 not read")
+if m.boot_settings([t + "/missing"]) != ("preempt=full", 5, ""): fail("defaults")
+k = [("7.3.2_1", "", ""), ("6.18.64_1", "", "")]
+c = m.config(k, cmdline=cmd, timeout=to, default_version=dv)
+if "timeout: no" not in c.splitlines(): fail("timeout 0 must wait (timeout: no)")
+import struct
+pe = bytearray(0x400); struct.pack_into("<I", pe, 0x3C, 0x40); pe[0x40:0x44] = b"PE\0\0"
+struct.pack_into("<HH", pe, 0x44, 0x8664, 1); struct.pack_into("<H", pe, 0x54, 240)
+struct.pack_into("<HII", pe, 0x58, 0x20B, 0, 0); struct.pack_into("<II", pe, 0x58 + 32, 0x1000, 0x200)
+struct.pack_into("<I", pe, 0x58 + 56, 0x2000)
+struct.pack_into("<8sIIIIIIHHI", pe, 0x58 + 240, b".text", 0x200, 0x1000, 0x200, 0x200, 0, 0, 0, 0, 0x60000020)
+open(t + "/pe", "wb").write(pe); m.add_sbat(t + "/pe"); m.add_sbat(t + "/pe")
+d = open(t + "/pe", "rb").read()
+if struct.unpack_from("<H", d, 0x46)[0] != 2: fail("add_sbat: section count")
+name, vs, va, rs, rp = struct.unpack_from("<8sIIII", d, 0x58 + 280)
+if name.rstrip(b"\0") != b".sbat" or va != 0x2000 or rp != 0x400 or d[rp:rp + vs] != m.SBAT: fail("add_sbat: section")
+if struct.unpack_from("<I", d, 0x58 + 56)[0] != 0x3000: fail("add_sbat: image size")
+entries = [l for l in c.splitlines() if l.startswith("/Nateli Linux (")]
+if entries[0] != "/Nateli Linux (6.18.64_1)": fail("default kernel not first: %r" % entries)
+c = m.config(k, timeout=12)
+if "timeout: 12" not in c.splitlines(): fail("timeout 12 not written")
+if [l for l in c.splitlines() if l.startswith("/Nateli Linux (")][0] != "/Nateli Linux (7.3.2_1)": fail("newest not first without a default")
+print("nateli-limine: all checks passed")
+PY

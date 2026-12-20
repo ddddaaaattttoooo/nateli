@@ -40,6 +40,8 @@ The window managers (Niri, Sway, River, driftwm) come with the Nateli bar, dock,
 
 **Update** with **Settings > Updates** or `nateli-update` in a terminal. Update about once a week. It takes a snapshot first, updates everything (Flatpak apps too) and checks your drivers. A notification says when updates are waiting; **Update now** starts it (off in Settings > Updates).
 
+**Secure Boot:** Settings > Boot > Set up Secure Boot, then restart. On the blue screen choose Enroll MOK > Continue > Yes, type `nateli` (the same for everyone), Reboot. Then turn Secure Boot on in the firmware settings. If that blue screen ever shows up when you did not press Set up, choose Continue boot.
+
 **Snapshots** (Btrfs installs only) are restore points. See and make them in **Settings > Snapshots**; press **Refresh** and type your password to see the list.
 
 **Your files** (Settings > Snapshots, off by default): a copy of /home every day, the last 7 kept. Turn it on, then **Open copies** to get back a file you deleted or changed; each copy is a folder named by number. Deleted files keep using disk space until their last copy is gone.
@@ -53,6 +55,8 @@ The window managers (Niri, Sway, River, driftwm) come with the Nateli bar, dock,
 **Go back for good:** in Settings > Snapshots, **Restore** next to a snapshot makes it the system after a restart. Your files in /home are not touched, and the system from before is kept once.
 
 **Firmware** (BIOS, SSD, dock): **Settings > Updates > Check firmware**, if your computer supports it.
+
+**Wi-Fi, Bluetooth and graphics firmware** comes from the `linux-base` package, not from the kernel packages (`linux7.3`, `linux6.18`). If Wi-Fi or Bluetooth is missing, **Settings > Health** says so; to fix it, run `sudo xbps-install -Sy linux-base` and restart.
 
 ## Installing apps
 
@@ -75,7 +79,13 @@ Install the **Gaming** bundle in **Settings > Extras**: Steam, Lutris, ProtonPlu
 - **Mouse:** turn off **Mouse acceleration** in Settings > Keyboard and mouse for shooters.
 - **Screen:** turn on **Variable refresh** (FreeSync / G-Sync) in Settings > Displays if your monitor has it. On Sway, fullscreen games may tear for lower input lag (Settings > Look > Tearing).
 - **Windows games:** Steam's Proton runs most of them. Check [ProtonDB](https://www.protondb.com/) for a game.
-- **Anti-cheat:** games whose makers turned on Easy Anti-Cheat or BattlEye for Proton work; Steam adds what they need by itself. For the same games in Lutris or Heroic, install "Proton EasyAntiCheat Runtime" (and "Proton BattlEye Runtime") once from Steam > Library > Tools, log out and back in: Nateli points Proton at them. See which games work on [Are We Anti-Cheat Yet?](https://areweanticheatyet.com/). Games with kernel anti-cheat (Valorant, and Fortnite for now) refuse Linux on every distro.
+- **Anti-cheat:** games whose makers turned on Easy Anti-Cheat or BattlEye for Proton work; Steam adds what they need by itself. For the same games in Lutris or Heroic, install "Proton EasyAntiCheat Runtime" (and "Proton BattlEye Runtime") once from Steam > Library > Tools, log out and back in: Nateli points Proton at them. See which games work on [Are We Anti-Cheat Yet?](https://areweanticheatyet.com/). Valorant refuses Linux on every distro.
+- **Fortnite (Easy Anti-Cheat v2):** needs Secure Boot, TPM 2.0 and IOMMU (VT-d / AMD-Vi) on in the firmware, and a separate anti-cheat start: CachyOS's signed anti-cheat kernel, booted once when you want to play. Nateli itself stays on runit. Once, in a terminal:
+  1. `sudo xbps-install nateli-eac sbctl`, then `sudo nateli-eac setup` (Epic's anti-cheat service) and `sudo nateli-eac kernel` (CachyOS's signed kernel and boot loader).
+  2. Settings > Boot > Set up Secure Boot, restart. A blue screen asks once: Enroll MOK > Continue > Yes, type the password `nateli`, Reboot.
+  3. Firmware settings: clear the Secure Boot keys (Setup Mode), start Nateli, run `sudo nateli-eac secureboot`. It adds your own key, Microsoft's (Windows and graphics cards keep working) and CachyOS's anti-cheat certificate. Turn Secure Boot on.
+  4. `nateli-eac status` lists what is still missing. To play: Settings > Boot > Restart for anti-cheat games. The next restart is normal Nateli again.
+  In the anti-cheat start, NVIDIA's own driver does not load (only modules signed by CachyOS do).
 
 ## Making it yours
 

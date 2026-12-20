@@ -1,0 +1,130 @@
+#!/usr/bin/python3
+# Builds the Nateli cursor themes (theme/cursors/): "Nateli" and "Nateli-Ring",
+# a small ring for games and everyday use. Writes Xcursor files; needs python3-Pillow.
+# Run: python3 tools/gen-cursors, then commit theme/cursors
+import math, os, shutil, struct, sys
+from PIL import Image, ImageDraw
+
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "theme", "cursors")
+SIZES = (24, 32, 48)
+SS = 8                      # supersampling for smooth edges
+FG, LINE = (255, 255, 255, 255), (16, 16, 16, 255)
+
+def canvas(n): return Image.new("RGBA", (n * SS, n * SS), (0, 0, 0, 0))
+def done(img, n): return img.resize((n, n), Image.LANCZOS)
+def P(n, pts): return [(x * n * SS / 32, y * n * SS / 32) for x, y in pts]   # shapes drawn on a 32-unit grid
+def w(n, u): return max(1, round(u * n * SS / 32))
+
+def outlined_poly(d, n, pts):
+    d.polygon(P(n, pts), fill=FG, outline=LINE, width=w(n, 1.6))
+
+def arrow(n):
+    im = canvas(n); d = ImageDraw.Draw(im)
+    outlined_poly(d, n, [(3, 2), (3, 24), (8.5, 19), (12.5, 28), (16, 26.5), (12, 18), (19.5, 18)])
+    return done(im, n), (3, 2)
+
+def hand(n):
+    im = canvas(n); d = ImageDraw.Draw(im)
+    outlined_poly(d, n, [(10, 3), (13.5, 3), (13.5, 13), (25, 15), (26, 18), (24, 28), (11, 28), (5, 18), (7, 16.5), (10, 19)])
+    return done(im, n), (11, 3)
+
+def text(n):
+    im = canvas(n); d = ImageDraw.Draw(im)
+    for line, wd in ((LINE, 4.2), (FG, 2)):
+        d.line(P(n, [(16, 6), (16, 26)]), fill=line, width=w(n, wd))
+        for y in (6, 26): d.line(P(n, [(12, y), (20, y)]), fill=line, width=w(n, wd))
+    return done(im, n), (16, 16)
+
+def ring(n, r=6.5, dot=True):
+    im = canvas(n); d = ImageDraw.Draw(im); c = 16 * n * SS / 32
+    R = r * n * SS / 32
+    d.ellipse((c - R, c - R, c + R, c + R), outline=LINE, width=w(n, 4.2))
+    d.ellipse((c - R, c - R, c + R, c + R), outline=FG, width=w(n, 2))
+    if dot:
+        q = 1.6 * n * SS / 32
+        d.ellipse((c - q, c - q, c + q, c + q), fill=FG, outline=LINE, width=w(n, 0.8))
+    return done(im, n), (16, 16)
+
+def crosshair(n):
+    im = canvas(n); d = ImageDraw.Draw(im)
+    for line, wd in ((LINE, 4), (FG, 2)):
+        for a, b in (((16, 4), (16, 12)), ((16, 20), (16, 28)), ((4, 16), (12, 16)), ((20, 16), (28, 16))):
+            d.line(P(n, [a, b]), fill=line, width=w(n, wd))
+    return done(im, n), (16, 16)
+
+def arrows(n, angle):
+    im = canvas(n); d = ImageDraw.Draw(im)
+    pts = [(-12, 0), (-6, -5), (-6, -2), (6, -2), (6, -5), (12, 0), (6, 5), (6, 2), (-6, 2), (-6, 5)]
+    a = math.radians(angle)
+    outlined_poly(d, n, [(16 + x * math.cos(a) - y * math.sin(a), 16 + x * math.sin(a) + y * math.cos(a)) for x, y in pts])
+    return done(im, n), (16, 16)
+
+def move(n):
+    a, _ = arrows(n, 0); b, _ = arrows(n, 90)
+    return Image.alpha_composite(a, b), (16, 16)
+
+def wait(n, frame=0):
+    im = canvas(n); d = ImageDraw.Draw(im); c = 16 * n * SS / 32; R = 9 * n * SS / 32
+    d.ellipse((c - R, c - R, c + R, c + R), outline=LINE, width=w(n, 5))
+    d.ellipse((c - R, c - R, c + R, c + R), outline=(90, 90, 90, 255), width=w(n, 3))
+    st = frame * 30
+    d.arc((c - R, c - R, c + R, c + R), st, st + 100, fill=FG, width=w(n, 3))
+    return done(im, n), (16, 16)
+
+def no(n):
+    im = canvas(n); d = ImageDraw.Draw(im); c = 16 * n * SS / 32; R = 9 * n * SS / 32
+    for col, wd in ((LINE, 5), (FG, 3)):
+        d.ellipse((c - R, c - R, c + R, c + R), outline=col, width=w(n, wd))
+        k = R * 0.7
+        d.line((c - k, c - k, c + k, c + k), fill=col, width=w(n, wd))
+    return done(im, n), (16, 16)
+
+def xcursor(path, frames):
+    """frames: list of (size, image, hot, delay)"""
+    chunks = []
+    for size, im, (hx, hy), delay in frames:
+        px = bytearray()
+        raw = im.tobytes()
+        for i in range(0, len(raw), 4):   # premultiplied ARGB, little endian
+            r, g, b, a = raw[i:i + 4]
+            px += struct.pack("<I", (a << 24) | (r * a // 255 << 16) | (g * a // 255 << 8) | (b * a // 255))
+        hot = (round(hx * size / 32), round(hy * size / 32))
+        chunks.append((size, struct.pack("<9I", 36, 0xfffd0002, size, 1, im.width, im.height, min(hot[0], im.width - 1), min(hot[1], im.height - 1), delay) + bytes(px)))
+    pos = 16 + 12 * len(chunks)
+    toc, body = b"", b""
+    for size, data in chunks:
+        toc += struct.pack("<3I", 0xfffd0002, size, pos + len(body)); body += data
+    with open(path, "wb") as f:
+        f.write(b"Xcur" + struct.pack("<3I", 16, 0x10000, len(chunks)) + toc + body)
+
+def static(fn): return lambda: [(s, *fn(s), 0) for s in SIZES]
+SHAPES = {
+    "default": static(arrow), "pointer": static(hand), "text": static(text), "crosshair": static(crosshair),
+    "move": static(move), "ew-resize": static(lambda n: arrows(n, 0)), "ns-resize": static(lambda n: arrows(n, 90)),
+    "nwse-resize": static(lambda n: arrows(n, 45)), "nesw-resize": static(lambda n: arrows(n, 135)),
+    "not-allowed": static(no),
+    "wait": lambda: [(s, *wait(s, f), 60) for f in range(12) for s in SIZES],
+}
+ALIASES = {
+    "default": "left_ptr arrow top_left_arrow", "pointer": "hand2 hand1 pointing_hand", "text": "xterm ibeam",
+    "crosshair": "cross tcross", "move": "fleur all-scroll grabbing grab dnd-move", "wait": "watch progress left_ptr_watch",
+    "ew-resize": "sb_h_double_arrow h_double_arrow col-resize e-resize w-resize left_side right_side",
+    "ns-resize": "sb_v_double_arrow v_double_arrow row-resize n-resize s-resize top_side bottom_side",
+    "nwse-resize": "nw-resize se-resize top_left_corner bottom_right_corner size_fdiag",
+    "nesw-resize": "ne-resize sw-resize top_right_corner bottom_left_corner size_bdiag",
+    "not-allowed": "crossed_circle no-drop forbidden",
+}
+
+def build(name, comment, override):
+    d = os.path.join(OUT, name); shutil.rmtree(d, ignore_errors=True); os.makedirs(d + "/cursors")
+    with open(d + "/index.theme", "w") as f:
+        f.write(f"[Icon Theme]\nName={name}\nComment={comment}\n")
+    for shape, make in SHAPES.items():
+        xcursor(f"{d}/cursors/{shape}", override.get(shape, make)())
+        for a in ALIASES[shape].split():
+            os.symlink(shape, f"{d}/cursors/{a}")
+
+build("Nateli", "Nateli cursors", {})
+ringed = static(ring)
+build("Nateli-Ring", "Nateli small ring cursor (games and everyday)", {"default": ringed, "pointer": static(lambda n: ring(n, 5, True)), "crosshair": static(lambda n: ring(n, 4, True))})
+print("cursors written to", os.path.normpath(OUT))

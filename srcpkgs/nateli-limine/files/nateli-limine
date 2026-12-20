@@ -5,30 +5,33 @@ import hashlib
 import os
 import re
 import shutil
+import struct
 import subprocess
 import tempfile
 
 
 def config(kernels, snapshots=(), others=(), cmdline="preempt=full",
-           root_uuid="", rootflags="", luks_uuid="", hashes=None, wallpaper=False, wallpaper_hash=""):
+           root_uuid="", rootflags="", luks_uuid="", hashes=None, wallpaper=False, wallpaper_hash="",
+           timeout=5, default_version=""):
     hashes = hashes or {}
     options = [cmdline.strip(), "root=UUID={}".format(root_uuid) if root_uuid else ""]
     if luks_uuid:
         options.append("rd.luks.uuid={}".format(luks_uuid))
     common = " ".join(x for x in options if x)
     # default_entry is 1-based: 0 matched nothing and the countdown never ran.
-    lines = ["timeout: 5", "default_entry: 1", "editor_enabled: no",
-             # Nateli look: white on black, "Nateli Linux" on top.
+    # Settings > Boot: 0 means wait for a key, not skip the menu.
+    lines = ["timeout: {}".format(timeout if timeout else "no"), "default_entry: 1", "editor_enabled: no",
+             # Nateli look: white on black, "Nateli Linux" on top
              "interface_branding: Nateli Linux", "interface_branding_colour: ffffff",
              "interface_help_colour: 9a9a9a", "interface_help_colour_bright: ffffff",
              "term_background: 000000", "term_foreground: ffffff",
-             # Same size on every screen: on high-resolution laptops the native mode made the menu tiny
-             # and pushed it into a corner, and the 1080p wallpaper didn't line up. Screens without
-             # this mode keep their own. The key help line covered the wallpaper's logo: hidden.
+             # same size on every screen: the native mode made the menu tiny on high-resolution
+             # laptops and the 1080p wallpaper didn't line up. Screens without this mode keep
+             # their own. The key help line covered the wallpaper's logo: hidden.
              "interface_resolution: 1920x1080", "interface_help_hidden: yes"]
     if wallpaper:
-        # Dimmed eclipse behind the menu; transparent terminal so it shows through.
-        # The hash lets it show under Secure Boot too (Limine skips unhashed wallpapers there).
+        # dimmed eclipse behind the menu; transparent terminal so it shows through.
+        # the hash lets it show under Secure Boot too, where Limine skips unhashed wallpapers.
         lines += ["wallpaper: boot():/EFI/limine/nateli-wallpaper.png" + ("#" + wallpaper_hash if wallpaper_hash else ""),
                   "wallpaper_style: stretched",
                   "term_background: ff000000", "term_foreground: d0d0d0", "term_margin: 120"]
@@ -38,6 +41,8 @@ def config(kernels, snapshots=(), others=(), cmdline="preempt=full",
         return tuple(int(x) for x in re.findall(r"\d+", kernel[0]))
 
     ordered = sorted(kernels, key=version_key, reverse=True)
+    # Settings > Kernel default: that kernel is entry 1, from GRUB_TOP_LEVEL
+    ordered.sort(key=lambda k: k[0] != default_version)
     for version, image, initrd in ordered:
         lines += ["/Nateli Linux ({})".format(version), "    protocol: linux",
                   "    kernel_path: boot():/nateli/vmlinuz-{}#{}".format(version, hashes.get("vmlinuz-" + version, "")),
@@ -55,7 +60,7 @@ def config(kernels, snapshots=(), others=(), cmdline="preempt=full",
     return "\n".join(lines)
 
 
-# Bootloaders of other systems on any EFI partition: (folder, file, name). First match per folder wins.
+# bootloaders of other systems on any EFI partition: folder, file, name; first match wins
 KNOWN = [("Microsoft", "Boot/bootmgfw.efi", "Windows")]
 SKIP = {"boot", "limine", "nateli"}   # fallback loader and our own
 SAFE = re.compile(r"[A-Za-z0-9._-]{1,64}")
@@ -73,7 +78,7 @@ def other_systems(esps):
         if not efi:
             continue
         for folder in sorted(os.listdir(efi)):
-            # Names go into limine.conf: only plain folder names, nothing that could add lines or options.
+            # names go into limine.conf: plain folder names only, nothing that adds lines or options
             if not SAFE.fullmatch(folder) or folder.lower() in SKIP or not os.path.isdir(os.path.join(efi, folder)):
                 continue
             rel = None
@@ -123,11 +128,38 @@ def _uuid(device):
         return ""
 
 
-# Secure Boot (set up by nateli-secureboot): shim starts grubx64.efi from its own folder, so Limine goes
-# there, with the BLAKE2b of limine.conf baked in and signed with the user's key. Limine then refuses a
-# changed menu or any file without a matching hash, and its editor is off.
+# Secure Boot: shim starts grubx64.efi from its own folder, so Limine goes there,
+# with the BLAKE2b of limine.conf baked in and signed with the user's key. Limine
+# then refuses a changed menu or any file without a matching hash, editor off.
 SB_KEY = "/etc/nateli/secureboot/MOK.key"
 SB_CERT = "/etc/nateli/secureboot/MOK.crt"
+
+
+SBAT = (b"sbat,1,SBAT Version,sbat,1,https://github.com/rhboot/shim/blob/main/SBAT.md\n"
+        b"limine,1,Limine,limine,1,https://limine-bootloader.org\n")
+
+
+def add_sbat(path):
+    """shim refuses a loader without an .sbat section; Limine has none, so add one."""
+    d = bytearray(open(path, "rb").read())
+    u16 = lambda o: struct.unpack_from("<H", d, o)[0]
+    u32 = lambda o: struct.unpack_from("<I", d, o)[0]
+    up = lambda v, a: (v + a - 1) // a * a
+    pe = u32(0x3C); n = u16(pe + 6); opt = pe + 24; sh = opt + u16(pe + 20)
+    secs = [sh + 40 * i for i in range(n)]
+    if any(d[s:s + 8].rstrip(b"\0") == b".sbat" for s in secs):
+        return
+    salign, falign = u32(opt + 32), u32(opt + 36)
+    if sh + 40 * (n + 1) > min(u32(s + 20) for s in secs if u32(s + 20)):
+        raise RuntimeError("no room for an .sbat section header")
+    va = up(max(u32(s + 12) + max(u32(s + 8), u32(s + 16)) for s in secs), salign)
+    raw = up(len(d), falign)
+    d += b"\0" * (raw - len(d)) + SBAT + b"\0" * (up(len(SBAT), falign) - len(SBAT))
+    struct.pack_into("<8sIIIIIIHHI", d, sh + 40 * n, b".sbat", len(SBAT), va, up(len(SBAT), falign), raw,
+                     0, 0, 0, 0, 0x40000040)
+    struct.pack_into("<H", d, pe + 6, n + 1)
+    struct.pack_into("<I", d, opt + 56, up(va + len(SBAT), salign))
+    open(path, "wb").write(d)
 
 
 def secure_boot(loader, text):
@@ -137,6 +169,7 @@ def secure_boot(loader, text):
     shutil.copy2("/usr/share/limine/BOOTX64.EFI", grub + ".new")
     subprocess.run(["limine", "enroll-config", grub + ".new", hashlib.blake2b(text.encode()).hexdigest()],
                    check=True, capture_output=True)
+    add_sbat(grub + ".new")
     subprocess.run(["sbsign", "--key", SB_KEY, "--cert", SB_CERT, "--output", grub + ".signed", grub + ".new"],
                    check=True, capture_output=True)
     os.unlink(grub + ".new")
@@ -165,6 +198,28 @@ def root_info():
     return root_uuid, rootflags, luks_uuid
 
 
+def boot_settings(confs):
+    """Kernel options, timeout and default kernel, from the same files Settings > Boot writes for GRUB."""
+    cmdline, timeout, default_version = "preempt=full", 5, ""
+    for conf in confs:
+        try:
+            for line in open(conf, encoding="utf-8"):
+                match = re.match(r"^\s*(CMDLINE|GRUB_CMDLINE_LINUX_DEFAULT|GRUB_TIMEOUT|GRUB_TOP_LEVEL)=(.*)$", line)
+                if not match:
+                    continue
+                key, value = match.group(1), match.group(2).strip().strip("\"'")
+                if key == "GRUB_TIMEOUT":
+                    if re.fullmatch(r"\d{1,2}", value):
+                        timeout = min(int(value), 30)
+                elif key == "GRUB_TOP_LEVEL":
+                    default_version = os.path.basename(value)[8:] if os.path.basename(value).startswith("vmlinuz-") else ""
+                else:
+                    cmdline = value or cmdline
+        except OSError:
+            pass
+    return cmdline, timeout, default_version
+
+
 def main():
     esp = next((p for p in ("/boot/efi", "/efi", "/boot") if os.path.ismount(p)), None)
     if not esp:
@@ -184,16 +239,7 @@ def main():
     for path in glob.glob(os.path.join(target, "vmlinuz-*")) + glob.glob(os.path.join(target, "initramfs-*.img")):
         if os.path.basename(path) not in active:
             os.unlink(path)
-    cmdline = "preempt=full"
-    # Same kernel options as GRUB (void-config and nateli-hw write them there).
-    for conf in ("/etc/default/grub", "/etc/default/nateli-cmdline"):
-        try:
-            for line in open(conf, encoding="utf-8"):
-                match = re.match(r"^\s*(?:CMDLINE|GRUB_CMDLINE_LINUX_DEFAULT)=(.*)$", line)
-                if match:
-                    cmdline = match.group(1).strip().strip("\"'") or cmdline
-        except OSError:
-            pass
+    cmdline, timeout, default_version = boot_settings(("/etc/default/grub", "/etc/default/nateli-cmdline"))
     snapshots = []
     try:
         out = subprocess.run(["snapper", "-c", "root", "list", "--columns", "number,description"],
@@ -213,7 +259,7 @@ def main():
     if any(not hashes.get("vmlinuz-" + version) or
            not hashes.get("initramfs-" + version + ".img") for version, _image, _initrd in kernels):
         raise SystemExit("nateli-limine: refusing to write entries without kernel and initramfs BLAKE2b hashes")
-    # Limine reads <its EFI folder>/limine.conf first; boot():/ is then the ESP itself.
+    # Limine reads <its EFI folder>/limine.conf first; boot():/ is then the ESP
     loader = os.path.join(esp, "EFI/limine")
     os.makedirs(loader, exist_ok=True)
     shutil.copy2("/usr/share/limine/BOOTX64.EFI", os.path.join(loader, "BOOTX64.EFI"))   # keep it current
@@ -225,12 +271,13 @@ def main():
         with open(wall, "rb") as image_file:
             wall_hash = hashlib.blake2b(image_file.read()).hexdigest()
     text = config(kernels, snapshots, others, cmdline, root_uuid, rootflags, luks_uuid, hashes,
-                  wallpaper=os.path.isfile(wall), wallpaper_hash=wall_hash)
+                  wallpaper=os.path.isfile(wall), wallpaper_hash=wall_hash,
+                  timeout=timeout, default_version=default_version)
     with open(os.path.join(loader, "limine.conf"), "w", encoding="utf-8") as stream:
         stream.write(text)
     secure_boot(loader, text)
-    # The installer made Limine the fallback loader too (EFI/BOOT, for firmware that ignores boot
-    # entries); a limine.conf there marks that. Limine started from EFI/BOOT reads that copy.
+    # the installer made Limine the fallback loader too, at EFI/BOOT for firmware that ignores
+    # boot entries; a limine.conf there marks that. Limine started there reads it.
     fallback = os.path.join(esp, "EFI/BOOT")
     if os.path.isfile(os.path.join(fallback, "limine.conf")):
         shutil.copy2("/usr/share/limine/BOOTX64.EFI", os.path.join(fallback, "BOOTX64.EFI"))

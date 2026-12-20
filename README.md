@@ -15,7 +15,7 @@
 </p>
 
 > [!NOTE]
-> **Pre-release.** Nateli 0.2 "Anarekli" is still being tested, so expect a few rough edges. See what is new in the [changelog](CHANGELOG.md).
+> **Pre-release.** Nateli 0.3 "Tsa" is still being tested, so expect a few rough edges. See what is new in the [changelog](CHANGELOG.md).
 
 ## What is Nateli?
 
@@ -38,7 +38,7 @@ It is built on [Void Linux](https://voidlinux.org), a fast and simple Linux that
 | **File system** | Btrfs with snapshots (or ext4), optional disk encryption |
 | **Login** | ly |
 | **Sound** | PipeWire |
-| **Release** | 0.2.3 "Anarekli" |
+| **Release** | 0.3 "Tsa" |
 
 ## Highlights
 

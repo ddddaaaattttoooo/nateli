@@ -3,7 +3,7 @@ import Quickshell
 import QtQuick.Layouts
 import Quickshell.Io
 
-// Keyboard and mouse: layouts, key repeat, touchpad tap and natural scrolling, pointer speed (nateli-look).
+// Keyboard and mouse: layouts, key repeat, touchpad, pointer speed
 SettingsPage {
     id: page
     resetPage: "input"
@@ -14,8 +14,8 @@ SettingsPage {
     readonly property bool niri: wm.includes("niri")
     readonly property bool river: wm.includes("river")
     readonly property bool i3: !Quickshell.env("WAYLAND_DISPLAY") && wm.includes("i3")
-    readonly property bool gesturesAvailable: sway || i3
-    readonly property bool scrollAvailable: sway || niri || i3
+    readonly property bool gesturesAvailable: Desktop.can("gestures")
+    readonly property bool scrollAvailable: Desktop.can("scroll")
     function get() { read.running = true }
     Process {
         id: read

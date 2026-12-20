@@ -2,40 +2,46 @@
 
 All notable changes to Nateli Linux. Newest first.
 
-## Unreleased (0.3)
+## 0.3 "Tsa" (2026-12-20)
 
-- Hardware check: the live USB says right away whether Wi-Fi, graphics, sound, Bluetooth, touchpad and webcam
-  work on this PC, in plain words (for example a Broadcom card that needs its driver). The same list is in
-  Settings > Health (`nateli-hwcheck`).
-- Self-repair: every start puts back what a broken or interrupted install left out (the login screen,
-  network, logins, Nvidia KMS), so a PC stuck at a text login fixes itself after one reboot. `nateli-update`
-  rebuilds the Nvidia driver when it is missing for a kernel instead of only warning.
-- Settings > Accessibility: bigger text (bar, menus, Settings and apps in one switch), a high-contrast theme,
-  and the Orca screen reader (also in the installer's app list), which starts at every login once added.
-- Settings works from the keyboard: Tab moves between buttons (the focused one has a ring), Enter or Space
-  presses it, Ctrl+Tab / Ctrl+Shift+Tab change the page, Ctrl+Home goes back to the page list. Buttons and
-  pages have names for the screen reader.
-- Snapshots say what changed: "Before: Updated 178 packages, installed lutris" after an update, and
-  "Before: adding gaming" when an Extras pack is added or removed (a restore point is now taken then too).
-- Restore in Settings > Snapshots: one click (and a Yes) makes a snapshot the system from the next restart.
-  Your files in /home are not touched, and the system from before is kept once as a way back.
-- Anti-cheat: Proton games with Easy Anti-Cheat or BattlEye also work in Lutris, umu and Heroic once Steam
-  has the runtimes (Steam > Library > Tools); Nateli points Proton at them. The handbook says which games work.
-- Shared looks: Settings > Look > Shared looks lists full setups people shared on GitHub and uses one in a
-  click (`nateli-look gallery`, `nateli-look install NAME`; Undo goes back).
-- Update notifications on every desktop: "12 updates are available" with an Update now button, 5 minutes
-  after login and then every 3 hours (only again when the number changes). Off in Settings > Updates.
-- Notification popups on the window managers show the buttons apps offer (like Update now).
-- Bigger text (Settings > Accessibility) also makes Qt apps bigger on the window managers.
-- Laptops with two graphics chips (Intel/AMD + Nvidia or AMD): games set up with game-performance run on the faster chip. Settings > Toggles can switch them to the built-in one to save battery.
-- FPS counter for games (Settings > Toggles): MangoHud shows FPS, CPU/GPU load and temperatures; installed when first switched on.
-- nateli-update also updates Flatpak apps (system and your own); the update notice and Settings > Updates count them.
-- The live USB has Files (Nautilus, opens USB drives and other disks) and Firefox, to save files or look something up before installing.
-- Settings > Snapshots > Your files: a copy of /home every day, the last 7 kept, to get back deleted or changed files (Btrfs installs; off by default).
-- Settings > Health > Report a problem: saves one file with what helps find a problem (versions, checks, devices, login log), without your name, network addresses or serial numbers. Also `nateli-report` in a terminal.
-- The update notice stays 15 seconds and comes back at the next check if nobody answered it.
-- `nateli-rescue` on the live USB (`nateli-fix-wifi` still works): fixes an installed Nateli that has no
-  login screen, a black screen on Nvidia, or no Wi-Fi/Bluetooth, using the live system's internet.
+New ISO. Updating from 0.2.3: run `nateli-update`.
+
+New stuff
+- App store: Settings > Apps, Void + Flathub in one search
+- Firewall on by default (printers, .local and KDE Connect still work), weekly SSD trim
+- Clean up button in Settings > Health
+- Hardware check on the live USB and in Settings > Health
+- Self-repair on boot + `nateli-rescue` on the live USB
+- Accessibility page: bigger text, high contrast, Orca. Settings works with the keyboard now
+- Snapshots say what changed, one-click restore, daily copies of /home (Btrfs, off by default)
+- Report a problem button (`nateli-report`), no names/IPs/serials in it
+- Update notices on every desktop, Flatpak updates too
+- Live USB has Files and Firefox
+- Secure Boot from Settings > Boot: one button, the blue screen password is `nateli`
+
+Looks
+- 5 new themes: Tsa, Tsa Sky, Dracula, One Dark, Solarized
+- Tsa wallpapers: sky, sun, sunset, light eclipse, eclipse per theme
+- Cursors: Nateli + Nateli-Ring (small ring)
+- Shared looks from GitHub in Settings > Look
+- XFCE and Cinnamon follow the theme. Wallpaper/cursor/icons work on KDE, XFCE, LXQt, Cinnamon
+- Settings only shows what your desktop supports
+- XFCE and LXQt look nicer: rounded corners, styled panels, Papirus in your color
+- Bar: left or right, pick and order items (CPU, memory, temp, disk, power), spacing, text size
+- Advanced look options: edit/reset/reload WM config, outer gaps (Sway, i3)
+
+Gaming
+- Anti-cheat (EAC/BattlEye) Proton games work in Lutris, umu and Heroic too
+- Fortnite: `nateli-eac` runs Epic's anti-cheat on runit and sets up CachyOS's signed anti-cheat start. Settings > Boot "Restart for anti-cheat games". Steps in the handbook. Not tested on real hardware yet
+- FPS counter toggle (MangoHud)
+- Hybrid laptops: games run on the fast GPU, switchable in Toggles
+
+Fixes
+- Limine ignored boot timeout and default kernel; timeout 0 skipped the menu
+- Newer Nvidia cards got nouveau
+- Rescue USB missed installs that never booted, didn't mount /boot/efi
+- Battery limit turned auto power saver off
+- Notification popups show app buttons, update notice stays longer
 
 ## 0.2.3 "Anarekli" (2026-12-17)
 

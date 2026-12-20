@@ -16,4 +16,8 @@ if [ -e "$R/usr/lib/modprobe.d/nvidia.conf" ] || [ -e "$R/etc/modprobe.d/nvidia.
 	mkdir -p "$R/etc/modprobe.d"
 	[ -e "$R/etc/modprobe.d/90-nateli-nvidia.conf" ] || printf 'options nvidia_drm modeset=1 fbdev=1\n' > "$R/etc/modprobe.d/90-nateli-nvidia.conf"
 fi
+# flatpak without flathub (pulled in by another package): the app store needs it; repo file is local, no network
+if [ -z "$R" ] && command -v flatpak >/dev/null 2>&1 && ! flatpak remotes --system 2>/dev/null | grep -q '^flathub'; then
+	flatpak remote-add --system --if-not-exists flathub /usr/share/nateli/flathub.flatpakrepo >/dev/null 2>&1 || true
+fi
 exit 0

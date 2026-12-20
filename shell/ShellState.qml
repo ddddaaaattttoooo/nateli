@@ -75,6 +75,11 @@ Singleton {
     property alias barSize: widgets.barSize
     property alias barMargin: widgets.barMargin
     property alias barOpacity: widgets.barOpacity
+    property alias barPills: widgets.barPills
+    property alias barSpacing: widgets.barSpacing
+    property alias barText: widgets.barText
+    property alias barLogo: widgets.barLogo
+    property alias barBorder: widgets.barBorder
     property alias settingsSimple: widgets.settingsSimple
     // Room pop-out panels leave for the bar.
     readonly property int edgeTop: !barHidden && barPosition === "top" ? barSize + 12 : 10
@@ -100,6 +105,11 @@ Singleton {
             property int barSize: 28                 // bar height (side bars are 12 wider)
             property int barMargin: 6                // gap to the screen edge when floating or islands
             property real barOpacity: 1              // bar background: 1 solid .. 0.5 see-through
+            property bool barPills: false            // each item on its own rounded piece
+            property int barSpacing: 14              // space between items
+            property real barText: 1                 // bar text size
+            property bool barLogo: true              // Nateli logo (opens the app launcher)
+            property bool barBorder: true            // thin line around a floating bar
             property bool settingsSimple: false      // Settings shows only the everyday pages
             property bool clock12h: false            // 12-hour with AM/PM, everywhere
             property bool clockSeconds: false        // seconds in the bar

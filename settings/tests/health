@@ -90,6 +90,10 @@ printf 'nvidia580/580.76.05, 7.3.8_1, x86_64: installed\nnvidia580/580.76.05, 6.
 run
 [ "$rc" = 0 ] || fail "nvidia580 exited $rc"
 line 'ok nvidia: nvidia580 module built for 2 kernel(s)'
+printf 'nvidia/580.196.07, 7.3.8_1, x86_64: installed\nnvidia/580.196.07, 6.18.55_1, x86_64: installed\n' > "$t/fake/dkms"
+run
+[ "$rc" = 0 ] || fail "nvidia580 with nvidia module exited $rc"
+line 'ok nvidia: nvidia580 module built for 2 kernel(s)'
 
 # Many updates: warn above 100.
 base

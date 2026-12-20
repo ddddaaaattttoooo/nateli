@@ -1,0 +1,45 @@
+#!/bin/sh
+# nateli-look on the desktop environments: wallpaper, cursor and icons through each one's own tool. Run: sh shell/wm/tests/look-de
+set -eu
+here=$(cd "$(dirname "$0")/.." && pwd)
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+fail() { echo "FAIL: $*"; exit 1; }
+export HOME=$T/home XDG_CONFIG_HOME=$T/cfg PATH="$T/bin:$PATH" WAYLAND_DISPLAY= DISPLAY=
+mkdir -p "$T/bin" "$T/cfg" "$T/home"; : > "$T/calls"
+for t in plasma-apply-wallpaperimage plasma-apply-cursortheme pcmanfm-qt gsettings xfconf-query swaymsg swaybg riverctl feh i3-msg pkill; do
+	printf '#!/bin/sh\necho "%s $*" >> "%s"\n[ "$1 $2 $3 $4" = "-c xfce4-desktop -l " ] && printf "/backdrop/screen0/monitor0/workspace0/last-image\\n/backdrop/screen0/monitor0/workspace0/color-style\\n"\nexit 0\n' "$t" "$T/calls" > "$T/bin/$t"
+	chmod 755 "$T/bin/$t"
+done
+img=$T/wall.png; : > "$img"
+export XDG_DATA_HOME=$T/data
+mkdir -p "$T/data/icons/TestIcons/48x48" "$T/data/icons/TestCursor/cursors"; : > "$T/data/icons/TestIcons/index.theme"
+look() { sh "$here/nateli-look" "$@" >/dev/null 2>&1 || true; }
+for d in KDE XFCE LXQt X-Cinnamon; do XDG_CURRENT_DESKTOP=$d look set wallpaper "$img"; XDG_CURRENT_DESKTOP=$d look set cursor TestCursor; XDG_CURRENT_DESKTOP=$d look set icons TestIcons; done
+c=$(cat "$T/calls")
+for want in "plasma-apply-wallpaperimage $img" "plasma-apply-cursortheme TestCursor" \
+	"xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitor0/workspace0/last-image -s $img" \
+	"xfconf-query -c xsettings -p /Gtk/CursorThemeName -s TestCursor" "xfconf-query -c xsettings -p /Net/IconThemeName -s TestIcons" \
+	"pcmanfm-qt --set-wallpaper=$img --wallpaper-mode=zoom" \
+	"gsettings set org.cinnamon.desktop.background picture-uri file://$img" \
+	"gsettings set org.cinnamon.desktop.interface cursor-theme TestCursor" "gsettings set org.cinnamon.desktop.interface icon-theme TestIcons"; do
+	printf '%s\n' "$c" | grep -qxF "$want" || fail "missing call: $want"
+done
+printf '%s\n' "$c" | grep -q 'color-style -s' && fail "xfce: non-image property changed"
+grep -qx 'cursor_theme=TestCursor' "$T/cfg/lxqt/session.conf" || fail "lxqt cursor"
+grep -qx 'icon_theme=TestIcons' "$T/cfg/lxqt/lxqt.conf" || fail "lxqt icons"
+XDG_CURRENT_DESKTOP=XFCE look set cursor 'bad;name'
+grep -q 'bad;name' "$T/calls" && fail "unsafe cursor name passed on"
+# Every one of the 9 desktops: wallpaper and cursor reach that desktop's own tool or config.
+mkdir -p "$T/cfg/niri" "$T/cfg/driftwm"; cp "$here/niri/config.kdl" "$T/cfg/niri/"; cp "$here/driftwm/config.toml" "$T/cfg/driftwm/"
+for d in sway river niri i3; do : > "$T/calls"
+	XDG_CURRENT_DESKTOP=$d look set wallpaper "$img"; XDG_CURRENT_DESKTOP=$d look set cursor TestCursor; sleep 0.2
+	case $d in
+	sway) grep -q "swaymsg.*bg.*$img" "$T/calls" && grep -q 'swaymsg.*xcursor_theme.*TestCursor' "$T/calls" ;;
+	river) grep -q "swaybg.*$img" "$T/calls" && grep -q 'riverctl xcursor-theme TestCursor' "$T/calls" ;;
+	niri) grep -q "swaybg.*$img" "$T/calls" && grep -q 'xcursor-theme "TestCursor"' "$T/cfg/niri/config.kdl" ;;
+	i3) grep -q "feh.*$img" "$T/calls" && grep -qx "Xcursor.theme: TestCursor" "$HOME/.Xresources" ;;
+	esac || fail "$d: wallpaper or cursor not applied"
+done
+XDG_CURRENT_DESKTOP=driftwm look set wallpaper "$img"
+grep -q "path = \"$img\"" "$T/cfg/driftwm/config.toml" || fail "driftwm: wallpaper not applied"
+echo "nateli-look desktops: all checks passed (9 desktops)"

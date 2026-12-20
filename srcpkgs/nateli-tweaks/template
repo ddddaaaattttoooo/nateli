@@ -2,7 +2,7 @@
 # Settings based on CachyOS-Settings (https://github.com/CachyOS/CachyOS-Settings, GPL-3.0).
 pkgname=nateli-tweaks
 version=0.1.0
-revision=17
+revision=18
 depends="zramen earlyoom irqbalance power-profiles-daemon xmirror curl python3"
 short_desc="Nateli Linux performance tweaks (zram, sysctl, I/O schedulers, ntsync)"
 maintainer="Nateli Linux <nateli@invalid>"
@@ -23,6 +23,7 @@ do_install() {
 	vinstall ${FILESDIR}/30-nateli-no-x11-bell.conf 644 usr/share/pipewire/pipewire.conf.d
 	vinstall ${FILESDIR}/60-nateli-tweaks.sh 644 etc/runit/core-services
 	vinstall ${FILESDIR}/os-release 644 usr/share/nateli
+	vinstall ${FILESDIR}/flathub.flatpakrepo 644 usr/share/nateli
 	vinstall ${FILESDIR}/nateli-local-bin.sh 644 etc/profile.d
 	vinstall ${FILESDIR}/nateli-anticheat.sh 644 etc/profile.d
 	vinstall ${FILESDIR}/ly-setup.sh 755 usr/share/nateli/ly

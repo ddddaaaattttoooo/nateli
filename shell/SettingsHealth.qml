@@ -9,6 +9,15 @@ SettingsPage {
     property var checks: []
     property bool done: false
     property string report: ""
+    property string cleanState: ""   // "", ask, busy or the result line
+
+    Process {
+        id: cleaner
+        command: ["nateli-ctl", "clean"]
+        stdout: StdioCollector { id: cleanOut }
+        onExited: exitCode => page.cleanState = exitCode === 0 ? (cleanOut.text.trim().split("\n").pop() || I18n.t("Done."))
+            : I18n.t("Clean up did not run (wrong password or cancelled).")
+    }
 
     function color(status) {
         if (status === "fail" || status === "bad") return Theme.red
@@ -23,7 +32,7 @@ SettingsPage {
         return "●"
     }
 
-    // nateli-report prints the file it wrote; the path is also copied when wl-copy is there.
+    // nateli-report prints the file it wrote; copies the path when wl-copy is there
     Process {
         id: reporter
         command: ["sh", "-c", "f=$(nateli-report) && echo \"$f\" && { printf %s \"$f\" | wl-copy 2>/dev/null || true; }"]
@@ -33,7 +42,7 @@ SettingsPage {
     Process {
         id: health
         running: true
-        // System checks, then this PC's hardware (Wi-Fi, graphics, sound, Bluetooth, touchpad, webcam).
+        // system checks, then this PC's hardware
         command: ["sh", "-c", "nateli-health; nateli-hwcheck"]
         stdout: StdioCollector {
             onStreamFinished: {
@@ -58,19 +67,34 @@ SettingsPage {
         Layout.fillWidth: true
         Text {
             Layout.fillWidth: true
-            wrapMode: Text.Wrap   // three buttons share the row: wrap instead of running under them
+            wrapMode: Text.Wrap   // wrap instead of running under the buttons
             text: page.done ? I18n.t("This only reads the system, nothing is changed.") : I18n.t("Checking…")
             color: Theme.dim
             font.family: Theme.font
             font.pixelSize: Theme.fontSize
         }
-        // nateli-doctor explains each problem and fixes it after asking (in a terminal, asks for the password).
+        // nateli-doctor explains each problem and fixes it after asking, in a terminal
         SettingsButton {
-            // Always shown: the doctor also checks drivers, Lutris and old kernels, which this list doesn't.
+            // always shown: the doctor checks drivers, Lutris and old kernels too
             visible: page.done
             label: I18n.t("Find and fix problems"); selected: page.checks.some(c => c.status === "fail" || c.status === "warn" || c.status === "bad")
             onClicked: Quickshell.execDetached(["nateli-terminal", "-e", "sh", "-c",
                 "nateli-doctor; echo; nateli-doctor fix; echo; read -p 'Press Enter to close' x"])
+        }
+        SettingsButton {
+            visible: page.cleanState !== "ask"
+            label: page.cleanState === "busy" ? I18n.t("Cleaning…") : I18n.t("Clean up")
+            onClicked: if (page.cleanState !== "busy") page.cleanState = "ask"
+        }
+        SettingsButton {
+            visible: page.cleanState === "ask"
+            label: I18n.t("Yes, clean up"); selected: true
+            onClicked: { page.cleanState = "busy"; cleaner.running = true }
+        }
+        SettingsButton {
+            visible: page.cleanState === "ask"
+            label: I18n.t("No")
+            onClicked: page.cleanState = ""
         }
         SettingsButton {
             label: I18n.t("Report a problem")
@@ -83,6 +107,16 @@ SettingsPage {
                 health.running = true
             }
         }
+    }
+    Text {
+        visible: page.cleanState !== ""
+        Layout.fillWidth: true
+        wrapMode: Text.Wrap
+        text: page.cleanState === "ask" ? I18n.t("Remove old kernels, unused packages and downloaded updates? Your files and apps stay.")
+            : page.cleanState === "busy" ? I18n.t("Cleaning up, this can take a minute…") : page.cleanState
+        color: Theme.fg
+        font.family: Theme.font
+        font.pixelSize: Theme.fontSize
     }
     Text {
         visible: page.report !== ""
@@ -135,5 +169,5 @@ SettingsPage {
             }
         }
     }
-    Item { Layout.fillHeight: true }   // keeps everything at the top
+    Item { Layout.fillHeight: true }   // keeps content at the top
 }

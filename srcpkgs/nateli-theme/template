@@ -1,8 +1,8 @@
 # Template file for 'nateli-theme'
-# Themes, nateli-theme command, rofi theme and menus, default user configs (theme/ in the Nateli repo).
+# Themes, nateli-theme command, rofi menus and default user configs
 pkgname=nateli-theme
 version=0.1.0
-revision=8
+revision=9
 depends="font-hack-ttf nerd-fonts-symbols-ttf libnotify git python3"
 short_desc="Nateli Linux themes, rofi menus and theme switcher"
 maintainer="Nateli Linux <nateli@invalid>"
@@ -24,7 +24,7 @@ do_install() {
 	for f in ${src}/themes/*.theme; do
 		vinstall "$f" 644 usr/share/nateli/themes
 	done
-	# Nateli logo (white N, transparent): UI, menu icon.
+	# Nateli logo, white N on transparent: UI and menu icon
 	for s in 512 128 64; do
 		vinstall ${src}/logo/nateli-logo-${s}.png 644 usr/share/nateli
 	done
@@ -32,7 +32,7 @@ do_install() {
 	vinstall ${src}/logo/nateli-round-256.png 644 usr/share/icons/hicolor/256x256/apps nateli.png
 	vinstall ${src}/logo/nateli-ascii.txt 644 usr/share/nateli
 	vinstall ${src}/logo/nateli-ascii-small.txt 644 usr/share/nateli
-	# GRUB boot menu theme (enabled by the installer when GRUB is the bootloader).
+	# GRUB boot menu theme, enabled by the installer when GRUB is the bootloader
 	for f in theme.txt background.png select_c.png select_w.png select_e.png dejavu-16.pf2 dejavu-20.pf2; do
 		vinstall ${src}/grub/$f 644 usr/share/grub/themes/nateli
 	done
@@ -40,17 +40,21 @@ do_install() {
 		vinstall $f 644 usr/share/grub/themes/nateli/icons
 	done
 	vinstall ${src}/ly/nateli-night.lua 644 usr/share/nateli/ly
-	vinstall ${src}/wallpapers/nateli-eclipse.png 644 usr/share/backgrounds/nateli
+	for f in ${src}/wallpapers/*; do
+		vinstall "$f" 644 usr/share/backgrounds/nateli
+	done
+	vmkdir usr/share/icons
+	cp -a ${src}/cursors/Nateli ${src}/cursors/Nateli-Ring ${DESTDIR}/usr/share/icons/
 	vinstall ${src}/autostart/nateli-first-login.desktop 644 etc/xdg/autostart
 	vinstall ${src}/autostart/nateli-sun.desktop 644 etc/xdg/autostart
 	vinstall ${src}/skel/.config/fastfetch/config.jsonc 644 etc/skel/.config/fastfetch
 	vinstall ${src}/bash/nateli-fastfetch.sh 644 etc/bash/bashrc.d
 	vinstall ${src}/fish/nateli-fastfetch.fish 644 etc/fish/conf.d
 	vinstall ${src}/logo/nateli-round-64.png 644 usr/share/icons/hicolor/64x64/apps nateli.png
-	# Start-button icon for the desktops (white N, transparent).
+	# start-button icon for the desktops, white N on transparent
 	vinstall ${src}/logo/nateli-logo-64.png 644 usr/share/icons/hicolor/64x64/apps nateli-start.png
 	vinstall ${src}/logo/nateli-logo-128.png 644 usr/share/icons/hicolor/128x128/apps nateli-start.png
-	# Black N for light themes (nateli-theme picks the one that shows).
+	# black N for light themes; nateli-theme picks the visible one
 	vinstall ${src}/logo/nateli-logo-dark-64.png 644 usr/share/icons/hicolor/64x64/apps nateli-start-dark.png
 	vinstall ${src}/logo/nateli-logo-dark-128.png 644 usr/share/icons/hicolor/128x128/apps nateli-start-dark.png
 	vinstall ${src}/kde/Nateli.colors 644 usr/share/color-schemes
@@ -64,8 +68,8 @@ do_install() {
 	vinstall ${src}/logo/nateli-logo-512.png 644 usr/share/plasma/look-and-feel/org.nateli.desktop/contents/splash/images nateli-logo.png
 	vinstall ${src}/kde/splash-preview.png 644 usr/share/plasma/look-and-feel/org.nateli.desktop/contents/previews splash.png
 	vinstall ${src}/kde/ksplashrc 644 etc/xdg
-	# Super+Enter and Ctrl+Alt+T open the terminal, Super+E opens Files, on KDE too (KDE global shortcut defaults).
-	# KWin reads a shortcut from kglobalaccel/ only when the same file is an installed app too.
+	# Super+Enter and Ctrl+Alt+T open the terminal, Super+E opens Files, on KDE too.
+	# KWin reads a shortcut from kglobalaccel/ only when the file is an installed app too.
 	vmkdir usr/share/kglobalaccel
 	for f in nateli-terminal nateli-files; do
 		vinstall ${src}/kde/$f.desktop 644 usr/share/applications
@@ -74,7 +78,7 @@ do_install() {
 	for f in ${src}/templates/*; do
 		vinstall "$f" 644 usr/share/nateli/theme-templates
 	done
-	# Defaults for new users (copied from /etc/skel when the account is created).
+	# defaults for new users, copied from /etc/skel at account creation
 	vinstall ${src}/rofi/config.rasi 644 etc/skel/.config/rofi
 	vinstall ${src}/skel/.config/rofi/nateli-colors.rasi 644 etc/skel/.config/rofi
 	vinstall ${src}/skel/.config/kitty/kitty.conf 644 etc/skel/.config/kitty

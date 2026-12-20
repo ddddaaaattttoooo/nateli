@@ -1,24 +1,44 @@
 #!/bin/sh
-# nateli-rescue (also nateli-fix-wifi): run from the live USB when an installed Nateli is broken:
-# only a text login (no login screen), black screen on Nvidia, or no Wi-Fi/Bluetooth.
-# Uses the live system's internet to update the installed system and put back what it is missing:
-# firmware, drivers for this PC (nateli-hw), services and the login screen (nateli-repair), Nvidia driver build.
+# nateli-rescue (also nateli-fix-wifi): fix an installed Nateli from the live USB.
+# use when it only reaches a text login, shows a black screen on Nvidia, or has no Wi-Fi/Bluetooth.
+# uses the live system's internet to update it and restore firmware, drivers, services and the login screen.
 set -eu
 [ "$(id -u)" = 0 ] || exec sudo "$0" "$@"
-m=/mnt/nateli-rescue; mkdir -p "$m"
+m=${NATELI_RESCUE_MNT:-/mnt/nateli-rescue}; mkdir -p "$m"
 found=""
 for dev in $(lsblk -rnpo NAME,FSTYPE | awk '$2=="btrfs"||$2=="ext4"||$2=="xfs"{print $1}'); do
 	for opt in subvol=@ ""; do
 		mount ${opt:+-o $opt} "$dev" "$m" 2>/dev/null || continue
-		if grep -qs '^ID=nateli' "$m/etc/os-release"; then found=$dev; break 2; fi
+		if grep -qs '^ID=nateli' "$m/etc/os-release" "$m/usr/share/nateli/os-release"; then found=$dev; break 2; fi
 		umount "$m"
 	done
 done
 [ -n "$found" ] || { echo "No installed Nateli found."; exit 1; }
 echo ":: Installed Nateli on $found"
+trap 'umount -R "$m" 2>/dev/null || true' EXIT
 for d in proc sys dev; do mount --rbind /$d "$m/$d"; done
+# mount EFI too: firmware and bootloader updates in the chroot need /boot/efi
+efi=""
+if [ -f "$m/etc/fstab" ]; then
+	efi=$(awk '!/^[ \t]*#/ && ($2 == "/boot/efi" || $2 == "/boot/efi/" || $2 == "/efi" || $2 == "/efi/") { print $1; exit }' "$m/etc/fstab")
+fi
+if [ -z "$efi" ]; then
+	rootdisk=$(lsblk -no PKNAME "$found" 2>/dev/null | head -1 || true)
+	for p in $(lsblk -rnpo NAME,PARTTYPE 2>/dev/null | awk 'tolower($2) == "c12a7328-f81f-11d2-ba4b-00a0c93ec93b" { print $1 }'); do
+		[ -n "$efi" ] || efi=$p
+		if [ -n "$rootdisk" ] && [ "$(lsblk -no PKNAME "$p" 2>/dev/null | head -1 || true)" = "$rootdisk" ]; then efi=$p; break; fi
+	done
+fi
+if [ -n "$efi" ]; then
+	efi=${efi#\"}; efi=${efi%\"}
+	mkdir -p "$m/boot/efi"
+	if mount "$efi" "$m/boot/efi" 2>/dev/null; then
+		echo ":: EFI partition on $efi mounted at /boot/efi"
+	else
+		echo ":: Could not mount the EFI partition ($efi)" >&2
+	fi
+fi
 cp -L /etc/resolv.conf "$m/etc/resolv.conf" 2>/dev/null || true
-trap 'umount -R "$m"' EXIT
 echo ":: Updating it with the live system's internet (firmware, Nateli fixes)"
 xbps-install -r "$m" -Syu xbps
 xbps-install -r "$m" -Syu
@@ -26,7 +46,8 @@ xbps-install -r "$m" -Sy linux-base wifi-firmware nateli-hw nateli-tweaks
 echo ":: Wi-Fi and graphics drivers for this PC"
 chroot "$m" nateli-hw install
 echo ":: Services and the login screen"
-NATELI_ROOT="$m" /usr/libexec/nateli/nateli-repair   # the USB's own copy: works on systems from before it existed
+repair=${NATELI_REPAIR:-/usr/libexec/nateli/nateli-repair}
+NATELI_ROOT="$m" "$repair"   # USB's own copy, works on older systems
 if chroot "$m" sh -c 'command -v dkms' >/dev/null 2>&1; then
 	echo ":: Building drivers (Nvidia, Broadcom) for every kernel"
 	for k in "$m"/usr/lib/modules/*; do chroot "$m" dkms autoinstall -k "${k##*/}" || true; done

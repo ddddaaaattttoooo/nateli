@@ -14,6 +14,9 @@ out=$(sb enable)
 printf '%s\n' "$out" | grep -q "run: nateli-limine" || fail "limine: nateli-limine not run"
 printf '%s\n' "$out" | grep -q "grub-install" && fail "limine: grub-install ran"
 [ -f "$t/boot/efi/EFI/limine/shimx64.efi" ] && [ -f "$t/boot/efi/EFI/limine/mmx64.efi" ] || fail "limine: shim not installed"
+sb enable --hash-file "$t/none" | grep -q "no password hash file" || fail "missing hash file accepted"
+echo '$6$x$y' > "$t/h"; sb enable --hash-file "$t/h" | grep -q "run: mokutil --import .*MOK.cer --hash-file $t/h" || fail "hash file not passed to mokutil"
+sb enable | grep -q "run: mokutil --import .*MOK.cer --hash-file " || fail "default nateli password not used"
 [ "$(stat -c %a "$t/etc/nateli/secureboot/MOK.key")" = 600 ] || fail "key readable by others"
 [ "$(cat "$t/boot/vmlinuz-7.3.1_1")" = kernel ] || fail "limine: kernel was signed"
 NATELI_ROOT=$t sh "$here/bin/nateli-secureboot" sign-kernel 7.3.1_1

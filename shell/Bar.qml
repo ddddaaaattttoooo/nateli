@@ -36,7 +36,7 @@ PanelWindow {
         visible: bar.shown && !bar.islands
         radius: bar.floating ? 10 * Theme.round : 0
         color: bar.fill
-        border.width: bar.floating ? 1 : 0
+        border.width: bar.floating && ShellState.barBorder ? 1 : 0
         border.color: Theme.border
     }
     component Island: Rectangle {
@@ -48,7 +48,7 @@ PanelWindow {
         height: bar.vertical ? target.height + 16 : bar.height
         radius: 10 * Theme.round
         color: bar.fill
-        border.width: 1
+        border.width: ShellState.barBorder ? 1 : 0
         border.color: Theme.border
     }
     Island { target: startGroup }
@@ -62,13 +62,28 @@ PanelWindow {
     // Bar items by name (Settings > Bar and dock puts each on the left, center or right).
     function item(name) {
         return ({ media: media, tray: tray, updates: updates, network: network, volume: volume, battery: battery,
-                  weather: weather, notifications: notifications, control: control })[name] ?? null
+                  weather: weather, notifications: notifications, control: control,
+                  cpu: cpu, ram: ram, temp: temp, disk: disk, power: power })[name] ?? null
+    }
+    // Pills: a rounded piece behind each item, drawn under it so the layout stays the same.
+    readonly property int gap: ShellState.barSpacing + (ShellState.barPills ? 8 : 0)
+    component Pill: Rectangle {
+        visible: ShellState.barPills && bar.shown && parent.visible && parent.width > 0
+        z: -1
+        anchors { fill: parent; leftMargin: bar.vertical ? -4 : -7; rightMargin: bar.vertical ? -4 : -7; topMargin: bar.vertical ? -5 : -3; bottomMargin: bar.vertical ? -5 : -3 }
+        radius: Math.min(height / 2, 8 * Theme.round + 2)
+        color: Theme.bgAlt
     }
     component BarItem: Loader {
         required property string modelData
         Layout.alignment: Qt.AlignCenter
         sourceComponent: bar.item(modelData)
+        Pill { visible: ShellState.barPills && bar.shown && parent.item !== null && parent.item.visible && parent.width > 0 }
     }
+    // CPU, memory, temperature and disk: read only while one of them is on the bar
+    readonly property var used: ShellState.barLeft.concat(ShellState.barCenter, ShellState.barRight)
+    Loader { id: sysL; active: ["cpu", "ram", "temp", "disk"].some(k => bar.used.includes(k)); sourceComponent: Component { SysInfo {} } }
+    readonly property var sys: sysL.item
 
     // Start: logo, workspaces, window title (title only when horizontal), then the items put on the left.
     GridLayout {
@@ -83,10 +98,11 @@ PanelWindow {
         anchors.topMargin: 10
         anchors.horizontalCenter: bar.vertical ? parent.horizontalCenter : undefined
         width: bar.vertical || bar.islands ? Math.min(implicitWidth, parent.width / 3) : parent.width / 3
-        rowSpacing: 10; columnSpacing: 12
+        rowSpacing: bar.gap - 4; columnSpacing: bar.gap - 2
         visible: bar.shown
         // Nateli logo: opens the app launcher (rofi).
         Item {
+            visible: ShellState.barLogo
             Layout.alignment: Qt.AlignCenter
             implicitWidth: 16; implicitHeight: 16
             Image { id: logo; anchors.fill: parent; source: "file:///usr/share/nateli/nateli-logo-64.png"; sourceSize.width: 32; sourceSize.height: 32; visible: false }
@@ -112,7 +128,7 @@ PanelWindow {
         flow: bar.vertical ? GridLayout.TopToBottom : GridLayout.LeftToRight
         rows: bar.vertical ? -1 : 1
         columns: bar.vertical ? 1 : -1
-        rowSpacing: 12; columnSpacing: 14
+        rowSpacing: bar.gap - 2; columnSpacing: bar.gap
         BarText {
             id: clockText
             Layout.alignment: Qt.AlignCenter
@@ -125,6 +141,7 @@ PanelWindow {
                   : (ShellState.barDate === "none" ? "" : Qt.formatDate(clock.date, ShellState.barDate === "short" ? "d/M" : "ddd d MMM") + "  ")
                     + ShellState.time(clock.date, ShellState.clockSeconds)
             MouseArea { anchors { fill: parent; margins: -6 } onClicked: ShellState.toggleDashboard() }
+            Pill {}
         }
         Repeater { model: ShellState.barCenter; BarItem {} }
     }
@@ -142,7 +159,7 @@ PanelWindow {
         anchors.bottom: bar.vertical ? parent.bottom : undefined
         anchors.bottomMargin: 12
         anchors.horizontalCenter: bar.vertical ? parent.horizontalCenter : undefined
-        rowSpacing: 12; columnSpacing: 14
+        rowSpacing: bar.gap - 2; columnSpacing: bar.gap
         Repeater { model: ShellState.barRight; BarItem {} }
     }
     // Now playing: title while something plays; click = play/pause, opens nothing.
@@ -176,6 +193,18 @@ PanelWindow {
         BarText {
             text: "󰒓"
             color: ShellState.controlOpen ? Theme.accent : Theme.fg
+            MouseArea { anchors { fill: parent; margins: -4 } onClicked: ShellState.toggleControl() }
+        }
+    }
+    Component { id: cpu; BarText { horizontalAlignment: Text.AlignHCenter; text: "󰍛" + ShellState.barSep + Math.round((bar.sys?.cpu ?? 0) * 100) + "%" } }
+    Component { id: ram; BarText { horizontalAlignment: Text.AlignHCenter; text: "󰘚" + ShellState.barSep + Math.round((bar.sys?.ram ?? 0) * 100) + "%" } }
+    Component { id: temp; BarText { visible: (bar.sys?.temp ?? -1) >= 0; horizontalAlignment: Text.AlignHCenter; text: "󰔏" + ShellState.barSep + (bar.sys?.temp ?? 0) + "°" } }
+    Component { id: disk; BarText { horizontalAlignment: Text.AlignHCenter; text: "󰋊" + ShellState.barSep + Math.round((bar.sys?.disk ?? 0) * 100) + "%" } }
+    Component {
+        id: power
+        BarText {
+            text: "󰐥"
+            color: Theme.fg
             MouseArea { anchors { fill: parent; margins: -4 } onClicked: ShellState.toggleControl() }
         }
     }

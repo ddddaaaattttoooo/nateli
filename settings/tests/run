@@ -13,6 +13,48 @@ $ctl service on earlyoom
 $ctl status | grep -qx "service.earlyoom=on" || fail "status on"
 $ctl service off earlyoom
 [ ! -e "$t/var/service/earlyoom" ] || fail "service off"
+mkdir -p "$t/etc/sv/nateli-firewall"
+$ctl service off nateli-firewall; $ctl status | grep -qx "service.nateli-firewall=off" || fail "firewall off"
+$ctl service on nateli-firewall; [ -L "$t/var/service/nateli-firewall" ] || fail "firewall on"
+# Firewall + trim: shipped by the package, linked on install, rules keep replies and LAN helpers.
+tpl=$here/../srcpkgs/nateli-settings/template
+for s in nateli-firewall nateli-trim; do
+	[ -x "$here/sv/$s/run" ] || fail "$s run script"
+	grep -q "$s" "$tpl" || grep -q 'nateli-firewall nateli-trim' "$tpl" || fail "$s not packaged"
+	grep -q "^  - $s" "$here/../installer/modules/void-config/void-config.conf" || fail "$s not linked on install"
+done
+grep -q 'policy drop' "$here/firewall.nft" && grep -q 'ct state established,related accept' "$here/firewall.nft" || fail "firewall rules"
+grep -q '^depends="nftables ' "$tpl" || fail "nftables dependency"
+out=$($ctl clean) || fail "clean"
+echo "$out" | grep -q "would run: xbps-remove -Oy" && echo "$out" | grep -q "would run: xbps-remove -oy" || fail "clean commands"
+echo "$out" | tail -1 | grep -qE '^Freed [0-9]+ MB\.$' || fail "clean result: $out"
+# Apps (Settings > Apps) on fake xbps/flatpak output.
+T=$(printf '\t')
+export NATELI_XBPS_SEARCH="$(printf '[*] gimp-2.10.38_3   GNU image manipulation program\n[-] gimp-help-2.10.0_1  Help files for GIMP\nnoise line')"
+export NATELI_FLATPAK_APPS="org.gimp.GIMP${T}GIMP${T}3.0.4"
+export NATELI_FLATPAK_SEARCH="$(printf 'org.gimp.GIMP\tGIMP\t3.0.4\tCreate images\norg.example.Paint\tPaint\t1.0\tSimple paint\nbad id\tX\t1\tY')"
+out=$($ctl apps search gimp) || fail "apps search"
+[ "$(echo "$out" | wc -l)" = 4 ] || fail "apps search lines: $out"
+echo "$out" | grep -qx "xbps${T}gimp${T}gimp${T}2.10.38_3${T}1${T}GNU image manipulation program" || fail "apps xbps line: $out"
+echo "$out" | grep -qx "xbps${T}gimp-help${T}gimp-help${T}2.10.0_1${T}0${T}Help files for GIMP" || fail "apps xbps not installed"
+echo "$out" | grep -qx "flatpak${T}org.gimp.GIMP${T}GIMP${T}3.0.4${T}1${T}Create images" || fail "apps flatpak installed"
+echo "$out" | grep -q "^flatpak${T}org.example.Paint${T}Paint${T}1.0${T}0${T}" || fail "apps flatpak not installed"
+$ctl apps search "  " 2>/dev/null && fail "empty search accepted"
+export NATELI_XBPS_MANUAL="$(printf 'firefox-140.0_1\nbase-system-0.114_2\nlinux7.3-7.3.2_1\nnateli-shell-0.1.0_9\nNetworkManager-1.58_1\nsway-1.11_1\nsteam-1.0_1')"
+out=$($ctl apps installed)
+[ "$(echo "$out" | cut -f2 | tr '\n' ' ')" = "firefox steam org.gimp.GIMP " ] || fail "apps installed: $out"
+export NATELI_REVDEPS=""
+$ctl apps install xbps firefox | grep -q "would run: xbps-install -yu firefox" || fail "apps install xbps"
+$ctl apps remove xbps firefox | grep -q "would run: xbps-remove -Ry firefox" || fail "apps remove xbps"
+$ctl apps install flatpak org.gimp.GIMP | grep -q "flatpak install --system --noninteractive -y flathub org.gimp.GIMP" || fail "apps install flatpak"
+$ctl apps remove flatpak org.gimp.GIMP | grep -q "flatpak uninstall" || fail "apps remove flatpak"
+for bad in "xbps -rf" "xbps a;b" "xbps a/b" "flatpak gimp" "flatpak org.gimp;x.y" "snap firefox"; do
+	$ctl apps install $bad 2>/dev/null && fail "bad app accepted: $bad"
+done
+for p in base-system nateli-shell linux7.3 linux-base NetworkManager sway; do $ctl apps remove xbps $p 2>/dev/null && fail "protected removed: $p"; done
+err=$(NATELI_REVDEPS="gimp-2.10.38_3" $ctl apps remove xbps gegl 2>&1) && fail "needed package removed"
+echo "$err" | grep -q "needed by: gimp" || fail "revdeps reason: $err"
+unset NATELI_XBPS_SEARCH NATELI_FLATPAK_APPS NATELI_FLATPAK_SEARCH NATELI_XBPS_MANUAL NATELI_REVDEPS
 $ctl service on sshd 2>/dev/null && fail "service outside the list accepted"
 $ctl service on irqbalance 2>/dev/null && fail "not-installed service accepted"
 
@@ -149,6 +191,8 @@ $ctl battery get | grep -qx "auto=on" || fail "auto on"
 $ctl battery plug | grep -q "powerprofilesctl set power-saver" || fail "on battery not power saver"
 echo 1 > "$t/sys/class/power_supply/AC/online"
 $ctl battery plug | grep -q "powerprofilesctl set balanced" || fail "on charger not balanced"
+$ctl battery limit 85 >/dev/null; grep -qx "AUTO=1" "$t/etc/default/nateli-battery" || fail "limit turned auto power saver off"
+grep -qx "LIMIT=85" "$t/etc/default/nateli-battery" || fail "limit not saved with auto on"
 $ctl battery auto off >/dev/null; grep -q AUTO "$t/etc/default/nateli-battery" && fail "auto off kept AUTO"
 $ctl battery auto maybe 2>/dev/null && fail "bad auto value accepted"
 # Your files (/home copies): status follows the snapper config, on enables the hourly timer.

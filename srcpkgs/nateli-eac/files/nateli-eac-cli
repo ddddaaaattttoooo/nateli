@@ -1,0 +1,104 @@
+#!/bin/sh
+# nateli-eac setup|kernel|secureboot|allow USER|on|off|status|boot: Epic's Easy Anti-Cheat on runit, and the
+# anti-cheat start: CachyOS's signed EAC kernel and boot loader, downloaded as-is, never changed or shipped.
+# root for everything but status
+set -eu
+R=${NATELI_EAC_ROOT:-}
+URL=https://modules-cdn.eac-prod.on.epicgames.com/service/linux_x64/easyanticheat_eos_setup
+REPO=${NATELI_EAC_REPO:-https://mirror.cachyos.org/repo/x86_64/cachyos}
+LIB=${NATELI_EAC_LIB:-/usr/lib/nateli-eac}
+D=$R/var/lib/nateli-eac
+SVC=$R/usr/local/bin/easyanticheat_eos
+AU=$R/var/lib/easyanticheat_eos/authorizedusers
+SVDIR=$R/var/service
+ESP=${NATELI_EAC_ESP:-$R/boot/efi}
+K=EFI/nateli/eac
+LABEL="Nateli (anti-cheat)"
+EFI=${NATELI_EAC_EFIBOOTMGR:-efibootmgr}
+REQ="lockdown=integrity lsm=landlock,lockdown,yama,integrity,bpf iommu.passthrough=0 intel_iommu=on module.sig_enforce=1 sysctl.kernel.kexec_load_disabled=1"
+EV=$R/sys/firmware/efi/efivars
+# the one certificate "secureboot" may add to the firmware: CachyOS EAC CA (cachyos-eac-signing-key 1-2)
+CA_SHA=${NATELI_EAC_CA_SHA:-2decb6430e3ad1221a4e6fd32000297f13be51dc76ab76f41f26fe44c5e836ad}
+self() { sh "$0" "$@"; }
+entry() { $EFI 2>/dev/null | sed -n "s/^Boot\([0-9A-Fa-f]\{4\}\)\*\{0,1\} $LABEL.*/\1/p" | head -1; }
+die() { echo "nateli-eac: $*" >&2; exit 1; }
+root() { [ -n "$R" ] || [ "$(id -u)" = 0 ] || die "run with sudo"; }
+ok() { if "$@"; then echo yes; else echo no; fi; }
+epic() { PATH=$LIB/bin:$PATH LD_LIBRARY_PATH=$LIB "$D/easyanticheat_eos_setup" "$@"; }
+newest() { curl -fsSL --proto '=https' "$REPO/" | grep -o "\"$1-[0-9][^\"]*-$2\.pkg\.tar\.zst\"" | tr -d '"' | sort -V | tail -1; }
+fetch() { curl -fsSL --proto '=https' -o "$T/$2" "$REPO/$1" || die "download of $1 failed"; }
+mkentry() {   # not in the boot order, only started once by "boot"; some firmware drops such entries, so made again then
+	dev=$(findmnt -no SOURCE "$ESP") || die "cannot find the EFI partition's disk"
+	$EFI -q --create-only --disk "/dev/$(lsblk -no PKNAME "$dev")" --part "$(cat "/sys/class/block/${dev##*/}/partition")" \
+		--label "$LABEL" --loader "\\$(echo "$K" | tr / '\\')\\systemd-bootx64.efi" || die "could not add the firmware entry"
+}
+case ${1:-status} in
+setup)
+	root; mkdir -p "$D"
+	curl -fsSL --proto '=https' -o "$D/.new" "${NATELI_EAC_URL:-$URL}" || die "download failed"
+	chmod 755 "$D/.new"; mv "$D/.new" "$D/easyanticheat_eos_setup"
+	echo "Downloaded Epic's anti-cheat setup (sha256 $(sha256sum "$D/easyanticheat_eos_setup" | cut -c1-16)...)."
+	u=${SUDO_USER:-${PKEXEC_UID:+$(id -un "$PKEXEC_UID")}}
+	set -- install standalone --immutable=0; [ -n "$u" ] && [ "$u" != root ] && set -- "$@" "--uid=$(id -u "$u")"
+	epic "$@" || die "Epic's setup failed"
+	[ -x "$SVC" ] || die "Epic's setup did not install $SVC"
+	self on ;;
+allow)
+	root; [ -n "${2:-}" ] || die "usage: nateli-eac allow USER"
+	uid=$(id -u "$2" 2>/dev/null) || die "no user $2"
+	epic authorizeuser "--uid=$uid" >/dev/null || { mkdir -p "$AU"; : > "$AU/$uid"; }
+	echo "$2 may use the anti-cheat service." ;;
+kernel)   # CachyOS's signed EAC kernel + signed systemd-boot on the EFI partition, one firmware entry
+	root; [ -d "$ESP/EFI" ] || die "no EFI partition at $ESP"
+	T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+	kp=$(newest linux-cachyos-eac x86_64); bp=$(newest systemd-boot-cachyos-signed x86_64); cp=$(newest cachyos-eac-signing-key any)
+	[ -n "$kp" ] && [ -n "$bp" ] && [ -n "$cp" ] || die "CachyOS's anti-cheat packages were not found at $REPO"
+	echo "Downloading $kp ..."; fetch "$kp" k.tzst; fetch "$bp" b.tzst; fetch "$cp" c.tzst
+	mkdir "$T/x"; for f in k b c; do tar -C "$T/x" -I zstd -xf "$T/$f.tzst" usr || die "could not unpack $f"; done
+	kv=$(ls "$T/x/usr/lib/modules" | head -1); [ -f "$T/x/usr/lib/modules/$kv/vmlinuz" ] || die "no kernel in $kp"
+	for old in "$R"/usr/lib/modules/*-cachyos-eac; do [ -d "$old" ] && [ "${old##*/}" != "$kv" ] && rm -rf "$old"; done
+	rm -rf "$R/usr/lib/modules/$kv"; cp -a "$T/x/usr/lib/modules/$kv" "$R/usr/lib/modules/"
+	[ -n "$R" ] || depmod "$kv"
+	mkdir -p "$ESP/$K" "$ESP/loader/entries" "$R/usr/share/nateli-eac"
+	cp "$T/x/usr/lib/modules/$kv/vmlinuz" "$ESP/$K/vmlinuz"
+	cp "$T/x/usr/lib/systemd/boot/efi/systemd-bootx64.efi.signed" "$ESP/$K/systemd-bootx64.efi"
+	[ "$(sha256sum < "$T/x/usr/share/cachyos-eac/cachyos-eac-ca.der" | cut -d' ' -f1)" = "$CA_SHA" ] || die "CachyOS's certificate is not the known one; nothing changed on the EFI partition"
+	cp "$T/x/usr/share/cachyos-eac/cachyos-eac-ca.der" "$T/x/usr/share/cachyos-eac/cachyos-eac-ca.crt" "$R/usr/share/nateli-eac/"
+	echo "Making the start-up image for $kv ..."
+	${NATELI_EAC_DRACUT:-dracut} -q --force --kver "$kv" "$ESP/$K/initramfs.img" || die "dracut failed"
+	opts=$(sed -E 's/(^| )(BOOT_IMAGE|initrd)=[^ ]*//g; s/^ +//' "${NATELI_EAC_CMDLINE:-/proc/cmdline}")
+	printf 'title   %s\nlinux   /%s/vmlinuz\ninitrd  /%s/initramfs.img\noptions %s %s\n' "$LABEL" "$K" "$K" "$opts" "$REQ" > "$ESP/loader/entries/nateli-eac.conf"
+	[ -f "$ESP/loader/loader.conf" ] && ! grep -q nateli-eac "$ESP/loader/loader.conf" && cp "$ESP/loader/loader.conf" "$ESP/loader/loader.conf.before-nateli"
+	printf 'default nateli-eac.conf\ntimeout 0\nauto-entries no\neditor no\n' > "$ESP/loader/loader.conf"
+	[ -n "$(entry)" ] || mkentry; mkdir -p "$D"; echo "$kv" > "$D/entry"
+	echo "Anti-cheat start ready ($kv). Secure Boot must trust CachyOS's certificate: /usr/share/nateli-eac/cachyos-eac-ca.der" ;;
+secureboot)   # once, firmware in Setup Mode: own keys + Microsoft's + CachyOS's anti-cheat certificate
+	root; SB=${NATELI_EAC_SBCTL:-sbctl}; command -v "$SB" >/dev/null || die "install sbctl first: sudo xbps-install sbctl"
+	ca=$R/usr/share/nateli-eac/cachyos-eac-ca.der; [ -f "$ca" ] || die "run sudo nateli-eac kernel first"
+	[ "$(sha256sum < "$ca" | cut -d' ' -f1)" = "$CA_SHA" ] || die "$ca is not CachyOS's known certificate"
+	$SB status 2>/dev/null | grep -qi 'setup mode:.*enabled' || die "the firmware is not in Setup Mode: in its settings, clear or reset the Secure Boot keys to Setup Mode, then run this again"
+	[ -n "$R" ] || nateli-secureboot status 2>/dev/null | grep -q 'set-up=yes' || die "set up Nateli's own Secure Boot first (Settings > Boot), or normal Nateli will not start"
+	kd=$R/var/lib/sbctl/keys; [ -d "$kd/PK" ] || $SB create-keys || die "sbctl could not make keys"
+	mkdir -p "$kd/custom/db"; cp "$ca" "$kd/custom/db/"
+	$SB enroll-keys --microsoft --firmware-builtin --custom 2>/dev/null || $SB enroll-keys --microsoft --custom || die "sbctl could not enroll the keys"
+	echo "Done. Turn Secure Boot on in the firmware settings; Windows and normal Nateli still start." ;;
+on)  root; ln -sfn /etc/sv/nateli-eac "$SVDIR/nateli-eac"; echo "Anti-cheat service on (runs only in the anti-cheat start)." ;;
+off) root; rm -f "$SVDIR/nateli-eac"; echo "Anti-cheat service off." ;;
+status)
+	echo "service: $( [ -x "$SVC" ] && echo installed || echo "not installed (sudo nateli-eac setup)")"
+	echo "enabled: $(ok [ -L "$SVDIR/nateli-eac" ])"
+	echo "kernel: $(ls -d "$R"/usr/lib/modules/*-cachyos-eac 2>/dev/null | sed 's,.*/,,' | tail -1 | grep . || echo "no (sudo nateli-eac kernel)")"
+	echo "entry: $( [ -f "$D/entry" ] && echo yes || echo no)"
+	sb=$(od -An -tu1 "$EV"/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c 2>/dev/null | awk '{print $NF}')
+	echo "secure boot: $( [ "$sb" = 1 ] && echo on || echo off)"
+	echo "cachyos certificate: $(ok grep -aq 'CachyOS EAC' "$EV"/db-d719b2cb-3d3a-4596-a3bc-dad00e67656f 2>/dev/null)"
+	echo "tpm: $(ok [ -e "$R/dev/tpmrm0" ])"
+	echo "iommu: $( [ -n "$(ls "$R/sys/class/iommu" 2>/dev/null)" ] && echo on || echo off)"
+	case $(uname -r) in *eac*) echo "boot: anti-cheat start" ;; *) echo "boot: normal (start the anti-cheat entry to play)" ;; esac ;;
+boot)   # one time: the next start uses the anti-cheat entry, the one after is normal Nateli again
+	root; [ -f "$ESP/$K/systemd-bootx64.efi" ] || die "the anti-cheat start is not set up yet (sudo nateli-eac kernel)"
+	[ -n "$(entry)" ] || mkentry; n=$(entry); [ -n "$n" ] || die "the firmware did not keep the \"$LABEL\" entry"
+	$EFI -q -n "$n" || die "the firmware did not accept the one-time boot"
+	[ "${2:-}" = --no-reboot ] || ${NATELI_EAC_REBOOT:-reboot} ;;
+*) die "usage: nateli-eac setup|kernel|secureboot|allow USER|on|off|status|boot [--no-reboot]" ;;
+esac

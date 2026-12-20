@@ -1,0 +1,22 @@
+# Template file for 'nateli-eac'
+pkgname=nateli-eac
+version=0.1.0
+revision=1
+archs="x86_64"
+depends="python3 curl zstd dracut efibootmgr"
+short_desc="Nateli anti-cheat start: Epic's Easy Anti-Cheat on runit, CachyOS signed EAC kernel"
+maintainer="Nateli Linux <nateli@invalid>"
+license="GPL-3.0-or-later"
+homepage="https://github.com/ddddaaaattttoooo/nateli"
+
+do_build() {
+	${CC} ${CFLAGS} -shared -fPIC -Wl,-soname,libsystemd.so.0 -Wl,--version-script=${FILESDIR}/sd-shim.map -o libsystemd.so.0 ${FILESDIR}/sd-shim.c ${LDFLAGS}
+}
+
+do_install() {
+	vinstall libsystemd.so.0 755 usr/lib/nateli-eac
+	vinstall ${FILESDIR}/nateli-eac-run 755 usr/libexec/nateli
+	vinstall ${FILESDIR}/systemctl 755 usr/lib/nateli-eac/bin
+	vbin ${FILESDIR}/nateli-eac-cli nateli-eac
+	vsv nateli-eac
+}

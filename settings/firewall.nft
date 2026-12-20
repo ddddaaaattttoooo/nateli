@@ -1,0 +1,19 @@
+#!/usr/sbin/nft -f
+# Nateli firewall: block incoming connections except replies and a few LAN helpers.
+# own table, so Docker, libvirt and your own rules keep working.
+table inet nateli
+delete table inet nateli
+table inet nateli {
+	chain input {
+		type filter hook input priority filter; policy drop;
+		ct state established,related accept
+		ct state invalid drop
+		iif lo accept
+		meta l4proto { icmp, ipv6-icmp } accept
+		udp sport 67 udp dport 68 accept                 # DHCP replies
+		udp sport 547 udp dport 546 accept               # DHCPv6 replies
+		udp dport 5353 accept                            # mDNS: printers, .local names
+		tcp dport 1714-1764 accept                       # KDE Connect / GSConnect
+		udp dport 1714-1764 accept
+	}
+}

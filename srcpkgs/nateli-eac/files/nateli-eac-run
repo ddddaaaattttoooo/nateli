@@ -1,0 +1,33 @@
+#!/usr/bin/python3
+# start Epic's unmodified Easy Anti-Cheat service the way systemd's socket unit does:
+# hold the abstract SEQPACKET socket @easyanticheat_eos, and when a game connects, start the
+# service with it as fd 3. The service stops by itself when the game exits; then wait again.
+import os, select, socket, sys, time
+
+LIB = os.environ.get("NATELI_EAC_LIB", "/usr/lib/nateli-eac")
+BIN = os.environ.get("NATELI_EAC_BIN", "/usr/local/bin/easyanticheat_eos")
+NAME = os.environ.get("NATELI_EAC_SOCKET", "easyanticheat_eos")
+ONCE = os.environ.get("NATELI_EAC_ONCE") == "1"
+
+if not os.access(BIN, os.X_OK):
+    sys.exit(f"nateli-eac: {BIN} is missing, run: sudo nateli-eac setup")
+s = socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET)
+s.bind("\0" + NAME)
+s.listen(64)
+s.setblocking(False)
+env = dict(os.environ, LISTEN_FDS="1", LISTEN_FDNAMES=NAME + ".socket", EAC_MODE_SERVICE="1")
+env.pop("NOTIFY_SOCKET", None)
+env["LD_LIBRARY_PATH"] = LIB + (":" + env["LD_LIBRARY_PATH"] if env.get("LD_LIBRARY_PATH") else "")
+while True:
+    select.select([s], [], [])
+    pid = os.fork()
+    if pid == 0:
+        os.dup2(s.fileno(), 3)
+        os.set_inheritable(3, True)
+        env["LISTEN_PID"] = str(os.getpid())
+        os.execve(BIN, [BIN], env)
+    _, st = os.waitpid(pid, 0)
+    print(f"nateli-eac: service stopped ({os.waitstatus_to_exitcode(st)})", flush=True)
+    if ONCE:
+        sys.exit(0)
+    time.sleep(1)

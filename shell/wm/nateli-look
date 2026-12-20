@@ -1,13 +1,13 @@
 #!/bin/sh
-# nateli-look: wallpaper, gaps, borders, tearing, and keyboard/touchpad/mouse on the window managers (Settings > Look, Keyboard and mouse).
-#   nateli-look get | set wallpaper FILE | set gaps 0-40 | set border 0-10 | set tear on|off | apply
+# nateli-look: wallpaper, gaps, borders, tearing and input on the window managers.
+#   nateli-look get | set wallpaper FILE | set gaps 0-40 | set outergaps 0-40 | set border 0-10 | set tear on|off | apply
 #   nateli-look set slideshow off|10|30|60 (minutes, pictures in ~/Pictures/Wallpapers) | set lock black|wallpaper
 #   nateli-look set icons NAME | set cursor NAME | list icons|cursors | set bigtext on|off (apps' text, Settings > Accessibility)
 #   nateli-look set bordercolor white|accent|dim (focused window; accent and dim follow the theme)
 #   nateli-look set opacity 1|0.95|0.9|0.8 (windows without focus; Niri)
 #   nateli-look gallery | install NAME (shared looks from github.com/ddddaaaattttoooo/nateli-looks)
 #   nateli-look set tap|natural|accel|gestures on|off | speed|mouse_speed|touchpad_speed -1..1 | scroll_speed 0.5..2 | repeat "RATE DELAY" | layout us,ge
-# Saved in ~/.config/nateli/look; `apply` runs at login from the autostart.
+# saved in ~/.config/nateli/look; apply runs at login
 set -eu
 CFG=${XDG_CONFIG_HOME:-$HOME/.config}
 F=$CFG/nateli/look
@@ -18,36 +18,82 @@ GALLERY=${NATELI_GALLERY:-https://raw.githubusercontent.com/ddddaaaattttoooo/nat
 val() { v=$(sed -n "s/^$1=//p" "$F" 2>/dev/null | tail -1); echo "${v:-$2}"; }
 wm() { case "${XDG_CURRENT_DESKTOP:-}" in *[Ss]way*) echo sway ;; *[Rr]iver*) echo river ;; *[Nn]iri*) echo niri ;; *driftwm*) echo driftwm ;; *[Ii]3*) echo i3 ;; *) if [ -z "${WAYLAND_DISPLAY:-}" ] && [ -n "${DISPLAY:-}" ] && pgrep -x i3 >/dev/null 2>&1; then echo i3; fi ;; esac; }   # may be "sway:wlroots"
 
-# Sway expands $(...), ~ and globs in wallpaper paths: only plain paths are ever passed on.
+# desktop environments; each tool is skipped when missing
+de() { case "${XDG_CURRENT_DESKTOP:-}" in *KDE*) echo kde ;; *XFCE*) echo xfce ;; *LXQt*) echo lxqt ;; *Cinnamon*) echo cinnamon ;; esac; }
+try() { command -v "$1" >/dev/null 2>&1 && "$@" >/dev/null 2>&1 </dev/null || true; }
+lxqt_set() { # file section key value; only our key changes
+	mkdir -p "${1%/*}"; [ -f "$1" ] || printf '[%s]\n' "$2" > "$1"
+	grep -q "^\[$2\]" "$1" || printf '\n[%s]\n' "$2" >> "$1"
+	if sed -n "/^\[$2\]/,/^\[/p" "$1" | grep -q "^$3="; then sed -i "/^\[$2\]/,/^\[/ s|^$3=.*|$3=$4|" "$1"; else sed -i "/^\[$2\]/a $3=$4" "$1"; fi
+}
+xfset() { # channel property value
+	command -v xfconf-query >/dev/null 2>&1 || return 0
+	xfconf-query -c "$1" -p "$2" -s "$3" >/dev/null 2>&1 || xfconf-query -c "$1" -p "$2" -n -t string -s "$3" >/dev/null 2>&1 || true
+}
+de_wall() {
+	case $(de) in
+	kde) try plasma-apply-wallpaperimage "$1" ;;
+	xfce)
+		command -v xfconf-query >/dev/null 2>&1 || return 0
+		for p in $(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep '/last-image$'); do xfconf-query -c xfce4-desktop -p "$p" -s "$1" >/dev/null 2>&1 || true; done ;;
+	lxqt) try pcmanfm-qt --set-wallpaper="$1" --wallpaper-mode=zoom ;;
+	cinnamon) try gsettings set org.cinnamon.desktop.background picture-uri "file://$1" ;;
+	esac
+}
+de_cursor() {
+	case $(de) in
+	kde) try plasma-apply-cursortheme "$1" ;;
+	xfce) xfset xsettings /Gtk/CursorThemeName "$1" ;;
+	lxqt) lxqt_set "$CFG/lxqt/session.conf" Mouse cursor_theme "$1" ;;
+	cinnamon) try gsettings set org.cinnamon.desktop.interface cursor-theme "$1" ;;
+	esac
+}
+de_icons() {
+	case $(de) in
+	kde) for t in /usr/libexec/plasma-changeicons /usr/lib/plasma-changeicons; do [ -x "$t" ] && { "$t" "$1" >/dev/null 2>&1 || true; break; }; done ;;
+	xfce) xfset xsettings /Net/IconThemeName "$1" ;;
+	lxqt) lxqt_set "$CFG/lxqt/lxqt.conf" General icon_theme "$1" ;;
+	cinnamon) try gsettings set org.cinnamon.desktop.interface icon-theme "$1" ;;
+	esac
+}
+
+# Sway expands $(...), ~ and globs in wallpaper paths: only plain paths pass
 safe_path() { case $1 in '' | *[!A-Za-z0-9._/\ +,@=-]*) return 1 ;; esac; }
 wall() {
 	safe_path "$1" || { echo "nateli-look: skipped wallpaper with unusual characters in its name: $1" >&2; return 1; }
 	case $(wm) in
-	# Quoted for sway's command parser (a bare path with ; would run more sway commands); " and \ are refused in set.
+	# quoted for sway's parser: a bare path with ; would run more commands
 	sway) swaymsg -q output '*' bg "\"$1\"" fill '#000000' ;;
 	river | niri)
 		pkill -u "$(id -u)" -x swaybg 2>/dev/null || true
 		swaybg -m fill -i "$1" >/dev/null 2>&1 </dev/null &
 		;;
 	driftwm)
-		# driftwm draws the wallpaper itself; it reloads its config file when it changes.
+		# driftwm draws the wallpaper itself and reloads its config
 		c=$CFG/driftwm/config.toml
 		if [ ! -f "$c" ]; then mkdir -p "${c%/*}"; cp /etc/skel/.config/driftwm/config.toml "$c" 2>/dev/null || return 0; fi
 		esc=$(printf '%s' "$1" | sed 's/[\\&|]/\\&/g')
 		sed -i "/^\[background\]/,/^\[/ s|^path = .*|path = \"$esc\"|" "$c"
 		;;
 	i3) feh --no-fehbg --bg-fill "$1" ;;
+	*) de_wall "$1" ;;
 	esac
 }
 gaps() {
 	case $(wm) in
-	sway) swaymsg -q gaps inner all set "$1"; swaymsg -q gaps outer all set 0 ;;
+	sway) swaymsg -q gaps inner all set "$1"; swaymsg -q gaps outer all set "$(val outergaps 0)" ;;
 	river)
 		pkill -u "$(id -u)" -x rivertile 2>/dev/null || true
 		rivertile -view-padding "$1" -outer-padding "$1" >/dev/null 2>&1 </dev/null &
 		;;
 	niri) c=$CFG/niri/config.kdl; [ -f "$c" ] && sed -i "0,/^    gaps [0-9]*/ s//    gaps $1/" "$c" || true ;;
-	i3) i3-msg -q gaps inner "$1"; i3-msg -q gaps outer 0 ;;
+	i3) i3-msg -q gaps inner all set "$1"; i3-msg -q gaps outer all set "$(val outergaps 0)" ;;
+	esac
+}
+outergaps() {
+	case $(wm) in
+	sway) swaymsg -q gaps outer all set "$1" ;;
+	i3) i3-msg -q gaps outer all set "$1" ;;
 	esac
 }
 border() {
@@ -58,7 +104,7 @@ border() {
 	i3) i3-msg -q default_border pixel "$1"; i3-msg -q '[all]' border pixel "$1" || true ;;
 	esac
 }
-# Focused window border: white (default), or the theme's accent or dim color (re-applied on theme change).
+# focused window border: white, or the theme's accent or dim color
 bordercolor() {
 	case $1 in
 	accent | dim) c=$(sed -n "s/^ *\"$1\": \"\(#[0-9A-Fa-f]\{6\}\)\".*/\1/p" "$CFG/nateli/shell-colors.json" 2>/dev/null | head -1) ;;
@@ -72,24 +118,24 @@ bordercolor() {
 	i3) i3-msg -q client.focused "$c" '#000000' '#ffffff' "$c" "$c" ;;
 	esac
 }
-# See-through windows without focus (Niri window rule; the focused window and games stay solid).
+# see-through windows without focus; Niri only
 opacity() {
 	f=$CFG/niri/config.kdl
 	[ "$(wm)" = niri ] && [ -f "$f" ] || return 0
 	sed -i '/^\/\/ nateli-look opacity$/,/^\/\/ nateli-look opacity end$/d' "$f"
 	[ "$1" = 1 ] || printf '// nateli-look opacity\nwindow-rule {\n    match is-active=false\n    opacity %s\n}\n// nateli-look opacity end\n' "$1" >> "$f"
 }
-tear() { # let fullscreen games tear for lower input lag (Sway); other desktops decide per app
+tear() { # let fullscreen games tear for lower input lag; Sway only
 	case $(wm) in sway) swaymsg -q output '*' allow_tearing "$([ "$1" = on ] && echo yes || echo no)" ;; esac
 }
 
-# Icon and cursor themes: GTK (gsettings and settings.ini), Qt (qt6ct), and the window manager's cursor.
+# icon and cursor themes: GTK, Qt and the window manager
 THEME_DIRS="${XDG_DATA_HOME:-$HOME/.local/share}/icons $HOME/.icons /usr/share/icons"
 themes() { # icons|cursors: installed names, one per line
 	for d in $THEME_DIRS; do
 		for t in "$d"/*/; do
 			n=$(basename "$t")
-			# icon theme = index.theme plus folders other than cursors/ (Adwaita has both)
+			# icon theme: index.theme plus folders other than cursors/
 			if [ "$1" = cursors ]; then [ -d "$t/cursors" ] && echo "$n"
 			else [ -f "$t/index.theme" ] && find "$t" -mindepth 1 -maxdepth 1 -type d ! -name cursors | grep -q . && echo "$n"; fi
 		done
@@ -102,14 +148,15 @@ ini_set() { # file key value, in [Settings]
 }
 safe_name() { case $1 in '' | *[!A-Za-z0-9._+@\ -]*) return 1 ;; esac; }   # also refuses newlines
 icons() {
+	de_icons "$1"
 	command -v gsettings >/dev/null && gsettings set org.gnome.desktop.interface icon-theme "$1" 2>/dev/null || true
 	for g in gtk-3.0 gtk-4.0; do ini_set "$CFG/$g/settings.ini" gtk-icon-theme-name "$1"; done
-	q=$CFG/qt6ct/qt6ct.conf   # only the file nateli-theme writes; it keeps this line when colors change
+	q=$CFG/qt6ct/qt6ct.conf   # only the file nateli-theme writes
 	if [ -f "$q" ] && grep -q '^# Generated by nateli-theme' "$q"; then
 		if grep -q '^icon_theme=' "$q"; then sed -i "s|^icon_theme=.*|icon_theme=$1|" "$q"; else sed -i "/^\[Appearance\]/a icon_theme=$1" "$q"; fi
 	fi
 }
-# Bigger text for apps: GTK through text-scaling-factor, Qt (qt6ct) through a 12 pt font; nateli-theme keeps it.
+# bigger text for apps: GTK scaling, Qt 12 pt font; nateli-theme keeps it
 bigtext() {
 	f=1.0; [ "$1" = on ] && f=1.25
 	command -v gsettings >/dev/null && gsettings set org.gnome.desktop.interface text-scaling-factor "$f" 2>/dev/null || true
@@ -121,6 +168,7 @@ bigtext() {
 	return 0
 }
 cursor() {
+	de_cursor "$1"
 	command -v gsettings >/dev/null && gsettings set org.gnome.desktop.interface cursor-theme "$1" 2>/dev/null || true
 	for g in gtk-3.0 gtk-4.0; do ini_set "$CFG/$g/settings.ini" gtk-cursor-theme-name "$1"; done
 	case $(wm) in
@@ -134,10 +182,14 @@ cursor() {
 		else
 			printf '\n%s\n' "$blk" >> "$c"
 		fi ;;
+	i3)   # X11: Xcursor.theme for new windows and the root window now
+		x=$HOME/.Xresources; touch "$x"
+		if grep -q '^Xcursor.theme:' "$x"; then sed -i "s|^Xcursor.theme:.*|Xcursor.theme: $1|" "$x"; else echo "Xcursor.theme: $1" >> "$x"; fi
+		try xrdb -merge "$x"; try xsetroot -cursor_name left_ptr ;;
 	esac
 }
 
-# Slideshow: one loop per user (pid in the runtime dir); the saved wallpaper stays the one picked by hand.
+# slideshow: one loop per user; the saved wallpaper stays as picked
 RUN=${XDG_RUNTIME_DIR:-$HOME/.cache/nateli}   # never shared /tmp
 PIDF=$RUN/nateli-slideshow.pid
 slideshow_stop() {
@@ -153,10 +205,10 @@ slideshow_start() {
 	( setsid "$0" slideshow-loop "$1" >/dev/null 2>&1 </dev/null & echo $! > "$PIDF" )
 }
 
-# Keyboard, touchpad and mouse. Layouts switch with Alt+Shift when there are several.
+# keyboard, touchpad and mouse; Alt+Shift switches layouts
 TAP_DEF=on NAT_DEF=on ACCEL_DEF=on GESTURES_DEF=on SPEED_DEF=0 SCROLL_DEF=1 REPEAT_DEF="25 600" LAYOUT_DEF=us TEAR_DEF=on
 onoff() { [ "$1" = on ] && echo enabled || echo disabled; }
-toml_set() { # file section key value: set key in [section], adding it when missing
+toml_set() { # file section key value: set key in [section], add if missing
 	grep -q "^\[$2\]" "$1" || printf '\n[%s]\n' "$2" >> "$1"
 	if sed -n "/^\[$2\]/,/^\[/p" "$1" | grep -q "^$3 *="; then
 		sed -i "/^\[$2\]/,/^\[/ s|^$3 *=.*|$3 = $4|" "$1"
@@ -188,9 +240,9 @@ input() {
 		for i in $(riverctl list-inputs 2>/dev/null | grep -i "^pointer-" | grep -iv touchpad); do riverctl input "$i" accel-profile "$prof"; done
 		riverctl keyboard-layout -options grp:alt_shift_toggle "$layout" ;;
 	niri)
-		# The input block is written whole from these settings (niri reloads its config when it changes).
+		# input block written whole from these settings; niri reloads its config
 		c=$CFG/niri/config.kdl; [ -f "$c" ] || return 0
-		t= n= a=   # plain if: a false test inside $(...) would end the script under set -e
+		t= n= a=   # plain if: a false test in $(...) would exit under set -e
 		if [ "$tap" = on ]; then t="        tap"; fi
 		if [ "$nat" = on ]; then n="        natural-scroll"; fi
 		if [ "$prof" = flat ]; then a='        accel-profile "flat"'; fi
@@ -212,8 +264,8 @@ input() {
 	i3)
 		xset r rate "$delay" "$rate" || true
 		setxkbmap -layout "$layout" -option '' -option grp:alt_shift_toggle 2>/dev/null || true
-		# Gestures: Touchegg. Its daemon runs from the package's runit service as _touchegg, so this
-		# user is never in the input group; the session client below reads this config.
+		# Touchegg runs its daemon from its runit service as _touchegg, so this user stays
+		# out of the input group; the session client below reads this config.
 		tc=$CFG/touchegg/touchegg.conf
 		if [ "$gestures" = on ]; then
 			mkdir -p "${tc%/*}"
@@ -242,7 +294,7 @@ EOF
 		case $scroll in 0.5) pixels=60 ;; 0.75) pixels=40 ;; 1.25) pixels=24 ;; 1.5) pixels=20 ;; 2) pixels=15 ;; *) pixels=30 ;; esac
 		if [ "$prof" = flat ]; then a3="0 1 0" a2="0 1"; else a3="1 0 0" a2="1 0"; fi
 		on01() { [ "$1" = on ] && echo 1 || echo 0; }
-		# Every input device; keyboards just refuse the pointer settings.
+		# every input device; keyboards refuse the pointer settings
 		for id in $(xinput list --id-only 2>/dev/null); do
 			case $(xinput list --name-only "$id" 2>/dev/null | tr '[:upper:]' '[:lower:]') in
 			*touchpad*)
@@ -251,7 +303,7 @@ EOF
 				xinput set-prop "$id" 'libinput Natural Scrolling Enabled' "$(on01 "$nat")" 2>/dev/null || true ;;
 			*)
 				xinput set-prop "$id" 'libinput Accel Speed' "$mouse_speed" 2>/dev/null || true
-				# The profile list has 3 entries on newer libinput (adaptive, flat, custom), 2 on older.
+				# 3 profile entries on newer libinput, 2 on older
 				xinput set-prop "$id" 'libinput Accel Profile Enabled' $a3 2>/dev/null || xinput set-prop "$id" 'libinput Accel Profile Enabled' $a2 2>/dev/null || true ;;
 			esac
 			xinput set-prop "$id" 'libinput Scrolling Pixel Distance' "$pixels" 2>/dev/null || true
@@ -269,6 +321,7 @@ case ${1:-} in
 get)
 	echo "wallpaper=$(val wallpaper "$DEF_WALL")"
 	echo "gaps=$(val gaps 4)"
+	echo "outergaps=$(val outergaps 0)"
 	echo "border=$(val border 1)"
 	echo "tear=$(val tear $TEAR_DEF)"
 	echo "slideshow=$(val slideshow off)"
@@ -290,7 +343,7 @@ get)
 	echo "layout=$(val layout $LAYOUT_DEF)"
 	;;
 set)
-	[ $# -eq 3 ] || die "usage: nateli-look set wallpaper FILE | gaps N | border N | tear on|off | tap|natural|accel|gestures on|off | speed|mouse_speed|touchpad_speed -1..1 | scroll_speed 0.5..2"
+	[ $# -eq 3 ] || die "usage: nateli-look set wallpaper FILE | gaps N | outergaps N | border N | tear on|off | tap|natural|accel|gestures on|off | speed|mouse_speed|touchpad_speed -1..1 | scroll_speed 0.5..2"
 	case $2 in
 	wallpaper)
 		[ -f "$3" ] && [ -r "$3" ] || die "no such picture: $3"
@@ -300,6 +353,10 @@ set)
 		case $3 in '' | *[!0-9]*) die "gaps: a number from 0 to 40" ;; esac
 		[ "$3" -le 40 ] || die "gaps: a number from 0 to 40"
 		save gaps "$3"; gaps "$3" ;;
+	outergaps)
+		case $3 in '' | *[!0-9]*) die "outergaps: a number from 0 to 40" ;; esac
+		[ "$3" -le 40 ] || die "outergaps: a number from 0 to 40"
+		save outergaps "$3"; outergaps "$3" ;;
 	border)
 		case $3 in '' | *[!0-9]*) die "border: a number from 0 to 10" ;; esac
 		[ "$3" -le 10 ] || die "border: a number from 0 to 10"
@@ -343,18 +400,19 @@ set)
 		[ "$1" -ge 10 ] && [ "$1" -le 80 ] && [ "$2" -ge 150 ] && [ "$2" -le 1000 ] || die "repeat: rate 10-80, delay 150-1000 ms"
 		save repeat "$1 $2"; input ;;
 	layout)
-		# Up to four xkb layout codes, like us or us,ge.
+		# up to four xkb layout codes, like us or us,ge
 		printf '%s' "$3" | grep -Eqx '[a-z]{2,3}(,[a-z]{2,3}){0,3}' || die "layout: codes like us or us,ge"
 		save layout "$3"; input ;;
 	*) die "unknown setting $2" ;;
 	esac
 	;;
 apply)
-	# Only what was changed from the defaults; the WM configs already start with those.
+	# only what changed from the defaults; the WM configs already start with those.
 	# i3 is the exception: its gestures, key repeat and layout only start from input().
 	if [ ! -f "$F" ]; then [ "$(wm)" = i3 ] && input; exit 0; fi
 	w=$(val wallpaper "") ; [ -n "$w" ] && [ -f "$w" ] && safe_path "$w" && wall "$w"
 	g=$(val gaps "") ; [ -n "$g" ] && gaps "$g"
+	og=$(val outergaps "") ; [ -n "$og" ] && outergaps "$og"
 	b=$(val border "") ; [ -n "$b" ] && border "$b"
 	t=$(val tear "") ; [ -n "$t" ] && tear "$t"
 	bc=$(val bordercolor "") ; [ -n "$bc" ] && bordercolor "$bc"
@@ -362,23 +420,23 @@ apply)
 	i=$(val icons "") ; safe_name "$i" && icons "$i"
 	cu=$(val cursor "") ; safe_name "$cu" && cursor "$cu"
 	ss=$(val slideshow off) ; [ "$ss" != off ] && slideshow_start "$ss"
-	# i3 always: its gestures (Touchegg client) and key repeat only start from here.
+	# i3 always: gestures and key repeat only start from here
 	{ grep -Eq '^(tap|natural|accel|gestures|speed|mouse_speed|touchpad_speed|scroll_speed|repeat|layout)=' "$F" || [ "$(wm)" = i3 ]; } && input
 	exit 0
 	;;
 bordercolor-refresh)
-	# nateli-theme runs this after a theme change: accent and dim borders take the new colors.
+	# run by nateli-theme after a theme change: accent and dim borders take the new colors
 	bc=$(val bordercolor white); [ "$bc" = white ] || bordercolor "$bc"
 	;;
 list)
 	case ${2:-} in icons | cursors) themes "$2" ;; *) die "usage: nateli-look list icons|cursors" ;; esac
 	;;
 gallery)
-	# Looks other people shared (github.com/ddddaaaattttoooo/nateli-looks): one name per line.
+	# shared looks: one name per line
 	curl -fsSL --max-time 20 "$GALLERY/looks.txt" | grep -E '^[a-z0-9-]{1,40}$' || die "could not reach the Looks gallery"
 	;;
 install)
-	# A shared look: its setup file goes through nateli-setup import (checked first; nateli-setup undo goes back).
+	# shared look: its setup file goes through nateli-setup import; undo goes back
 	n=${2:-}
 	printf '%s' "$n" | grep -Eqx '[a-z0-9-]{1,40}' || die "usage: nateli-look install NAME (see nateli-look gallery)"
 	f=$(mktemp); trap 'rm -f "$f"' EXIT
@@ -386,10 +444,10 @@ install)
 	nateli-setup import "$f"
 	;;
 slideshow-loop)
-	# Next picture every $2 minutes, in name order, starting after the current one.
+	# next picture every $2 minutes, in name order, after the current one
 	dir=$HOME/Pictures/Wallpapers
 	while sleep "${NATELI_SLIDE_SECONDS:-$(( ${2:-30} * 60 ))}"; do   # override for tests
-		[ -e "$RUN/nateli-game" ] && continue   # paused while a game runs (nateli-game-mode)
+		[ -e "$RUN/nateli-game" ] && continue   # paused while a game runs
 		cur=$(cat "${PIDF%.pid}.cur" 2>/dev/null || val wallpaper "")
 		next=$(find "$dir" -maxdepth 1 -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) 2>/dev/null | sort |
 			awk -v c="$cur" 'NR == 1 { first = $0 } found && !done { print; done = 1 } $0 == c { found = 1 } END { if (!done) print first }')

@@ -14,7 +14,8 @@ SettingsPage {
     component Note: Text { Layout.fillWidth: true; wrapMode: Text.Wrap; color: Theme.dim; font.family: Theme.font; font.pixelSize: 11 }
 
     readonly property var names: ({ media: "Now playing", tray: "Tray icons", updates: "Updates", network: "Network", volume: "Volume",
-                                    battery: "Battery", weather: "Weather", notifications: "Notifications", control: "Control center" })
+                                    battery: "Battery", weather: "Weather", notifications: "Notifications", control: "Control center",
+                                    cpu: "CPU", ram: "Memory", temp: "Temperature", disk: "Disk", power: "Power" })
     // Each item sits on one side of the bar: left (after workspaces and title), center (next to the clock) or right.
     readonly property var sides: [{ key: "barLeft", n: I18n.t("Left") }, { key: "barCenter", n: I18n.t("Center") }, { key: "barRight", n: I18n.t("Right") }]
     readonly property var off: Object.keys(names).filter(k => !ShellState.barLeft.includes(k) && !ShellState.barCenter.includes(k) && !ShellState.barRight.includes(k))
@@ -59,7 +60,100 @@ SettingsPage {
                 SettingsButton { label: I18n.t("Off"); selected: !ShellState.barAutohide; onClicked: ShellState.barAutohide = false }
                 SettingsButton { label: I18n.t("On"); selected: ShellState.barAutohide; onClicked: ShellState.barAutohide = true }
             }
-            Note { text: I18n.t("Auto-hide: the bar shows when the pointer touches its edge. Position and style are in Look.") }
+            Note { text: I18n.t("Auto-hide: the bar shows when the pointer touches its edge.") }
+            Heading { text: I18n.t("Bar look") }
+            RowLayout {
+                spacing: 8
+                Text { Layout.preferredWidth: 130; elide: Text.ElideRight; text: I18n.t("Position"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Repeater {
+                    model: [{id: "top", n: I18n.t("Top")}, {id: "bottom", n: I18n.t("Bottom")}, {id: "left", n: I18n.t("Left")}, {id: "right", n: I18n.t("Right")}]
+                    SettingsButton { required property var modelData; label: modelData.n; selected: ShellState.barPosition === modelData.id; onClicked: ShellState.barPosition = modelData.id }
+                }
+            }
+            RowLayout {
+                spacing: 8
+                Text { Layout.preferredWidth: 130; elide: Text.ElideRight; text: I18n.t("Style"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Repeater {
+                    model: [{id: "solid", n: I18n.t("Solid")}, {id: "floating", n: I18n.t("Floating")}, {id: "islands", n: I18n.t("Islands")}, {id: "clear", n: I18n.t("See-through")}]
+                    SettingsButton { required property var modelData; label: modelData.n; selected: ShellState.barStyle === modelData.id; onClicked: ShellState.barStyle = modelData.id }
+                }
+            }
+            RowLayout {
+                spacing: 8
+                Text { Layout.preferredWidth: 130; elide: Text.ElideRight; text: I18n.t("Workspaces"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Repeater {
+                    model: [{id: "numbers", n: I18n.t("Numbers")}, {id: "dots", n: I18n.t("Dots")}, {id: "icons", n: I18n.t("App icons")}]
+                    SettingsButton { required property var modelData; label: modelData.n; selected: ShellState.workspaceStyle === modelData.id; onClicked: ShellState.workspaceStyle = modelData.id }
+                }
+            }
+            RowLayout {
+                spacing: 8
+                Text { Layout.preferredWidth: 130; elide: Text.ElideRight; text: I18n.t("Size"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Repeater {
+                    model: [{v: 24, n: I18n.t("Small")}, {v: 28, n: I18n.t("Normal")}, {v: 34, n: I18n.t("Large")}]
+                    SettingsButton { required property var modelData; label: modelData.n; selected: ShellState.barSize === modelData.v; onClicked: ShellState.barSize = modelData.v }
+                }
+            }
+            RowLayout {
+                spacing: 8
+                Text { Layout.preferredWidth: 130; elide: Text.ElideRight; text: I18n.t("Edge gap"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Repeater {
+                    model: [{v: 2, n: I18n.t("Small")}, {v: 6, n: I18n.t("Normal")}, {v: 12, n: I18n.t("Large")}]
+                    SettingsButton { required property var modelData; label: modelData.n; selected: ShellState.barMargin === modelData.v; onClicked: ShellState.barMargin = modelData.v }
+                }
+            }
+            RowLayout {
+                spacing: 8
+                Text { Layout.preferredWidth: 130; elide: Text.ElideRight; text: I18n.t("Background"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Repeater {
+                    model: [{v: 1, n: I18n.t("Solid")}, {v: 0.85, n: "85%"}, {v: 0.7, n: "70%"}, {v: 0.5, n: "50%"}]
+                    SettingsButton { required property var modelData; label: modelData.n; selected: ShellState.barOpacity === modelData.v; onClicked: ShellState.barOpacity = modelData.v }
+                }
+            }
+            Text { text: I18n.t("Edge gap is for Floating and Islands; Background is for every style except See-through."); color: Theme.dim; font.family: Theme.font; font.pixelSize: 10 }
+            Text { text: I18n.t("Super+B hides or shows the bar."); color: Theme.dim; font.family: Theme.font; font.pixelSize: 10 }
+            RowLayout {
+                spacing: 8
+                Text { Layout.preferredWidth: 130; elide: Text.ElideRight; text: I18n.t("Item pieces"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Repeater {
+                    model: [{v: false, n: I18n.t("Off")}, {v: true, n: I18n.t("On")}]
+                    SettingsButton { required property var modelData; label: modelData.n; selected: ShellState.barPills === modelData.v; onClicked: ShellState.barPills = modelData.v }
+                }
+            }
+            RowLayout {
+                spacing: 8
+                Text { Layout.preferredWidth: 130; elide: Text.ElideRight; text: I18n.t("Spacing"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Repeater {
+                    model: [{v: 8, n: I18n.t("Tight")}, {v: 14, n: I18n.t("Normal")}, {v: 22, n: I18n.t("Wide")}]
+                    SettingsButton { required property var modelData; label: modelData.n; selected: ShellState.barSpacing === modelData.v; onClicked: ShellState.barSpacing = modelData.v }
+                }
+            }
+            RowLayout {
+                spacing: 8
+                Text { Layout.preferredWidth: 130; elide: Text.ElideRight; text: I18n.t("Text size"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Repeater {
+                    model: [{v: 0.9, n: I18n.t("Small")}, {v: 1, n: I18n.t("Normal")}, {v: 1.15, n: I18n.t("Large")}]
+                    SettingsButton { required property var modelData; label: modelData.n; selected: ShellState.barText === modelData.v; onClicked: ShellState.barText = modelData.v }
+                }
+            }
+            RowLayout {
+                spacing: 8
+                Text { Layout.preferredWidth: 130; elide: Text.ElideRight; text: I18n.t("Outline"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Repeater {
+                    model: [{v: true, n: I18n.t("On")}, {v: false, n: I18n.t("Off")}]
+                    SettingsButton { required property var modelData; label: modelData.n; selected: ShellState.barBorder === modelData.v; onClicked: ShellState.barBorder = modelData.v }
+                }
+            }
+            RowLayout {
+                spacing: 8
+                Text { Layout.preferredWidth: 130; elide: Text.ElideRight; text: I18n.t("Logo"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Repeater {
+                    model: [{v: true, n: I18n.t("On")}, {v: false, n: I18n.t("Off")}]
+                    SettingsButton { required property var modelData; label: modelData.n; selected: ShellState.barLogo === modelData.v; onClicked: ShellState.barLogo = modelData.v }
+                }
+            }
+            Text { text: I18n.t("Item pieces put each item on its own rounded piece. Outline is for Floating and Islands."); color: Theme.dim; font.family: Theme.font; font.pixelSize: 10 }
+
             RowLayout {
                 visible: Quickshell.screens.length > 1
                 spacing: 8

@@ -1,9 +1,9 @@
 # Template file for 'nateli-settings'
-# Settings backend (nateli-ctl) and its polkit rule; the settings window comes with the shell.
+# Settings backend nateli-ctl and its polkit rule; the window comes with the shell
 pkgname=nateli-settings
 version=0.1.0
-revision=10
-depends="polkit sudo python3 acl-progs nano mokutil sbsigntool efibootmgr openssl shim-signed"
+revision=11
+depends="nftables polkit sudo python3 acl-progs nano mokutil sbsigntool efibootmgr openssl shim-signed"
 short_desc="Nateli Linux settings backend"
 maintainer="Nateli Linux <nateli@invalid>"
 license="GPL-3.0-or-later"
@@ -39,4 +39,10 @@ do_install() {
 	vinstall ${src}/udev/90-nateli-power.rules 644 usr/lib/udev/rules.d
 	vinstall ${src}/sv/nateli-snaptimer/run 755 etc/sv/nateli-snaptimer
 	ln -s /run/runit/supervise.nateli-snaptimer ${DESTDIR}/etc/sv/nateli-snaptimer/supervise
+	vinstall ${src}/firewall.nft 644 usr/share/nateli
+	for s in nateli-firewall nateli-trim; do
+		vinstall ${src}/sv/${s}/run 755 etc/sv/${s}
+		ln -s /run/runit/supervise.${s} ${DESTDIR}/etc/sv/${s}/supervise
+	done
+	vinstall ${src}/sv/nateli-firewall/finish 755 etc/sv/nateli-firewall
 }

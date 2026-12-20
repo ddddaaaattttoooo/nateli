@@ -1,0 +1,11 @@
+#!/bin/sh
+# trim SSDs weekly (Void has no timers); checks daily, stamp survives reboots
+exec 2>&1
+stamp=/var/lib/nateli/trim-stamp
+mkdir -p /var/lib/nateli
+while :; do
+	if [ -z "$(find "$stamp" -mtime -7 2>/dev/null)" ]; then
+		fstrim -a && touch "$stamp"
+	fi
+	sleep 86400
+done
