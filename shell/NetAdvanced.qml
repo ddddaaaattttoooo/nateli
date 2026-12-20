@@ -65,7 +65,8 @@ Rectangle {
                 adv.autoconnect = v["connection.autoconnect"] !== "no"
                 const m = v["802-11-wireless.cloned-mac-address"] || ""
                 adv.mac = m === "random" || m === "stable" ? m : "permanent"
-                adv.powersaveOff = v["802-11-wireless.powersave"] === "2 (disable)" || v["802-11-wireless.powersave"] === "2"
+                // Nateli turns power saving off by default (0 = default), so only 3 means on.
+                adv.powersaveOff = !/^(3|enable)/.test(v["802-11-wireless.powersave"] || "")
                 adv.loaded = true
             }
         }
@@ -95,7 +96,7 @@ Rectangle {
                     "connection.autoconnect", autoconnect ? "yes" : "no"]
         args = args.concat(manualIp ? ["ipv4.method", "manual", "ipv4.addresses", address, "ipv4.gateway", gateway]
                                     : ["ipv4.method", "auto", "ipv4.addresses", "", "ipv4.gateway", ""])
-        if (wifi) args = args.concat(["802-11-wireless.cloned-mac-address", mac, "802-11-wireless.powersave", powersaveOff ? "2" : "0"])
+        if (wifi) args = args.concat(["802-11-wireless.cloned-mac-address", mac, "802-11-wireless.powersave", powersaveOff ? "2" : "3"])
         // Restart the connection so the change takes effect now.
         save.command = ["sh", "-c", '"$@" && nmcli connection up id "$5" >/dev/null', "sh"].concat(args)
         save.running = true

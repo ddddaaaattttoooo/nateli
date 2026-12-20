@@ -30,6 +30,8 @@ ColumnLayout {
             implicitHeight: 38
             radius: 8 * Theme.round
             color: d.connected || hover.containsMouse ? Theme.bgAlt : "transparent"
+            // Pairing alone leaves headphones unconnected: connect right after.
+            Connections { target: row.d; function onPairedChanged() { if (row.d.paired && !row.d.connected) row.d.connect() } }
             MouseArea {
                 id: hover
                 anchors.fill: parent

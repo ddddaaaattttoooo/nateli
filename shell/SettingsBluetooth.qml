@@ -181,6 +181,8 @@ SettingsPage {
                     implicitHeight: 52; radius: 10 * Theme.round
                     color: d.connected ? Theme.bgAlt : "transparent"
                     border.color: Theme.border; border.width: d.connected ? 0 : 1
+                    // Pairing alone leaves headphones unconnected: connect right after.
+                    Connections { target: row.d; function onPairedChanged() { if (row.d.paired && !row.d.connected) row.d.connect() } }
                     ColumnLayout {
                         anchors { left: parent.left; leftMargin: 14; right: buttons.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
                         spacing: 2
