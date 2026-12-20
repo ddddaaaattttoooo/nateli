@@ -87,7 +87,12 @@ Singleton {
     // Room pop-out panels leave for the bar.
     readonly property int edgeTop: !barHidden && barPosition === "top" ? barSize + 12 : 10
     readonly property int edgeRight: !barHidden && barPosition === "right" ? barSize + 28 : 10
+    readonly property int edgeBottom: !barHidden && barPosition === "bottom" ? barSize + 12 : 10
+    readonly property int edgeLeft: !barHidden && barPosition === "left" ? barSize + 28 : 10
     readonly property bool barVertical: barPosition === "left" || barPosition === "right"
+    // Pop-outs open next to the bar: on its side, and at the bottom when its buttons are there.
+    readonly property bool panelLeft: !barHidden && barPosition === "left"
+    readonly property bool panelBottom: !barHidden && (barPosition === "bottom" || barVertical)
     readonly property string barSep: barVertical ? "\n" : " "   // icon over number on a side bar
     FileView {
         path: Quickshell.env("HOME") + "/.config/nateli/widgets.json"

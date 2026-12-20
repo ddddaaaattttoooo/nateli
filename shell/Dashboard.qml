@@ -35,7 +35,16 @@ Overlay {
     }
 
     Card {
-        anchors { top: parent.top; horizontalCenter: parent.horizontalCenter; topMargin: ShellState.edgeTop }
+        anchors {
+            top: ShellState.barVertical || ShellState.panelBottom ? undefined : parent.top
+            bottom: ShellState.panelBottom && !ShellState.barVertical ? parent.bottom : undefined
+            verticalCenter: ShellState.barVertical ? parent.verticalCenter : undefined
+            horizontalCenter: ShellState.barVertical ? undefined : parent.horizontalCenter
+            right: ShellState.barVertical && !ShellState.panelLeft ? parent.right : undefined
+            left: ShellState.panelLeft ? parent.left : undefined
+            topMargin: ShellState.edgeTop; bottomMargin: ShellState.edgeBottom
+            rightMargin: ShellState.edgeRight; leftMargin: ShellState.edgeLeft
+        }
         width: 780
         height: grid.implicitHeight + 28
         radius: 24 * Theme.round
