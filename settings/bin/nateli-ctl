@@ -156,7 +156,9 @@ svc() { # on|off name
 	inlist "$2" "$SERVICES" || die "unknown service: $2"
 	[ -d "$R/etc/sv/$2" ] || die "$2 is not installed"
 	case $1 in
-	on) [ -L "$SVDIR/$2" ] || ln -s "/etc/sv/$2" "$SVDIR/$2" ;;
+	on) [ -L "$SVDIR/$2" ] || ln -s "/etc/sv/$2" "$SVDIR/$2"
+		# laptops can boot with the Bluetooth radio switched off (rfkill): BlueZ then finds no usable adapter
+		if [ "$2" = bluetoothd ] && [ -z "$R" ]; then rfkill unblock bluetooth 2>/dev/null || :; fi ;;
 	off) [ -L "$SVDIR/$2" ] && rm "$SVDIR/$2" ;;
 	*) die "on or off" ;;
 	esac

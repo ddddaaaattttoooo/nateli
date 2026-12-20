@@ -32,7 +32,10 @@ Singleton {
     property ListModel history: ListModel {}
 
     function toggleDashboard(): void { controlOpen = false; dashboardOpen = !dashboardOpen }
-    function toggleControl(): void { dashboardOpen = false; controlOpen = !controlOpen }
+    function toggleControl(): void { dashboardOpen = false; controlExpand = ""; controlOpen = !controlOpen }
+    // Control center with the Wi-Fi or Bluetooth list already slid open ("wifi" / "bt").
+    property string controlExpand: ""
+    function openControl(section: string): void { dashboardOpen = false; controlExpand = section; controlOpen = true }
     function closeAll(): void { dashboardOpen = false; controlOpen = false }
     signal openSettings()
     // Desktop widgets on the wallpaper (Settings > Toggles), saved in ~/.config/nateli/widgets.json.

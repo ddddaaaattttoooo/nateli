@@ -40,6 +40,8 @@ ShellRoot {
     IpcHandler {
         target: "controlcenter"
         function toggle(): void { ShellState.toggleControl() }
+        function wifi(): void { ShellState.openControl("wifi") }
+        function bluetooth(): void { ShellState.openControl("bt") }
     }
 
     Connections {

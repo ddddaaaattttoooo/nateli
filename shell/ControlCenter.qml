@@ -15,6 +15,8 @@ Overlay {
     property bool nightOn: false
     property bool btLinked: false     // /var/service/bluetoothd is linked (BlueZ does not D-Bus activate)
     property bool wantBt: false       // the user asked for Bluetooth: power it on when the adapter shows up
+    property string ssid: ""          // connected Wi-Fi, shown on the tile
+    property string expanded: ShellState.controlExpand   // "wifi" / "bt": that list is slid open
     property real brightness: -1          // -1 = no backlight (desktop PC): row hidden
     readonly property var sink: Pipewire.defaultAudioSink
     readonly property var bt: Bluetooth.defaultAdapter
@@ -37,7 +39,34 @@ Overlay {
     }
 
     Process { id: wifiState; running: true; command: ["nmcli", "radio", "wifi"]
-        stdout: StdioCollector { onStreamFinished: cc.wifiOn = text.trim() === "enabled" } }
+        stdout: StdioCollector { onStreamFinished: { cc.wifiOn = text.trim() === "enabled"; ssidState.running = true } } }
+    Process { id: ssidState; command: ["nmcli", "-t", "-f", "TYPE,STATE,CONNECTION", "device"]
+        stdout: StdioCollector { onStreamFinished: {
+            let s = ""
+            for (const l of text.split("\n")) { const f = l.split(":"); if (f[0] === "wifi" && f[1] === "connected") s = f.slice(2).join(":") }
+            cc.ssid = s } } }
+    property string themeName: ""
+    property bool btBeforeAirplane: false
+    readonly property bool airplane: !cc.wifiOn && !(cc.bt?.enabled ?? false) && cc.airplaneSet
+    property bool airplaneSet: false
+    Process { id: themeState; running: true; command: ["sh", "-c", 't=$(nateli-theme current); f=/usr/share/nateli/themes/$t.theme; n=$(grep -m1 "^name=" "$f" 2>/dev/null | cut -d= -f2- | tr -d "\\"\'"); echo "${n:-$t}"']
+        stdout: StdioCollector { onStreamFinished: cc.themeName = text.trim() } }
+    Process { id: airState; running: true; command: ["test", "-e", Quickshell.env("XDG_RUNTIME_DIR") + "/nateli-airplane"]
+        onExited: code => cc.airplaneSet = code === 0 }
+    function setAirplane(on) {
+        if (on) {
+            cc.btBeforeAirplane = cc.bt?.enabled ?? false
+            if (cc.bt) cc.bt.enabled = false
+            cc.run(["sh", "-c", 'nmcli radio all off; : > "$XDG_RUNTIME_DIR/nateli-airplane"'], wifiState)
+            cc.airplaneSet = true
+        } else {
+            cc.run(["sh", "-c", 'nmcli radio all on; rm -f "$XDG_RUNTIME_DIR/nateli-airplane"'], wifiState)
+            if (cc.bt && cc.btBeforeAirplane) cc.bt.enabled = true
+            cc.airplaneSet = false
+        }
+    }
+    function toggleList(which) { cc.expanded = cc.expanded === which ? "" : which }
+    readonly property var btConnected: (cc.bt?.devices.values ?? []).filter(d => d.connected)
     Process { id: nightState; running: true; command: ["test", "-e", Quickshell.env("HOME") + "/.config/nateli/nightlight"]
         onExited: code => cc.nightOn = code === 0 }
     Process { id: lightState; running: true; command: ["sh", "-c", "echo $(brightnessctl -c backlight get) $(brightnessctl -c backlight max)"]
@@ -67,9 +96,19 @@ Overlay {
                 Layout.fillWidth: true
                 columns: 2
                 columnSpacing: 8; rowSpacing: 8
-                Tile { icon: cc.wifiOn ? "󰤨" : "󰤭"; label: I18n.t("Wi-Fi"); detail: cc.wifiOn ? I18n.t("On") : I18n.t("Off"); on: cc.wifiOn
+                Tile { icon: cc.wifiOn ? "󰤨" : "󰤭"; label: I18n.t("Wi-Fi"); detail: !cc.wifiOn ? I18n.t("Off") : cc.ssid || I18n.t("Not connected"); on: cc.wifiOn
+                       arrow: true; expanded: cc.expanded === "wifi"
+                       onExpand: { if (!cc.wifiOn) cc.run(["nmcli", "radio", "wifi", "on"], wifiState); cc.toggleList("wifi") }
                        onClicked: cc.run(["nmcli", "radio", "wifi", cc.wifiOn ? "off" : "on"], wifiState) }
-                Tile { icon: "󰂯"; label: I18n.t("Bluetooth"); detail: cc.bt ? (cc.bt.enabled ? I18n.t("On") : I18n.t("Off")) : cc.btLinked ? I18n.t("No adapter") : I18n.t("Off"); on: cc.bt?.enabled ?? false
+                Tile { icon: "󰂯"; label: I18n.t("Bluetooth")
+                       detail: cc.bt ? (!cc.bt.enabled ? I18n.t("Off") : cc.btConnected.length ? (cc.btConnected[0].name || I18n.t("Connected")) : I18n.t("On")) : cc.btLinked ? I18n.t("No adapter") : I18n.t("Off")
+                       on: cc.bt?.enabled ?? false
+                       arrow: true; expanded: cc.expanded === "bt"
+                       onExpand: {
+                           if (cc.bt && !cc.bt.enabled) cc.bt.enabled = true
+                           else if (!cc.bt && !cc.btLinked && !btOn.running) { cc.wantBt = true; btOn.running = true }
+                           cc.toggleList("bt")
+                       }
                        onClicked: {
                            if (cc.bt) cc.bt.enabled = !cc.bt.enabled
                            else if (!cc.btLinked && !btOn.running) { cc.wantBt = true; btOn.running = true }
@@ -84,6 +123,56 @@ Overlay {
                                   : PowerProfiles.profile === PowerProfile.Performance ? PowerProfile.PowerSaver : PowerProfile.Balanced }
                 Tile { icon: "󰅶"; label: I18n.t("Stay awake"); detail: ShellState.caffeine ? I18n.t("Screen stays on") : I18n.t("Off"); on: ShellState.caffeine
                        onClicked: ShellState.caffeine = !ShellState.caffeine }
+                Tile { icon: "󰀝"; label: I18n.t("Airplane mode"); detail: cc.airplane ? I18n.t("On") : I18n.t("Off"); on: cc.airplane
+                       onClicked: cc.setAirplane(!cc.airplane) }
+                Tile { icon: "󰏘"; label: I18n.t("Theme"); detail: cc.themeName; on: false
+                       arrow: true; expanded: cc.expanded === "theme"
+                       onExpand: cc.toggleList("theme")
+                       onClicked: cc.toggleList("theme") }
+            }
+
+            // Wi-Fi / Bluetooth list, slides down under the tiles when an arrow is pressed.
+            Item {
+                id: drawer
+                Layout.fillWidth: true
+                clip: true
+                implicitHeight: cc.expanded ? Math.min(listLoader.implicitHeight + 40, 360) : 0
+                visible: implicitHeight > 0
+                Behavior on implicitHeight { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                Rectangle {
+                    anchors.fill: parent
+                    radius: 12 * Theme.round
+                    color: "transparent"; border.color: Theme.border
+                    Flickable {
+                        anchors { fill: parent; margins: 8; bottomMargin: 34 }
+                        contentHeight: listLoader.implicitHeight
+                        clip: true
+                        boundsBehavior: Flickable.StopAtBounds
+                        Loader {
+                            id: listLoader
+                            width: parent.width
+                            active: cc.expanded !== ""
+                            sourceComponent: cc.expanded === "bt" ? btList : cc.expanded === "theme" ? themeList : wifiList
+                        }
+                    }
+                    Text {
+                        visible: cc.expanded !== "theme"
+                        anchors { left: parent.left; bottom: parent.bottom; leftMargin: 14; bottomMargin: 9 }
+                        text: cc.expanded === "bt" ? I18n.t("Bluetooth settings") + "  󰅂" : I18n.t("Network settings") + "  󰅂"
+                        color: Theme.dim; font.family: Theme.font; font.pixelSize: 11
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: {
+                                ShellState.settingsPage = cc.expanded === "bt" ? "Bluetooth" : "Network"
+                                ShellState.closeAll()
+                                ShellState.openSettings()
+                            }
+                        }
+                    }
+                }
+                Component { id: wifiList; WifiList { onChanged: wifiState.running = true } }
+                Component { id: btList; BtList {} }
+                Component { id: themeList; ThemePicker { showTitle: false; onCurrentChanged: themeState.running = true } }
             }
 
             SliderRow {
@@ -101,8 +190,6 @@ Overlay {
             }
 
             MediaCard {}
-
-            ThemePicker { Layout.fillWidth: true }
 
             RowLayout {
                 Layout.fillWidth: true

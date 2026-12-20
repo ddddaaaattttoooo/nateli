@@ -13,6 +13,9 @@ SettingsPage {
     property var known: []          // saved Wi-Fi connection names
     property string asking: ""      // network whose password box is open
     property string wired: ""       // wired connection name, "" when none
+    property string editing: ""     // connection whose Advanced box is open
+    property bool editingWifi: true
+    property bool hidden: false     // "Hidden network" box open
 
     // nmcli -t escapes ":" inside values as "\:".
     function fields(line) {
@@ -111,11 +114,68 @@ SettingsPage {
             onClicked: page.run(["nmcli", "radio", "wifi", page.wifiOn ? "off" : "on"])
         }
         SettingsButton { visible: page.wifiOn; label: I18n.t("Scan again"); onClicked: page.rescan() }
+        SettingsButton { visible: page.wifiOn; label: I18n.t("Hidden network"); onClicked: page.hidden = !page.hidden }
         Text {
             visible: page.wired !== ""
             text: I18n.t("Cable: connected (") + page.wired + ")"
             color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
         }
+        SettingsButton { visible: page.wired !== ""; label: I18n.t("Advanced"); onClicked: { page.editingWifi = false; page.editing = page.editing === page.wired ? "" : page.wired } }
+    }
+
+    // Join a network that does not show its name. Password goes on stdin.
+    Process {
+        id: joinHidden
+        property string ssid
+        property string pass
+        stdinEnabled: true
+        command: ["sh", "-c", 'IFS= read -r pw; if [ -n "$pw" ]; then printf "802-11-wireless-security.psk:%s\\n" "$pw" | nmcli device wifi connect "$1" hidden yes passwd-file /dev/stdin; else nmcli device wifi connect "$1" hidden yes; fi', "sh", ssid]
+        stderr: StdioCollector { id: hiddenErr }
+        onStarted: { write(pass + "\n"); pass = "" }
+        onExited: code => { page.message = code === 0 ? "" : (hiddenErr.text.trim() || I18n.t("Could not connect")); page.rescan() }
+    }
+    RowLayout {
+        visible: page.hidden && page.wifiOn
+        Layout.fillWidth: true
+        spacing: 8
+        Rectangle {
+            Layout.fillWidth: true; implicitHeight: 34; radius: 6 * Theme.round
+            color: Theme.bg; border.color: Theme.border
+            TextInput {
+                id: hidName
+                anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
+                verticalAlignment: TextInput.AlignVCenter
+                color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize
+                Text { visible: !hidName.text; anchors.verticalCenter: parent.verticalCenter; text: I18n.t("Network name"); color: Theme.dim; font: hidName.font }
+            }
+        }
+        Rectangle {
+            Layout.fillWidth: true; implicitHeight: 34; radius: 6 * Theme.round
+            color: Theme.bg; border.color: Theme.border
+            TextInput {
+                id: hidPass
+                anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
+                verticalAlignment: TextInput.AlignVCenter
+                echoMode: TextInput.Password
+                color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize
+                Text { visible: !hidPass.text; anchors.verticalCenter: parent.verticalCenter; text: I18n.t("Password (empty if open)"); color: Theme.dim; font: hidPass.font }
+            }
+        }
+        SettingsButton {
+            label: I18n.t("Join"); selected: true
+            onClicked: if (hidName.text && !joinHidden.running) {
+                page.message = I18n.t("Connecting to ") + hidName.text + "…"
+                joinHidden.ssid = hidName.text; joinHidden.pass = hidPass.text; hidPass.text = ""
+                page.hidden = false; joinHidden.running = true
+            }
+        }
+    }
+
+    NetAdvanced {
+        visible: page.editing !== ""
+        conn: page.editing
+        wifi: page.editingWifi
+        onDone: error => { page.message = error; if (!error) page.editing = "" }
     }
 
     Text {
@@ -174,6 +234,11 @@ SettingsPage {
                             visible: row.n.inUse
                             label: I18n.t("Disconnect")
                             onClicked: page.run(["nmcli", "connection", "down", "id", row.n.ssid])
+                        }
+                        SettingsButton {
+                            visible: row.isKnown
+                            label: I18n.t("Advanced")
+                            onClicked: { page.editingWifi = true; page.editing = page.editing === row.n.ssid ? "" : row.n.ssid }
                         }
                         SettingsButton {
                             visible: row.isKnown

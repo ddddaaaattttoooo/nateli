@@ -31,6 +31,7 @@ do_install() {
 	vbin ${wm}/nateli-screenshot
 	vbin ${wm}/nateli-clipboard
 	vbin ${wm}/nateli-nightlight
+	vbin ${wm}/nateli-btaudio
 	vbin ${wm}/nateli-setup
 	vinstall ${wm}/river/init 755 etc/skel/.config/river
 	vinstall ${wm}/sway/config 644 etc/skel/.config/sway
