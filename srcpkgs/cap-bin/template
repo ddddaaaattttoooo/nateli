@@ -1,0 +1,28 @@
+# Template file for 'cap-bin'
+# Repackaged official release. The download link is fixed per version:
+# take the new one from https://cap.so/download/linux-deb when bumping.
+pkgname=cap-bin
+version=0.7.1
+revision=1
+archs="x86_64"
+depends="alsa-lib libpipewire libxkbcommon-x11 libX11 openssl libva vulkan-loader
+ wayland libglvnd pulseaudio-utils alsa-plugins-pulseaudio"
+short_desc="Screen recorder for quick, polished recordings"
+maintainer="Nateli Linux <nateli@invalid>"
+license="AGPL-3.0-only, MIT"
+homepage="https://cap.so"
+distfiles="https://cdn.crabnebula.app/asset/01M9R0KDZV3BN2S780S41ANCBE>Cap_${version}_amd64.deb"
+checksum=d8a7330ecb916a466dfda71556a2f749d1a64cbb5b2f8daaa4e49369995bf872
+nostrip=yes
+noshlibprovides=yes
+skiprdeps="/usr/bin/Cap /usr/bin/cap-cli /usr/bin/cap-muxer"
+
+do_extract() {
+	ar x ${XBPS_SRCDISTDIR}/${pkgname}-${version}/Cap_${version}_amd64.deb
+	bsdtar xf data.tar.xz
+}
+
+do_install() {
+	vcopy usr /
+	vlicense usr/lib/cap/licenses/NOTICE.txt
+}

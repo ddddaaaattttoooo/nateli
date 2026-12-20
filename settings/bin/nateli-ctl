@@ -28,7 +28,7 @@ MODES="Auto Gaming PowerSave LowLatency Server"
 SUDO_FILE=$R/etc/sudoers.d/90-nateli-nopasswd
 SVDIR=$R/var/service
 
-PACKS="gaming fpscounter helium zen firefox chromium vesktop flatpak terminal firmware printing screenreader driftwm river sway i3 niri xfce lxqt cinnamon kde"
+PACKS="gaming fpscounter helium zen firefox chromium vesktop cap flatpak terminal firmware printing screenreader driftwm river sway i3 niri xfce lxqt cinnamon kde"
 GRUB=$R/etc/default/grub
 
 installed() { # pkg -> 0 if installed
@@ -53,6 +53,7 @@ pack_pkgs() {
 	firefox) echo "firefox" ;;
 	chromium) echo "chromium" ;;
 	vesktop) echo "vesktop-bin" ;;   # Discord with better screen sharing
+	cap) echo "cap-bin" ;;   # screen recorder
 	flatpak) echo "flatpak" ;;
 	terminal) echo "fish-shell starship fastfetch" ;;
 	firmware) echo "fwupd" ;;   # firmware updates for BIOS, SSD and docks; starts only when used
