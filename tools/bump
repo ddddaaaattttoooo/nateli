@@ -22,6 +22,7 @@ PACKAGES = {
     "driftwm": ("malbiruk/driftwm", "v"),
     "helium-bin": ("imputnet/helium-linux", ""),
     "zen-browser-bin": ("zen-browser/desktop", ""),
+    "vesktop-bin": ("Vencord/Vesktop", "v"),
     "umu-launcher": ("Open-Wine-Components/umu-launcher", ""),
 }
 

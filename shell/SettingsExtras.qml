@@ -11,6 +11,7 @@ SettingsPage {
     readonly property var groups: [
         { name: "Apps and tools", packs: [
             { id: "gaming", name: "Gaming", desc: I18n.t("Steam, Lutris, ProtonPlus, GameMode, MangoHud, gamescope, 32-bit drivers") },
+            { id: "vesktop", name: "Vesktop", desc: I18n.t("Discord with better screen sharing on Linux. The official Discord app is in Apps (Flathub)") },
             { id: "flatpak", name: "Flatpak", desc: I18n.t("Flatpak with Flathub, for apps Void doesn't package") },
             { id: "terminal", name: "Terminal extras", desc: I18n.t("fish shell, starship prompt, fastfetch") },
             { id: "printing", name: "Printing", desc: I18n.t("Printer drivers and setup (CUPS); the print service starts with it") },

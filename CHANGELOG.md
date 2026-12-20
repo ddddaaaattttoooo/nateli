@@ -17,6 +17,7 @@ New stuff
 - Report a problem button (`nateli-report`), no names/IPs/serials in it
 - Update notices on every desktop, Flatpak updates too
 - Live USB has Files and Firefox
+- Vesktop in the Nateli repo; installer has a Chat page (Vesktop, or Discord from Flathub). Vesktop also in Settings > Extras
 - Secure Boot from Settings > Boot: one button, the blue screen password is `nateli`
 
 Looks
