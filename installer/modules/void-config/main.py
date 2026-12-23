@@ -6,6 +6,7 @@ import os
 import re
 import shutil
 import subprocess
+import tempfile
 import time
 
 import libcalamares
@@ -170,6 +171,31 @@ def kernel_params(base, drivers, laptop=False):
     return " ".join(params)
 
 
+def encrypted_root():
+    for p in libcalamares.globalstorage.value("partitions") or []:
+        if p.get("mountPoint") == "/" and p.get("luksMapperName"):
+            return p
+    return None
+
+
+def speed_up_grub_unlock(root):
+    # cryptsetup picks an iteration count that takes 2 s here; GRUB computes it far slower (over a minute).
+    # Limine leaves unlocking to the kernel, which is fast.
+    part = encrypted_root()
+    if not part or not part.get("luksPassphrase") or os.path.exists(os.path.join(root, "usr/bin/nateli-limine")):
+        return
+    fd, key = tempfile.mkstemp(dir="/run")   # RAM, mode 600
+    try:
+        with os.fdopen(fd, "w") as f:
+            f.write(part["luksPassphrase"])
+        r = subprocess.run(["cryptsetup", "-q", "luksChangeKey", "--pbkdf-force-iterations", "1000000",
+                            "--key-file", key, part["device"], key], capture_output=True, text=True)
+        if r.returncode != 0:
+            warn("void-config: disk unlock stays slow: " + r.stderr[-400:])
+    finally:
+        os.remove(key)
+
+
 def setup_grub(root, params):
     path = os.path.join(root, "etc/default/grub")
     if not os.path.exists(path):
@@ -185,6 +211,12 @@ def setup_grub(root, params):
     # Encrypted disk: GRUB must unlock it to read the kernels (refuses to install otherwise).
     if any(p.get("luksMapperName") for p in libcalamares.globalstorage.value("partitions") or []):
         text = re.sub(r"^#?GRUB_ENABLE_CRYPTODISK=.*$", "GRUB_ENABLE_CRYPTODISK=y", text, flags=re.M) if re.search(r"^#?GRUB_ENABLE_CRYPTODISK=", text, re.M) else text.rstrip("\n") + "\nGRUB_ENABLE_CRYPTODISK=y\n"
+    # The kernel boots with an encrypted root only if it is told which disk to unlock.
+    luks = (encrypted_root() or {}).get("luksUuid")
+    if luks and "rd.luks.uuid=" not in text:
+        m = re.search(r'^GRUB_CMDLINE_LINUX="(.*)"', text, re.M)
+        line = 'GRUB_CMDLINE_LINUX="{}"'.format(" ".join((m.group(1).split() if m else []) + ["rd.luks.uuid=" + luks]))
+        text = re.sub(r"^GRUB_CMDLINE_LINUX=.*$", line, text, flags=re.M) if m else text.rstrip("\n") + "\n" + line + "\n"
     # Boot menu entries say "Nateli", not "Void".
     text = re.sub(r'^GRUB_DISTRIBUTOR=.*$', 'GRUB_DISTRIBUTOR="Nateli"', text, flags=re.M) if re.search(r"^GRUB_DISTRIBUTOR=", text, re.M) else text.rstrip("\n") + '\nGRUB_DISTRIBUTOR="Nateli"\n'
     # Dual boot: let os-prober find Windows and other systems.
@@ -496,6 +528,7 @@ def run():
         return ("Target configuration failed", str(e))
     setup_services(root, cfg)
     setup_grub(root, kernel_params(cfg.get("kernel_params", ""), drivers, is_laptop()))
+    speed_up_grub_unlock(root)
     setup_skel(root)
     setup_restore(root, find_setup())
     setup_terminal(root)

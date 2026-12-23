@@ -96,6 +96,18 @@ assert "CRYPTODISK" not in grub, grub   # not encrypted: left alone
 gs["partitions"] = [{"mountPoint": "/", "fs": "btrfs", "luksMapperName": "luks-1234"}]
 vc.setup_grub(root, ""); vc.setup_grub(root, "")
 assert read("etc/default/grub").count("GRUB_ENABLE_CRYPTODISK=y") == 1
+assert "rd.luks.uuid" not in read("etc/default/grub")
+mk("etc/default/grub", 'GRUB_CMDLINE_LINUX_DEFAULT="loglevel=4"\nGRUB_CMDLINE_LINUX="a=b"\n')
+gs["partitions"] = [{"mountPoint": "/", "fs": "btrfs", "luksMapperName": "luks-1234", "luksUuid": "1234",
+                     "luksPassphrase": "pw", "device": "/dev/null"}]
+vc.setup_grub(root, "x=y"); vc.setup_grub(root, "x=y")
+grub = read("etc/default/grub")
+assert 'GRUB_CMDLINE_LINUX="a=b rd.luks.uuid=1234"\n' in grub and 'DEFAULT="loglevel=4 x=y"' in grub, grub
+mk("etc/default/grub", 'GRUB_DISTRIBUTOR="Void"\n')
+vc.setup_grub(root, "")
+assert '\nGRUB_CMDLINE_LINUX="rd.luks.uuid=1234"\n' in read("etc/default/grub")
+gs["partitions"][0]["mountPoint"] = "/data"   # only the root disk is unlocked by the kernel options
+assert vc.encrypted_root() is None
 gs.pop("partitions")
 mk("etc/snapper/configs/root", 'SUBVOLUME="/"\nTIMELINE_CREATE="yes"\nNUMBER_LIMIT="50"\n')
 assert vc.tune_snapper_config(root)

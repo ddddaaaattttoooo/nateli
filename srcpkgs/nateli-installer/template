@@ -2,7 +2,7 @@
 # Calamares configuration and Void modules from installer/ in the Nateli repo.
 pkgname=nateli-installer
 version=0.1.0
-revision=11
+revision=12
 depends="calamares python3-yaml btrfs-progs cryptsetup ntfs-3g xbps"
 short_desc="Nateli Linux installer configuration for Calamares"
 maintainer="Nateli Linux <nateli@invalid>"
