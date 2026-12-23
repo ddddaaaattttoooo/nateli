@@ -1,0 +1,27 @@
+#!/bin/sh
+# A theme brings its wallpaper, but never replaces the user's own. Run: sh shell/wm/tests/themewall
+set -eu
+here=$(cd "$(dirname "$0")/.." && pwd)
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+fail() { echo "themewall: $*"; exit 1; }
+export HOME=$T/home XDG_CONFIG_HOME=$T/cfg PATH="$T/bin:$PATH" WAYLAND_DISPLAY= DISPLAY= NATELI_WALLS=$here/../../theme/wallpapers
+NATELI_WALLS=$(cd "$NATELI_WALLS" && pwd); W=$NATELI_WALLS
+mkdir -p "$T/bin" "$T/cfg/nateli" "$T/home"
+for t in swaymsg plasma-apply-wallpaperimage; do printf '#!/bin/sh\necho "%s $*" >> "%s"\n' $t "$T/calls" > "$T/bin/$t"; chmod +x "$T/bin/$t"; done
+look() { : > "$T/calls"; sh "$here/nateli-look" themewall "$1"; }
+is() { grep -qxF "wallpaper=$1" "$T/cfg/nateli/look" 2>/dev/null; }
+export XDG_CURRENT_DESKTOP=sway
+look dracula; is "$W/nateli-eclipse-dracula.jpg" || fail "theme wallpaper not set"
+grep -q 'swaymsg.*eclipse-dracula' "$T/calls" || fail "sway not told"
+look mono; is "$W/nateli-eclipse.png" || fail "mono"
+look my-own-theme; is "$W/nateli-eclipse.png" || fail "own theme changed the wallpaper"
+echo "wallpaper=$HOME/cat.png" > "$T/cfg/nateli/look"
+look nord; is "$HOME/cat.png" || fail "own wallpaper replaced"; [ ! -s "$T/calls" ] || fail "own wallpaper: desktop called"
+# KDE: a picture chosen in KDE's own settings counts too.
+export XDG_CURRENT_DESKTOP=KDE; rm "$T/cfg/nateli/look"; k=$T/cfg/plasma-org.kde.plasma.desktop-appletsrc
+echo "Image=file:///home/me/cat.png" > "$k"
+look nord; [ ! -s "$T/calls" ] || fail "KDE: own wallpaper replaced"
+printf 'Image=file://%s/nateli-eclipse.png\nImage=/usr/share/wallpapers/Next/\n' "$W" > "$k"
+look nord; grep -q 'plasma-apply-wallpaperimage.*eclipse-nord' "$T/calls" || fail "KDE: theme wallpaper not set"
+for t in "$here"/../../theme/themes/*.theme; do n=$(basename "$t" .theme); [ "$n" = mono ] || [ -f "$W/nateli-eclipse-$n.jpg" ] || fail "no wallpaper for $n"; done
+echo "themewall: all checks passed"

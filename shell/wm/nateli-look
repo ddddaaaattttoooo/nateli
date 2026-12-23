@@ -11,7 +11,7 @@
 set -eu
 CFG=${XDG_CONFIG_HOME:-$HOME/.config}
 F=$CFG/nateli/look
-DEF_WALL=/usr/share/backgrounds/nateli/nateli-eclipse.png
+DEF_WALL=${NATELI_WALLS:-/usr/share/backgrounds/nateli}/nateli-eclipse.png
 
 die() { echo "nateli-look: $*" >&2; exit 1; }
 GALLERY=${NATELI_GALLERY:-https://raw.githubusercontent.com/ddddaaaattttoooo/nateli-looks/main}
@@ -422,6 +422,24 @@ set)
 		save layout "$3"; input ;;
 	*) die "unknown setting $2" ;;
 	esac
+	;;
+themewall)
+	# nateli-theme calls this: the eclipse in the theme's colors, unless you picked a wallpaper of your own.
+	t=${2:-mono}; d=${DEF_WALL%/*}
+	[ -n "$(wm)$(de)" ] || exit 0
+	n=$d/nateli-eclipse-$t.jpg; [ "$t" != mono ] || n=$DEF_WALL
+	[ -f "$n" ] || exit 0   # your own theme: nothing matches it
+	case $(val slideshow off) in off | '') ;; *) exit 0 ;; esac
+	case $(val wallpaper "") in '' | "$d"/nateli-eclipse*) ;; *) exit 0 ;; esac
+	# desktop environments have their own wallpaper settings: look there too
+	case $(de) in
+	kde) sed -n 's/^Image=//p' "$CFG/plasma-org.kde.plasma.desktop-appletsrc" 2>/dev/null ;;
+	xfce) for p in $(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep '/last-image$'); do xfconf-query -c xfce4-desktop -p "$p" 2>/dev/null || true; done ;;
+	lxqt) sed -n 's/^Wallpaper=//p' "$CFG/pcmanfm-qt/lxqt/settings.conf" 2>/dev/null ;;
+	cinnamon) gsettings get org.cinnamon.desktop.background picture-uri 2>/dev/null | tr -d "'" ;;
+	esac | sed 's#^file://##' | grep -vE "^($d/nateli-eclipse.*|/usr/share/(wallpapers|backgrounds/xfce|lxqt)/.*)?\$" | grep -q . && exit 0
+	[ "$(val wallpaper "$DEF_WALL")" = "$n" ] && exit 0
+	wall "$n"; save wallpaper "$n"
 	;;
 apply)
 	# only what changed from the defaults; the WM configs already start with those.

@@ -116,7 +116,7 @@ SettingsPage {
                 textFormat: Text.PlainText
                 visible: page.shell
                 Layout.fillWidth: true; wrapMode: Text.Wrap
-                text: I18n.t("Changes the bar, corners, gaps and colors at once. Your wallpaper and keys stay.")
+                text: I18n.t("Changes the bar, corners, gaps and colors at once. Your own wallpaper and keys stay.")
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: 10
             }
 
