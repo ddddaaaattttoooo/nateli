@@ -247,7 +247,12 @@ def setup_autologin(root):
     if not user or not os.path.exists(path):
         return
     dirs = [os.path.join(root, "usr/share", d) for d in ("wayland-sessions", "xsessions")]
-    session = next((s for s in AUTOLOGIN_SESSIONS if any(os.path.exists(os.path.join(d, s + ".desktop")) for d in dirs)), None)
+    # Nateli's Sway entry is linked into wayland-sessions at boot, only while sway is installed.
+    nateli_sway = os.path.exists(os.path.join(root, "usr/bin/sway")) and os.path.exists(
+        os.path.join(root, "usr/share/nateli/wm/sessions/nateli-sway.desktop"))
+    session = next((s for s in AUTOLOGIN_SESSIONS
+                    if any(os.path.exists(os.path.join(d, s + ".desktop")) for d in dirs)
+                    or (s == "sway" and nateli_sway)), None)
     if not session:
         return
     text = open(path).read()

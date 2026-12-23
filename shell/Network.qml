@@ -37,6 +37,6 @@ BarText {
 
     MouseArea {
         anchors.fill: parent
-        onClicked: Quickshell.execDetached(["rofi-wifi-menu"])
+        onClicked: ShellState.openControl("wifi")
     }
 }

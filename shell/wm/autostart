@@ -3,9 +3,10 @@
 # First login: load a setup file brought along while installing, or write the default theme
 # files (rofi, kitty, shell, Qt, GTK). Window managers skip the XDG autostart that runs it on desktops.
 [ -e "$HOME/.config/nateli/theme" ] || nateli-first-login >/dev/null 2>&1 || nateli-theme set mono >/dev/null 2>&1
-# 0.2.3 added Super+E (Files): once, rewrite the key files of configs made before (your own keys are kept).
-if [ ! -e "$HOME/.config/nateli/keys-0.2.3" ] && nateli-keybinds apply >/dev/null 2>&1; then
-	mkdir -p "$HOME/.config/nateli" && : > "$HOME/.config/nateli/keys-0.2.3"
+# Once per change to the key files (0.3: real key names for i3, driftwm volume keys repeat): rewrite
+# them from your keys (your own keys are kept).
+if [ ! -e "$HOME/.config/nateli/keys-0.3" ] && nateli-keybinds apply >/dev/null 2>&1; then
+	mkdir -p "$HOME/.config/nateli" && : > "$HOME/.config/nateli/keys-0.3"
 	case "${XDG_CURRENT_DESKTOP:-}" in
 	sway*) swaymsg reload >/dev/null 2>&1 ;;
 	i3) i3-msg reload >/dev/null 2>&1 ;;
@@ -36,9 +37,11 @@ pgrep -u "$USER" -f "quickshell -p /usr/share/nateli/shell" >/dev/null || nateli
 # Input methods (only once one was added in settings).
 command -v fcitx5 >/dev/null && { pgrep -u "$USER" -x fcitx5 >/dev/null || fcitx5 -d; }
 # Password prompts for settings changes (polkit); desktops bring their own agent.
-pgrep -u "$USER" -f polkit-gnome-authentication-agent-1 >/dev/null || /usr/libexec/polkit-gnome-authentication-agent-1 &
-# Screen reader (Settings > Accessibility): starts at every login once installed.
-command -v orca >/dev/null && { pgrep -u "$USER" -f /usr/bin/orca >/dev/null || orca & }
+# Local files only: GTK would otherwise start gvfsd, udisksd and volume monitors for it (~30 MB).
+pgrep -u "$USER" -f polkit-gnome-authentication-agent-1 >/dev/null || GIO_USE_VFS=local GIO_USE_VOLUME_MONITOR=unix /usr/libexec/polkit-gnome-authentication-agent-1 &
+# Screen reader (Settings > Accessibility): runs whenever Orca is installed. Desktops start it from
+# ~/.config/autostart instead, which window managers do not read.
+command -v orca >/dev/null && { pgrep -u "$USER" -x orca >/dev/null || setsid -f orca >/dev/null 2>&1; }
 # Lock, screen off and sleep after the times set in Settings > Screen and sleep.
 pgrep -u "$USER" -x swayidle >/dev/null || nateli-idle
 # Clipboard history is kept in cliphist's user data directory.
@@ -46,7 +49,7 @@ pgrep -u "$USER" -x swayidle >/dev/null || nateli-idle
 [ -n "${WAYLAND_DISPLAY:-}" ] && { pgrep -u "$USER" -f 'wl-paste --watch cliphist store' >/dev/null || wl-paste --watch cliphist store & }
 # Night light starts only after the user enables it.
 if [ -e "$HOME/.config/nateli/nightlight" ]; then
-	if [ -n "${WAYLAND_DISPLAY:-}" ]; then pgrep -u "$USER" -x wlsunset >/dev/null || wlsunset &
+	if [ -n "${WAYLAND_DISPLAY:-}" ]; then pgrep -u "$USER" -x wlsunset >/dev/null || wlsunset -t 4000 -T 4001 &
 	else redshift -P -O 4000 >/dev/null 2>&1 & fi
 fi
 # Light theme by day, dark at night (only after the user turns it on in Settings > Themes).

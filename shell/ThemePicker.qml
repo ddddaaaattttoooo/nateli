@@ -9,6 +9,7 @@ ColumnLayout {
     id: picker
     property string current: ""
     property var themes: []      // [{ id, name, bg, fg, accent, red, green, blue }]
+    property bool showTitle: true
     spacing: 8
 
     function reload(): void { scan.running = true }
@@ -33,7 +34,7 @@ ColumnLayout {
         }
     }
 
-    Text { text: I18n.t("Theme"); font.family: Theme.font; font.pixelSize: 12; font.bold: true; color: Theme.fg }
+    Text { visible: picker.showTitle; text: I18n.t("Theme"); font.family: Theme.font; font.pixelSize: 12; font.bold: true; color: Theme.fg }
     Flow {
         Layout.fillWidth: true
         spacing: 10

@@ -1,0 +1,28 @@
+# Template file for 'vesktop-bin'
+# Repackaged official release; the automatic builds bump version + checksum.
+pkgname=vesktop-bin
+version=1.7.2
+revision=1
+archs="x86_64"
+depends="alsa-lib gtk+3 libnotify nss libXtst libXScrnSaver xdg-utils"
+short_desc="Discord app with Vencord, better screen sharing on Linux"
+maintainer="Nateli Linux <nateli@invalid>"
+license="GPL-3.0-only"
+homepage="https://github.com/Vencord/Vesktop"
+distfiles="https://github.com/Vencord/Vesktop/releases/download/v${version}/vesktop-${version}.tar.gz"
+checksum=488373d9593602d991226b751c70379672f4411ae0142c7e04bbad3bd9a7d50e
+nostrip=yes
+noshlibprovides=yes
+
+do_install() {
+	vmkdir opt/vesktop
+	vcopy "*" opt/vesktop
+	# Updates come from the package manager.
+	rm -f ${DESTDIR}/opt/vesktop/resources/app-update.yml
+	# No setuid sandbox helper: Electron uses user namespaces instead.
+	rm -f ${DESTDIR}/opt/vesktop/chrome-sandbox
+	vmkdir usr/bin
+	ln -s /opt/vesktop/vesktop ${DESTDIR}/usr/bin/vesktop
+	vinstall ${FILESDIR}/vesktop.desktop 644 usr/share/applications
+	vinstall ${FILESDIR}/vesktop.svg 644 usr/share/icons/hicolor/scalable/apps
+}

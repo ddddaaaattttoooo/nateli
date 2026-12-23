@@ -17,7 +17,15 @@ New stuff
 - Report a problem button (`nateli-report`), no names/IPs/serials in it
 - Update notices on every desktop, Flatpak updates too
 - Live USB has Files and Firefox
+- Vesktop in the Nateli repo; installer has a Chat page (Vesktop, or Discord from Flathub). Vesktop also in Settings > Extras
+- Cap screen recorder in the Nateli repo; in the installer (Recording) and Settings > Extras
+- Wi-Fi: regulatory database added (all 5/6 GHz channels), power saving off for steadier ping
+- Bluetooth headphones: the PipeWire Bluetooth plugin is now installed (Bluetooth audio had no sound)
+- Laptop speakers: no more delayed or cut-off start of sounds (sound card stays awake)
 - Secure Boot from Settings > Boot: one button, the blue screen password is `nateli`
+- Control center: arrows on Wi-Fi and Bluetooth slide down the network / device list, tap to connect. Airplane mode tile, themes behind their own tile. The bar's Wi-Fi icon opens the list
+- Settings > Network: Advanced per network (DNS: Cloudflare, Quad9, Google, AdGuard or your own; fixed IP; private Wi-Fi address; metered; auto-connect; Wi-Fi power saving) and hidden networks
+- Settings > Bluetooth: pick the codec of headphones and speakers (SBC, AAC, aptX, LDAC...), low latency mode for games
 
 Looks
 - 5 new themes: Tsa, Tsa Sky, Dracula, One Dark, Solarized

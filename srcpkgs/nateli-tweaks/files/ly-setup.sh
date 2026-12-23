@@ -6,7 +6,7 @@
 # only when it is empty, so they are left alone.
 if [ -z "$XDG_CURRENT_DESKTOP" ]; then
 	case "$XDG_SESSION_DESKTOP" in
-	river|niri|sway|driftwm) export XDG_CURRENT_DESKTOP="$XDG_SESSION_DESKTOP" ;;
+	river|niri|sway|driftwm|i3) export XDG_CURRENT_DESKTOP="$XDG_SESSION_DESKTOP" ;;
 	esac
 fi
 start=$(date +%s)

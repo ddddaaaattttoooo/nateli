@@ -125,6 +125,14 @@ mk("usr/share/xsessions/xfce.desktop", ""); mk("usr/share/wayland-sessions/sway.
 vc.setup_ly(root); vc.setup_ly(root)
 ly = read("etc/ly/config.ini")
 assert ly.count("auto_login_user = dato") == 1 and ly.count("auto_login_session = sway") == 1, ly
+# Nateli's Sway entry is linked in at boot, so the installer finds it only when sway is installed.
+os.remove(os.path.join(root, "usr/share/wayland-sessions/sway.desktop"))
+mk("usr/share/nateli/wm/sessions/nateli-sway.desktop")
+vc.setup_ly(root)
+assert "auto_login_session = xfce" in read("etc/ly/config.ini"), read("etc/ly/config.ini")
+mk("usr/bin/sway"); os.chmod(os.path.join(root, "usr/bin/sway"), 0o755)
+vc.setup_ly(root)
+assert "auto_login_session = sway" in read("etc/ly/config.ini"), read("etc/ly/config.ini")
 gs.pop("autoLoginUser")
 vc.setup_admin_password(root)
 assert not os.path.exists(os.path.join(root, "etc/sudoers.d/10-nateli-rootpw"))   # same password

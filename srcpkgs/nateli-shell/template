@@ -19,9 +19,10 @@ do_install() {
 	vinstall ${wm}/autostart 755 usr/share/nateli/wm
 	vinstall ${wm}/nateli-wm-env.sh 644 etc/profile.d
 	vinstall ${wm}/sway/sway-portals.conf 644 usr/share/xdg-desktop-portal
-	# Sway's own login entry is replaced by one that also starts on Nvidia's driver (30-nateli-sessions.conf).
+	# Sway's own login entry is replaced by one that also starts on Nvidia's driver (30-nateli-sessions.conf);
+	# nateli-tweaks links this one into wayland-sessions at boot only while sway is installed.
 	vbin ${wm}/sway/nateli-sway
-	vinstall ${wm}/sway/nateli-sway.desktop 644 usr/share/wayland-sessions
+	vinstall ${wm}/sway/nateli-sway.desktop 644 usr/share/nateli/wm/sessions
 	vinstall ${wm}/river/river-portals.conf 644 usr/share/xdg-desktop-portal
 	vbin ${wm}/nateli-lock
 	vbin ${wm}/nateli-idle
@@ -31,6 +32,7 @@ do_install() {
 	vbin ${wm}/nateli-screenshot
 	vbin ${wm}/nateli-clipboard
 	vbin ${wm}/nateli-nightlight
+	vbin ${wm}/nateli-btaudio
 	vbin ${wm}/nateli-setup
 	vinstall ${wm}/river/init 755 etc/skel/.config/river
 	vinstall ${wm}/sway/config 644 etc/skel/.config/sway
@@ -40,6 +42,7 @@ do_install() {
 	# Default keys, generated from settings/keybinds/default.conf (tools/gen-wm-keybinds).
 	vinstall ${wm}/sway/nateli-keybinds 644 etc/skel/.config/sway
 	vinstall ${wm}/i3/nateli-keybinds 644 etc/skel/.config/i3
+	vinstall ${wm}/i3/nateli-look 644 etc/skel/.config/i3
 	vinstall ${wm}/i3/picom.conf 644 etc/skel/.config/picom
 	vinstall ${wm}/river/nateli-keybinds 755 etc/skel/.config/river
 	vinstall ${wm}/niri/nateli-keybinds.kdl 644 etc/skel/.config/niri

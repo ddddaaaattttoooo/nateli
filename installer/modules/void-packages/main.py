@@ -34,13 +34,19 @@ def run():
     if libcalamares.globalstorage.contains("packageOperations"):
         operations.extend(libcalamares.globalstorage.value("packageOperations"))
 
-    # "nateli-ai:<tool>" entries (apps page) are not xbps packages: nateli-ai installs them afterwards.
+    # "nateli-ai:<tool>" and "flathub:<app id>" entries (apps page) are not xbps packages:
+    # nateli-ai and Flathub install them afterwards.
     ai_tools = []
+    flathub = []
+    special = ("nateli-ai:", "flathub:")
     for operation in operations:
         for action, packages in operation.items():
             if isinstance(packages, list):
                 ai_tools += [p.split(":", 1)[1] for p in packages if isinstance(p, str) and p.startswith("nateli-ai:")]
-                operation[action] = [p for p in packages if not (isinstance(p, str) and p.startswith("nateli-ai:"))]
+                flathub += [p.split(":", 1)[1] for p in packages if isinstance(p, str) and p.startswith("flathub:")]
+                operation[action] = [p for p in packages if not (isinstance(p, str) and p.startswith(special))]
+    if flathub:
+        operations.append({"try_install": ["flatpak"]})
 
     try:
         if cfg.get("update_db", True):
@@ -98,4 +104,7 @@ def run():
     for tool in ai_tools:
         if libcalamares.utils.target_env_call(["nateli-ai", "install", tool, user]) != 0:
             libcalamares.utils.warning("void-packages: could not install {} (it can be installed later with nateli-ai)".format(tool))
+    for app in flathub:
+        if libcalamares.utils.target_env_call(["nateli-ctl", "apps", "install", "flatpak", app]) != 0:
+            libcalamares.utils.warning("void-packages: could not install {} (it can be installed later in Settings > Apps)".format(app))
     return None

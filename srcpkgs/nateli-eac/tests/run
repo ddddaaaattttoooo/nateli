@@ -47,7 +47,8 @@ e() { NATELI_EAC_ROOT=$R NATELI_EAC_LIB=$T/lib NATELI_EAC_ESP=$R/esp PATH=$T/bin
 e status | grep -q 'not installed' || fail "status before"
 e setup >/dev/null || fail setup
 [ -x "$R/var/lib/nateli-eac/easyanticheat_eos_setup" ] || fail "setup not saved"
-grep -qx "install standalone --immutable=0 --uid=$(id -u)" "$R/epic.log" || fail "Epic's setup not run: $(cat "$R/epic.log")"
+want="install standalone --immutable=0"; [ "$(id -u)" = 0 ] || want="$want --uid=$(id -u)"
+grep -qx "$want" "$R/epic.log" || fail "Epic's setup not run: $(cat "$R/epic.log")"
 e status | grep -qx 'service: installed' || fail "service not installed"
 [ "$(readlink "$R/var/service/nateli-eac")" = /etc/sv/nateli-eac ] || fail "not enabled"
 e status | grep -q 'enabled: yes' || fail "status after"

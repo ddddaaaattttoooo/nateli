@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=GParted
+GenericName=Partition Editor
+Comment=Create, resize and delete partitions
+Exec=/usr/local/bin/nateli-live-gparted %f
+Icon=gparted
+Terminal=false
+Categories=System;
+StartupNotify=true

@@ -1,0 +1,4 @@
+#!/bin/sh
+# Live ISO: GParted as root on the live user's Wayland screen. The stock launcher goes through
+# pkexec, which drops the screen settings, so GParted never opens.
+exec sudo -E HOME=/root XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" WAYLAND_DISPLAY="$WAYLAND_DISPLAY" GDK_BACKEND=wayland gparted "$@"

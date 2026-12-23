@@ -1,5 +1,5 @@
 binds {
-    Mod+return { spawn "nateli-terminal"; }
+    Mod+Return { spawn "nateli-terminal"; }
     Ctrl+Alt+t { spawn "nateli-terminal"; }
     Mod+e { spawn "nautilus" "--new-window"; }
     Mod+space { spawn "rofi" "-show" "drun"; }
@@ -36,19 +36,19 @@ binds {
     Mod+Shift+7 { move-column-to-workspace 7; }
     Mod+Shift+8 { move-column-to-workspace 8; }
     Mod+Shift+9 { move-column-to-workspace 9; }
-    XF86AUDIORAISEVOLUME { spawn "wpctl" "set-volume" "-l" "1" "@DEFAULT_AUDIO_SINK@" "5%+"; }
-    XF86AUDIOLOWERVOLUME { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%-"; }
-    XF86AUDIOMUTE { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
-    XF86MONBRIGHTNESSUP { spawn "brightnessctl" "set" "5%+"; }
-    XF86MONBRIGHTNESSDOWN { spawn "brightnessctl" "set" "5%-"; }
+    XF86AudioRaiseVolume { spawn "wpctl" "set-volume" "-l" "1" "@DEFAULT_AUDIO_SINK@" "5%+"; }
+    XF86AudioLowerVolume { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%-"; }
+    XF86AudioMute { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
+    XF86MonBrightnessUp { spawn "brightnessctl" "set" "5%+"; }
+    XF86MonBrightnessDown { spawn "brightnessctl" "set" "5%-"; }
     Mod+comma { spawn "quickshell" "-p" "/usr/share/nateli/shell" "ipc" "call" "settings" "toggle"; }
     Mod+d { spawn "quickshell" "-p" "/usr/share/nateli/shell" "ipc" "call" "dashboard" "toggle"; }
     Mod+a { spawn "quickshell" "-p" "/usr/share/nateli/shell" "ipc" "call" "controlcenter" "toggle"; }
     Mod+b { spawn "quickshell" "-p" "/usr/share/nateli/shell" "ipc" "call" "bar" "toggle"; }
     Mod+slash { spawn "quickshell" "-p" "/usr/share/nateli/shell" "ipc" "call" "cheatsheet" "toggle"; }
-    Mod+escape { spawn "nateli-lock"; }
-    print { spawn "nateli-screenshot" "area"; }
-    Shift+print { spawn "nateli-screenshot" "screen"; }
+    Mod+Escape { spawn "nateli-lock"; }
+    Print { spawn "nateli-screenshot" "area"; }
+    Shift+Print { spawn "nateli-screenshot" "screen"; }
     Mod+v { spawn "nateli-clipboard"; }
     Mod+Shift+s { spawn "nateli-screenshot" "area"; }
 }

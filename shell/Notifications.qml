@@ -34,8 +34,8 @@ Scope {
         active: server.trackedNotifications.values.length > 0 && !root.x11
         PanelWindow {
             id: popups
-            anchors { top: true; right: true }
-            margins { top: ShellState.edgeTop; right: ShellState.edgeRight }
+            anchors { top: true; right: !ShellState.panelLeft; left: ShellState.panelLeft }
+            margins { top: ShellState.edgeTop; right: ShellState.edgeRight; left: ShellState.edgeLeft }
             exclusionMode: ExclusionMode.Ignore
             // Wayland: above fullscreen windows (attached properties would fail to load on X11).
             Component.onCompleted: if (Quickshell.env("WAYLAND_DISPLAY")) popups.WlrLayershell.layer = WlrLayer.Overlay
@@ -56,7 +56,7 @@ Scope {
             implicitHeight: Quickshell.screens[0]?.height ?? 800
             color: "transparent"
             mask: Region { item: cards }
-            Popups { id: cards; anchors { top: parent.top; right: parent.right; topMargin: ShellState.edgeTop; rightMargin: ShellState.edgeRight } }
+            Popups { id: cards; anchors { top: parent.top; right: ShellState.panelLeft ? undefined : parent.right; left: ShellState.panelLeft ? parent.left : undefined; topMargin: ShellState.edgeTop; rightMargin: ShellState.edgeRight; leftMargin: ShellState.edgeLeft } }
         }
     }
     component Popups: ColumnLayout {

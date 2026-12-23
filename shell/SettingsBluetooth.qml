@@ -14,7 +14,7 @@ SettingsPage {
     property bool service: true
     property bool wantOn: false
     function checkService() { serviceCheck.running = true }
-    Component.onCompleted: checkService()
+    Component.onCompleted: { checkService(); readAudio() }
     onAdapterChanged: if (adapter && wantOn) { adapter.enabled = true; wantOn = false }
     // Stop searching when the page closes: it drains the battery.
     Component.onDestruction: if (adapter) adapter.discovering = false
@@ -74,6 +74,87 @@ SettingsPage {
         }
     }
 
+    // Headphones and speakers: codec per device and low latency for games (nateli-btaudio).
+    property bool lowLatency: false
+    property var audio: []      // [{id, name, profiles: [{index, label, current}]}]
+    function codecLabel(name, desc) {
+        const m = /codec ([^)]+)\)/.exec(desc)
+        if (name.startsWith("a2dp")) return (m ? m[1] : desc) + (name.includes("duplex") ? I18n.t(" + mic") : "")
+        if (name.startsWith("headset") || name.startsWith("handsfree")) return I18n.t("Headset with mic") + (m ? " (" + m[1] + ")" : "")
+        return desc
+    }
+    function readAudio() { audioList.running = true; lowState.running = true }
+    Timer { interval: 3000; repeat: true; running: page.adapter?.enabled ?? false; onTriggered: page.readAudio() }
+    Process {
+        id: audioList
+        command: ["nateli-btaudio", "list"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const devs = ({})
+                for (const l of text.split("\n")) {
+                    const f = l.split("\t")
+                    if (f.length < 6) continue
+                    devs[f[0]] = devs[f[0]] || { id: f[0], name: f[1], profiles: [] }
+                    devs[f[0]].profiles.push({ index: f[2], label: page.codecLabel(f[3], f[4]), current: f[5] === "1" })
+                }
+                page.audio = Object.values(devs)
+            }
+        }
+    }
+    Process { id: lowState; command: ["nateli-btaudio", "lowlatency", "status"]
+        stdout: StdioCollector { onStreamFinished: page.lowLatency = text.trim() === "on" } }
+    Process { id: btaudio; onExited: page.readAudio() }
+    function btAudio(args) { btaudio.command = ["nateli-btaudio"].concat(args); btaudio.running = true }
+
+    ColumnLayout {
+        visible: page.adapter?.enabled ?? false
+        Layout.fillWidth: true
+        spacing: 6
+        Text { text: I18n.t("Headphones and speakers"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
+        RowLayout {
+            spacing: 10
+            SettingsButton {
+                label: page.lowLatency ? I18n.t("Low latency: on") : I18n.t("Low latency: off")
+                selected: page.lowLatency
+                onClicked: page.btAudio(["lowlatency", page.lowLatency ? "off" : "on"])
+            }
+            Text {
+                Layout.fillWidth: true
+                text: I18n.t("Less sound delay for games: only fast codecs, smaller buffers. Sound quality can drop a little. Headphones reconnect.")
+                wrapMode: Text.Wrap
+                color: Theme.dim; font.family: Theme.font; font.pixelSize: 11
+            }
+        }
+        Repeater {
+            model: page.audio
+            ColumnLayout {
+                id: dev
+                required property var modelData
+                Layout.fillWidth: true
+                spacing: 4
+                Text { text: modelData.name + I18n.t(": codec"); color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: 6
+                    Repeater {
+                        model: dev.modelData.profiles
+                        SettingsButton {
+                            required property var modelData
+                            label: modelData.label
+                            selected: modelData.current
+                            onClicked: page.btAudio(["set", dev.modelData.id, modelData.index])
+                        }
+                    }
+                }
+            }
+        }
+        Text {
+            visible: page.audio.length === 0
+            text: I18n.t("Connect headphones or a speaker to pick its codec.")
+            color: Theme.dim; font.family: Theme.font; font.pixelSize: 11
+        }
+    }
+
     Flickable {
         Layout.fillWidth: true
         Layout.fillHeight: true
@@ -100,6 +181,8 @@ SettingsPage {
                     implicitHeight: 52; radius: 10 * Theme.round
                     color: d.connected ? Theme.bgAlt : "transparent"
                     border.color: Theme.border; border.width: d.connected ? 0 : 1
+                    // Pairing alone leaves headphones unconnected: connect right after.
+                    Connections { target: row.d; function onPairedChanged() { if (row.d.paired && !row.d.connected) row.d.connect() } }
                     ColumnLayout {
                         anchors { left: parent.left; leftMargin: 14; right: buttons.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
                         spacing: 2

@@ -28,7 +28,7 @@ MODES="Auto Gaming PowerSave LowLatency Server"
 SUDO_FILE=$R/etc/sudoers.d/90-nateli-nopasswd
 SVDIR=$R/var/service
 
-PACKS="gaming fpscounter helium zen firefox chromium flatpak terminal firmware printing screenreader driftwm river sway i3 niri xfce lxqt cinnamon kde"
+PACKS="gaming fpscounter helium zen firefox chromium vesktop cap flatpak terminal firmware printing screenreader driftwm river sway i3 niri xfce lxqt cinnamon kde"
 GRUB=$R/etc/default/grub
 
 installed() { # pkg -> 0 if installed
@@ -52,6 +52,8 @@ pack_pkgs() {
 	zen) echo "zen-browser-bin" ;;
 	firefox) echo "firefox" ;;
 	chromium) echo "chromium" ;;
+	vesktop) echo "vesktop-bin" ;;   # Discord with better screen sharing
+	cap) echo "cap-bin" ;;   # screen recorder
 	flatpak) echo "flatpak" ;;
 	terminal) echo "fish-shell starship fastfetch" ;;
 	firmware) echo "fwupd" ;;   # firmware updates for BIOS, SSD and docks; starts only when used
@@ -155,7 +157,9 @@ svc() { # on|off name
 	inlist "$2" "$SERVICES" || die "unknown service: $2"
 	[ -d "$R/etc/sv/$2" ] || die "$2 is not installed"
 	case $1 in
-	on) [ -L "$SVDIR/$2" ] || ln -s "/etc/sv/$2" "$SVDIR/$2" ;;
+	on) [ -L "$SVDIR/$2" ] || ln -s "/etc/sv/$2" "$SVDIR/$2"
+		# laptops can boot with the Bluetooth radio switched off (rfkill): BlueZ then finds no usable adapter
+		if [ "$2" = bluetoothd ] && [ -z "$R" ]; then rfkill unblock bluetooth 2>/dev/null || :; fi ;;
 	off) [ -L "$SVDIR/$2" ] && rm "$SVDIR/$2" ;;
 	*) die "on or off" ;;
 	esac
@@ -343,6 +347,12 @@ extras)
 			fi
 			# desktops: existing users get the Nateli configs new users get from /etc/skel
 			inlist "$2" "driftwm river sway i3 niri xfce lxqt cinnamon kde" && skel_to_users
+			# Sway's login entry is otherwise linked in only at the next boot (60-nateli-tweaks.sh).
+			if [ "$2" = sway ] && [ -e "$R/usr/share/nateli/wm/sessions/nateli-sway.desktop" ]; then
+				mkdir -p "$R/usr/share/wayland-sessions"
+				ln -sf /usr/share/nateli/wm/sessions/nateli-sway.desktop "$R/usr/share/wayland-sessions/nateli-sway.desktop"
+				rm -f "$R/usr/share/wayland-sessions/sway.desktop"
+			fi
 			if [ "$2" = flatpak ]; then
 				run flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 			fi
@@ -365,6 +375,7 @@ extras)
 			[ -n "$own" ] || die "nothing to remove: other packs use all of $2's packages"
 			# shellcheck disable=SC2086
 			run xbps-remove -Ry $own
+			[ "$2" = sway ] && [ ! -x "$R/usr/bin/sway" ] && rm -f "$R/usr/share/wayland-sessions/nateli-sway.desktop"
 			# a removed desktop leaves the login screen at the next logout
 			inlist "$2" "$envs" && [ -z "$R" ] && [ "$(id -u)" = 0 ] && : > /run/nateli-ly-refresh || true
 		fi ;;

@@ -96,12 +96,27 @@ outergaps() {
 	i3) i3-msg -q gaps outer all set "$1" ;;
 	esac
 }
+# i3 only takes default_border and client.focused from its config: keep them in ~/.config/i3/nateli-look
+# (included by the i3 config) and reload i3 when that file changes.
+i3_conf() { # key value...
+	f=$CFG/i3/nateli-look; c=$CFG/i3/config
+	mkdir -p "$CFG/i3"; touch "$f"
+	k=$1; shift
+	new=$(grep -v "^$k " "$f" || :; echo "$k $*")
+	[ "$new" = "$(cat "$f")" ] && return 0
+	printf '%s\n' "$new" > "$f"
+	[ -f "$c" ] && ! grep -q 'nateli-look$' "$c" && printf '\ninclude ~/.config/i3/nateli-look\n' >> "$c"
+	i3-msg -q reload >/dev/null 2>&1 || true
+	g=$(val gaps ""); [ -n "$g" ] && i3-msg -q gaps inner all set "$g"
+	og=$(val outergaps ""); [ -n "$og" ] && i3-msg -q gaps outer all set "$og"
+	return 0
+}
 border() {
 	case $(wm) in
 	sway) swaymsg -q default_border pixel "$1"; swaymsg -q '[all]' border pixel "$1" || true ;;   # fails when no window is open
 	river) riverctl border-width "$1" ;;
 	niri) c=$CFG/niri/config.kdl; [ -f "$c" ] && sed -i "/focus-ring {/,/}/ s/^        width [0-9]*/        width $1/" "$c" || true ;;
-	i3) i3-msg -q default_border pixel "$1"; i3-msg -q '[all]' border pixel "$1" || true ;;
+	i3) i3_conf default_border pixel "$1"; i3-msg -q '[all]' border pixel "$1" >/dev/null 2>&1 || true ;;
 	esac
 }
 # focused window border: white, or the theme's accent or dim color
@@ -115,7 +130,7 @@ bordercolor() {
 	sway) swaymsg -q client.focused "$c" '#000000' '#ffffff' "$c" "$c" ;;
 	river) riverctl border-color-focused "0x${c#\#}" ;;
 	niri) f=$CFG/niri/config.kdl; [ -f "$f" ] && sed -i "/focus-ring {/,/}/ s/^        active-color \".*\"/        active-color \"$c\"/" "$f" || true ;;
-	i3) i3-msg -q client.focused "$c" '#000000' '#ffffff' "$c" "$c" ;;
+	i3) i3_conf client.focused "$c" '#000000' '#ffffff' "$c" "$c" ;;
 	esac
 }
 # see-through windows without focus; Niri only
@@ -222,15 +237,17 @@ input() {
 	set -- $(val repeat "$REPEAT_DEF"); rate=$1 delay=$2
 	case $(wm) in
 	sway)
-		swaymsg -q input type:touchpad tap "$(onoff "$tap")"
-		swaymsg -q input type:touchpad natural_scroll "$(onoff "$nat")"
-		swaymsg -q input type:touchpad pointer_accel "$touchpad_speed"; swaymsg -q input type:pointer pointer_accel "$mouse_speed"
-		swaymsg -q input type:touchpad scroll_factor "$scroll"; swaymsg -q input type:pointer scroll_factor "$scroll"
-		swaymsg -q input type:pointer accel_profile "$prof"
-		if [ "$gestures" = on ]; then swaymsg -q 'bindgesture swipe:3:left workspace next'; swaymsg -q 'bindgesture swipe:3:right workspace prev'
-		else swaymsg -q 'unbindgesture swipe:3:left'; swaymsg -q 'unbindgesture swipe:3:right'; fi
-		swaymsg -q input type:keyboard repeat_rate "$rate"; swaymsg -q input type:keyboard repeat_delay "$delay"
-		swaymsg -q input type:keyboard xkb_layout "$layout"; swaymsg -q input type:keyboard xkb_options grp:alt_shift_toggle ;;
+		# one input type missing (no touchpad on a desktop PC) must not stop the rest
+		sm() { swaymsg -q "$@" || true; }
+		sm input type:touchpad tap "$(onoff "$tap")"
+		sm input type:touchpad natural_scroll "$(onoff "$nat")"
+		sm input type:touchpad pointer_accel "$touchpad_speed"; sm input type:pointer pointer_accel "$mouse_speed"
+		sm input type:touchpad scroll_factor "$scroll"; sm input type:pointer scroll_factor "$scroll"
+		sm input type:pointer accel_profile "$prof"
+		if [ "$gestures" = on ]; then sm 'bindgesture swipe:3:left workspace next'; sm 'bindgesture swipe:3:right workspace prev'
+		else sm 'unbindgesture swipe:3:left'; sm 'unbindgesture swipe:3:right'; fi
+		sm input type:keyboard repeat_rate "$rate"; sm input type:keyboard repeat_delay "$delay"
+		sm input type:keyboard xkb_layout "$layout"; sm input type:keyboard xkb_options grp:alt_shift_toggle ;;
 	river)
 		riverctl input "*" tap "$(onoff "$tap")"; riverctl input "*" natural-scroll "$(onoff "$nat")"
 		for i in $(riverctl list-inputs 2>/dev/null | grep -i touchpad | awk '{sub(/:$/, "", $1); print $1}'); do riverctl input "$i" pointer-accel "$touchpad_speed"; done

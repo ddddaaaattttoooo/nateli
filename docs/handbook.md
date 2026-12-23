@@ -17,7 +17,11 @@ On the live USB, a notification after a few seconds says whether this PC's graph
 
 1. Log in. The welcome window offers **Update**, **Drivers** and **Settings**. Click **Update** first.
 2. Open **Settings** with `Super` + `,` (on KDE, Cinnamon, XFCE and LXQt, from the app menu).
-3. Connect Wi-Fi and Bluetooth in the control center (click the icons on the right of the bar).
+3. Connect Wi-Fi and Bluetooth in the control center (click the icons on the right of the bar). The arrow on the Wi-Fi or Bluetooth tile slides down the list of networks or devices: tap one to connect. Clicking the Wi-Fi icon on the bar opens that list too.
+
+**Network extras** (Settings > Network > Advanced, per network): DNS (Cloudflare, Quad9, Google, AdGuard which blocks ads, or your own), a fixed IP address, a private Wi-Fi address, limited data, auto-connect, and Wi-Fi power saving (turn it off for steadier ping in games). Hidden networks: Settings > Network > Hidden network.
+
+**Bluetooth headphones and speakers** (Settings > Bluetooth): pick the codec for each device (LDAC and aptX HD sound best, SBC and aptX LL react fastest). **Low latency** lowers the sound delay in games; the headphones reconnect when you switch it.
 4. Press `Super` + `/` any time to see every keyboard shortcut.
 
 `Super` is the Windows key.

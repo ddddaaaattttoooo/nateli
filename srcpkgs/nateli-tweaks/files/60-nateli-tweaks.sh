@@ -37,7 +37,17 @@ for f in xembedsniproxy kaccess gmenudbusmenuproxy at-spi-dbus-bus localsearch-3
 	cinnamon-settings-daemon-housekeeping cinnamon-settings-daemon-clipboard; do
 	rm -f "/etc/xdg/autostart/$f.desktop"
 done
-[ -e /usr/share/wayland-sessions/nateli-sway.desktop ] && rm -f /usr/share/wayland-sessions/sway.desktop
+# Sway is an optional pack: show Nateli's Sway login entry only while sway is installed.
+if [ -x /usr/bin/sway ]; then
+	if [ -e /usr/share/nateli/wm/sessions/nateli-sway.desktop ]; then
+		mkdir -p /usr/share/wayland-sessions
+		ln -sf /usr/share/nateli/wm/sessions/nateli-sway.desktop /usr/share/wayland-sessions/nateli-sway.desktop
+	fi
+	# Nateli's own entry replaces Void's (30-nateli-sessions.conf).
+	[ -e /usr/share/wayland-sessions/nateli-sway.desktop ] && rm -f /usr/share/wayland-sessions/sway.desktop
+else
+	rm -f /usr/share/wayland-sessions/nateli-sway.desktop
+fi
 # LXQt runs Openbox, whose default config takes Super+E for Konqueror (not installed): open Files instead.
 # Every boot: an Openbox update restores the file.
 [ -f /etc/xdg/openbox/rc.xml ] && sed -i 's|<command>kfmclient openProfile filemanagement</command>|<command>nautilus --new-window</command>|' /etc/xdg/openbox/rc.xml

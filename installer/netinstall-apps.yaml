@@ -43,6 +43,26 @@
       description: "Open source base of Chrome"
       selected: false
       packages: [ chromium ]
+- name: "Chat"
+  description: "Discord"
+  expanded: true
+  subgroups:
+    - name: "Vesktop"
+      description: "Discord with better screen sharing on Linux"
+      selected: false
+      packages: [ vesktop-bin ]
+    - name: "Discord"
+      description: "The official app, from Flathub"
+      selected: false
+      packages: [ "flathub:com.discordapp.Discord" ]
+- name: "Recording"
+  description: "Screen recording"
+  expanded: true
+  subgroups:
+    - name: "Cap"
+      description: "Screen recorder for quick, polished recordings"
+      selected: false
+      packages: [ cap-bin ]
 - name: "Gaming"
   description: "Steam, Lutris and the tools games need (same as Gaming in Settings)"
   selected: false
