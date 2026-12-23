@@ -247,7 +247,7 @@ input() {
 		if [ "$gestures" = on ]; then sm 'bindgesture swipe:3:left workspace next'; sm 'bindgesture swipe:3:right workspace prev'
 		else sm 'unbindgesture swipe:3:left'; sm 'unbindgesture swipe:3:right'; fi
 		sm input type:keyboard repeat_rate "$rate"; sm input type:keyboard repeat_delay "$delay"
-		sm input type:keyboard xkb_layout "$layout"; sm input type:keyboard xkb_options grp:alt_shift_toggle ;;
+		sm input type:keyboard xkb_layout "\"$layout\""; sm input type:keyboard xkb_options grp:alt_shift_toggle ;;
 	river)
 		riverctl input "*" tap "$(onoff "$tap")"; riverctl input "*" natural-scroll "$(onoff "$nat")"
 		for i in $(riverctl list-inputs 2>/dev/null | grep -i touchpad | awk '{sub(/:$/, "", $1); print $1}'); do riverctl input "$i" pointer-accel "$touchpad_speed"; done
