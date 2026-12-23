@@ -99,4 +99,7 @@ cd "$work/mklive"
 	-T "Nateli Linux" \
 	-C "live.autologin live.user=nateli quiet loglevel=3" \
 	-o "$out"
+# mklive goes on when a mount fails (no loop devices) and still reports success: the ISO then has an empty system.
+size=$(stat -c %s "$out")
+[ "$size" -gt "${NATELI_MIN_ISO:-1500000000}" ] || { mv "$out" "$out.broken"; echo "the ISO is only $((size / 1000000)) MB: something failed above (loop devices?)" >&2; exit 1; }
 echo "ISO: $out"

@@ -39,7 +39,7 @@ Overlay {
     }
 
     Process { id: wifiState; running: true; command: ["nmcli", "radio", "wifi"]
-        stdout: StdioCollector { onStreamFinished: { cc.wifiOn = text.trim() === "enabled"; ssidState.running = true } } }
+        stdout: StdioCollector { onStreamFinished: { cc.wifiOn = text.trim() === "enabled"; if (cc.wifiOn) cc.endAirplane(); ssidState.running = true } } }
     Process { id: ssidState; command: ["nmcli", "-t", "-f", "TYPE,STATE,CONNECTION", "device"]
         stdout: StdioCollector { onStreamFinished: {
             let s = ""
@@ -53,6 +53,10 @@ Overlay {
         stdout: StdioCollector { onStreamFinished: cc.themeName = text.trim() } }
     Process { id: airState; running: true; command: ["test", "-e", Quickshell.env("XDG_RUNTIME_DIR") + "/nateli-airplane"]
         onExited: code => cc.airplaneSet = code === 0 }
+    // A radio turned on by hand ends airplane mode.
+    readonly property bool btPowered: cc.bt?.enabled ?? false
+    onBtPoweredChanged: if (cc.btPowered) cc.endAirplane()
+    function endAirplane() { if (cc.airplaneSet) { cc.airplaneSet = false; Quickshell.execDetached(["sh", "-c", 'rm -f "$XDG_RUNTIME_DIR/nateli-airplane"']) } }
     function setAirplane(on) {
         if (on) {
             cc.btBeforeAirplane = cc.bt?.enabled ?? false
