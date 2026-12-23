@@ -1,0 +1,26 @@
+--- a/src/libcalamares/partition/FileSystem.cpp
++++ b/src/libcalamares/partition/FileSystem.cpp
+@@ -77,8 +77,11 @@
+     {
+     case FileSystem::Type::ReiserFS:
+         return QStringLiteral( "reiserfs" );
++    case FileSystem::Type::LinuxSwap:
++        return QStringLiteral( "linuxswap" );
+     default:
+-        return FileSystem::nameForType( t, { QStringLiteral( "C" ) } );
++        // kpmcore 26.12 returns display names here ("Btrfs", "LUKS2"); the modules compare lowercase ones.
++        return FileSystem::nameForType( t, { QStringLiteral( "C" ) } ).toLower();
+     }
+     QT_WARNING_POP
+ }
+--- a/src/modules/partition/jobs/FillGlobalStorageJob.cpp
++++ b/src/modules/partition/jobs/FillGlobalStorageJob.cpp
+@@ -88,7 +88,7 @@
+     map[ "partlabel" ] = partition->label();
+     map[ "partuuid" ] = partition->uuid();
+     map[ "mountPoint" ] = PartitionInfo::mountPoint( partition );
+-    map[ "fsName" ] = userVisibleFS( partition->fileSystem() );
++    map[ "fsName" ] = untranslatedFS( partition->fileSystem() );
+     map[ "fs" ] = untranslatedFS( partition->fileSystem() );
+     map[ "parttype" ] = partition->type();
+     map[ "partattrs" ] = partition->attributes();

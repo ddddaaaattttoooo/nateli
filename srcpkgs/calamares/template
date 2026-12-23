@@ -1,7 +1,7 @@
 # Template file for 'calamares'
 pkgname=calamares
 version=3.4.3
-revision=2
+revision=3
 build_style=cmake
 # Modules for other init systems, initramfs tools or filesystems Nateli does not use.
 # Void-specific steps (runit services etc.) come from Nateli's own modules.

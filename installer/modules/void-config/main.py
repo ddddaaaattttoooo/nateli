@@ -277,7 +277,7 @@ def setup_admin_password(root):
 
 def root_is_btrfs():
     parts = libcalamares.globalstorage.value("partitions") or []
-    return any(p.get("mountPoint") == "/" and p.get("fs") == "btrfs" for p in parts)
+    return any(p.get("mountPoint") == "/" and (p.get("fs") or "").lower() == "btrfs" for p in parts)
 
 
 def tune_snapper_config(root):
@@ -309,6 +309,17 @@ def setup_snapshots(root, cfg):
         raise RuntimeError("snapper create-config failed ({})".format(rc))
     if tune_snapper_config(root):
         cfg.setdefault("services", []).append("grub-btrfs")
+
+
+def check_fstab(root):
+    """Btrfs without its subvolumes in fstab boots, but nobody can log in (/home is missing): stop the install instead."""
+    if not root_is_btrfs():
+        return
+    with open(os.path.join(root, "etc/fstab")) as f:
+        mounts = {l.split()[1]: l.split()[3] for l in f if l.strip() and not l.startswith("#")}
+    for s in libcalamares.globalstorage.value("btrfsSubvolumes") or []:
+        if "subvol=" not in mounts.get(s["mountPoint"], ""):
+            raise RuntimeError("fstab has no entry for the {} subvolume".format(s["mountPoint"]))
 
 
 def rebuild_initramfs(root):
@@ -478,6 +489,7 @@ def run():
     setup_admin_password(root)
     setup_pipewire(root)
     try:
+        check_fstab(root)
         setup_snapshots(root, cfg)
         rebuild_initramfs(root)
     except (OSError, RuntimeError) as e:

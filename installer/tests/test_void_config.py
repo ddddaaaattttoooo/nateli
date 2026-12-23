@@ -103,6 +103,23 @@ snap = read("etc/snapper/configs/root")
 assert 'TIMELINE_CREATE="no"' in snap and 'NUMBER_LIMIT="10"' in snap and 'NUMBER_LIMIT_IMPORTANT="5"' in snap and 'SUBVOLUME="/"' in snap, snap
 gs["partitions"] = [{"mountPoint": "/", "fs": "btrfs"}, {"mountPoint": "/boot/efi", "fs": "fat32"}]
 assert vc.root_is_btrfs()
+gs["partitions"][0]["fs"] = "Btrfs"  # kpmcore 26.12's name
+assert vc.root_is_btrfs()
+import os, tempfile
+gs["btrfsSubvolumes"] = [{"mountPoint": "/", "subvolume": "/@"}, {"mountPoint": "/home", "subvolume": "/@home"}]
+with tempfile.TemporaryDirectory() as r:
+    os.mkdir(r + "/etc")
+    fstab = lambda text: open(r + "/etc/fstab", "w").write(text)
+    fstab("# x\nUUID=1 / btrfs subvol=/@,defaults 0 0\nUUID=1 /home btrfs subvol=/@home,defaults 0 0\n")
+    vc.check_fstab(r)
+    fstab("UUID=1 / btrfs defaults 0 0\n")
+    try:
+        vc.check_fstab(r)
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("a system without /home was accepted")
+gs["partitions"][0]["fs"] = "btrfs"
 gs["partitions"] = [{"mountPoint": "/", "fs": "ext4"}]
 assert not vc.root_is_btrfs()
 mk("etc/ly/config.ini", "animation = doom\nbox_title = null\nfg = 0x00FFFFFF\n")
