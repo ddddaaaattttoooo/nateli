@@ -51,6 +51,12 @@ for a; do dst=$a; done
 [ -d "$dst" ] && find "$dst" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
 exit 0
 SH
+cat > "$B/cryptsetup" <<'SH'
+#!/bin/sh
+echo "cryptsetup $*" >> "$FAKE_LOG"
+[ "$1" = open ] && echo "/dev/mapper/$3|$2|btrfs|" >> "$FAKE_LSBLK"
+exit 0
+SH
 chmod +x "$B"/*
 
 run() { # mnt lsblk-data
@@ -97,5 +103,19 @@ out=$(run "$t/m2" "$t/lsblk2") || fail "install without fstab EFI not found"
 echo "$out" | grep -qx ":: Installed Nateli on /dev/sdc1" || fail "wrong ext4 install: $out"
 grep -qx "mount /dev/sdc5 $t/m2/boot/efi" "$t/log" || fail "ESP type not mounted on root disk: $(cat "$t/log")"
 grep -q "mount /dev/sdd1 $t/m2/boot/efi" "$t/log" && fail "mounted another disk's ESP"
+
+# Encrypted install: unlocked first, then found and repaired.
+: > "$t/log"
+mkdir -p "$t/img/dev/mapper/nateli-rescue-1/etc" "$t/img/dev/mapper/nateli-rescue-1/usr/share/nateli"
+printf 'ID=nateli\n' > "$t/img/dev/mapper/nateli-rescue-1/usr/share/nateli/os-release"
+cat > "$t/lsblk3" <<'L'
+/dev/sde|
+/dev/sde1|sde|vfat|c12a7328-f81f-11d2-ba4b-00a0c93ec93b
+/dev/sde2|sde|crypto_LUKS|0fc63daf-8483-4772-8e79-3d69d8477de4
+L
+out=$(run "$t/m3" "$t/lsblk3") || fail "encrypted install not found"
+grep -qx "cryptsetup open /dev/sde2 nateli-rescue-1" "$t/log" || fail "encrypted disk not unlocked"
+echo "$out" | grep -qx ":: Installed Nateli on /dev/mapper/nateli-rescue-1" || fail "wrong encrypted install: $out"
+grep -qx "repair $t/m3" "$t/log" || fail "repair not run on the encrypted install"
 
 echo "nateli-rescue: all checks passed"

@@ -6,13 +6,28 @@ set -eu
 [ "$(id -u)" = 0 ] || exec sudo "$0" "$@"
 m=${NATELI_RESCUE_MNT:-/mnt/nateli-rescue}; mkdir -p "$m"
 found=""
-for dev in $(lsblk -rnpo NAME,FSTYPE | awk '$2=="btrfs"||$2=="ext4"||$2=="xfs"{print $1}'); do
-	for opt in subvol=@ ""; do
-		mount ${opt:+-o $opt} "$dev" "$m" 2>/dev/null || continue
-		if grep -qs '^ID=nateli' "$m/etc/os-release" "$m/usr/share/nateli/os-release"; then found=$dev; break 2; fi
-		umount "$m"
+find_root() {
+	for dev in $(lsblk -rnpo NAME,FSTYPE | awk '$2=="btrfs"||$2=="ext4"||$2=="xfs"{print $1}'); do
+		for opt in subvol=@ ""; do
+			mount ${opt:+-o $opt} "$dev" "$m" 2>/dev/null || continue
+			if grep -qs '^ID=nateli' "$m/etc/os-release" "$m/usr/share/nateli/os-release"; then found=$dev; return 0; fi
+			umount "$m"
+		done
 	done
-done
+}
+find_root
+# Encrypted install: unlock with its passphrase, then look again.
+if [ -z "$found" ]; then
+	n=0
+	for dev in $(lsblk -rnpo NAME,FSTYPE | awk '$2=="crypto_LUKS"{print $1}'); do
+		n=$((n + 1))
+		echo ":: $dev is encrypted. Type its passphrase to look for Nateli on it."
+		cryptsetup open "$dev" "nateli-rescue-$n" || continue
+		find_root
+		[ -z "$found" ] || break
+		cryptsetup close "nateli-rescue-$n" || true
+	done
+fi
 [ -n "$found" ] || { echo "No installed Nateli found."; exit 1; }
 echo ":: Installed Nateli on $found"
 trap 'umount -R "$m" 2>/dev/null || true' EXIT

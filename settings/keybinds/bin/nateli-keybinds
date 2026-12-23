@@ -126,7 +126,7 @@ def render(wm, binds):
             if wm in ("sway", "i3"):
                 lines.append(f"bindsym {chord} " + ("scratchpad show" if action == "scratchpad" else "move scratchpad"))
             elif wm == "river":
-                keybits = " ".join(p for p in key.split('+') if p not in MODS)
+                keybits = " ".join(keysym(p) for p in key.split('+') if p not in MODS)
                 mods = "+".join({"super":"Super","shift":"Shift","ctrl":"Control","alt":"Alt"}[p] for p in key.split('+') if p in MODS) or "None"
                 verb = "toggle-focused-tags" if action == "scratchpad" else "set-view-tags"
                 lines.append(f"riverctl map normal {mods} {keybits} {verb} {1 << 20}")

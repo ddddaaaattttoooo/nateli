@@ -56,13 +56,13 @@ kernel)   # CachyOS's signed EAC kernel + signed systemd-boot on the EFI partiti
 	echo "Downloading $kp ..."; fetch "$kp" k.tzst; fetch "$bp" b.tzst; fetch "$cp" c.tzst
 	mkdir "$T/x"; for f in k b c; do tar -C "$T/x" -I zstd -xf "$T/$f.tzst" usr || die "could not unpack $f"; done
 	kv=$(ls "$T/x/usr/lib/modules" | head -1); [ -f "$T/x/usr/lib/modules/$kv/vmlinuz" ] || die "no kernel in $kp"
+	[ "$(sha256sum < "$T/x/usr/share/cachyos-eac/cachyos-eac-ca.der" | cut -d' ' -f1)" = "$CA_SHA" ] || die "CachyOS's certificate is not the known one; nothing changed on the EFI partition"
 	for old in "$R"/usr/lib/modules/*-cachyos-eac; do [ -d "$old" ] && [ "${old##*/}" != "$kv" ] && rm -rf "$old"; done
 	rm -rf "$R/usr/lib/modules/$kv"; cp -a "$T/x/usr/lib/modules/$kv" "$R/usr/lib/modules/"
 	[ -n "$R" ] || depmod "$kv"
 	mkdir -p "$ESP/$K" "$ESP/loader/entries" "$R/usr/share/nateli-eac"
 	cp "$T/x/usr/lib/modules/$kv/vmlinuz" "$ESP/$K/vmlinuz"
 	cp "$T/x/usr/lib/systemd/boot/efi/systemd-bootx64.efi.signed" "$ESP/$K/systemd-bootx64.efi"
-	[ "$(sha256sum < "$T/x/usr/share/cachyos-eac/cachyos-eac-ca.der" | cut -d' ' -f1)" = "$CA_SHA" ] || die "CachyOS's certificate is not the known one; nothing changed on the EFI partition"
 	cp "$T/x/usr/share/cachyos-eac/cachyos-eac-ca.der" "$T/x/usr/share/cachyos-eac/cachyos-eac-ca.crt" "$R/usr/share/nateli-eac/"
 	echo "Making the start-up image for $kv ..."
 	${NATELI_EAC_DRACUT:-dracut} -q --force --kver "$kv" "$ESP/$K/initramfs.img" || die "dracut failed"
