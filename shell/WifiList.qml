@@ -55,7 +55,7 @@ ColumnLayout {
         property string ssid
         property string pass
         stdinEnabled: true
-        command: ["sh", "-c", 'IFS= read -r pw; if [ -n "$pw" ]; then nmcli device wifi connect "$1" password "$pw"; elif nmcli -t -f NAME connection show | grep -Fxq -- "$1"; then nmcli connection up id "$1"; else nmcli device wifi connect "$1"; fi', "sh", ssid]
+        command: ["nateli-wifi-join", ssid]
         stderr: StdioCollector { id: joinErr }
         onStarted: { write(pass + "\n"); pass = "" }
         onExited: code => {

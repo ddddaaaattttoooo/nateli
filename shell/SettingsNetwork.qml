@@ -90,7 +90,7 @@ SettingsPage {
         property string ssid
         property string pass
         stdinEnabled: true
-        command: ["sh", "-c", 'IFS= read -r pw; if [ -n "$pw" ]; then nmcli device wifi connect "$1" password "$pw"; else nmcli device wifi connect "$1"; fi', "sh", ssid]
+        command: ["nateli-wifi-join", ssid]
         stderr: StdioCollector { id: joinErr }
         stdout: StdioCollector { id: joinOut }
         onStarted: { write(pass + "\n"); pass = "" }
@@ -129,7 +129,7 @@ SettingsPage {
         property string ssid
         property string pass
         stdinEnabled: true
-        command: ["sh", "-c", 'IFS= read -r pw; if [ -n "$pw" ]; then nmcli device wifi connect "$1" hidden yes password "$pw"; else nmcli device wifi connect "$1" hidden yes; fi', "sh", ssid]
+        command: ["nateli-wifi-join", "--hidden", ssid]
         stderr: StdioCollector { id: hiddenErr }
         onStarted: { write(pass + "\n"); pass = "" }
         onExited: code => { page.message = code === 0 ? "" : (hiddenErr.text.trim() || I18n.t("Could not connect")); page.rescan() }

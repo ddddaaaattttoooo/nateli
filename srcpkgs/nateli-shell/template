@@ -54,6 +54,7 @@ nateli-shell-ui_package() {
 	pkg_install() {
 		vmove usr/share/nateli/shell
 		vbin ${FILESDIR}/nateli-settings-app
+		vbin ${FILESDIR}/src/wm/nateli-wifi-join
 		vinstall ${FILESDIR}/nateli-settings.desktop 644 usr/share/applications
 	}
 }

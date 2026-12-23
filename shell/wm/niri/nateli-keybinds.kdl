@@ -4,8 +4,8 @@ binds {
     Mod+e { spawn "nautilus" "--new-window"; }
     Mod+space { spawn "rofi" "-show" "drun"; }
     Mod+x { spawn "rofi-power-menu"; }
-    Mod+Ctrl+w { spawn "rofi-wifi-menu"; }
-    Mod+Ctrl+b { spawn "rofi-bluetooth-menu"; }
+    Mod+Ctrl+w { spawn "quickshell" "-p" "/usr/share/nateli/shell" "ipc" "call" "controlcenter" "wifi"; }
+    Mod+Ctrl+b { spawn "quickshell" "-p" "/usr/share/nateli/shell" "ipc" "call" "controlcenter" "bluetooth"; }
     Mod+w { close-window; }
     Mod+f { fullscreen-window; }
     Mod+Shift+space { toggle-window-floating; }

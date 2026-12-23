@@ -1,0 +1,31 @@
+#!/bin/sh
+# Self-check for nateli-wifi-join with a fake nmcli. Run: sh shell/wm/tests/wifi
+set -eu
+here=$(cd "$(dirname "$0")/.." && pwd)
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+fail() { echo "wifi: $*"; exit 1; }
+mkdir "$T/bin"; export PATH="$T/bin:$PATH" T
+cat > "$T/bin/nmcli" <<'N'
+#!/bin/sh
+echo "$*" >> "$T/log"
+case "$*" in
+*"connection show") cat "$T/known" ;;
+"--ask "*) while :; do printf 'Password (802-11-wireless-security.psk): '; IFS= read -r p || exit 1; echo
+	[ "$p" = 'r ig$h"t' ] && { echo "Device 'wlan0' successfully activated"; exit 0; }; done ;;
+esac
+N
+chmod +x "$T/bin/nmcli"; : > "$T/known"
+j="$here/nateli-wifi-join"
+: > "$T/log"; printf '%s\n' 'r ig$h"t' | timeout 10 sh "$j" "My Net" || fail "right password"
+grep -qx -- '--ask device wifi connect My Net' "$T/log" || fail "connect command"
+grep -q 'ig\$h' "$T/log" && fail "password on the command line"
+: > "$T/log"; rc=0; e=$(echo wrong | timeout 10 sh "$j" "My Net" 2>&1) || rc=$?
+[ "$rc" = 4 ] && [ "$e" = "Error: Wrong password" ] || fail "wrong password: $rc $e"
+grep -qx 'connection delete id My Net' "$T/log" || fail "broken network kept"
+echo "My Net" > "$T/known"
+: > "$T/log"; echo wrong | timeout 10 sh "$j" "My Net" 2>/dev/null && fail "wrong password on a saved network"
+grep -q 'delete' "$T/log" && fail "saved network deleted"
+: > "$T/log"; echo | sh "$j" "My Net"; grep -qx 'connection up id My Net' "$T/log" || fail "saved network"
+: > "$T/log"; echo | sh "$j" Open; grep -qx 'device wifi connect Open' "$T/log" || fail "open network"
+: > "$T/log"; printf '%s\n' 'r ig$h"t' | sh "$j" --hidden Hid; grep -qx -- '--ask device wifi connect Hid hidden yes' "$T/log" || fail "hidden network"
+echo "nateli-wifi-join: all checks passed"

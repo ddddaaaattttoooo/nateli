@@ -4,8 +4,8 @@ riverctl map normal Control+Alt t spawn "nateli-terminal"
 riverctl map normal Super e spawn "nautilus --new-window"
 riverctl map normal Super space spawn "rofi -show drun"
 riverctl map normal Super x spawn "rofi-power-menu"
-riverctl map normal Super+Control w spawn "rofi-wifi-menu"
-riverctl map normal Super+Control b spawn "rofi-bluetooth-menu"
+riverctl map normal Super+Control w spawn "quickshell -p /usr/share/nateli/shell ipc call controlcenter wifi"
+riverctl map normal Super+Control b spawn "quickshell -p /usr/share/nateli/shell ipc call controlcenter bluetooth"
 riverctl map normal Super w close
 riverctl map normal Super f toggle-fullscreen
 riverctl map normal Super+Shift space toggle-float

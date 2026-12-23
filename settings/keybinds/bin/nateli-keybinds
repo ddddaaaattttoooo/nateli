@@ -97,7 +97,8 @@ def keysym(p):
 
 def command(action):
     table = {"terminal": "nateli-terminal", "files": "nautilus --new-window", "launcher": "rofi -show drun", "power-menu": "rofi-power-menu",
-             "wifi-menu": "rofi-wifi-menu", "bluetooth-menu": "rofi-bluetooth-menu",
+             "wifi-menu": "quickshell -p /usr/share/nateli/shell ipc call controlcenter wifi",
+             "bluetooth-menu": "quickshell -p /usr/share/nateli/shell ipc call controlcenter bluetooth",
              "settings": "quickshell -p /usr/share/nateli/shell ipc call settings toggle",
              "dashboard": "quickshell -p /usr/share/nateli/shell ipc call dashboard toggle",
              "control-center": "quickshell -p /usr/share/nateli/shell ipc call controlcenter toggle",
