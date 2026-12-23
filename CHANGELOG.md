@@ -20,6 +20,7 @@ New stuff
 - Vesktop in the Nateli repo; installer has a Chat page (Vesktop, or Discord from Flathub). Vesktop also in Settings > Extras
 - Cap screen recorder in the Nateli repo; in the installer (Recording) and Settings > Extras
 - Wi-Fi: regulatory database added (all 5/6 GHz channels), power saving off for steadier ping
+- Settings > Wallpaper: its own page (your pictures, slideshow, lock screen)
 - Themes bring their matching wallpaper; a picture you chose yourself stays
 - Bluetooth: pairing from the Super+Ctrl+B menu stopped before it finished; Super+Ctrl+W and Super+Ctrl+B now open
   the shell's own Wi-Fi and Bluetooth lists (the old rofi menus are gone)

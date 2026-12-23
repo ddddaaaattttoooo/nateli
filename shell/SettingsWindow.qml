@@ -32,7 +32,8 @@ Window {
     readonly property var pages: allPages.filter(p => !(nateliOnly && p.wmOnly) && !(p.btrfsOnly && !btrfs) && !(ShellState.settingsSimple && p.advanced))
     readonly property var allPages: [
         {name: "Themes", desc: I18n.t("Colors, make your own"), source: "SettingsThemes.qml"},
-        {name: "Look", desc: nateliOnly ? I18n.t("Wallpaper, icons, cursor") : I18n.t("Wallpaper, bar, gaps, borders"), source: "SettingsLook.qml"},
+        {name: "Wallpaper", desc: I18n.t("Pictures, slideshow, lock screen"), source: "SettingsWallpaper.qml"},
+        {name: "Look", desc: nateliOnly ? I18n.t("Icons, cursor") : I18n.t("Bar, gaps, borders, icons"), source: "SettingsLook.qml"},
         {name: "Bar and dock", desc: I18n.t("Bar items and order, auto-hide, dock, weather"), source: "SettingsBar.qml", wmOnly: true},
         {name: "Displays", desc: I18n.t("Resolution, scale, arrangement"), source: "SettingsDisplays.qml", wmOnly: true},
         {name: "Keybinds", desc: I18n.t("Keyboard shortcuts"), source: "SettingsKeybinds.qml", wmOnly: true, advanced: true},

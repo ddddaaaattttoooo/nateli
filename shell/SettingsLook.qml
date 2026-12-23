@@ -3,16 +3,15 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 
-// Ricing on the window managers: wallpaper, bar, gaps and borders.
-// wallpaper, gaps and borders go through nateli-look; the bar is the shell's own.
+// Ricing on the window managers: bar, gaps and borders (wallpapers: SettingsWallpaper.qml).
+// gaps and borders go through nateli-look; the bar is the shell's own.
 SettingsPage {
     id: page
-    // desktop environments only get wallpaper, icons and cursor here
+    // desktop environments only get icons and cursor here
     readonly property bool shell: Desktop.wm
     resetPage: "look"
     title: I18n.t("Look")
     property var look: ({wallpaper: "", gaps: "4", outergaps: "0", border: "1"})
-    property var walls: []
     property var gallery: []
     property string galleryError: ""
     Process {
@@ -21,7 +20,6 @@ SettingsPage {
         stdout: StdioCollector { onStreamFinished: page.gallery = text.split("\n").filter(l => l.length > 0) }
         onExited: code => page.galleryError = code === 0 ? "" : I18n.t("Could not reach the gallery. Check the internet connection.")
     }
-    readonly property string picDir: Quickshell.env("HOME") + "/Pictures/Wallpapers"
     readonly property var configFiles: ({sway: "sway/config", river: "river/init", niri: "niri/config.kdl", i3: "i3/config", driftwm: "driftwm/config.toml"})
     readonly property string configPath: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/" + (configFiles[Desktop.name] || "")
     readonly property string skelPath: "/etc/skel/.config/" + (configFiles[Desktop.name] || "")
@@ -43,13 +41,6 @@ SettingsPage {
                 page.look = t
             }
         }
-    }
-    // Nateli's wallpapers plus the user's own
-    Process {
-        id: scan
-        running: true
-        command: ["sh", "-c", "mkdir -p \"$1\"; find /usr/share/backgrounds/nateli \"$1\" -maxdepth 1 -type f \\( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \\) 2>/dev/null | sort", "sh", page.picDir]
-        stdout: StdioCollector { onStreamFinished: page.walls = text.trim().split("\n").filter(x => x) }
     }
     // installed icon and cursor themes
     property var iconThemes: []
@@ -137,67 +128,6 @@ SettingsPage {
                 Layout.fillWidth: true; wrapMode: Text.Wrap
                 text: page.galleryError || I18n.t("Full setups people shared: wallpaper, bar, colors and keys. Undo goes back.")
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: 10
-            }
-
-            Heading { text: I18n.t("Wallpaper") }
-            Text {
-                textFormat: Text.PlainText
-                Layout.fillWidth: true; wrapMode: Text.Wrap
-                text: I18n.t("Put your own pictures in ") + page.picDir + I18n.t(" to see them here.")
-                color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
-            }
-            Flow {
-                Layout.fillWidth: true
-                spacing: 10
-                Repeater {
-                    model: page.walls
-                    Rectangle {
-                        required property string modelData
-                        readonly property bool current: page.look.wallpaper === modelData
-                        width: 176; height: 99; radius: 10 * Theme.round
-                        color: Theme.bgAlt
-                        border.width: current ? 3 : 1
-                        border.color: current ? Theme.accent : Theme.border
-                        clip: true
-                        Image {
-                            anchors { fill: parent; margins: parent.border.width }
-                            source: "file://" + parent.modelData
-                            fillMode: Image.PreserveAspectCrop
-                            asynchronous: true
-                            sourceSize.width: 352; sourceSize.height: 198
-                        }
-                        MouseArea { anchors.fill: parent; onClicked: page.run(["nateli-look", "set", "wallpaper", parent.modelData]) }
-                    }
-                }
-            }
-
-            RowLayout {
-                spacing: 8
-                SettingsButton {
-                    label: I18n.t("Colors from this wallpaper")
-                    enabled: (page.look.wallpaper ?? "") !== ""
-                    // matugen is optional: a terminal installs it the first time
-                    onClicked: Quickshell.execDetached(["sh", "-c",
-                        'if command -v matugen >/dev/null; then nateli-theme wallpaper "$1"; else nateli-terminal -e sh -c \'sudo xbps-install -Syu xbps && sudo xbps-install -yu matugen && nateli-theme wallpaper "$1"; echo; read -p "Press Enter to close" x\' sh "$1"; fi',
-                        "sh", page.look.wallpaper])
-                }
-                Text { textFormat: Text.PlainText; text: I18n.t("Makes a theme from it (back to any other in Themes)."); color: Theme.dim; font.family: Theme.font; font.pixelSize: 10 }
-            }
-            RowLayout {
-                spacing: 8
-                Text { textFormat: Text.PlainText; Layout.preferredWidth: 130; elide: Text.ElideRight; text: I18n.t("Slideshow"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
-                Repeater {
-                    model: [{id: "off", n: I18n.t("Off")}, {id: "10", n: I18n.t("10 min")}, {id: "30", n: I18n.t("30 min")}, {id: "60", n: I18n.t("1 hour")}]
-                    SettingsButton { required property var modelData; label: modelData.n; selected: (page.look.slideshow ?? "off") === modelData.id; onClicked: page.run(["nateli-look", "set", "slideshow", modelData.id]) }
-                }
-            }
-            RowLayout {
-                spacing: 8
-                Text { textFormat: Text.PlainText; Layout.preferredWidth: 130; elide: Text.ElideRight; text: I18n.t("Lock screen"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
-                Repeater {
-                    model: [{id: "black", n: I18n.t("Black")}, {id: "wallpaper", n: I18n.t("Wallpaper")}]
-                    SettingsButton { required property var modelData; label: modelData.n; selected: (page.look.lock ?? "black") === modelData.id; onClicked: page.run(["nateli-look", "set", "lock", modelData.id]) }
-                }
             }
 
             Heading { visible: page.shell; text: I18n.t("Bar") }

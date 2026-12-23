@@ -429,6 +429,7 @@ themewall)
 	[ -n "$(wm)$(de)" ] || exit 0
 	n=$d/nateli-eclipse-$t.jpg; [ "$t" != mono ] || n=$DEF_WALL
 	[ -f "$n" ] || exit 0   # your own theme: nothing matches it
+	if [ "${3:-}" != force ]; then   # force: Settings > Wallpaper > Match the theme
 	case $(val slideshow off) in off | '') ;; *) exit 0 ;; esac
 	case $(val wallpaper "") in '' | "$d"/nateli-eclipse*) ;; *) exit 0 ;; esac
 	# desktop environments have their own wallpaper settings: look there too
@@ -439,6 +440,7 @@ themewall)
 	cinnamon) gsettings get org.cinnamon.desktop.background picture-uri 2>/dev/null | tr -d "'" ;;
 	esac | sed 's#^file://##' | grep -vE "^($d/nateli-eclipse.*|/usr/share/(wallpapers|backgrounds/xfce|lxqt)/.*)?\$" | grep -q . && exit 0
 	[ "$(val wallpaper "$DEF_WALL")" = "$n" ] && exit 0
+	fi
 	wall "$n"; save wallpaper "$n"
 	;;
 apply)

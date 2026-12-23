@@ -98,7 +98,8 @@ On the window managers:
 ![Settings > Look](screenshots/settings-look.png)
 
 - **Colors:** Settings > Themes. Pick one, take colors from your wallpaper, or let it **Follow the sun** (light by day, dark at night).
-- **Wallpaper, gaps and borders:** Settings > Look. Ready-made looks change everything at once; **Reset this page** (also on Bar and dock and on Keyboard and mouse) goes back to the defaults, and **Undo** goes back again.
+- **Wallpaper:** Settings > Wallpaper.
+- **Gaps and borders:** Settings > Look. Ready-made looks change everything at once; **Reset this page** (also on Bar and dock and on Keyboard and mouse) goes back to the defaults, and **Undo** goes back again.
 - **Shared looks:** Settings > Look > **Show shared looks** lists looks other people made; one click installs one. Send yours (the Save file below) to the [nateli-looks](https://github.com/ddddaaaattttoooo/nateli-looks) repo.
 - **Fewer pages:** **Simple** at the bottom of Settings hides keys, kernel, boot and performance; **All** shows them again.
 - **Bar and dock:** Settings > Bar and dock. Each bar item can sit on the left, in the center next to the clock, or on the right. Workspaces can show numbers, dots or the icon of the app on them (Settings > Look). Weather, clock and music widgets are in Settings > Toggles.

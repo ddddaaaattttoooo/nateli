@@ -224,7 +224,8 @@ def look(name):
 # Reset button per Settings page: the nateli-look keys and widgets.json keys that page shows.
 # Weather place and pinned dock apps are the user's own data, not looks: a reset keeps them.
 RESETS = {
-    "look": (["gaps", "border", "tear", "lock", "slideshow", "bordercolor", "opacity"],
+    "wallpaper": (["lock", "slideshow"], []),
+    "look": (["gaps", "border", "tear", "bordercolor", "opacity"],
              ["barDate", "barPosition", "barStyle", "clock12h", "clockSeconds", "font", "fontSize", "round",
               "workspaceStyle", "barSize", "barMargin", "barOpacity"]),
     "bar": ([], ["barAutohide", "barCenter", "barLeft", "barOffScreens", "barRight", "barTitle", "barWorkspaces", "dock", "dockAutohide"]),
@@ -241,7 +242,7 @@ def reset(page):
     set_widgets({k: d[k] for k in widget_keys if k in d})
     for k in look_keys:
         run("nateli-look", "set", k, LOOK_DEF[k])
-    if page == "look" and DEF_WALL.is_file():
+    if page == "wallpaper" and DEF_WALL.is_file():
         run("nateli-look", "set", "wallpaper", str(DEF_WALL))
     print(f"{page} reset (nateli-setup undo goes back)")
 
