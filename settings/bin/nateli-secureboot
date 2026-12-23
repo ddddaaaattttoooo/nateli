@@ -151,7 +151,7 @@ sign-kernel)
 	[ -f "$KEYDIR/MOK.key" ] && [ -f "$DIR/shimx64.efi" ] || exit 0
 	[ "$LOADER" = grub ] || exit 0   # Limine: kernels stay unsigned (see enable, step 4)
 	k=$R/boot/vmlinuz-$2
-	[ -f "$k" ] && sign "$k"
+	if [ -f "$k" ]; then sign "$k"; fi
 	;;
 disable)
 	root "$@"

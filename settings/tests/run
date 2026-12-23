@@ -209,4 +209,43 @@ $ctl snapshots home status | grep -qx "home=on" || fail "home status on"
 $ctl snapshots home off | grep -q "would run: snapper -c home delete-config" || fail "home off: config kept"
 [ ! -e "$t/var/service/nateli-snaptimer" ] || fail "home off: timer still on"
 $ctl snapshots home maybe 2>/dev/null && fail "home: bad value accepted"
+# Missing optional config files fall back or skip quietly instead of aborting.
+e=$t/edge; mkdir -p "$e/etc/default" "$e/boot"
+printf 'GRUB_TOP_LEVEL="/boot/vmlinuz-7.3.8_1"\n' > "$e/etc/default/grub"
+NATELI_ROOT=$e NATELI_INSTALLED=linux7.3 $ctl kernel list | grep -qx "newest default" || fail "kernel list without saved default"
+NATELI_ROOT=$e $ctl kernel apply || fail "kernel apply without saved default"
+grep -q GRUB_TOP_LEVEL "$e/etc/default/grub" && fail "kernel apply kept top level without default"
+NATELI_ROOT=$e $ctl battery apply || fail "battery apply without saved limit"
+# Leading zeros are the same snapshot 0, never accepted.
+for n in 00 000; do $ctl snapshots delete "$n" 2>/dev/null && fail "snapshot $n delete accepted"; done
+$ctl snapshots restore 00 2>/dev/null && fail "snapshot 00 restore accepted"
+$ctl snapshots delete 007 | grep -q "snapper -c root delete 7" || fail "snapshot number not normalized"
+$ctl snapshots restore 007 | grep -q "nateli-restore 7" || fail "restore number not normalized"
+# No multiline or option-like IDs from the UI.
+nl=$(printf 'ok\nbad')
+$ctl snapshots create "before$nl" 2>/dev/null && fail "multiline snapshot description accepted"
+NATELI_INSTALLED=linux7.3 $ctl kernel default "linux7.3$nl" 2>/dev/null && fail "multiline kernel series accepted"
+$ctl boot set cmdline "quiet$nl" 2>/dev/null && fail "multiline cmdline accepted"
+$ctl apps install flatpak "org.gimp.GIMP$nl" 2>/dev/null && fail "multiline flatpak id accepted"
+$ctl apps install flatpak -org.gimp.GIMP 2>/dev/null && fail "dash flatpak id accepted"
+# A failed reverse-dependency lookup does not kill the command before xbps-remove reports.
+out=$(NATELI_ROOT=$e NATELI_INSTALLED="" $ctl apps remove xbps unknownpkg 2>&1) || fail "remove aborted on failed revdeps query"
+echo "$out" | grep -q "would run: xbps-remove -Ry unknownpkg" || fail "remove missing after failed revdeps query"
+# Flatpak repo under the target root.
+mkdir -p "$e/usr/share/nateli"; : > "$e/usr/share/nateli/flathub.flatpakrepo"
+NATELI_ROOT=$e $ctl apps install flatpak org.gimp.GIMP | grep -q "flathub $e/usr/share/nateli/flathub.flatpakrepo" || fail "flatpak repo path ignored root"
+# Failing to set balanced must not fall back to power-saver.
+mkdir -p "$e/sys/class/power_supply/AC" "$e/bin"
+printf 'AUTO=1\n' > "$e/etc/default/nateli-battery"
+echo Mains > "$e/sys/class/power_supply/AC/type"; echo 1 > "$e/sys/class/power_supply/AC/online"
+cat > "$e/bin/powerprofilesctl" <<'EOT'
+#!/bin/sh
+printf '%s\n' "$*" >> "$PP_LOG"
+[ "$2" = balanced ] && exit 1
+exit 0
+EOT
+chmod +x "$e/bin/powerprofilesctl"
+rc=0; NATELI_ROOT=$e NATELI_DRY=0 PATH="$e/bin:$PATH" PP_LOG="$e/pp.log" $ctl battery plug >/dev/null 2>&1 || rc=$?
+[ "$rc" -ne 0 ] || fail "battery plug hid failed balanced switch"
+grep -qx "set balanced" "$e/pp.log" && ! grep -q "set power-saver" "$e/pp.log" || fail "battery plug fell back to power-saver"
 echo "nateli-ctl: all checks passed"

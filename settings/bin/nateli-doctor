@@ -37,7 +37,11 @@ while IFS= read -r line; do
 	kernelrun) add "The kernel in use is not one Nateli keeps up to date, or was replaced by an update ($msg). USB devices and drivers may stop working until you restart." "" ;;
 	netfirmware) add "Wi-Fi, Bluetooth and GPU firmware (linux-base) is missing, so networks and Bluetooth may not work." "xbps-install -Sy linux-base" ;;
 	zram) add "Compressed memory (zram) is not running, so the PC freezes sooner when memory is full." "sv restart nateli-zram" ;;
-	firmware) add "Firmware updates are available for this PC or its devices." "fwupdmgr update" ;;
+	firmware)
+		case $msg in
+		*available*) add "Firmware updates are available for this PC or its devices." "fwupdmgr update" ;;
+		*) add "Firmware could not be checked ($msg)." "" ;;
+		esac ;;
 	*) add "$msg" "" ;;
 	esac
 done <<EOF

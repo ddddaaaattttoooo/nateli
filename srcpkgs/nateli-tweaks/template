@@ -3,7 +3,7 @@
 pkgname=nateli-tweaks
 version=0.1.0
 revision=18
-depends="zramen earlyoom irqbalance power-profiles-daemon xmirror curl python3"
+depends="zramen earlyoom irqbalance power-profiles-daemon lm_sensors xmirror curl python3"
 short_desc="Nateli Linux performance tweaks (zram, sysctl, I/O schedulers, ntsync)"
 maintainer="Nateli Linux <nateli@invalid>"
 license="GPL-3.0-or-later"
@@ -26,6 +26,7 @@ do_install() {
 	vinstall ${FILESDIR}/flathub.flatpakrepo 644 usr/share/nateli
 	vinstall ${FILESDIR}/nateli-local-bin.sh 644 etc/profile.d
 	vinstall ${FILESDIR}/nateli-anticheat.sh 644 etc/profile.d
+	vinstall ${FILESDIR}/nateli-hybrid-gpu.sh 644 etc/profile.d
 	vinstall ${FILESDIR}/ly-setup.sh 755 usr/share/nateli/ly
 	vinstall ${FILESDIR}/ly-logout.sh 755 usr/share/nateli/ly
 	vbin ${FILESDIR}/game-performance

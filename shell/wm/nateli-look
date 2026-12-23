@@ -135,9 +135,9 @@ themes() { # icons|cursors: installed names, one per line
 	for d in $THEME_DIRS; do
 		for t in "$d"/*/; do
 			n=$(basename "$t")
-			# icon theme: index.theme plus folders other than cursors/
+			# icon theme: its index.theme lists icon folders (cursor themes can have cursors_scalable/ and more)
 			if [ "$1" = cursors ]; then [ -d "$t/cursors" ] && echo "$n"
-			else [ -f "$t/index.theme" ] && find "$t" -mindepth 1 -maxdepth 1 -type d ! -name cursors | grep -q . && echo "$n"; fi
+			else grep -q '^Directories *= *[^ ]' "$t/index.theme" && echo "$n"; fi
 		done
 	done 2>/dev/null | grep -Ev '^(default|hicolor|locolor)$' | sort -u
 }
@@ -417,7 +417,7 @@ apply)
 	t=$(val tear "") ; [ -n "$t" ] && tear "$t"
 	bc=$(val bordercolor "") ; [ -n "$bc" ] && bordercolor "$bc"
 	o=$(val opacity "") ; [ -n "$o" ] && opacity "$o"
-	i=$(val icons "") ; safe_name "$i" && icons "$i"
+	i=$(val icons "") ; safe_name "$i" && themes icons | grep -qxF -- "$i" && icons "$i"   # 0.2 could save a cursor theme here
 	cu=$(val cursor "") ; safe_name "$cu" && cursor "$cu"
 	ss=$(val slideshow off) ; [ "$ss" != off ] && slideshow_start "$ss"
 	# i3 always: gestures and key repeat only start from here

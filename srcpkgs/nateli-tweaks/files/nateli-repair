@@ -14,7 +14,25 @@ done
 # Nvidia (current and 580 branches): Wayland needs KMS, and the 580 branch leaves modeset off.
 if [ -e "$R/usr/lib/modprobe.d/nvidia.conf" ] || [ -e "$R/etc/modprobe.d/nvidia.conf" ]; then
 	mkdir -p "$R/etc/modprobe.d"
-	[ -e "$R/etc/modprobe.d/90-nateli-nvidia.conf" ] || printf 'options nvidia_drm modeset=1 fbdev=1\n' > "$R/etc/modprobe.d/90-nateli-nvidia.conf"
+	# Hybrid laptops (Intel/AMD + Nvidia): the console stays on the built-in GPU. An Nvidia framebuffer
+	# keeps the Nvidia GPU awake all the time (battery, RAM); systems from 0.3 and older had it on.
+	# Desktops keep it: their screen is usually on the Nvidia card (black login screen without it).
+	fb=1
+	for d in "${NATELI_SYS:-/sys}"/bus/pci/devices/*; do
+		case "$(cat "$d/class" 2>/dev/null)" in 0x03*) case "$(cat "$d/vendor" 2>/dev/null)" in 0x8086|0x1002) ls -d "${NATELI_SYS:-/sys}"/class/power_supply/BAT* >/dev/null 2>&1 && fb=0 ;; esac ;; esac
+	done
+	c=$R/etc/modprobe.d/90-nateli-nvidia.conf
+	if [ ! -e "$c" ] || { [ $fb = 0 ] && grep -qx 'options nvidia_drm modeset=1 fbdev=1' "$c"; }; then
+		printf 'options nvidia_drm modeset=1 fbdev=%s\n' $fb > "$c"
+	fi
+	g=$R/etc/default/grub
+	if [ $fb = 0 ] && grep -q '^GRUB_CMDLINE_LINUX_DEFAULT=.*nvidia-drm\.fbdev=1' "$g" 2>/dev/null; then
+		sed -i '/^GRUB_CMDLINE_LINUX_DEFAULT=/s/nvidia-drm\.fbdev=1/nvidia-drm.fbdev=0/' "$g"
+		if [ -z "$R" ]; then
+			command -v update-grub >/dev/null 2>&1 && update-grub >/dev/null 2>&1
+			command -v nateli-limine >/dev/null 2>&1 && nateli-limine >/dev/null 2>&1
+		fi
+	fi
 fi
 # flatpak without flathub (pulled in by another package): the app store needs it; repo file is local, no network
 if [ -z "$R" ] && command -v flatpak >/dev/null 2>&1 && ! flatpak remotes --system 2>/dev/null | grep -q '^flathub'; then

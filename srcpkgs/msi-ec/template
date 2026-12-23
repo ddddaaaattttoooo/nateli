@@ -1,0 +1,27 @@
+# Template file for 'msi-ec'
+pkgname=msi-ec
+version=0.19.20261215
+revision=1
+_commit=92102fc149707bc918cd9935eb80aca65c8310d6
+wrksrc="msi-ec-${_commit}"
+depends="dkms"
+short_desc="MSI laptop embedded controller driver: battery charge limit, fan and shift modes (DKMS)"
+maintainer="Nateli Linux <nateli@invalid>"
+license="GPL-2.0-or-later"
+homepage="https://github.com/BeardOverflow/msi-ec"
+distfiles="https://github.com/BeardOverflow/msi-ec/archive/${_commit}.tar.gz"
+checksum=a3e748c60c10d849f2077e472def2292d3fe78777462491b95fa3515821469a0
+dkms_modules="msi-ec ${version}"
+
+do_install() {
+	local d=usr/src/msi-ec-${version}
+	vmkdir $d
+	vcopy msi-ec.c $d
+	vcopy ec_memory_configuration.h $d
+	vinstall ${FILESDIR}/Kbuild 644 $d
+	vinstall ${FILESDIR}/Makefile 644 $d
+	sed "s/@VERSION@/${version}/" ${FILESDIR}/dkms.conf > ${DESTDIR}/$d/dkms.conf
+	# Loaded at boot; it refuses (and stays out) on MSI firmware it does not know.
+	vmkdir usr/lib/modules-load.d
+	echo msi-ec > ${DESTDIR}/usr/lib/modules-load.d/msi-ec.conf
+}

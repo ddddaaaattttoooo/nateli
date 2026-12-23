@@ -36,7 +36,7 @@ riverctl map normal Super+Shift 6 set-view-tags 32
 riverctl map normal Super+Shift 7 set-view-tags 64
 riverctl map normal Super+Shift 8 set-view-tags 128
 riverctl map normal Super+Shift 9 set-view-tags 256
-riverctl map normal None XF86AUDIORAISEVOLUME spawn "wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+"
+riverctl map normal None XF86AUDIORAISEVOLUME spawn "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"
 riverctl map normal None XF86AUDIOLOWERVOLUME spawn "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
 riverctl map normal None XF86AUDIOMUTE spawn "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
 riverctl map normal None XF86MONBRIGHTNESSUP spawn "brightnessctl set 5%+"

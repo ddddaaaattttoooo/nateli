@@ -16,7 +16,20 @@ if [ ! -e "$dir/first-login-done" ]; then
 fi
 desk=$(printf %s "${XDG_CURRENT_DESKTOP:-}" | tr 'A-Z:' 'a-z-')
 [ -n "$desk" ] || exit 0
-[ -e "$dir/first-login-$desk" ] && exit 0
+# KDE gives a screen it has not seen before the stock Plasma wallpaper: use yours there too.
+kde_new_screens() {
+	command -v dbus-send >/dev/null 2>&1 || return 0
+	for _ in 1 2 3 4 5 6 7 8 9 10; do   # the panel may still be starting
+		dbus-send --session --print-reply --dest=org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript \
+			"string:var d = desktops(), img = '', i; function g(x) { x.currentConfigGroup = ['Wallpaper', 'org.kde.image', 'General']; return String(x.readConfig('Image', '')); } for (i = 0; i < d.length; i++) if (!img) img = g(d[i]); for (i = 0; i < d.length; i++) if (d[i].wallpaperPlugin === 'org.kde.image' && !g(d[i])) d[i].writeConfig('Image', img || 'file://$wall');" \
+			>/dev/null 2>&1 && return 0
+		sleep 2
+	done
+}
+if [ -e "$dir/first-login-$desk" ]; then
+	case $desk in kde*) kde_new_screens ;; esac
+	exit 0
+fi
 case "$desk" in
 kde*)
 	if command -v plasma-apply-lookandfeel >/dev/null 2>&1; then

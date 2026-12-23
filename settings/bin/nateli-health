@@ -76,7 +76,7 @@ while IFS= read -r line; do
 	count=$((count + 1))
 	case $line in
 	down:*|fail:*)
-		svc=${line##*/}; svc=${svc%%:*}
+		svc=${line#*: }; svc=${svc%%:*}; svc=${svc##*/}
 		down="${down:+$down }${svc:-unknown}"
 		;;
 	esac
@@ -184,7 +184,7 @@ fi
 # snapshots: snapper, when it is set up
 if [ -f "$R/etc/snapper/configs/root" ]; then
 	sl=$(run snapper snapper --csvout list)
-	date=$(printf '%s\n' "$sl" | awk -F, 'NF > 3 && $1 != "config" {d = $4} END {print d}')
+	date=$(printf '%s\n' "$sl" | awk -F, 'NF > 3 && $3 ~ /^[0-9]+$/ {d = $4} END {print d}')
 	if [ -n "$date" ]; then
 		ok snapshots "newest: $date"
 	elif [ -n "$sl" ]; then
@@ -208,17 +208,20 @@ else
 fi
 
 # firmware, only when fwupd is installed; exit 0 = updates, 2 = none
-# tests: $FAKE/fwupdmgr holds "updates" or "none"
+# tests: $FAKE/fwupdmgr holds "updates", "none" or "error"
 if [ -n "$FAKE" ]; then
 	fw=$(cat "$FAKE/fwupdmgr" 2>/dev/null || true)
 elif command -v fwupdmgr >/dev/null 2>&1; then
-	if fwupdmgr get-updates --no-unreported-check >/dev/null 2>&1; then fw=updates; else fw=none; fi
+	rc=0
+	fwupdmgr get-updates --no-unreported-check >/dev/null 2>&1 || rc=$?
+	case $rc in 0) fw=updates ;; 2) fw=none ;; *) fw=error ;; esac
 else
 	fw=""
 fi
 case $fw in
 updates) warn firmware "updates available: run fwupdmgr update" ;;
 none) ok firmware "up to date" ;;
+error) warn firmware "could not check for updates" ;;
 esac
 
 # boot time: seconds from power-on to the login screen, from ly's process start

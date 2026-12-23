@@ -9,6 +9,7 @@ vendors=$(cat "$S"/class/drm/card[0-9]*/device/vendor 2>/dev/null | sort -u)
 if [ "$(printf '%s\n' "$vendors" | grep -c .)" -gt 1 ] && [ "$(cat "$cfg/games-gpu" 2>/dev/null)" != igpu ]; then
 	if printf '%s\n' "$vendors" | grep -qx 0x10de && [ -d "$S/module/nvidia" ]; then
 		export __NV_PRIME_RENDER_OFFLOAD=1 __VK_LAYER_NV_optimus=NVIDIA_only __GLX_VENDOR_LIBRARY_NAME=nvidia
+		[ -f /usr/share/glvnd/egl_vendor.d/10_nvidia.json ] && export __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/10_nvidia.json
 	else
 		export DRI_PRIME=1
 	fi

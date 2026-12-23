@@ -41,14 +41,15 @@ if command -v flatpak >/dev/null 2>&1; then
 	fi
 fi
 
-# Desktops installed before 0.2.3 lack their screenshot tool or Files (the file manager on every desktop).
+# Desktops installed before 0.2.3 lack their screenshot tool or Files (the file manager on every desktop);
+# KDE before 0.3 lacks kded (app icons in the tray).
 miss=""
-for pair in plasma-desktop:spectacle xfce4-session:xfce4-screenshooter lxqt-session:flameshot cinnamon:gnome-screenshot \
+for pair in plasma-desktop:spectacle plasma-desktop:kf6-kded xfce4-session:xfce4-screenshooter lxqt-session:flameshot cinnamon:gnome-screenshot \
 	plasma-desktop:nautilus xfce4-session:nautilus lxqt-session:nautilus cinnamon:nautilus; do
 	xbps-query "${pair%%:*}" >/dev/null 2>&1 && ! xbps-query "${pair#*:}" >/dev/null 2>&1 && miss="$miss ${pair#*:}"
 done
 if [ -n "$miss" ]; then
-	say "Adding Files / the screenshot tool:$miss"
+	say "Adding missing desktop parts:$miss"
 	xbps-install $YES $miss
 fi
 

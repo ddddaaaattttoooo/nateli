@@ -26,11 +26,11 @@ run() { command -v "$1" >/dev/null 2>&1 && "$@" 2>&1 | head -n 400 || echo "($1:
 		part "USB"; run lsusb
 		part "Memory and disk"; run free -h; run df -h /
 		part "Services"; ls /var/service 2>&1
-		part "Kernel errors"; dmesg --level=err,warn 2>/dev/null | tail -n 100 || echo "(needs root: run sudo nateli-report for these)"
+		part "Kernel errors"; { dmesg --level=err,warn 2>/dev/null || echo "(needs root: run sudo nateli-report for these)"; } | tail -n 100
 	fi
 	part "Login log (~/.ly-session.log)"; tail -n 200 "$HOME/.ly-session.log" 2>/dev/null || echo "(none)"
 	part "Last failed login (~/.local/state/nateli/failed-login.log)"; cat "${XDG_STATE_HOME:-$HOME/.local/state}/nateli/failed-login.log" 2>/dev/null || echo "(none)"
-	part "X log errors"; grep -E '\((EE|WW)\)' "$HOME/.local/share/xorg/Xorg.0.log" 2>/dev/null | tail -n 50 || echo "(none)"
+	part "X log errors"; { grep -E '\((EE|WW)\)' "$HOME/.local/share/xorg/Xorg.0.log" 2>/dev/null || echo "(none)"; } | tail -n 50
 } > "$out.tmp" 2>&1
 
 # Take out what identifies you or this PC; no report at all if that fails.

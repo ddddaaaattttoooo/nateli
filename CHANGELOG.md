@@ -42,6 +42,14 @@ Fixes
 - Rescue USB missed installs that never booted, didn't mount /boot/efi
 - Battery limit turned auto power saver off
 - Notification popups show app buttons, update notice stays longer
+- KDE: tray icons were missing (kded was not installed; Settings > Look offered cursor themes as icons)
+- KDE: a new second screen got the stock Plasma wallpaper
+- driftwm: no empty windows from the last session at login
+- Intel/AMD + Nvidia laptops: the Nvidia card sleeps when no screen is plugged into it, less RAM
+- i3: extra screens turn on at login
+- MSI laptops: battery limit works (msi-ec driver)
+- Volume keys stop at 100%
+- Settings backend: stricter input checks, power profile and firmware check fixes
 
 ## 0.2.3 "Anarekli" (2026-12-17)
 

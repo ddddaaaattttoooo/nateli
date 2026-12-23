@@ -6,6 +6,7 @@ set -eu
 die() { echo "nateli-restore: $*" >&2; exit 1; }
 n=${1:-}
 case $n in ''|*[!0-9]*) die "usage: nateli-restore <snapshot number>" ;; esac
+while :; do case $n in 0?*) n=${n#0} ;; *) break ;; esac; done
 [ "$n" != 0 ] || die "snapshot 0 is the current state"
 [ "$(id -u)" = 0 ] || die "needs root"
 [ "$(findmnt -no FSTYPE /)" = btrfs ] || die "snapshots need a Btrfs system"
@@ -32,7 +33,7 @@ echo ":: Boot menu for the restored system (its kernels)"
 mkdir -p "$new"; mount -o subvol=@ "$dev" "$new"
 for d in proc sys dev; do mount --rbind "/$d" "$new/$d"; done
 if [ -n "$esp" ]; then mkdir -p "$new$esp"; mount --bind "$esp" "$new$esp"; fi
-if [ -x "$new/usr/sbin/nateli-limine" ] && [ -n "$esp" ]; then chroot "$new" nateli-limine >/dev/null
+if [ -x "$new/usr/bin/nateli-limine" ] && [ -n "$esp" ]; then chroot "$new" nateli-limine >/dev/null
 elif [ -x "$new/usr/bin/grub-mkconfig" ]; then chroot "$new" grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1
 fi
 echo ":: Done. Restart to use snapshot $n. The system from before is kept as @old-$stamp; your files in /home were not touched."

@@ -17,7 +17,7 @@ BarText {
         onClicked: if (sink?.audio) sink.audio.muted = !sink.audio.muted
         onWheel: wheel => {
             if (!sink?.audio) return
-            sink.audio.volume = Math.max(0, Math.min(1.5, sink.audio.volume + (wheel.angleDelta.y > 0 ? 0.05 : -0.05)))
+            sink.audio.volume = Math.max(0, Math.min(1, sink.audio.volume + (wheel.angleDelta.y > 0 ? 0.05 : -0.05)))
         }
     }
 }

@@ -143,7 +143,8 @@ sleep 1.2; kill $lp; cur=$(cat "$T/nateli-slideshow.cur")
 case $cur in */a.png | */b.png | */c.png) ;; *) fail "slideshow picked '$cur'" ;; esac
 # Icon and cursor themes: only installed ones; GTK settings.ini and the niri cursor block are written.
 mkdir -p "$T/home/.icons/MyIcons/48x48" "$T/home/.icons/MyCursor/cursors"
-touch "$T/home/.icons/MyIcons/index.theme" "$T/home/.icons/MyCursor/index.theme"
+mkdir -p "$T/home/.icons/MyCursor/cursors_scalable"
+printf '[Icon Theme]\nDirectories=48x48\n' > "$T/home/.icons/MyIcons/index.theme"; printf '[Icon Theme]\nName=x\n' > "$T/home/.icons/MyCursor/index.theme"
 L() { HOME=$T/home XDG_CURRENT_DESKTOP=niri sh "$here/nateli-look" "$@"; }
 L list icons | grep -qx MyIcons || fail "icons list"
 L list icons | grep -qx MyCursor && fail "cursor listed as icons"

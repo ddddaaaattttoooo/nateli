@@ -17,6 +17,10 @@ LAUNCHER = "rofi -show drun"
 # Proton games draw straight to Wayland: driftwm's X11 bridge (xwayland-satellite) costs them frames.
 PROTON_ENABLE_WAYLAND = "1"
 
+# No empty placeholder windows from the last session at login.
+[session]
+restore_windows = false
+
 [input.keyboard]
 layout = "us"
 
@@ -59,7 +63,7 @@ accel_profile = "adaptive"
 "mod+7" = "go-to-bookmark 7"
 "mod+8" = "go-to-bookmark 8"
 "mod+9" = "go-to-bookmark 9"
-"xf86audioraisevolume" = "exec wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+"
+"xf86audioraisevolume" = "exec wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"
 "xf86audiolowervolume" = "exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
 "xf86audiomute" = "exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
 "xf86monbrightnessup" = "exec brightnessctl set 5%+"

@@ -65,6 +65,11 @@ assert 'GRUB_CMDLINE_LINUX_DEFAULT="loglevel=4 preempt=full"' in grub and grub.c
 assert vc.kernel_params("preempt=full", ["sway"]) == "preempt=full"
 assert vc.kernel_params("preempt=full", ["nvidia", "intel-ucode"]) == "preempt=full nvidia-drm.modeset=1 nvidia-drm.fbdev=1"
 assert vc.kernel_params("preempt=full", ["nvidia580"]) == "preempt=full nvidia-drm.modeset=1 nvidia-drm.fbdev=1"
+# Hybrid laptops keep the console off the Nvidia GPU so it can sleep.
+assert vc.kernel_params("preempt=full", ["mesa-dri", "mesa-vulkan-intel", "nvidia"], True) == "preempt=full nvidia-drm.modeset=1 nvidia-drm.fbdev=0"
+assert vc.kernel_params("preempt=full", ["mesa-vulkan-radeon", "nvidia580"], True) == "preempt=full nvidia-drm.modeset=1 nvidia-drm.fbdev=0"
+# Desktop PC with built-in graphics too: the console must stay on the Nvidia card.
+assert vc.kernel_params("preempt=full", ["mesa-vulkan-intel", "nvidia"], False) == "preempt=full nvidia-drm.modeset=1 nvidia-drm.fbdev=1"
 # Driver install: retries, then reports failure without aborting the installer (ly still gets linked).
 orig_run = vc.subprocess.run
 try:

@@ -82,6 +82,14 @@ case " $pkgs " in
 	;;
 esac
 
+# MSI laptops: msi-ec gives the battery charge limit (Settings > Power) and fan modes.
+if grep -q '^Micro-Star' "$SYS/class/dmi/id/sys_vendor" 2>/dev/null && ls "$SYS"/class/power_supply/BAT* >/dev/null 2>&1; then
+	add msi-ec
+	for k in $(xbps-query -r "$ROOT" -l 2>/dev/null | awk '{print $2}' | sed -n 's/^\(linux[0-9][0-9.]*\)-[0-9].*/\1/p'); do
+		addh "$k-headers"
+	done
+fi
+
 if grep -q GenuineIntel "$CPUINFO"; then
 	add intel-ucode
 elif grep -q AuthenticAMD "$CPUINFO"; then

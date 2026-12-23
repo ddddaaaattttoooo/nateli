@@ -44,4 +44,4 @@
     - name: "KDE Plasma"
       description: "Full-featured desktop, trimmed to the essentials."
       selected: true
-      packages: [ kde-plasma-base, plasma-desktop, nateli-shell-ui, xdg-desktop-portal-kde, plasma-nm, bluedevil, plasma-pa, spectacle, nautilus, ly ]
+      packages: [ kde-plasma-base, plasma-desktop, kf6-kded, nateli-shell-ui, xdg-desktop-portal-kde, plasma-nm, bluedevil, plasma-pa, spectacle, nautilus, ly ]

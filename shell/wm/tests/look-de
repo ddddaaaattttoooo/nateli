@@ -12,7 +12,7 @@ for t in plasma-apply-wallpaperimage plasma-apply-cursortheme pcmanfm-qt gsettin
 done
 img=$T/wall.png; : > "$img"
 export XDG_DATA_HOME=$T/data
-mkdir -p "$T/data/icons/TestIcons/48x48" "$T/data/icons/TestCursor/cursors"; : > "$T/data/icons/TestIcons/index.theme"
+mkdir -p "$T/data/icons/TestIcons/48x48" "$T/data/icons/TestCursor/cursors"; echo "Directories=48x48" > "$T/data/icons/TestIcons/index.theme"
 look() { sh "$here/nateli-look" "$@" >/dev/null 2>&1 || true; }
 for d in KDE XFCE LXQt X-Cinnamon; do XDG_CURRENT_DESKTOP=$d look set wallpaper "$img"; XDG_CURRENT_DESKTOP=$d look set cursor TestCursor; XDG_CURRENT_DESKTOP=$d look set icons TestIcons; done
 c=$(cat "$T/calls")

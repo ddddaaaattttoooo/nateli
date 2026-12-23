@@ -58,5 +58,11 @@ got=$(NATELI_HW_SYS="$t/amd/sys" NATELI_HW_CPUINFO="$t/amd/cpuinfo" NATELI_HW_DA
 	NATELI_HW_INSTALLED="mesa-dri mesa-vulkan-radeon" sh "$here/../files/nateli-hw" clean)
 [ "$got" = "nothing to remove" ] || { echo "FAIL clean amd: got '$got'"; fail=1; }
 
+# MSI laptop: msi-ec (battery charge limit) with kernel headers; not on an MSI desktop.
+m=$(mktemp -d); mkdir -p "$m/class/dmi/id" "$m/class/power_supply/BAT1" "$m/bus/pci/devices"; echo "Micro-Star International Co., Ltd." > "$m/class/dmi/id/sys_vendor"; : > "$m/cpu"
+NATELI_HW_SYS=$m NATELI_HW_CPUINFO=$m/cpu sh "$here/../files/nateli-hw" | grep -qw msi-ec || { echo "FAIL nateli-hw: no msi-ec on MSI laptop"; exit 1; }
+rm -r "$m/class/power_supply/BAT1"
+NATELI_HW_SYS=$m NATELI_HW_CPUINFO=$m/cpu sh "$here/../files/nateli-hw" | grep -qw msi-ec && { echo "FAIL nateli-hw: msi-ec on MSI desktop"; exit 1; }
+rm -rf "$m"
 [ "$fail" = 0 ] && echo "nateli-hw: all checks passed"
 exit "$fail"

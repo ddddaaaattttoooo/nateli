@@ -67,7 +67,7 @@ pack_pkgs() {
 	xfce) echo "papirus-icon-theme xfce4-panel xfce4-session xfce4-settings xfconf xfdesktop xfwm4 xfce4-power-manager xfce4-appfinder Thunar thunar-volman exo xfce4-notifyd xfce4-screensaver tumbler xdg-user-dirs-gtk upower elogind xfce-polkit xorg-minimal xauth labwc nateli-shell-ui network-manager-applet blueman xfce4-pulseaudio-plugin pavucontrol xfce4-screenshooter nautilus ly" ;;
 	lxqt) echo "papirus-icon-theme lxqt-about lxqt-config lxqt-globalkeys lxqt-notificationd lxqt-openssh-askpass lxqt-panel lxqt-policykit lxqt-powermanagement lxqt-qtplugin lxqt-runner lxqt-session lxqt-sudo lxqt-themes obconf-qt pcmanfm-qt openbox breeze-icons xdg-desktop-portal-lxqt xdg-utils elogind upower xorg-minimal xauth nateli-shell-ui nm-tray blueman pavucontrol-qt flameshot nautilus ly" ;;
 	cinnamon) echo "cinnamon xorg-minimal xauth nateli-shell-ui blueman gnome-screenshot nautilus ly" ;;
-	kde) echo "kde-plasma-base plasma-desktop nateli-shell-ui xdg-desktop-portal-kde plasma-nm bluedevil plasma-pa spectacle nautilus ly" ;;
+	kde) echo "kde-plasma-base plasma-desktop kf6-kded nateli-shell-ui xdg-desktop-portal-kde plasma-nm bluedevil plasma-pa spectacle nautilus ly" ;;
 	*) return 1 ;;
 	esac
 }
@@ -200,13 +200,18 @@ apps_cmd() {
 		src=$1 id=$2
 		case $src in
 		xbps) case $id in ''|-*|*[!A-Za-z0-9._+-]*) die "not a package name: $id" ;; esac ;;
-		flatpak) printf %s "$id" | grep -Eqx '[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+){2,}' || die "not a Flathub app id: $id" ;;
+		flatpak)
+			case $id in -*) die "not a Flathub app id: $id" ;; esac
+			case $id in *[[:cntrl:]]*) die "not a Flathub app id: $id" ;; esac
+			printf '%s\n' "$id" | grep -Eqx '[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+){2,}' || die "not a Flathub app id: $id" ;;
 		*) die "source must be xbps or flatpak" ;;
 		esac
 		if [ "$act" = remove ] && [ "$src" = xbps ]; then
 			case $id in base-*|nateli-*|linux|linux[0-9]*|linux-base|xbps|runit*|glibc|musl) die "$id is part of the system and stays." ;; esac
 			inlist "$id" "$(system_pkgs | tr '\n' ' ')" && die "$id is part of the system or a desktop and stays."
-			need=${NATELI_REVDEPS-$(xbps-query -X "$id" 2>/dev/null)}
+			if [ -n "${NATELI_REVDEPS+x}" ]; then need=$NATELI_REVDEPS
+			else need=$(xbps-query -X "$id" 2>/dev/null) || need=
+			fi
 			[ -z "$need" ] || die "$id is needed by: $(printf '%s\n' "$need" | sed 's/-[^-]*$//' | head -5 | tr '\n' ' ')"
 		fi
 		needroot apps "$act" "$src" "$id"
@@ -214,7 +219,7 @@ apps_cmd() {
 		xbps.install) install_pkgs "$id" ;;
 		xbps.remove) run xbps-remove -Ry "$id" ;;
 		flatpak.install)
-			f=/usr/share/nateli/flathub.flatpakrepo; [ -f "$f" ] || f=https://dl.flathub.org/repo/flathub.flatpakrepo
+			f=$R/usr/share/nateli/flathub.flatpakrepo; [ -f "$f" ] || f=https://dl.flathub.org/repo/flathub.flatpakrepo
 			run flatpak remote-add --system --if-not-exists flathub "$f"
 			run flatpak install --system --noninteractive -y flathub "$id" ;;
 		flatpak.remove) run flatpak uninstall --system --noninteractive -y "$id" ;;
@@ -368,7 +373,9 @@ extras)
 	;;
 locale)
 	[ $# = 1 ] || die "usage: nateli-ctl locale <ll_CC.UTF-8>"
-	echo "$1" | grep -qE '^[a-z]{2,3}_[A-Z]{2}(@[a-z]+)?\.UTF-8$' || die "not a UTF-8 locale: $1"
+	locales_re='^[a-z]{2,3}_[A-Z]{2}(@[a-z]+)?\.UTF-8$'
+	case $1 in *[[:cntrl:]]*) die "not a UTF-8 locale: $1" ;; esac
+	printf '%s\n' "$1" | grep -qE "$locales_re" || die "not a UTF-8 locale: $1"
 	needroot locale "$@"
 	f=$R/etc/default/libc-locales
 	grep -qE "^#? ?$1 UTF-8\$" "$f" || die "$1 is not available"
@@ -402,7 +409,7 @@ inputmethod)
 kernel)
 	case ${1:-} in
 	list)
-		def=$(sed -n 's/^SERIES=//p' "$KERNEL_CHOICE" 2>/dev/null); def=${def:-newest}
+		def=$(sed -n 's/^SERIES=//p' "$KERNEL_CHOICE" 2>/dev/null) || true; def=${def:-newest}
 		for k in $(installed_series); do
 			[ "$k" = "$def" ] && echo "$k default" || echo "$k"
 		done
@@ -424,7 +431,9 @@ kernel)
 			done
 		;;
 	install|remove)
-		[ $# = 2 ] && echo "$2" | grep -qE '^linux[0-9]+\.[0-9]+$' || die "usage: nateli-ctl kernel install|remove <linuxX.Y>"
+		[ $# = 2 ] || die "usage: nateli-ctl kernel install|remove <linuxX.Y>"
+		case $2 in *[[:cntrl:]]*) die "not a kernel series: $2" ;; esac
+		printf '%s\n' "$2" | grep -qE '^linux[0-9]+\.[0-9]+$' || die "usage: nateli-ctl kernel install|remove <linuxX.Y>"
 		if [ "$1" = install ]; then
 			needroot kernel "$@"
 			pkgs="$2"
@@ -446,7 +455,8 @@ kernel)
 	default)
 		[ $# = 2 ] || die "usage: nateli-ctl kernel default <linuxX.Y|newest>"
 		if [ "$2" != newest ]; then
-			echo "$2" | grep -qE '^linux[0-9]+\.[0-9]+$' || die "not a kernel series: $2"
+			case $2 in *[[:cntrl:]]*) die "not a kernel series: $2" ;; esac
+			printf '%s\n' "$2" | grep -qE '^linux[0-9]+\.[0-9]+$' || die "not a kernel series: $2"
 			installed_series | grep -qx "$2" || die "$2 is not installed"
 		fi
 		needroot kernel "$@"
@@ -459,7 +469,7 @@ kernel)
 		# GRUB puts GRUB_TOP_LEVEL first; re-pointed to the newest version of the series on kernel updates
 		g=$R/etc/default/grub
 		[ -f "$g" ] || exit 0
-		series=$(sed -n 's/^SERIES=//p' "$KERNEL_CHOICE" 2>/dev/null)
+		series=$(sed -n 's/^SERIES=//p' "$KERNEL_CHOICE" 2>/dev/null) || true
 		img=""
 		[ -n "$series" ] && [ "$series" != newest ] && img=$(series_image "$series")
 		sed -i '/^GRUB_TOP_LEVEL=/d' "$g"
@@ -498,6 +508,7 @@ boot)
 			;;
 		cmdline)
 			# letters, digits and . _ = , : / - only: nothing a shell reads as syntax
+			case $3 in *[[:cntrl:]]*) die "cmdline has control characters" ;; esac
 			printf '%s\n' "$3" | grep -qE '^[A-Za-z0-9._=,:/+-]+( [A-Za-z0-9._=,:/+-]+)*$' || die "cmdline words may only use letters, digits and . _ = , : / -"
 			needroot boot set cmdline "$3"
 			if grep -q '^GRUB_CMDLINE_LINUX_DEFAULT=' "$GRUB"; then
@@ -544,7 +555,7 @@ snapshots)
 		[ -n "$d" ] || die "snapshot needs a description"
 		[ ${#d} -le 128 ] || die "description is too long (128 characters)"
 		case $d in -*) die "description cannot start with -" ;; esac
-		printf '%s' "$d" | grep -q '[[:cntrl:]]' && die "description has control characters"
+		case $d in *[[:cntrl:]]*) die "description has control characters" ;; esac
 		needroot snapshots create "$d"
 		run snapper -c root create -d "$d"
 		echo "snapshot created"
@@ -554,6 +565,7 @@ snapshots)
 		n=$2
 		case $n in ''|*[!0-9]*) die "snapshot number must be a whole number" ;; esac
 		[ ${#n} -le 9 ] || die "snapshot number is too large"
+		while :; do case $n in 0?*) n=${n#0} ;; *) break ;; esac; done
 		[ "$n" != 0 ] || die "snapshot 0 is the current state and cannot be deleted"
 		needroot snapshots delete "$n"
 		run snapper -c root delete "$n"
@@ -564,6 +576,7 @@ snapshots)
 		n=$2
 		case $n in ''|*[!0-9]*) die "snapshot number must be a whole number" ;; esac
 		[ ${#n} -le 9 ] || die "snapshot number is too large"
+		while :; do case $n in 0?*) n=${n#0} ;; *) break ;; esac; done
 		[ "$n" != 0 ] || die "snapshot 0 is the current state"
 		needroot snapshots restore "$n"
 		run nateli-restore "$n" ;;
@@ -622,7 +635,9 @@ battery)
 		on=0; for m in "$R"/sys/class/power_supply/*; do
 			[ "$(cat "$m/type" 2>/dev/null)" = Mains ] && [ "$(cat "$m/online" 2>/dev/null)" = 1 ] && on=1
 		done
-		[ "$on" = 1 ] && run powerprofilesctl set balanced || run powerprofilesctl set power-saver ;;
+		if [ "$on" = 1 ]; then run powerprofilesctl set balanced
+		else run powerprofilesctl set power-saver
+		fi ;;
 	limit)
 		[ $# = 2 ] || die "usage: nateli-ctl battery limit <60-100>"
 		case $2 in ''|*[!0-9]*) die "limit must be a number 60-100" ;; esac
@@ -635,7 +650,7 @@ battery)
 		echo "battery charges up to $2%" ;;
 	apply)
 		# at boot: firmware forgets the limit on power loss, so set it from the saved value
-		lim=$(sed -n 's/^LIMIT=\([0-9]*\)$/\1/p' "$R/etc/default/nateli-battery" 2>/dev/null)
+		lim=$(sed -n 's/^LIMIT=\([0-9]*\)$/\1/p' "$R/etc/default/nateli-battery" 2>/dev/null) || true
 		[ -n "$lim" ] || exit 0
 		f=$(battery_file) || exit 0
 		echo "$lim" > "$f" ;;

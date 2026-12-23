@@ -11,7 +11,7 @@ Scope {
     id: osd
     readonly property bool x11: !Quickshell.env("WAYLAND_DISPLAY")
     property string icon: ""
-    property real level: 0        // 0..1 (volume may go to 1.5)
+    property real level: 0        // 0..1
     property bool shown: false
     property bool ready: false    // ignore the first readings at startup
 

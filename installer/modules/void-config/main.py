@@ -152,11 +152,19 @@ def setup_drivers(root, attempts=3):
     return True
 
 
-def kernel_params(base, drivers):
+def is_laptop(sys="/sys"):
+    return bool(glob.glob(os.path.join(sys, "class/power_supply/BAT*")))
+
+
+def kernel_params(base, drivers, laptop=False):
     """Boot options for the target, including Nvidia KMS for the 580 branch (modeset off by default)."""
     params = base.split()
     if any(d in ("nvidia", "nvidia580") for d in drivers):
-        for p in ("nvidia-drm.modeset=1", "nvidia-drm.fbdev=1"):
+        # Hybrid laptops: the console stays on the built-in GPU. An Nvidia framebuffer would keep
+        # the Nvidia GPU awake all the time (battery, RAM). Desktops keep it: their screen is usually
+        # on the Nvidia card, and the login screen would be black without it.
+        hybrid = laptop and any(d in ("mesa-vulkan-intel", "mesa-vulkan-radeon") for d in drivers)
+        for p in ("nvidia-drm.modeset=1", "nvidia-drm.fbdev=0" if hybrid else "nvidia-drm.fbdev=1"):
             if p not in params:
                 params.append(p)
     return " ".join(params)
@@ -470,7 +478,7 @@ def run():
     except (OSError, RuntimeError) as e:
         return ("Target configuration failed", str(e))
     setup_services(root, cfg)
-    setup_grub(root, kernel_params(cfg.get("kernel_params", ""), drivers))
+    setup_grub(root, kernel_params(cfg.get("kernel_params", ""), drivers, is_laptop()))
     setup_skel(root)
     setup_restore(root, find_setup())
     setup_terminal(root)
