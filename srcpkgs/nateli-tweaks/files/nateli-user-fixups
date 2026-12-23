@@ -33,12 +33,17 @@ f=$c/lxqt/globalkeyshortcuts.conf
 if [ -f "$f" ]; then
 	sed -i -e '/^\[Meta%2BE\.[0-9]*\]/,/^Exec=/s|^Exec=pcmanfm-qt$|Exec=nautilus, --new-window|' \
 		-e '/^\[Print\.[0-9]*\]/,/^Exec=/s|^Exec=screengrab.*|Exec=flameshot, gui|' "$f"
-	for kv in 'Meta%2BReturn.92=nateli-terminal' 'Shift%2BPrint.90=flameshot, full, --clipboard' \
+	# LXQt drops the key when "space" is written with a capital S
+	for kv in 'Meta%2Bspace.93=lxqt-runner' 'Meta%2BReturn.92=nateli-terminal' 'Shift%2BPrint.90=flameshot, full, --clipboard' \
 		'Meta%2BShift%2BS.91=flameshot, gui'; do
 		k=${kv%%=*}
 		grep -q "^\[${k%.*}\." "$f" || printf '\n[%s]\nComment=Nateli\nEnabled=true\nExec=%s\n' "$k" "${kv#*=}" >> "$f"
 	done
 fi
+
+# LXQt: Super+L only showed an error, nothing to lock the screen with was set.
+f=$c/lxqt/session.conf
+[ -f "$f" ] && ! grep -q '^lock_command=' "$f" && sed -i 's/^\[General\]$/&\nlock_command=i3lock -c 000000/' "$f"
 
 # Cinnamon: the sound applet took Super+Shift+S (the screenshot key), only while it is still that.
 for f in "$c"/cinnamon/spices/sound@cinnamon.org/*.json; do

@@ -45,7 +45,7 @@ fi
 # KDE before 0.3 lacks kded (app icons in the tray).
 miss=""
 for pair in plasma-desktop:spectacle plasma-desktop:kf6-kded xfce4-session:xfce4-screenshooter lxqt-session:flameshot cinnamon:gnome-screenshot \
-	plasma-desktop:nautilus xfce4-session:nautilus lxqt-session:nautilus cinnamon:nautilus; do
+	plasma-desktop:nautilus xfce4-session:nautilus lxqt-session:nautilus lxqt-session:i3lock cinnamon:nautilus; do
 	xbps-query "${pair%%:*}" >/dev/null 2>&1 && ! xbps-query "${pair#*:}" >/dev/null 2>&1 && miss="$miss ${pair#*:}"
 done
 if [ -n "$miss" ]; then

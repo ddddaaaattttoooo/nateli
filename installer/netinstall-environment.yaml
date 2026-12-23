@@ -36,7 +36,7 @@
     - name: "LXQt"
       description: "Light Qt desktop."
       selected: false
-      packages: [ papirus-icon-theme, lxqt-about, lxqt-config, lxqt-globalkeys, lxqt-notificationd, lxqt-openssh-askpass, lxqt-panel, lxqt-policykit, lxqt-powermanagement, lxqt-qtplugin, lxqt-runner, lxqt-session, lxqt-sudo, lxqt-themes, obconf-qt, pcmanfm-qt, openbox, breeze-icons, xdg-desktop-portal-lxqt, xdg-utils, elogind, upower, xorg-minimal, xauth, nateli-shell-ui, nm-tray, blueman, pavucontrol-qt, flameshot, nautilus, ly ]
+      packages: [ papirus-icon-theme, lxqt-about, lxqt-config, lxqt-globalkeys, lxqt-notificationd, lxqt-openssh-askpass, lxqt-panel, lxqt-policykit, lxqt-powermanagement, lxqt-qtplugin, lxqt-runner, lxqt-session, lxqt-sudo, lxqt-themes, obconf-qt, pcmanfm-qt, openbox, breeze-icons, xdg-desktop-portal-lxqt, xdg-utils, elogind, upower, xorg-minimal, xauth, nateli-shell-ui, nm-tray, blueman, pavucontrol-qt, flameshot, i3lock, nautilus, ly ]
     - name: "Cinnamon"
       description: "Modern, polished desktop with a classic taskbar and menu."
       selected: false
