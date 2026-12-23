@@ -44,7 +44,7 @@ It is built on [Void Linux](https://voidlinux.org), a fast and simple Linux that
 | | |
 | --- | --- |
 | ⚡ **Fast** | The newest Linux kernel, optional gaming-tuned CPU schedulers, compressed memory (zram) and tuned settings. An older long-term kernel stays as a backup. |
-| 🖥️ **Your desktop, your choice** | KDE Plasma, Cinnamon, XFCE, LXQt, or the tiling window managers Niri, Sway, River and driftwm. Install one or several side by side. |
+| 🖥️ **Your desktop, your choice** | KDE Plasma, Cinnamon, XFCE, LXQt, or the window managers Niri, Sway, River, i3 and driftwm. Install one or several side by side. |
 | 🎮 **Gaming ready** | One tick installs Steam, Lutris, ProtonPlus, GameMode, MangoHud and Gamescope, with everything games need. |
 | 🧩 **Any graphics card** | AMD, Intel and Nvidia (also hybrid laptops) are detected and the right drivers are installed. |
 | 🛟 **Undo button for updates** | On Btrfs, every update takes a snapshot first. If something breaks, start the old snapshot from the boot menu. |
@@ -80,18 +80,18 @@ It is built on [Void Linux](https://voidlinux.org), a fast and simple Linux that
 | Something that feels like Windows, with lots of options | **KDE Plasma** |
 | A classic, simple desktop | **Cinnamon** or **XFCE** |
 | The lightest full desktop for older PCs | **LXQt** |
-| Windows that arrange themselves, controlled by keyboard | **Niri**, **Sway** or **River** |
+| Windows that arrange themselves, controlled by keyboard | **Niri**, **Sway**, **River** or **i3** (older graphics cards) |
 | An endless canvas you scroll and zoom around | **driftwm** |
 
 Not sure? Pick **KDE Plasma**. You can add others later in Settings > Extras.
 
-The four window managers come with the **Nateli shell**: a black-and-white bar with a dashboard (calendar, music, notifications), a control center (Wi-Fi, Bluetooth, volume, brightness, night light) and extras you can switch on, like a dock, weather and colors from your wallpaper.
+The five window managers come with the **Nateli shell**: a black-and-white bar with a dashboard (calendar, music, notifications), a control center (Wi-Fi, Bluetooth, volume, brightness, night light) and extras you can switch on, like a dock, weather and colors from your wallpaper.
 
 ## Installing
 
 **You need:** a 64-bit PC, 4 GB of RAM (8 GB is better), 30 GB of free disk space, a USB stick of 4 GB or more, and internet while installing.
 
-1. **Download** the ISO from [SourceForge](https://sourceforge.net/projects/nateli/files/) (about 2.5 GB). To check the download, compare its SHA-256 with the one in the
+1. **Download** the ISO from [SourceForge](https://sourceforge.net/projects/nateli/files/) (about 3 GB). To check the download, compare its SHA-256 with the one in the
    [release notes](https://github.com/ddddaaaattttoooo/nateli/releases).
 2. **Write it to the USB stick** with [Ventoy](https://www.ventoy.net/) (copy the ISO onto the stick), [Rufus](https://rufus.ie/) on Windows (pick "DD Image mode" when it asks) or [balenaEtcher](https://etcher.balena.io/) on any system. On Linux you can also use `dd`:
    ```sh
@@ -127,15 +127,22 @@ New to Nateli? The short [handbook](docs/handbook.md) covers desktops, updates, 
 
 Run `nateli-update` in a terminal, or use Settings > Updates. It takes a snapshot, updates everything and checks your drivers.
 
-More tools:
+Commands worth knowing (Settings can do all of this too):
 
 | Command | What it does |
 | --- | --- |
-| `nateli-mirrors` | Picks the fastest download server for you |
-| `nateli-theme set <name>` | Changes the colors everywhere (also in Settings > Themes) |
-| `nateli-boot-scan` | Adds newly installed systems (Windows, other Linux) to the boot menu |
+| `nateli-update` | Updates everything, with a snapshot first |
+| `nateli-doctor` | Explains problems in plain words. `nateli-doctor fix` fixes them |
 | `nateli-health` | Checks disk space, kernels, services, snapshots and more |
-| `nateli-doctor` | Explains problems in plain words and fixes them (`nateli-doctor fix`) |
+| `sudo nateli-mirrors` | Picks the fastest download server for you |
+| `nateli-theme set <name>` | Changes the colors everywhere |
+| `nateli-boot-scan` | Adds newly installed systems (Windows, other Linux) to the boot menu |
+| `nateli-rescue` | On the live USB: repairs an installed Nateli that no longer starts right |
+| `xbps-query -Rs <word>` | Searches for an app |
+| `sudo xbps-install -Syu <app>` | Installs an app |
+| `sudo xbps-remove -R <app>` | Removes an app |
+
+[All commands](docs/handbook.md#commands) are in the handbook.
 
 Everything else is plain Void Linux: `xbps-install`, `xbps-remove`, `sv` and the [Void Handbook](https://docs.voidlinux.org/) all apply.
 

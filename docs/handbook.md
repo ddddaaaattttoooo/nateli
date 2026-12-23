@@ -8,6 +8,7 @@ Short answers for new users. Installing and the most important shortcuts are in 
 - [Installing apps](#installing-apps)
 - [Gaming](#gaming)
 - [Making it yours](#making-it-yours)
+- [Commands](#commands)
 - [Getting help](#getting-help)
 
 ## First steps
@@ -38,7 +39,7 @@ You picked one or more desktops while installing. To switch, log out (`Super` + 
 
 To add a desktop later: **Settings > Extras**, press **Install** next to it, then log out. It shows up on the login screen. **Remove** takes away only what that desktop needs on its own, and your last desktop can't be removed.
 
-The window managers (Niri, Sway, River, driftwm) come with the Nateli bar, dock, themes and settings. KDE, Cinnamon, XFCE and LXQt use their own panels and settings.
+The window managers (Niri, Sway, River, i3, driftwm) come with the Nateli bar, dock, themes and settings. KDE, Cinnamon, XFCE and LXQt use their own panels and settings.
 
 ## Updates and snapshots
 
@@ -106,6 +107,53 @@ On the window managers:
 - **Shortcuts:** Settings > Keybinds.
 - **Language:** with Georgian as the system language (Settings > Language and input), the shell and Settings are in Georgian after logging in again. Other languages: copy `shell/i18n/ka.json` in the Nateli repo, translate it and send it in.
 - **Take it with you:** Settings > Look > Your setup > **Save** makes `nateli-setup.tar.gz` in your home folder. On another Nateli, put it in the home folder and press **Load**. Installing again? Put the file on the USB stick (open it in the file manager once) or in the live system's Downloads before you start the installer, and your new system starts with your setup.
+
+## Commands
+
+You never need these: Settings does the same things. For people who like the terminal. `sudo` asks for your password.
+
+**Everyday**
+
+| Command | What it does |
+| --- | --- |
+| `nateli-update` | Takes a snapshot, updates everything (Flatpak apps too), checks the graphics driver. `-y`: no questions |
+| `nateli-doctor` | Lists problems in plain words. `nateli-doctor fix` fixes them |
+| `nateli-health` | Quick check: disk space, kernels, services, snapshots |
+| `nateli-hwcheck` | Says if graphics, Wi-Fi, sound, Bluetooth, touchpad and webcam work |
+| `nateli-report` | Saves one file for asking for help, without your name, addresses or serial numbers |
+| `sudo nateli-mirrors` | Finds and picks the fastest download server. `nateli-mirrors -n` only shows the results |
+
+**Apps** (Void's own commands)
+
+| Command | What it does |
+| --- | --- |
+| `xbps-query -Rs <word>` | Search for an app |
+| `sudo xbps-install -Syu <app>` | Update, then install an app |
+| `sudo xbps-remove -R <app>` | Remove an app and what only it needed |
+| `sudo xbps-remove -Oo` | Free disk space: old downloads and packages nothing needs |
+| `sudo sv status <name>` | Is a service running? Also `sudo sv restart <name>` |
+
+**Looks**
+
+| Command | What it does |
+| --- | --- |
+| `nateli-theme list` | Shows the themes. `nateli-theme set <name>` switches, `nateli-theme current` says which one is on |
+| `nateli-theme sun on` | Light theme by day, dark at night |
+| `nateli-look set wallpaper <picture>` | Changes the wallpaper |
+| `nateli-look set gaps 8` | Space between windows, 0 to 40 (window managers) |
+| `nateli-setup export` | Saves your whole look to `~/nateli-setup.tar.gz`. `import` loads it, `undo` goes back |
+
+**Drivers and starting up**
+
+| Command | What it does |
+| --- | --- |
+| `nateli-hw` | Shows which drivers this PC needs. `sudo nateli-hw install` installs them |
+| `nateli-boot-scan` | Adds Windows or another Linux to the boot menu |
+| `nateli-secureboot status` | Is Secure Boot on and set up? |
+| `sudo nateli-restore <number>` | Goes back to that snapshot after a restart (Btrfs). `sudo snapper list` shows the numbers |
+| `nateli-rescue` | **On the live USB:** repairs an installed Nateli that shows a black screen or only text, or has no Wi-Fi |
+
+**Games:** in Steam, set a game's launch options to `game-performance %command%` for full speed while it runs.
 
 ## Getting help
 
