@@ -77,8 +77,9 @@ Overlay {
 
             ColumnLayout {
                 spacing: 4
-                Text { text: sheet.firstTime ? I18n.t("Welcome to Nateli") : I18n.t("Keyboard shortcuts"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 22; font.bold: true }
+                Text { textFormat: Text.PlainText; text: sheet.firstTime ? I18n.t("Welcome to Nateli") : I18n.t("Keyboard shortcuts"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 22; font.bold: true }
                 Text {
+                    textFormat: Text.PlainText
                     text: (sheet.firstTime ? I18n.t("This window manager is run from the keyboard. Here are the keys to start with. ") : "")
                           + I18n.t("Super is the key with the Windows logo.")
                     color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
@@ -100,7 +101,7 @@ Overlay {
                         ColumnLayout {
                             anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
                             spacing: 6
-                            Text { text: modelData.text; color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize; font.bold: true }
+                            Text { textFormat: Text.PlainText; text: modelData.text; color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize; font.bold: true }
                             KeyChips { combo: sheet.keyOf(modelData.action) }
                         }
                     }
@@ -130,14 +131,14 @@ Overlay {
                             Layout.alignment: Qt.AlignTop
                             Layout.fillWidth: true; Layout.preferredWidth: 1
                             spacing: 6
-                            Text { text: I18n.caps(grp.modelData); color: Theme.dim; font.family: Theme.font; font.pixelSize: 10; font.bold: true; font.letterSpacing: 2 }
+                            Text { textFormat: Text.PlainText; text: I18n.caps(grp.modelData); color: Theme.dim; font.family: Theme.font; font.pixelSize: 10; font.bold: true; font.letterSpacing: 2 }
                             Repeater {
                                 model: grp.items
                                 RowLayout {
                                     required property var modelData
                                     Layout.fillWidth: true
                                     spacing: 8
-                                    Text { Layout.fillWidth: true; text: I18n.t(modelData.label); color: Theme.fg; font.family: Theme.font; font.pixelSize: 11; elide: Text.ElideRight }
+                                    Text { textFormat: Text.PlainText; Layout.fillWidth: true; text: I18n.t(modelData.label); color: Theme.fg; font.family: Theme.font; font.pixelSize: 11; elide: Text.ElideRight }
                                     KeyChips { combo: modelData.key }
                                 }
                             }
@@ -149,6 +150,7 @@ Overlay {
             RowLayout {
                 Layout.fillWidth: true
                 Text {
+                    textFormat: Text.PlainText
                     Layout.fillWidth: true
                     text: I18n.t("Change any of these in Settings > Keybinds. Super + / shows this again.")
                     color: Theme.dim; font.family: Theme.font; font.pixelSize: 11; wrapMode: Text.WordWrap

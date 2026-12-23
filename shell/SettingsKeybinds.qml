@@ -75,7 +75,7 @@ SettingsPage {
             visible: !ed.oldKey
             Layout.fillWidth: true
             spacing: 6
-            Text { text: ed.action ? I18n.t("Does: ") + KeyNames.label(ed.action) : I18n.t("What should it do?"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 11; font.bold: true }
+            Text { textFormat: Text.PlainText; text: ed.action ? I18n.t("Does: ") + KeyNames.label(ed.action) : I18n.t("What should it do?"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 11; font.bold: true }
             Rectangle {
                 visible: !ed.action
                 Layout.fillWidth: true; implicitHeight: 30; radius: 6 * Theme.round
@@ -85,7 +85,7 @@ SettingsPage {
                     anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
                     verticalAlignment: TextInput.AlignVCenter
                     color: Theme.fg; font.family: Theme.font; font.pixelSize: 11
-                    Text { visible: !parent.text; text: I18n.t("Search actions"); color: Theme.dim; font: parent.font; anchors.verticalCenter: parent.verticalCenter }
+                    Text { textFormat: Text.PlainText; visible: !parent.text; text: I18n.t("Search actions"); color: Theme.dim; font: parent.font; anchors.verticalCenter: parent.verticalCenter }
                 }
             }
             Flow {
@@ -111,7 +111,7 @@ SettingsPage {
                     onClicked: { ed.toggle(modelData); capture.forceActiveFocus() }
                 }
             }
-            Text { text: "+"; color: Theme.dim; font.family: Theme.font }
+            Text { textFormat: Text.PlainText; text: "+"; color: Theme.dim; font.family: Theme.font }
             Rectangle {
                 implicitWidth: 150; implicitHeight: 34; radius: 6 * Theme.round
                 color: Theme.bg
@@ -136,13 +136,14 @@ SettingsPage {
                     }
                     MouseArea { anchors.fill: parent; onClicked: capture.forceActiveFocus() }
                 }
-                Text { anchors.centerIn: parent; text: ed.key ? KeyNames.chipName(ed.key) : I18n.t("press a key"); color: ed.key ? Theme.fg : Theme.dim
+                Text { textFormat: Text.PlainText; anchors.centerIn: parent; text: ed.key ? KeyNames.chipName(ed.key) : I18n.t("press a key"); color: ed.key ? Theme.fg : Theme.dim
                        font.family: Theme.font; font.pixelSize: 11; font.bold: ed.key !== "" }
             }
         }
 
         // Clash warning: the key already does something else.
         Text {
+            textFormat: Text.PlainText
             readonly property var clash: page.binds.find(b => b.key === ed.combo && b.key !== ed.oldKey)
             visible: ed.key !== "" && clash !== undefined
             text: clash ? I18n.t("Already used by \"") + KeyNames.label(clash.action) + I18n.t("\": saving moves it here.") : ""
@@ -170,14 +171,14 @@ SettingsPage {
         Rectangle {
             Layout.fillWidth: true; implicitHeight: 34; radius: 8 * Theme.round
             color: Theme.bgAlt; border.color: Theme.border
-            Text { anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter } text: "󰍉"; color: Theme.dim; font.family: Theme.font; font.pixelSize: 13 }
+            Text { textFormat: Text.PlainText; anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter } text: "󰍉"; color: Theme.dim; font.family: Theme.font; font.pixelSize: 13 }
             TextInput {
                 id: search
                 anchors { fill: parent; leftMargin: 32; rightMargin: 10 }
                 verticalAlignment: TextInput.AlignVCenter
                 color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize
                 selectByMouse: true
-                Text { visible: !parent.text; text: I18n.t("Search shortcuts"); color: Theme.dim; font: parent.font; anchors.verticalCenter: parent.verticalCenter }
+                Text { textFormat: Text.PlainText; visible: !parent.text; text: I18n.t("Search shortcuts"); color: Theme.dim; font: parent.font; anchors.verticalCenter: parent.verticalCenter }
             }
         }
         SettingsButton { label: I18n.t("Add shortcut"); selected: true; onClicked: page.editing = "+" }
@@ -214,7 +215,7 @@ SettingsPage {
                     visible: rows.length > 0
                     Layout.fillWidth: true
                     spacing: 0
-                    Text { Layout.bottomMargin: 6; text: I18n.caps(grp.modelData); color: Theme.dim; font.family: Theme.font; font.pixelSize: 10; font.bold: true; font.letterSpacing: 2 }
+                    Text { textFormat: Text.PlainText; Layout.bottomMargin: 6; text: I18n.caps(grp.modelData); color: Theme.dim; font.family: Theme.font; font.pixelSize: 10; font.bold: true; font.letterSpacing: 2 }
                     Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: rowsCol.implicitHeight
@@ -240,7 +241,7 @@ SettingsPage {
                                     RowLayout {
                                         anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 14; rightMargin: 14 }
                                         height: 44
-                                        Text { Layout.fillWidth: true; text: KeyNames.label(row.modelData.action); color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize; elide: Text.ElideRight }
+                                        Text { textFormat: Text.PlainText; Layout.fillWidth: true; text: KeyNames.label(row.modelData.action); color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize; elide: Text.ElideRight }
                                         KeyChips { combo: row.modelData.key }
                                     }
                                     Loader {
@@ -256,11 +257,13 @@ SettingsPage {
                 }
             }
             Text {
+                textFormat: Text.PlainText
                 visible: page.binds.length > 0 && !page.binds.some(b => page.shown(b))
                 text: I18n.t("No shortcut matches \"") + search.text + "\""
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
             }
             Text {
+                textFormat: Text.PlainText
                 Layout.topMargin: 6
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap

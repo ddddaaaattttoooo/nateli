@@ -32,8 +32,8 @@ ColumnLayout {
                                sweepAngle: 360 * Math.min(1, Math.max(0.005, ring.value)) }
             }
         }
-        Text { anchors.centerIn: parent; text: Math.round(ring.value * 100) + "%"; font.family: Theme.font; font.pixelSize: 15; font.bold: true; color: ring.fg }
+        Text { textFormat: Text.PlainText; anchors.centerIn: parent; text: Math.round(ring.value * 100) + "%"; font.family: Theme.font; font.pixelSize: 15; font.bold: true; color: ring.fg }
     }
-    Text { Layout.alignment: Qt.AlignHCenter; text: ring.label; font.family: Theme.font; font.pixelSize: 11; font.bold: true; color: ring.fg }
-    Text { Layout.alignment: Qt.AlignHCenter; text: ring.detail; font.family: Theme.font; font.pixelSize: 9; color: ring.dim }
+    Text { textFormat: Text.PlainText; Layout.alignment: Qt.AlignHCenter; text: ring.label; font.family: Theme.font; font.pixelSize: 11; font.bold: true; color: ring.fg }
+    Text { textFormat: Text.PlainText; Layout.alignment: Qt.AlignHCenter; text: ring.detail; font.family: Theme.font; font.pixelSize: 9; color: ring.dim }
 }

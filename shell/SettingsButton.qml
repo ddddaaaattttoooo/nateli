@@ -19,6 +19,6 @@ Rectangle {
     Accessible.role: Accessible.Button
     Accessible.name: root.label
     Accessible.onPressAction: root.clicked()
-    Text { id: text; anchors.centerIn: parent; text: root.label; color: root.selected ? Theme.bg : Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+    Text { textFormat: Text.PlainText; id: text; anchors.centerIn: parent; text: root.label; color: root.selected ? Theme.bg : Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }
     MouseArea { anchors.fill: parent; onClicked: root.clicked() }
 }

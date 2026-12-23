@@ -114,7 +114,7 @@ Scope {
             anchors.fill: parent
             anchors.margins: 14
             spacing: 12
-            Text { text: osd.icon; color: Theme.fg; font.family: Theme.font; font.pixelSize: 18 }
+            Text { textFormat: Text.PlainText; text: osd.icon; color: Theme.fg; font.family: Theme.font; font.pixelSize: 18 }
             Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: 6
@@ -128,6 +128,7 @@ Scope {
                 }
             }
             Text {
+                textFormat: Text.PlainText
                 text: Math.round(osd.level * 100) + "%"
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
                 Layout.preferredWidth: 40

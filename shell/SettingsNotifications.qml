@@ -6,7 +6,7 @@ SettingsPage {
     id: page
     title: I18n.t("Notifications")
 
-    component Label: Text { Layout.preferredWidth: 130; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+    component Label: Text { textFormat: Text.PlainText; Layout.preferredWidth: 130; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
 
     RowLayout {
         spacing: 8
@@ -15,6 +15,7 @@ SettingsPage {
         SettingsButton { label: I18n.t("On"); selected: ShellState.dnd; onClicked: ShellState.dnd = true }
     }
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true; wrapMode: Text.Wrap
         text: I18n.t("While on, only urgent notifications pop up; the rest wait in the dashboard (Super+D).")
         color: Theme.dim; font.family: Theme.font; font.pixelSize: 11
@@ -31,7 +32,7 @@ SettingsPage {
         spacing: 8
         Label { text: I18n.t("History") }
         SettingsButton { label: I18n.t("Clear all"); enabled: ShellState.history.count > 0; onClicked: ShellState.history.clear() }
-        Text { text: ShellState.history.count + I18n.t(" in the dashboard"); color: Theme.dim; font.family: Theme.font; font.pixelSize: 11 }
+        Text { textFormat: Text.PlainText; text: ShellState.history.count + I18n.t(" in the dashboard"); color: Theme.dim; font.family: Theme.font; font.pixelSize: 11 }
     }
     Item { Layout.fillHeight: true }
 }

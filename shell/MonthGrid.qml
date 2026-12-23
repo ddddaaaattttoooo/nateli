@@ -16,7 +16,7 @@ GridLayout {
     rowSpacing: 2; columnSpacing: 2
     Repeater {
         model: ["M", "T", "W", "T", "F", "S", "S"]
-        Text { required property var modelData; text: modelData; Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter
+        Text { textFormat: Text.PlainText; required property var modelData; text: modelData; Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter
                font.family: Theme.font; font.pixelSize: 10; font.bold: true; color: grid.dim }
     }
     Repeater {
@@ -32,7 +32,7 @@ GridLayout {
             implicitHeight: grid.cell
             radius: grid.cell / 2
             color: today ? grid.accent : "transparent"
-            Text { anchors.centerIn: parent; text: parent.day.getDate(); font.family: Theme.font; font.pixelSize: 11; font.bold: parent.today
+            Text { textFormat: Text.PlainText; anchors.centerIn: parent; text: parent.day.getDate(); font.family: Theme.font; font.pixelSize: 11; font.bold: parent.today
                    color: parent.today ? grid.onAccent : !parent.inMonth ? grid.faint : parent.index % 7 > 4 ? grid.dim : grid.fg }
         }
     }

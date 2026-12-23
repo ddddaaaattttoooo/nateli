@@ -58,8 +58,9 @@ SettingsPage {
         command: ["nateli-theme", "sun", "status"]
         stdout: StdioCollector { onStreamFinished: page.sun = text.trim() }
     }
-    Text { Layout.topMargin: 12; text: I18n.t("Follow the sun"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
+    Text { textFormat: Text.PlainText; Layout.topMargin: 12; text: I18n.t("Follow the sun"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         wrapMode: Text.Wrap
         color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
@@ -72,8 +73,9 @@ SettingsPage {
         SettingsButton { label: I18n.t("Off"); selected: page.sun === "off"; onClicked: page.run(["nateli-theme", "sun", "off"]) }
     }
 
-    Text { Layout.topMargin: 12; text: I18n.t("Make your own"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
+    Text { textFormat: Text.PlainText; Layout.topMargin: 12; text: I18n.t("Make your own"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         wrapMode: Text.Wrap
         color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
@@ -96,7 +98,7 @@ SettingsPage {
                     required property var modelData
                     spacing: 8
                     Rectangle { implicitWidth: 22; implicitHeight: 22; radius: 11 * Theme.round; color: page.c(row.modelData.k); border.color: Theme.border }
-                    Text { Layout.preferredWidth: 82; text: row.modelData.n; color: Theme.fg; font.family: Theme.font; font.pixelSize: 11 }
+                    Text { textFormat: Text.PlainText; Layout.preferredWidth: 82; text: row.modelData.n; color: Theme.fg; font.family: Theme.font; font.pixelSize: 11 }
                     Rectangle {
                         implicitWidth: 76; implicitHeight: 26; radius: 4 * Theme.round
                         color: Theme.bgAlt; border.color: hex.acceptableInput ? Theme.border : Theme.red
@@ -127,7 +129,7 @@ SettingsPage {
             clip: true
             Rectangle {
                 width: parent.width; height: 22; color: page.c("bg"); radius: 10 * Theme.round
-                Text { anchors.centerIn: parent; text: I18n.t("Thu 10 Dec  15:30"); font.family: Theme.font; font.pixelSize: 10; font.bold: true; color: page.c("fg") }
+                Text { textFormat: Text.PlainText; anchors.centerIn: parent; text: I18n.t("Thu 10 Dec  15:30"); font.family: Theme.font; font.pixelSize: 10; font.bold: true; color: page.c("fg") }
                 Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: page.c("border") }
             }
             Rectangle {
@@ -138,16 +140,16 @@ SettingsPage {
                 Column {
                     anchors { fill: parent; margins: 12 }
                     spacing: 6
-                    Text { text: nameInput.text || I18n.t("My theme"); font.family: Theme.font; font.pixelSize: 13; font.bold: true; color: page.c("fg") }
-                    Text { text: I18n.t("Muted text looks like this"); font.family: Theme.font; font.pixelSize: 10; color: page.c("dim") }
+                    Text { textFormat: Text.PlainText; text: nameInput.text || I18n.t("My theme"); font.family: Theme.font; font.pixelSize: 13; font.bold: true; color: page.c("fg") }
+                    Text { textFormat: Text.PlainText; text: I18n.t("Muted text looks like this"); font.family: Theme.font; font.pixelSize: 10; color: page.c("dim") }
                     Row {
                         spacing: 6
                         Rectangle { width: 64; height: 22; radius: 4 * Theme.round; color: page.c("accent")
-                                    Text { anchors.centerIn: parent; text: I18n.t("Button"); font.family: Theme.font; font.pixelSize: 10; color: page.c("bg") } }
+                                    Text { textFormat: Text.PlainText; anchors.centerIn: parent; text: I18n.t("Button"); font.family: Theme.font; font.pixelSize: 10; color: page.c("bg") } }
                         Rectangle { width: 64; height: 22; radius: 4 * Theme.round; color: "transparent"; border.color: page.c("border")
-                                    Text { anchors.centerIn: parent; text: I18n.t("Cancel"); font.family: Theme.font; font.pixelSize: 10; color: page.c("fg") } }
+                                    Text { textFormat: Text.PlainText; anchors.centerIn: parent; text: I18n.t("Cancel"); font.family: Theme.font; font.pixelSize: 10; color: page.c("fg") } }
                     }
-                    Text { text: I18n.t("$ fastfetch"); font.family: Theme.font; font.pixelSize: 10; color: page.c("green") }
+                    Text { textFormat: Text.PlainText; text: I18n.t("$ fastfetch"); font.family: Theme.font; font.pixelSize: 10; color: page.c("green") }
                     Row {
                         spacing: 4
                         Repeater {
@@ -162,7 +164,7 @@ SettingsPage {
 
     RowLayout {
         spacing: 10
-        Text { text: I18n.t("Name"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 11 }
+        Text { textFormat: Text.PlainText; text: I18n.t("Name"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 11 }
         Rectangle {
             implicitWidth: 220; implicitHeight: 30; radius: 4 * Theme.round
             color: Theme.bgAlt; border.color: Theme.border

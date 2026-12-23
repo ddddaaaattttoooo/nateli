@@ -26,6 +26,7 @@ SettingsPage {
     onMessageChanged: if (message === "") read.running = true
 
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         wrapMode: Text.Wrap
         text: I18n.t("After this long without using the mouse or keyboard. Changes apply right away.")
@@ -44,7 +45,7 @@ SettingsPage {
             Layout.fillWidth: true
             Layout.topMargin: 12
             spacing: 6
-            Text { text: I18n.t(row.modelData.name); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
+            Text { textFormat: Text.PlainText; text: I18n.t(row.modelData.name); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
             Flow {
                 Layout.fillWidth: true
                 spacing: 6

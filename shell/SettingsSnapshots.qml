@@ -91,6 +91,7 @@ SettingsPage {
                 onAccepted: create()
             }
             Text {
+                textFormat: Text.PlainText
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.left: parent.left
                 anchors.leftMargin: 10
@@ -122,6 +123,7 @@ SettingsPage {
         desc.text = ""
     }
     Text {
+        textFormat: Text.PlainText
         visible: page.restored || action.running && page.pendingCmd[2] === "restore"
         Layout.fillWidth: true
         wrapMode: Text.Wrap
@@ -131,6 +133,7 @@ SettingsPage {
         font.pixelSize: Theme.fontSize
     }
     Text {
+        textFormat: Text.PlainText
         visible: page.error.length > 0
         Layout.fillWidth: true
         wrapMode: Text.Wrap
@@ -140,6 +143,7 @@ SettingsPage {
         font.pixelSize: Theme.fontSize
     }
     Text {
+        textFormat: Text.PlainText
         visible: page.snaps.length === 0 && page.error.length === 0
         text: I18n.t("No snapshots yet. Snapshots let you undo system changes.")
         color: Theme.dim
@@ -158,6 +162,7 @@ SettingsPage {
                 Layout.fillWidth: true
                 spacing: 10
                 Text {
+                    textFormat: Text.PlainText
                     Layout.preferredWidth: 40
                     text: "#" + row.modelData.number
                     color: Theme.fg
@@ -165,6 +170,7 @@ SettingsPage {
                     font.pixelSize: Theme.fontSize
                 }
                 Text {
+                    textFormat: Text.PlainText
                     Layout.preferredWidth: 190
                     elide: Text.ElideRight
                     text: row.modelData.date
@@ -173,6 +179,7 @@ SettingsPage {
                     font.pixelSize: Theme.fontSize
                 }
                 Text {
+                    textFormat: Text.PlainText
                     Layout.fillWidth: true
                     elide: Text.ElideRight
                     text: row.modelData.desc.length > 0 ? row.modelData.desc : I18n.t("no description")
@@ -191,6 +198,7 @@ SettingsPage {
                     onClicked: { page.restoreAsk = -1; page.confirm = row.modelData.number }
                 }
                 Text {
+                    textFormat: Text.PlainText
                     visible: page.restoreAsk === row.modelData.number
                     text: I18n.t("Go back to #") + row.modelData.number + I18n.t("? Takes effect after a restart; /home stays.")
                     color: Theme.fg
@@ -208,6 +216,7 @@ SettingsPage {
                     onClicked: page.restoreAsk = -1
                 }
                 Text {
+                    textFormat: Text.PlainText
                     visible: page.confirm === row.modelData.number
                     text: I18n.t("Delete #") + row.modelData.number + "?"
                     color: Theme.fg
@@ -245,6 +254,7 @@ SettingsPage {
         }
     }
     Text {
+        textFormat: Text.PlainText
         Layout.topMargin: 16
         text: I18n.t("Your files")
         color: Theme.fg
@@ -252,6 +262,7 @@ SettingsPage {
         font.pixelSize: 15
     }
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         wrapMode: Text.Wrap
         text: I18n.t("A copy of /home every day, the last 7 kept, to get back a file you deleted or changed. Deleted files keep using disk space until their last copy is gone. Turning this off deletes the copies.")
@@ -270,6 +281,7 @@ SettingsPage {
             onClicked: Quickshell.execDetached(["xdg-open", "/home/.snapshots"])
         }
         Text {
+            textFormat: Text.PlainText
             visible: homeSet.running
             text: I18n.t("Working…")
             color: Theme.dim
@@ -278,6 +290,7 @@ SettingsPage {
         }
     }
     Text {
+        textFormat: Text.PlainText
         visible: page.homeError.length > 0
         Layout.fillWidth: true
         wrapMode: Text.Wrap

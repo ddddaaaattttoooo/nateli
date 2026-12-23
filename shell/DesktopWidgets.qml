@@ -46,12 +46,13 @@ Scope {
                 anchors.centerIn: parent
                 spacing: clockWin.style === "stacked" ? -18 : 0
                 // stacked: hours over minutes, minutes dimmed
-                Text { visible: clockWin.style === "stacked"; text: ShellState.hours(clock.date); font.family: Theme.font; font.pixelSize: 112; font.bold: true; color: "#ffffff" }
-                Text { visible: clockWin.style === "stacked"; text: Qt.formatTime(clock.date, "mm"); font.family: Theme.font; font.pixelSize: 112; font.bold: true; color: "#59ffffff" }
+                Text { textFormat: Text.PlainText; visible: clockWin.style === "stacked"; text: ShellState.hours(clock.date); font.family: Theme.font; font.pixelSize: 112; font.bold: true; color: "#ffffff" }
+                Text { textFormat: Text.PlainText; visible: clockWin.style === "stacked"; text: Qt.formatTime(clock.date, "mm"); font.family: Theme.font; font.pixelSize: 112; font.bold: true; color: "#59ffffff" }
                 // line: one big line; small: compact
-                Text { visible: clockWin.style !== "stacked"; text: ShellState.time(clock.date, false); font.family: Theme.font; font.bold: true; color: "#ffffff"
+                Text { textFormat: Text.PlainText; visible: clockWin.style !== "stacked"; text: ShellState.time(clock.date, false); font.family: Theme.font; font.bold: true; color: "#ffffff"
                        font.pixelSize: clockWin.style === "small" ? 44 : 96 }
                 Text {
+                    textFormat: Text.PlainText
                     Layout.topMargin: clockWin.style === "stacked" ? 22 : 2
                     text: clockWin.dateText
                     font.family: Theme.font; font.pixelSize: clockWin.style === "small" ? 10 : 12; font.letterSpacing: 4; color: "#b0ffffff"
@@ -94,7 +95,7 @@ Scope {
                     id: calCol
                     anchors { left: parent.left; right: parent.right; top: parent.top; margins: 16 }
                     spacing: 8
-                    Text { text: Qt.formatDate(day.date, "MMMM yyyy"); font.family: Theme.font; font.pixelSize: 13; font.bold: true; color: "#ffffff" }
+                    Text { textFormat: Text.PlainText; text: Qt.formatDate(day.date, "MMMM yyyy"); font.family: Theme.font; font.pixelSize: 13; font.bold: true; color: "#ffffff" }
                     MonthGrid {
                         Layout.fillWidth: true
                         month: day.date; today: day.date; cell: 26

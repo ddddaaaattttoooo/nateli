@@ -76,8 +76,9 @@ Window {
                 spacing: 10
                 RowLayout {
                     Layout.fillWidth: true
-                    Text { Layout.fillWidth: true; text: I18n.t("Settings"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 18; font.bold: true }
+                    Text { textFormat: Text.PlainText; Layout.fillWidth: true; text: I18n.t("Settings"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 18; font.bold: true }
                     Text {
+                        textFormat: Text.PlainText
                         text: "×"; color: Theme.dim; font.family: Theme.font; font.pixelSize: 20
                         MouseArea { anchors.fill: parent; onClicked: window.close() }
                     }
@@ -87,7 +88,7 @@ Window {
                     height: 36
                     radius: 4 * Theme.round
                     color: window.selectedIndex === -1 ? Theme.bg : "transparent"
-                    Text { anchors.left: parent.left; anchors.leftMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: I18n.t("Home"); color: window.selectedIndex === -1 ? Theme.fg : Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                    Text { textFormat: Text.PlainText; anchors.left: parent.left; anchors.leftMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: I18n.t("Home"); color: window.selectedIndex === -1 ? Theme.fg : Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
                     MouseArea { anchors.fill: parent; onClicked: window.selectedIndex = -1 }
                 }
                 ListView {
@@ -103,7 +104,7 @@ Window {
                         height: 36
                         radius: 4 * Theme.round
                         color: window.selectedIndex === index ? Theme.bg : "transparent"
-                        Text { anchors.left: parent.left; anchors.leftMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: I18n.t(modelData.name); color: window.selectedIndex === index ? Theme.fg : Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                        Text { textFormat: Text.PlainText; anchors.left: parent.left; anchors.leftMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: I18n.t(modelData.name); color: window.selectedIndex === index ? Theme.fg : Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
                         MouseArea { anchors.fill: parent; onClicked: window.selectedIndex = index }
                         Accessible.role: Accessible.PageTab
                         Accessible.name: I18n.t(modelData.name)
@@ -140,7 +141,7 @@ Window {
                     id: home
                     width: parent.width
                     spacing: 18
-                    Text { text: I18n.t("Nateli Settings"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 24; font.bold: true }
+                    Text { textFormat: Text.PlainText; text: I18n.t("Nateli Settings"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 24; font.bold: true }
                     GridLayout {
                         Layout.fillWidth: true
                         columns: Math.max(1, Math.floor(width / 230))
@@ -160,8 +161,8 @@ Window {
                                     anchors.fill: parent
                                     anchors.margins: 14
                                     spacing: 4
-                                    Text { text: I18n.t(modelData.name); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15; font.bold: true }
-                                    Text { Layout.fillWidth: true; text: modelData.desc; color: Theme.dim; elide: Text.ElideRight; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                                    Text { textFormat: Text.PlainText; text: I18n.t(modelData.name); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15; font.bold: true }
+                                    Text { textFormat: Text.PlainText; Layout.fillWidth: true; text: modelData.desc; color: Theme.dim; elide: Text.ElideRight; font.family: Theme.font; font.pixelSize: Theme.fontSize }
                                 }
                                 MouseArea { id: tileMouse; anchors.fill: parent; hoverEnabled: true; onClicked: window.selectedIndex = index }
                             }

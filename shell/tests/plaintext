@@ -1,0 +1,17 @@
+#!/bin/sh
+# Names from outside (Wi-Fi, Bluetooth, songs, windows) must never be drawn as markup: every Text is plain. Run: sh shell/tests/plaintext
+cd "$(dirname "$0")/.." || exit 1
+python3 - <<'P'
+import glob,re,sys
+bad=[]
+for f in sorted(glob.glob('*.qml')):
+    s=re.sub(r'(?m)^\s*//.*$','',open(f).read())
+    for m in re.finditer(r'(?<![\w.])Text \{',s):
+        d=1; j=m.end(); own=''
+        while d and j<len(s):
+            c=s[j]; d+=(c=='{')-(c=='}')
+            if d==1: own+=c
+            j+=1
+        if own.count('textFormat:')!=1: bad.append(f'{f}:{s[:m.start()].count(chr(10))+1} ({own.count("textFormat:")}x)')
+print('plaintext: needs exactly one textFormat: '+' '.join(bad) if bad else 'plaintext: all checks passed'); sys.exit(bool(bad))
+P

@@ -16,6 +16,7 @@ ColumnLayout {
     Component.onDestruction: if (adapter) adapter.discovering = false
 
     Text {
+        textFormat: Text.PlainText
         visible: list.devices.length === 0
         text: list.adapter?.enabled ? I18n.t("Searching… put your device in pairing mode") : I18n.t("Bluetooth is off")
         color: Theme.dim; font.family: Theme.font; font.pixelSize: 11
@@ -46,18 +47,21 @@ ColumnLayout {
                 anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
                 spacing: 8
                 Text {
+                    textFormat: Text.PlainText
                     text: /audio|head|ear|speaker/i.test(row.d.icon || "") ? "󰋋" : /mouse/i.test(row.d.icon || "") ? "󰍽"
                           : /keyboard/i.test(row.d.icon || "") ? "󰌌" : /phone/i.test(row.d.icon || "") ? "󰏲"
                           : /game|joystick/i.test(row.d.icon || "") ? "󰊴" : "󰂯"
                     color: Theme.fg; font.family: Theme.font; font.pixelSize: 14
                 }
                 Text {
+                    textFormat: Text.PlainText
                     Layout.fillWidth: true
                     text: row.d.name || row.d.address
                     color: Theme.fg; font.family: Theme.font; font.pixelSize: 12; font.bold: row.d.connected
                     elide: Text.ElideRight
                 }
                 Text {
+                    textFormat: Text.PlainText
                     text: row.d.pairing ? I18n.t("Pairing…")
                           : row.d.state === BluetoothDeviceState.Connecting ? I18n.t("Connecting…")
                           : row.d.connected ? (row.d.batteryAvailable ? Math.round(row.d.battery * 100) + "%" : I18n.t("Connected"))

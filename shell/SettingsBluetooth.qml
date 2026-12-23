@@ -54,6 +54,7 @@ SettingsPage {
             }
         }
         Text {
+            textFormat: Text.PlainText
             visible: page.service
             text: I18n.t("No Bluetooth adapter found.")
             color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
@@ -110,7 +111,7 @@ SettingsPage {
         visible: page.adapter?.enabled ?? false
         Layout.fillWidth: true
         spacing: 6
-        Text { text: I18n.t("Headphones and speakers"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
+        Text { textFormat: Text.PlainText; text: I18n.t("Headphones and speakers"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
         RowLayout {
             spacing: 10
             SettingsButton {
@@ -119,6 +120,7 @@ SettingsPage {
                 onClicked: page.btAudio(["lowlatency", page.lowLatency ? "off" : "on"])
             }
             Text {
+                textFormat: Text.PlainText
                 Layout.fillWidth: true
                 text: I18n.t("Less sound delay for games: only fast codecs, smaller buffers. Sound quality can drop a little. Headphones reconnect.")
                 wrapMode: Text.Wrap
@@ -132,7 +134,7 @@ SettingsPage {
                 required property var modelData
                 Layout.fillWidth: true
                 spacing: 4
-                Text { text: modelData.name + I18n.t(": codec"); color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                Text { textFormat: Text.PlainText; text: modelData.name + I18n.t(": codec"); color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }
                 Flow {
                     Layout.fillWidth: true
                     spacing: 6
@@ -149,6 +151,7 @@ SettingsPage {
             }
         }
         Text {
+            textFormat: Text.PlainText
             visible: page.audio.length === 0
             text: I18n.t("Connect headphones or a speaker to pick its codec.")
             color: Theme.dim; font.family: Theme.font; font.pixelSize: 11
@@ -167,6 +170,7 @@ SettingsPage {
             width: parent.width
             spacing: 6
             Text {
+                textFormat: Text.PlainText
                 visible: page.devices.length === 0
                 text: I18n.t("No devices yet. Put your device in pairing mode and press Search.")
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
@@ -186,8 +190,9 @@ SettingsPage {
                     ColumnLayout {
                         anchors { left: parent.left; leftMargin: 14; right: buttons.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
                         spacing: 2
-                        Text { Layout.fillWidth: true; text: row.d.name || row.d.address; color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize; font.bold: row.d.connected; elide: Text.ElideRight }
+                        Text { textFormat: Text.PlainText; Layout.fillWidth: true; text: row.d.name || row.d.address; color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize; font.bold: row.d.connected; elide: Text.ElideRight }
                         Text {
+                            textFormat: Text.PlainText
                             text: row.d.pairing ? I18n.t("Pairing…") : row.d.connected ? I18n.t("Connected") + (row.d.batteryAvailable ? I18n.t(" · battery ") + Math.round(row.d.battery * 100) + "%" : "")
                                   : row.d.paired ? "Paired" : "Not paired"
                             color: Theme.dim; font.family: Theme.font; font.pixelSize: 11

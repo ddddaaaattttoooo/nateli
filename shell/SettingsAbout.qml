@@ -15,8 +15,8 @@ SettingsPage {
     FileView { id: osRelease; path: "/etc/os-release"; blockLoading: true; printErrors: false }
     readonly property string version: (osRelease.text().match(/^VERSION_ID=["']?([^"'\n]*)/m) || [])[1] || ""
     readonly property string codename: (osRelease.text().match(/^VERSION_CODENAME=["']?([a-z]*)/m) || [])[1] || ""
-    Text { text: Theme.productName + "  " + version + (codename ? "  \"" + I18n.t(codename.charAt(0).toUpperCase() + codename.slice(1)) + "\"" : ""); color: Theme.fg; font.family: Theme.font; font.pixelSize: 18; font.bold: true }
-    Text { text: I18n.t("A light, minimal Void Linux desktop."); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
-    Text { text: I18n.t("Made by Dato Datukishvili"); color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+    Text { textFormat: Text.PlainText; text: Theme.productName + "  " + version + (codename ? "  \"" + I18n.t(codename.charAt(0).toUpperCase() + codename.slice(1)) + "\"" : ""); color: Theme.fg; font.family: Theme.font; font.pixelSize: 18; font.bold: true }
+    Text { textFormat: Text.PlainText; text: I18n.t("A light, minimal Void Linux desktop."); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+    Text { textFormat: Text.PlainText; text: I18n.t("Made by Dato Datukishvili"); color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }
     Item { Layout.fillHeight: true }   // keeps everything at the top
 }

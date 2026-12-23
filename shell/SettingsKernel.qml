@@ -32,6 +32,7 @@ SettingsPage {
     onMessageChanged: if (message === "") { list.running = true; avail.running = true }
 
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
         text: I18n.t("Which kernel starts by default. \"newest\" always boots the latest installed kernel; pick linux6.18 to stay on the long-term fallback.")
@@ -43,6 +44,7 @@ SettingsPage {
             required property var modelData
             Layout.fillWidth: true
             Text {
+                textFormat: Text.PlainText
                 Layout.fillWidth: true
                 text: modelData.name + (modelData.isDefault ? I18n.t("  · default") : "")
                 color: modelData.isDefault ? Theme.fg : Theme.dim
@@ -61,11 +63,13 @@ SettingsPage {
         }
     }
     Text {
+        textFormat: Text.PlainText
         visible: page.available.length > 0
         Layout.topMargin: 12
         text: I18n.t("More kernels"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15
     }
     Text {
+        textFormat: Text.PlainText
         visible: page.available.length > 0
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
@@ -77,7 +81,7 @@ SettingsPage {
         RowLayout {
             required property string modelData
             Layout.fillWidth: true
-            Text { Layout.fillWidth: true; text: modelData; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+            Text { textFormat: Text.PlainText; Layout.fillWidth: true; text: modelData; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
             SettingsButton { label: I18n.t("Install"); onClicked: page.run(["nateli-ctl", "kernel", "install", modelData]) }
         }
     }

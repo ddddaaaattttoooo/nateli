@@ -114,7 +114,7 @@ Rectangle {
             anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
             verticalAlignment: TextInput.AlignVCenter
             color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize
-            Text { visible: !input.text; anchors.verticalCenter: parent.verticalCenter; text: parent.parent.hint; color: Theme.dim; font: input.font }
+            Text { textFormat: Text.PlainText; visible: !input.text; anchors.verticalCenter: parent.verticalCenter; text: parent.parent.hint; color: Theme.dim; font: input.font }
         }
     }
 
@@ -123,9 +123,9 @@ Rectangle {
         visible: adv.loaded
         anchors { left: parent.left; right: parent.right; top: parent.top; margins: 12 }
         spacing: 8
-        Text { text: I18n.t("Advanced: ") + adv.conn; color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
+        Text { textFormat: Text.PlainText; text: I18n.t("Advanced: ") + adv.conn; color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
 
-        Text { text: I18n.t("DNS (who turns names into addresses)"); color: Theme.dim; font.family: Theme.font; font.pixelSize: 11 }
+        Text { textFormat: Text.PlainText; text: I18n.t("DNS (who turns names into addresses)"); color: Theme.dim; font.family: Theme.font; font.pixelSize: 11 }
         Flow {
             Layout.fillWidth: true; spacing: 6
             Repeater {
@@ -135,7 +135,7 @@ Rectangle {
         }
         Field { visible: adv.dns === "custom"; hint: "1.1.1.1, 9.9.9.9"; text: adv.customDns; onTextChanged: adv.customDns = text }
 
-        Text { text: I18n.t("IP address"); color: Theme.dim; font.family: Theme.font; font.pixelSize: 11 }
+        Text { textFormat: Text.PlainText; text: I18n.t("IP address"); color: Theme.dim; font.family: Theme.font; font.pixelSize: 11 }
         RowLayout {
             spacing: 6
             Choice { label: I18n.t("Automatic"); selected: !adv.manualIp; onClicked: adv.manualIp = false }
@@ -148,7 +148,7 @@ Rectangle {
             Field { hint: I18n.t("Gateway, like 192.168.1.1"); text: adv.gateway; onTextChanged: adv.gateway = text }
         }
 
-        Text { visible: adv.wifi; text: I18n.t("Private Wi-Fi address (hides your device from the network owner)"); color: Theme.dim; font.family: Theme.font; font.pixelSize: 11 }
+        Text { textFormat: Text.PlainText; visible: adv.wifi; text: I18n.t("Private Wi-Fi address (hides your device from the network owner)"); color: Theme.dim; font.family: Theme.font; font.pixelSize: 11 }
         Flow {
             visible: adv.wifi
             Layout.fillWidth: true; spacing: 6
@@ -164,6 +164,7 @@ Rectangle {
             Choice { visible: adv.wifi; label: adv.powersaveOff ? I18n.t("Wi-Fi power saving: off") : I18n.t("Wi-Fi power saving: on"); selected: !adv.powersaveOff; onClicked: adv.powersaveOff = !adv.powersaveOff }
         }
         Text {
+            textFormat: Text.PlainText
             visible: adv.wifi
             Layout.fillWidth: true
             text: I18n.t("Power saving off gives steadier ping in games and fixes drops on some cards, but uses a bit more battery.")

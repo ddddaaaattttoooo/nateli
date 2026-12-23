@@ -167,6 +167,7 @@ Overlay {
                         }
                     }
                     Text {
+                        textFormat: Text.PlainText
                         visible: cc.expanded !== "theme"
                         anchors { left: parent.left; bottom: parent.bottom; leftMargin: 14; bottomMargin: 9 }
                         text: cc.expanded === "bt" ? I18n.t("Bluetooth settings") + "  󰅂" : I18n.t("Network settings") + "  󰅂"
@@ -219,7 +220,7 @@ Overlay {
                         implicitHeight: 40
                         radius: 10 * Theme.round
                         color: btn.containsMouse ? Theme.border : Theme.bgAlt
-                        Text { anchors.centerIn: parent; text: modelData.icon; font.family: Theme.font; font.pixelSize: 18; color: Theme.fg }
+                        Text { textFormat: Text.PlainText; anchors.centerIn: parent; text: modelData.icon; font.family: Theme.font; font.pixelSize: 18; color: Theme.fg }
                         MouseArea {
                             id: btn
                             anchors.fill: parent

@@ -59,6 +59,7 @@ FloatingWindow {
             MultiEffect { anchors.fill: parent; source: logo; colorization: 1; colorizationColor: Theme.fg }
         }
         Text {
+            textFormat: Text.PlainText
             text: (Theme.productName === "ნათელი" ? "კეთილი იყოს თქვენი მობრძანება · " : I18n.t("Welcome to ")) + Theme.productName
             color: Theme.fg
             font.family: Theme.font
@@ -66,6 +67,7 @@ FloatingWindow {
             font.bold: true
         }
         Text {
+            textFormat: Text.PlainText
             text: I18n.t("იყოს ნათელი · Let there be light")
             color: Theme.dim
             font.family: Theme.font
@@ -74,6 +76,7 @@ FloatingWindow {
         Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.border }
 
         Text {
+            textFormat: Text.PlainText
             Layout.fillWidth: true
             wrapMode: Text.Wrap
             text: I18n.t("Nothing below runs by itself. Update first, then set up your drivers and extras.")
@@ -138,6 +141,7 @@ FloatingWindow {
                 border.width: 1
                 border.color: win.remember ? Theme.fg : Theme.border
                 Text {
+                    textFormat: Text.PlainText
                     anchors.centerIn: parent
                     visible: win.remember
                     text: "✓"
@@ -148,6 +152,7 @@ FloatingWindow {
                 MouseArea { anchors.fill: parent; onClicked: win.remember = !win.remember }
             }
             Text {
+                textFormat: Text.PlainText
                 text: I18n.t("Show at every login")
                 color: Theme.fg
                 font.family: Theme.font

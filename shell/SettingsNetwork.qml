@@ -116,6 +116,7 @@ SettingsPage {
         SettingsButton { visible: page.wifiOn; label: I18n.t("Scan again"); onClicked: page.rescan() }
         SettingsButton { visible: page.wifiOn; label: I18n.t("Hidden network"); onClicked: page.hidden = !page.hidden }
         Text {
+            textFormat: Text.PlainText
             visible: page.wired !== ""
             text: I18n.t("Cable: connected (") + page.wired + ")"
             color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
@@ -146,7 +147,7 @@ SettingsPage {
                 anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
                 verticalAlignment: TextInput.AlignVCenter
                 color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize
-                Text { visible: !hidName.text; anchors.verticalCenter: parent.verticalCenter; text: I18n.t("Network name"); color: Theme.dim; font: hidName.font }
+                Text { textFormat: Text.PlainText; visible: !hidName.text; anchors.verticalCenter: parent.verticalCenter; text: I18n.t("Network name"); color: Theme.dim; font: hidName.font }
             }
         }
         Rectangle {
@@ -158,7 +159,7 @@ SettingsPage {
                 verticalAlignment: TextInput.AlignVCenter
                 echoMode: TextInput.Password
                 color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize
-                Text { visible: !hidPass.text; anchors.verticalCenter: parent.verticalCenter; text: I18n.t("Password (empty if open)"); color: Theme.dim; font: hidPass.font }
+                Text { textFormat: Text.PlainText; visible: !hidPass.text; anchors.verticalCenter: parent.verticalCenter; text: I18n.t("Password (empty if open)"); color: Theme.dim; font: hidPass.font }
             }
         }
         SettingsButton {
@@ -179,6 +180,7 @@ SettingsPage {
     }
 
     Text {
+        textFormat: Text.PlainText
         visible: page.checked && !page.hasWifi
         text: I18n.t("No Wi-Fi adapter found.")
         color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
@@ -196,6 +198,7 @@ SettingsPage {
             width: parent.width
             spacing: 6
             Text {
+                textFormat: Text.PlainText
                 visible: page.checked && page.networks.length === 0
                 text: I18n.t("No networks found yet.")
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
@@ -217,10 +220,12 @@ SettingsPage {
                         height: 32
                         spacing: 8
                         Text {
+                            textFormat: Text.PlainText
                             text: row.n.signal > 75 ? "󰤨" : row.n.signal > 50 ? "󰤥" : row.n.signal > 25 ? "󰤢" : "󰤟"
                             color: Theme.fg; font.family: Theme.font; font.pixelSize: 15
                         }
                         Text {
+                            textFormat: Text.PlainText
                             Layout.fillWidth: true
                             text: row.n.ssid + (row.n.secure ? "  󰌾" : "") + (row.n.inUse ? I18n.t("  · connected") : row.isKnown ? I18n.t("  · saved") : "")
                             color: row.n.inUse ? Theme.fg : Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize; elide: Text.ElideRight
@@ -263,7 +268,7 @@ SettingsPage {
                                 color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize
                                 focus: row.open
                                 onAccepted: page.connect(row.n.ssid, text)
-                                Text { visible: !pw.text; anchors.verticalCenter: parent.verticalCenter; text: I18n.t("Password"); color: Theme.dim; font: pw.font }
+                                Text { textFormat: Text.PlainText; visible: !pw.text; anchors.verticalCenter: parent.verticalCenter; text: I18n.t("Password"); color: Theme.dim; font: pw.font }
                             }
                         }
                         SettingsButton { label: I18n.t("Join"); selected: true; onClicked: page.connect(row.n.ssid, pw.text) }

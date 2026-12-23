@@ -78,7 +78,7 @@ SettingsPage {
         }
     }
 
-    component Label: Text { color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize; Layout.topMargin: 6 }
+    component Label: Text { textFormat: Text.PlainText; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize; Layout.topMargin: 6 }
     component Field: Rectangle {
         property alias text: input.text
         property alias hint: hintText.text
@@ -93,7 +93,7 @@ SettingsPage {
             color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize
             selectByMouse: true
             onAccepted: parent.accepted()
-            Text { id: hintText; visible: !parent.text; color: Theme.dim; font: parent.font; anchors.verticalCenter: parent.verticalCenter }
+            Text { textFormat: Text.PlainText; id: hintText; visible: !parent.text; color: Theme.dim; font: parent.font; anchors.verticalCenter: parent.verticalCenter }
         }
     }
 
@@ -105,7 +105,7 @@ SettingsPage {
         color: Theme.bgAlt; border.color: Theme.accent
         RowLayout {
             anchors { fill: parent; margins: 10 }
-            Text { Layout.fillWidth: true; text: I18n.t("Keep this screen setting? Going back in ") + page.countdown + " s."; color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+            Text { textFormat: Text.PlainText; Layout.fillWidth: true; text: I18n.t("Keep this screen setting? Going back in ") + page.countdown + " s."; color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }
             SettingsButton { label: I18n.t("Keep"); selected: true; onClicked: { page.undo = null; page.countdown = 0 } }
             SettingsButton { label: I18n.t("Go back"); onClicked: page.countdown = 1 }
         }
@@ -114,6 +114,7 @@ SettingsPage {
     RowLayout {
         Layout.fillWidth: true
         Text {
+            textFormat: Text.PlainText
             Layout.fillWidth: true
             text: I18n.t("Changes apply right away and are kept for your next login.")
             color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
@@ -121,6 +122,7 @@ SettingsPage {
         SettingsButton { label: I18n.t("Refresh"); onClicked: list.running = true }
     }
     Text {
+        textFormat: Text.PlainText
         visible: page.error.length > 0
         Layout.fillWidth: true
         wrapMode: Text.Wrap
@@ -155,8 +157,8 @@ SettingsPage {
 
                     RowLayout {
                         Layout.fillWidth: true
-                        Text { text: out.modelData.name; color: Theme.fg; font.family: Theme.font; font.pixelSize: 15; font.bold: true }
-                        Text { Layout.fillWidth: true; text: [out.modelData.make, out.modelData.model].filter(x => x).join(" "); color: Theme.dim; font.family: Theme.font; font.pixelSize: 11; elide: Text.ElideRight }
+                        Text { textFormat: Text.PlainText; text: out.modelData.name; color: Theme.fg; font.family: Theme.font; font.pixelSize: 15; font.bold: true }
+                        Text { textFormat: Text.PlainText; Layout.fillWidth: true; text: [out.modelData.make, out.modelData.model].filter(x => x).join(" "); color: Theme.dim; font.family: Theme.font; font.pixelSize: 11; elide: Text.ElideRight }
                         SettingsButton {
                             visible: page.outputs.length > 1
                             label: out.modelData.enabled ? I18n.t("Turn off") : I18n.t("Turn on")

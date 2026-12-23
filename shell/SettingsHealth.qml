@@ -66,6 +66,7 @@ SettingsPage {
     RowLayout {
         Layout.fillWidth: true
         Text {
+            textFormat: Text.PlainText
             Layout.fillWidth: true
             wrapMode: Text.Wrap   // wrap instead of running under the buttons
             text: page.done ? I18n.t("This only reads the system, nothing is changed.") : I18n.t("Checking…")
@@ -109,6 +110,7 @@ SettingsPage {
         }
     }
     Text {
+        textFormat: Text.PlainText
         visible: page.cleanState !== ""
         Layout.fillWidth: true
         wrapMode: Text.Wrap
@@ -119,6 +121,7 @@ SettingsPage {
         font.pixelSize: Theme.fontSize
     }
     Text {
+        textFormat: Text.PlainText
         visible: page.report !== ""
         Layout.fillWidth: true
         wrapMode: Text.Wrap
@@ -129,6 +132,7 @@ SettingsPage {
         font.pixelSize: Theme.fontSize
     }
     Text {
+        textFormat: Text.PlainText
         visible: page.done && page.checks.length === 0
         text: I18n.t("nateli-health printed nothing.")
         color: Theme.dim
@@ -146,12 +150,14 @@ SettingsPage {
                 Layout.fillWidth: true
                 spacing: 10
                 Text {
+                    textFormat: Text.PlainText
                     text: page.mark(row.modelData.status)
                     color: page.color(row.modelData.status)
                     font.family: Theme.font
                     font.pixelSize: Theme.fontSize
                 }
                 Text {
+                    textFormat: Text.PlainText
                     Layout.preferredWidth: 90
                     text: row.modelData.check
                     color: Theme.fg
@@ -159,6 +165,7 @@ SettingsPage {
                     font.pixelSize: Theme.fontSize
                 }
                 Text {
+                    textFormat: Text.PlainText
                     Layout.fillWidth: true
                     wrapMode: Text.Wrap
                     text: row.modelData.text

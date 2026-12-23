@@ -41,8 +41,8 @@ SettingsPage {
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 2
-            Text { id: l; color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }
-            Text { id: d; Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+            Text { textFormat: Text.PlainText; id: l; color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+            Text { textFormat: Text.PlainText; id: d; Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
         }
         RowLayout { id: b; spacing: 8 }
     }

@@ -20,7 +20,7 @@ SettingsPage {
         property string mutedIcon
         Layout.fillWidth: true
         spacing: 8
-        Text { text: I18n.caps(sec.name); color: Theme.dim; font.family: Theme.font; font.pixelSize: 10; font.bold: true; font.letterSpacing: 2 }
+        Text { textFormat: Text.PlainText; text: I18n.caps(sec.name); color: Theme.dim; font.family: Theme.font; font.pixelSize: 10; font.bold: true; font.letterSpacing: 2 }
         RowLayout {
             Layout.fillWidth: true
             visible: sec.current !== null
@@ -37,6 +37,7 @@ SettingsPage {
             }
         }
         Text {
+            textFormat: Text.PlainText
             visible: page.devices.filter(n => n.isSink === sec.sinks).length === 0
             text: I18n.t("No device found."); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
         }
@@ -51,6 +52,7 @@ SettingsPage {
                 color: active ? Theme.bgAlt : "transparent"
                 border.color: Theme.border; border.width: active ? 0 : 1
                 Text {
+                    textFormat: Text.PlainText
                     anchors { left: parent.left; leftMargin: 14; right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
                     text: (dev.active ? "● " : "") + (dev.modelData.description || dev.modelData.nickname || dev.modelData.name)
                     color: dev.active ? Theme.fg : Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize; elide: Text.ElideRight

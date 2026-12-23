@@ -52,6 +52,7 @@ SettingsPage {
     onMessageChanged: if (message !== I18n.t("Applying…") && message !== I18n.t("Still applying the last change, wait a moment…")) { busy = ""; list.running = true }
 
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
         text: I18n.t("Nothing here is installed unless you add it. Installing downloads the packages, so it can take a few minutes. New environments show up on the login screen.")
@@ -75,7 +76,7 @@ SettingsPage {
                     required property var modelData
                     Layout.fillWidth: true
                     spacing: 0
-                    Text { Layout.bottomMargin: 6; text: I18n.caps(grp.modelData.name); color: Theme.dim; font.family: Theme.font; font.pixelSize: 10; font.bold: true; font.letterSpacing: 2 }
+                    Text { textFormat: Text.PlainText; Layout.bottomMargin: 6; text: I18n.caps(grp.modelData.name); color: Theme.dim; font.family: Theme.font; font.pixelSize: 10; font.bold: true; font.letterSpacing: 2 }
                     Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: rows.implicitHeight
@@ -99,8 +100,8 @@ SettingsPage {
                                     ColumnLayout {
                                         anchors { left: parent.left; leftMargin: 14; right: btn.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
                                         spacing: 2
-                                        Text { text: I18n.t(row.modelData.name) + (row.installed ? I18n.t("  · installed") : ""); color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize; font.bold: true }
-                                        Text { Layout.fillWidth: true; text: I18n.t(row.modelData.desc); color: Theme.dim; font.family: Theme.font; font.pixelSize: 11; elide: Text.ElideRight }
+                                        Text { textFormat: Text.PlainText; text: I18n.t(row.modelData.name) + (row.installed ? I18n.t("  · installed") : ""); color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize; font.bold: true }
+                                        Text { textFormat: Text.PlainText; Layout.fillWidth: true; text: I18n.t(row.modelData.desc); color: Theme.dim; font.family: Theme.font; font.pixelSize: 11; elide: Text.ElideRight }
                                     }
                                     SettingsButton {
                                         id: btn

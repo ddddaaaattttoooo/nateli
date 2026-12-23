@@ -54,10 +54,10 @@ Item {
         spacing: 16
         RowLayout {
             Layout.fillWidth: true
-            Text { Layout.fillWidth: true; text: root.title; color: Theme.fg; font.family: Theme.font; font.pixelSize: 24; font.bold: true }
+            Text { textFormat: Text.PlainText; Layout.fillWidth: true; text: root.title; color: Theme.fg; font.family: Theme.font; font.pixelSize: 24; font.bold: true }
             SettingsButton { visible: root.resetPage !== ""; label: I18n.t("Reset this page"); onClicked: root.run(["nateli-setup", "reset", root.resetPage]) }
         }
-        Text { visible: root.message.length > 0; text: root.message; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+        Text { textFormat: Text.PlainText; visible: root.message.length > 0; text: root.message; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
         ColumnLayout { id: body; Layout.fillWidth: true; Layout.fillHeight: true; spacing: 12 }
     }
 }

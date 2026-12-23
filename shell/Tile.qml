@@ -21,13 +21,13 @@ Rectangle {
     RowLayout {
         anchors { fill: parent; leftMargin: 12; rightMargin: 10 }
         spacing: 10
-        Text { text: tile.icon; font.family: Theme.font; font.pixelSize: 18; color: tile.on ? Theme.bg : Theme.fg }
+        Text { textFormat: Text.PlainText; text: tile.icon; font.family: Theme.font; font.pixelSize: 18; color: tile.on ? Theme.bg : Theme.fg }
         ColumnLayout {
             spacing: 0
             Layout.fillWidth: true
             Layout.rightMargin: tile.arrow ? 30 : 0
-            Text { text: tile.label; font.family: Theme.font; font.pixelSize: 12; font.bold: true; color: tile.on ? Theme.bg : Theme.fg; elide: Text.ElideRight; Layout.fillWidth: true }
-            Text { text: tile.detail; visible: text !== ""; font.family: Theme.font; font.pixelSize: 10; color: tile.on ? Theme.bg : Theme.dim; elide: Text.ElideRight; Layout.fillWidth: true }
+            Text { textFormat: Text.PlainText; text: tile.label; font.family: Theme.font; font.pixelSize: 12; font.bold: true; color: tile.on ? Theme.bg : Theme.fg; elide: Text.ElideRight; Layout.fillWidth: true }
+            Text { textFormat: Text.PlainText; text: tile.detail; visible: text !== ""; font.family: Theme.font; font.pixelSize: 10; color: tile.on ? Theme.bg : Theme.dim; elide: Text.ElideRight; Layout.fillWidth: true }
         }
     }
     MouseArea { id: hover; anchors.fill: parent; hoverEnabled: true; onClicked: tile.clicked() }
@@ -38,6 +38,7 @@ Rectangle {
         radius: 8 * Theme.round
         color: arrowHover.containsMouse ? Qt.rgba(0, 0, 0, 0.15) : "transparent"
         Text {
+            textFormat: Text.PlainText
             anchors.centerIn: parent
             text: "󰅀"
             rotation: tile.expanded ? 180 : 0

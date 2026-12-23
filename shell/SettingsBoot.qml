@@ -10,8 +10,9 @@ SettingsPage {
     // box follows /etc/default/grub until the user types
     onStatusChanged: if (!cmdline.activeFocus) cmdline.text = page.value("boot.cmdline", "")
 
-    Text { text: I18n.t("Menu timeout"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
+    Text { textFormat: Text.PlainText; text: I18n.t("Menu timeout"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         wrapMode: Text.Wrap
         text: I18n.t("Seconds the boot menu waits for a key before it starts the default entry. 0 waits for you.")
@@ -32,8 +33,9 @@ SettingsPage {
         }
     }
 
-    Text { text: I18n.t("Kernel command line"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15; Layout.topMargin: 8 }
+    Text { textFormat: Text.PlainText; text: I18n.t("Kernel command line"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15; Layout.topMargin: 8 }
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         wrapMode: Text.Wrap
         text: I18n.t("Passed to the kernel at every boot, e.g. quiet splash nowatchdog. Letters, digits and . _ = , : / - only.")
@@ -94,8 +96,9 @@ SettingsPage {
             }
         }
     }
-    Text { text: I18n.t("Secure Boot"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15; Layout.topMargin: 8 }
+    Text { textFormat: Text.PlainText; text: I18n.t("Secure Boot"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15; Layout.topMargin: 8 }
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         wrapMode: Text.Wrap
         text: page.sb.secureboot === "unsupported" ? I18n.t("This PC starts without UEFI Secure Boot support.")
@@ -124,6 +127,7 @@ SettingsPage {
         SettingsButton { label: I18n.t("Refresh"); onClicked: sbRead.running = true }
     }
     Text {
+        textFormat: Text.PlainText
         visible: page.sbMsg !== "" || (page.sb.key !== "enrolled" && page.sb.secureboot !== "unsupported")
         Layout.fillWidth: true; wrapMode: Text.Wrap
         text: page.sbMsg !== "" ? page.sbMsg : I18n.t("After the restart a blue screen asks once for a password: type nateli.")
@@ -148,8 +152,9 @@ SettingsPage {
         }
     }
     onMessageChanged: if (message === "") eacRead.running = true
-    Text { visible: page.eac.service !== undefined; Layout.topMargin: 10; text: I18n.t("Anti-cheat games"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
+    Text { textFormat: Text.PlainText; visible: page.eac.service !== undefined; Layout.topMargin: 10; text: I18n.t("Anti-cheat games"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
     Text {
+        textFormat: Text.PlainText
         visible: page.eac.service !== undefined
         Layout.fillWidth: true; wrapMode: Text.Wrap
         text: page.eacAsk ? I18n.t("Restart now? Save your work first. The restart after that starts Nateli as usual.")
@@ -159,6 +164,7 @@ SettingsPage {
         color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
     }
     Text {
+        textFormat: Text.PlainText
         visible: page.eacReady && (page.eac.tpm === "no" || page.eac.iommu === "off")
         Layout.fillWidth: true; wrapMode: Text.Wrap
         text: I18n.t("Also turn on in the firmware settings:") + (page.eac.tpm === "no" ? " TPM 2.0 (fTPM / PTT)" : "") + (page.eac.iommu === "off" ? " IOMMU (VT-d / AMD-Vi)" : "")

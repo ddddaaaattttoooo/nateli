@@ -143,6 +143,7 @@ Item {
         Behavior on width { enabled: !ShellState.gaming; NumberAnimation { duration: 120 } }
         Behavior on height { enabled: !ShellState.gaming; NumberAnimation { duration: 120 } }
         Text {
+            textFormat: Text.PlainText
             anchors.centerIn: parent
             visible: !parent.dot && !icon.visible
             text: parent.modelData.n

@@ -32,8 +32,8 @@ SettingsPage {
     onMessageChanged: if (message === "") get()
     function set(key, value) { page.run(["nateli-look", "set", key, value]) }
 
-    component Label: Text { Layout.preferredWidth: 130; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
-    component Heading: Text { Layout.topMargin: 10; color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
+    component Label: Text { textFormat: Text.PlainText; Layout.preferredWidth: 130; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+    component Heading: Text { textFormat: Text.PlainText; Layout.topMargin: 10; color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
     component Choice: RowLayout {
         id: ch
         property string name
@@ -67,6 +67,7 @@ SettingsPage {
         SettingsButton { label: I18n.t("Apply"); selected: true; enabled: layouts.acceptableInput; onClicked: page.set("layout", layouts.text) }
     }
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true; wrapMode: Text.Wrap
         text: I18n.t("Codes separated by commas, like us,ge (English and Georgian) or us,de,ru. With more than one, Alt+Shift switches between them.")
         color: Theme.dim; font.family: Theme.font; font.pixelSize: 11
@@ -97,11 +98,13 @@ SettingsPage {
         options: [{id: "0.5", n: I18n.t("Slow")}, {id: "0.75", n: I18n.t("Slower")}, {id: "1", n: I18n.t("Normal")}, {id: "1.25", n: I18n.t("Faster")}, {id: "1.5", n: I18n.t("Fast")}, {id: "2", n: I18n.t("Fastest")}]
     }
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true; wrapMode: Text.Wrap
         text: I18n.t("Touchpad and mouse speed are separate. Scroll speed changes both scrolling devices.")
         color: Theme.dim; font.family: Theme.font; font.pixelSize: 11
     }
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true; wrapMode: Text.Wrap
         text: I18n.t("Niri gestures are always on. River and driftwm do not expose this control.")
         color: Theme.dim; font.family: Theme.font; font.pixelSize: 11

@@ -57,14 +57,14 @@ Rectangle {
                 asynchronous: true
                 sourceSize.width: 256; sourceSize.height: 256
             }
-            Text { anchors.centerIn: parent; visible: card.art === ""; text: "󰎆"; font.family: Theme.font; font.pixelSize: card.large ? 34 : 22; color: card.dim }
+            Text { textFormat: Text.PlainText; anchors.centerIn: parent; visible: card.art === ""; text: "󰎆"; font.family: Theme.font; font.pixelSize: card.large ? 34 : 22; color: card.dim }
         }
         ColumnLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
             spacing: 2
-            Text { Layout.fillWidth: true; elide: Text.ElideRight; text: card.player?.trackTitle || card.player?.identity || ""; font.family: Theme.font; font.pixelSize: card.large ? 15 : 12; font.bold: true; color: card.fg }
-            Text { Layout.fillWidth: true; elide: Text.ElideRight; text: card.player?.trackArtist ?? ""; font.family: Theme.font; font.pixelSize: 11; color: card.dim }
+            Text { textFormat: Text.PlainText; Layout.fillWidth: true; elide: Text.ElideRight; text: card.player?.trackTitle || card.player?.identity || ""; font.family: Theme.font; font.pixelSize: card.large ? 15 : 12; font.bold: true; color: card.fg }
+            Text { textFormat: Text.PlainText; Layout.fillWidth: true; elide: Text.ElideRight; text: card.player?.trackArtist ?? ""; font.family: Theme.font; font.pixelSize: 11; color: card.dim }
             Item { Layout.fillHeight: true }
             // Progress, with times on the large card.
             Rectangle {
@@ -80,13 +80,14 @@ Rectangle {
             RowLayout {
                 visible: card.large && card.hasLength
                 Layout.fillWidth: true
-                Text { text: card.time(card.player?.position ?? 0); font.family: Theme.font; font.pixelSize: 9; color: card.dim; Layout.fillWidth: true }
-                Text { text: card.time(card.player?.length ?? 0); font.family: Theme.font; font.pixelSize: 9; color: card.dim }
+                Text { textFormat: Text.PlainText; text: card.time(card.player?.position ?? 0); font.family: Theme.font; font.pixelSize: 9; color: card.dim; Layout.fillWidth: true }
+                Text { textFormat: Text.PlainText; text: card.time(card.player?.length ?? 0); font.family: Theme.font; font.pixelSize: 9; color: card.dim }
             }
             RowLayout {
                 Layout.topMargin: card.large ? 2 : 4
                 spacing: card.large ? 16 : 12
                 Text {
+                    textFormat: Text.PlainText
                     text: "󰒮"; font.family: Theme.font; font.pixelSize: card.large ? 18 : 15; color: card.fg
                     opacity: card.player?.canGoPrevious ? 1 : 0.3
                     MouseArea { anchors { fill: parent; margins: -6 } enabled: card.player?.canGoPrevious ?? false; onClicked: card.player.previous() }
@@ -96,10 +97,11 @@ Rectangle {
                     implicitWidth: card.large ? 34 : 26; implicitHeight: implicitWidth; radius: width / 2
                     color: card.fg
                     opacity: card.player?.canTogglePlaying ? 1 : 0.3
-                    Text { anchors.centerIn: parent; text: card.player?.isPlaying ? "󰏤" : "󰐊"; font.family: Theme.font; font.pixelSize: card.large ? 16 : 13; color: card.surface.a < 0.9 ? "#000000" : card.surface }
+                    Text { textFormat: Text.PlainText; anchors.centerIn: parent; text: card.player?.isPlaying ? "󰏤" : "󰐊"; font.family: Theme.font; font.pixelSize: card.large ? 16 : 13; color: card.surface.a < 0.9 ? "#000000" : card.surface }
                     MouseArea { anchors.fill: parent; enabled: card.player?.canTogglePlaying ?? false; onClicked: card.player.togglePlaying() }
                 }
                 Text {
+                    textFormat: Text.PlainText
                     text: "󰒭"; font.family: Theme.font; font.pixelSize: card.large ? 18 : 15; color: card.fg
                     opacity: card.player?.canGoNext ? 1 : 0.3
                     MouseArea { anchors { fill: parent; margins: -6 } enabled: card.player?.canGoNext ?? false; onClicked: card.player.next() }

@@ -9,7 +9,7 @@ RowLayout {
     signal moved(real v)
     spacing: 10
 
-    Text { text: row.icon; font.family: Theme.font; font.pixelSize: 16; color: Theme.fg; Layout.preferredWidth: 22 }
+    Text { textFormat: Text.PlainText; text: row.icon; font.family: Theme.font; font.pixelSize: 16; color: Theme.fg; Layout.preferredWidth: 22 }
     Rectangle {
         id: track
         Layout.fillWidth: true
@@ -25,5 +25,5 @@ RowLayout {
             onWheel: w => row.moved(Math.max(0, Math.min(1, row.value + (w.angleDelta.y > 0 ? 0.05 : -0.05))))
         }
     }
-    Text { text: Math.round(row.value * 100) + "%"; font.family: Theme.font; font.pixelSize: 11; color: Theme.dim; Layout.preferredWidth: 38; horizontalAlignment: Text.AlignRight }
+    Text { textFormat: Text.PlainText; text: Math.round(row.value * 100) + "%"; font.family: Theme.font; font.pixelSize: 11; color: Theme.dim; Layout.preferredWidth: 38; horizontalAlignment: Text.AlignRight }
 }

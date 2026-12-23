@@ -34,7 +34,7 @@ ColumnLayout {
         }
     }
 
-    Text { visible: picker.showTitle; text: I18n.t("Theme"); font.family: Theme.font; font.pixelSize: 12; font.bold: true; color: Theme.fg }
+    Text { textFormat: Text.PlainText; visible: picker.showTitle; text: I18n.t("Theme"); font.family: Theme.font; font.pixelSize: 12; font.bold: true; color: Theme.fg }
     Flow {
         Layout.fillWidth: true
         spacing: 10
@@ -68,6 +68,7 @@ ColumnLayout {
                     }
                 }
                 Text {
+                    textFormat: Text.PlainText
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight

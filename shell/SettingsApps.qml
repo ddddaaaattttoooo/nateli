@@ -132,6 +132,7 @@ SettingsPage {
                 onAccepted: page.search()
             }
             Text {
+                textFormat: Text.PlainText
                 anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
                 visible: box.text === "" && !box.activeFocus
                 text: I18n.t("Search apps…")
@@ -153,6 +154,7 @@ SettingsPage {
     }
 
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
         visible: page.busy !== ""
@@ -163,6 +165,7 @@ SettingsPage {
     }
 
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
         visible: page.error !== ""
@@ -173,6 +176,7 @@ SettingsPage {
     }
 
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
         visible: page.emptyQuery
@@ -183,6 +187,7 @@ SettingsPage {
     }
 
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         visible: !page.emptyQuery && !page.searching && page.results.length === 0 && page.error === ""
         text: I18n.t("No apps found.")
@@ -217,6 +222,7 @@ SettingsPage {
                         RowLayout {
                             spacing: 8
                             Text {
+                                textFormat: Text.PlainText
                                 text: row.modelData.name
                                 color: Theme.fg
                                 font.family: Theme.font
@@ -230,6 +236,7 @@ SettingsPage {
                                 color: Theme.bg
                                 border.color: Theme.border
                                 Text {
+                                    textFormat: Text.PlainText
                                     id: tag
                                     anchors.centerIn: parent
                                     text: row.modelData.source === "flatpak" ? I18n.t("Flathub") : I18n.t("Void")
@@ -239,6 +246,7 @@ SettingsPage {
                                 }
                             }
                             Text {
+                                textFormat: Text.PlainText
                                 text: row.modelData.version
                                 color: Theme.dim
                                 font.family: Theme.font
@@ -246,6 +254,7 @@ SettingsPage {
                             }
                         }
                         Text {
+                            textFormat: Text.PlainText
                             Layout.fillWidth: true
                             text: row.modelData.summary
                             color: Theme.dim

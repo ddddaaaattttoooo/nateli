@@ -72,6 +72,7 @@ ColumnLayout {
     Process { id: down; onExited: { list.rescan(); list.changed() } }
 
     Text {
+        textFormat: Text.PlainText
         visible: list.networks.length === 0
         text: I18n.t("Looking for networks…")
         color: Theme.dim; font.family: Theme.font; font.pixelSize: 11
@@ -104,16 +105,19 @@ ColumnLayout {
                 height: 38
                 spacing: 8
                 Text {
+                    textFormat: Text.PlainText
                     text: row.n.signal > 75 ? "󰤨" : row.n.signal > 50 ? "󰤥" : row.n.signal > 25 ? "󰤢" : "󰤟"
                     color: Theme.fg; font.family: Theme.font; font.pixelSize: 14
                 }
                 Text {
+                    textFormat: Text.PlainText
                     Layout.fillWidth: true
                     text: row.n.ssid
                     color: Theme.fg; font.family: Theme.font; font.pixelSize: 12; font.bold: row.n.inUse
                     elide: Text.ElideRight
                 }
                 Text {
+                    textFormat: Text.PlainText
                     text: row.n.inUse ? I18n.t("Connected") : (list.busy && join.ssid === row.n.ssid) ? I18n.t("Connecting…")
                           : list.known.includes(row.n.ssid) ? I18n.t("Saved") : row.n.secure ? "󰌾" : ""
                     color: Theme.dim; font.family: Theme.font; font.pixelSize: 11
@@ -136,19 +140,20 @@ ColumnLayout {
                         color: Theme.fg; font.family: Theme.font; font.pixelSize: 12
                         focus: row.open
                         onAccepted: list.connect(row.n.ssid, text)
-                        Text { visible: !pw.text; anchors.verticalCenter: parent.verticalCenter; text: I18n.t("Password"); color: Theme.dim; font: pw.font }
+                        Text { textFormat: Text.PlainText; visible: !pw.text; anchors.verticalCenter: parent.verticalCenter; text: I18n.t("Password"); color: Theme.dim; font: pw.font }
                     }
                 }
                 Rectangle {
                     implicitWidth: 64; implicitHeight: 30; radius: 6 * Theme.round
                     color: Theme.accent
-                    Text { anchors.centerIn: parent; text: I18n.t("Join"); color: Theme.bg; font.family: Theme.font; font.pixelSize: 12 }
+                    Text { textFormat: Text.PlainText; anchors.centerIn: parent; text: I18n.t("Join"); color: Theme.bg; font.family: Theme.font; font.pixelSize: 12 }
                     MouseArea { anchors.fill: parent; onClicked: list.connect(row.n.ssid, pw.text) }
                 }
             }
         }
     }
     Text {
+        textFormat: Text.PlainText
         visible: list.error !== ""
         Layout.fillWidth: true
         text: list.error

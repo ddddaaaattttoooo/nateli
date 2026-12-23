@@ -76,6 +76,7 @@ Scope {
                     anchors { left: parent.left; right: parent.right; top: parent.top; margins: 12 }
                     spacing: 4
                     Text {
+                        textFormat: Text.PlainText
                         Layout.fillWidth: true
                         text: modelData.summary
                         color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize; font.bold: true
@@ -92,6 +93,7 @@ Scope {
                         color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
                     }
                     Text {
+                        textFormat: Text.PlainText
                         text: modelData.appName
                         visible: text !== ""
                         color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize - 2

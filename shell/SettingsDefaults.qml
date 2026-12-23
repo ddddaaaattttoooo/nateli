@@ -20,6 +20,7 @@ SettingsPage {
     onMessageChanged: if (message === "") list.running = true
 
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true; wrapMode: Text.Wrap
         text: I18n.t("Which app opens what. Only installed apps that can open each kind are listed.")
         color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
@@ -41,11 +42,11 @@ SettingsPage {
                     required property var modelData
                     Layout.fillWidth: true
                     spacing: 8
-                    Text { Layout.preferredWidth: 130; Layout.alignment: Qt.AlignTop; Layout.topMargin: 9; text: page.names[row.modelData.kind] ?? row.modelData.kind; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                    Text { textFormat: Text.PlainText; Layout.preferredWidth: 130; Layout.alignment: Qt.AlignTop; Layout.topMargin: 9; text: page.names[row.modelData.kind] ?? row.modelData.kind; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
                     Flow {
                         Layout.fillWidth: true
                         spacing: 8
-                        Text { visible: row.modelData.apps.length === 0; text: I18n.t("No app installed for this."); color: Theme.dim; font.family: Theme.font; font.pixelSize: 11; height: 34; verticalAlignment: Text.AlignVCenter }
+                        Text { textFormat: Text.PlainText; visible: row.modelData.apps.length === 0; text: I18n.t("No app installed for this."); color: Theme.dim; font.family: Theme.font; font.pixelSize: 11; height: 34; verticalAlignment: Text.AlignVCenter }
                         Repeater {
                             model: row.modelData.apps
                             SettingsButton {

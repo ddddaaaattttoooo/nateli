@@ -24,8 +24,8 @@ SettingsPage {
             }
         }
     }
-    Text { text: I18n.t("System language"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
-    Text { text: I18n.t("Current: ") + (page.value("locale", "") || I18n.t("not set")) + I18n.t(". Changes apply after logging out."); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+    Text { textFormat: Text.PlainText; text: I18n.t("System language"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
+    Text { textFormat: Text.PlainText; text: I18n.t("Current: ") + (page.value("locale", "") || I18n.t("not set")) + I18n.t(". Changes apply after logging out."); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
     TextField {
         id: search
         Layout.preferredWidth: 360
@@ -50,18 +50,18 @@ SettingsPage {
             height: 34
             radius: 4 * Theme.round
             color: rowMouse.containsMouse ? Theme.bgAlt : "transparent"
-            Text { anchors.left: parent.left; anchors.leftMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: modelData.name + (modelData.native ? "  ·  " + modelData.native : ""); color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }
-            Text { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: modelData.code; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+            Text { textFormat: Text.PlainText; anchors.left: parent.left; anchors.leftMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: modelData.name + (modelData.native ? "  ·  " + modelData.native : ""); color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+            Text { textFormat: Text.PlainText; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: modelData.code; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
             MouseArea { id: rowMouse; anchors.fill: parent; hoverEnabled: true; onClicked: page.run(["nateli-ctl", "locale", modelData.code]) }
         }
     }
-    Text { text: I18n.t("Input methods"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15; Layout.topMargin: 10 }
+    Text { textFormat: Text.PlainText; text: I18n.t("Input methods"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15; Layout.topMargin: 10 }
     Repeater {
         model: [{code:"zh", name:"Chinese"}, {code:"ja", name:"Japanese"}, {code:"ko", name:"Korean"}, {code:"vi", name:"Vietnamese"}, {code:"m17n", name:"Other languages (m17n)"}]
         RowLayout {
             required property var modelData
             Layout.fillWidth: true
-            Text { Layout.fillWidth: true; text: parent.modelData.name; color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+            Text { textFormat: Text.PlainText; Layout.fillWidth: true; text: parent.modelData.name; color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }
             SettingsButton { label: I18n.t("Add"); onClicked: page.run(["nateli-ctl", "inputmethod", "add", parent.modelData.code]) }
             SettingsButton { label: I18n.t("Remove"); onClicked: page.run(["nateli-ctl", "inputmethod", "remove", parent.modelData.code]) }
         }

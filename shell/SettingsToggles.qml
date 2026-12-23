@@ -6,8 +6,9 @@ import Quickshell.Io
 SettingsPage {
     id: page
     title: I18n.t("Toggles")
-    Text { text: I18n.t("Passwordless sudo"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
+    Text { textFormat: Text.PlainText; text: I18n.t("Passwordless sudo"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         wrapMode: Text.Wrap
         color: Theme.dim
@@ -24,7 +25,7 @@ SettingsPage {
                 else page.run(["nateli-sudo-toggle"])
             }
         }
-        Text { text: I18n.t("Current: ") + page.value("sudo-nopasswd", "off"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+        Text { textFormat: Text.PlainText; text: I18n.t("Current: ") + page.value("sudo-nopasswd", "off"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
     }
 
     // Night light (wlsunset): on while ~/.config/nateli/nightlight exists; nateli-nightlight toggles it.
@@ -37,8 +38,9 @@ SettingsPage {
     Component.onCompleted: { nightState.running = true; batState.running = true }
     onMessageChanged: if (message === "") { nightState.running = true; batState.running = true; gpuState.running = true }
 
-    Text { Layout.topMargin: 16; visible: !ShellState.desktopApp; text: I18n.t("Night light"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
+    Text { textFormat: Text.PlainText; Layout.topMargin: 16; visible: !ShellState.desktopApp; text: I18n.t("Night light"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         wrapMode: Text.Wrap
         color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
@@ -55,8 +57,9 @@ SettingsPage {
     }
 
     // Desktop widgets on the wallpaper (DesktopWidgets.qml); saved by ShellState.
-    Text { Layout.topMargin: 16; visible: !ShellState.desktopApp; text: I18n.t("Desktop widgets"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
+    Text { textFormat: Text.PlainText; Layout.topMargin: 16; visible: !ShellState.desktopApp; text: I18n.t("Desktop widgets"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         wrapMode: Text.Wrap
         color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
@@ -75,7 +78,7 @@ SettingsPage {
     RowLayout {
         visible: ShellState.widgetClock && !ShellState.desktopApp
         spacing: 8
-        Text { text: I18n.t("Clock style"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+        Text { textFormat: Text.PlainText; text: I18n.t("Clock style"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
         Repeater {
             model: [{id: "stacked", n: I18n.t("Stacked")}, {id: "line", n: I18n.t("One line")}, {id: "small", n: I18n.t("Small")}]
             SettingsButton {
@@ -103,8 +106,9 @@ SettingsPage {
         }
     }
 
-    Text { Layout.topMargin: 16; visible: page.battery !== "unsupported"; text: I18n.t("Battery charge limit"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
+    Text { textFormat: Text.PlainText; Layout.topMargin: 16; visible: page.battery !== "unsupported"; text: I18n.t("Battery charge limit"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         visible: page.battery !== "unsupported"
         wrapMode: Text.Wrap
@@ -117,8 +121,9 @@ SettingsPage {
         SettingsButton { label: "100%"; selected: page.battery === "100"; onClicked: page.run(["nateli-ctl", "battery", "limit", "100"]) }
     }
 
-    Text { Layout.topMargin: 16; visible: page.batteryAuto !== ""; text: I18n.t("Power saver on battery"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
+    Text { textFormat: Text.PlainText; Layout.topMargin: 16; visible: page.batteryAuto !== ""; text: I18n.t("Power saver on battery"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         visible: page.batteryAuto !== ""
         wrapMode: Text.Wrap
@@ -146,8 +151,9 @@ SettingsPage {
                            "{ grep -v \"^$1=\" \"$f\" 2>/dev/null; echo \"$1=$2\"; } > \"$f.new\" && mv \"$f.new\" \"$f\"", "sh", key, v]
         gameSet.running = true
     }
-    Text { Layout.topMargin: 16; text: I18n.t("While a game runs"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
+    Text { textFormat: Text.PlainText; Layout.topMargin: 16; text: I18n.t("While a game runs"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
     Text {
+        textFormat: Text.PlainText
         Layout.fillWidth: true
         wrapMode: Text.Wrap
         color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
@@ -179,6 +185,7 @@ SettingsPage {
         onExited: code => { page.steamMsg = code === 0 ? steamOut.text.trim() : steamErr.text.trim().replace(/^nateli-steam-games: /, ""); steamState.running = true }
     }
     Text {
+        textFormat: Text.PlainText
         Layout.topMargin: 8
         visible: page.steam.steam !== undefined && page.steam.steam !== "missing"
         Layout.fillWidth: true
@@ -193,6 +200,7 @@ SettingsPage {
         SettingsButton { label: I18n.t("Undo"); visible: Number(page.steam.set ?? 0) > 0; enabled: !steamSet.running; onClicked: { steamSet.command = ["nateli-steam-games", "undo"]; steamSet.running = true } }
     }
     Text {
+        textFormat: Text.PlainText
         visible: page.steamMsg !== ""
         Layout.fillWidth: true
         wrapMode: Text.Wrap
@@ -226,6 +234,7 @@ SettingsPage {
         gameFile.running = true
     }
     Text {
+        textFormat: Text.PlainText
         Layout.topMargin: 8
         Layout.fillWidth: true
         wrapMode: Text.Wrap
@@ -234,12 +243,12 @@ SettingsPage {
     }
     RowLayout {
         visible: page.twoGpus
-        Text { Layout.preferredWidth: 170; text: I18n.t("Graphics for games"); color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+        Text { textFormat: Text.PlainText; Layout.preferredWidth: 170; text: I18n.t("Graphics for games"); color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }
         SettingsButton { label: I18n.t("Fast (dedicated)"); selected: !page.igpuOnly; onClicked: page.setFile("games-gpu", "") }
         SettingsButton { label: I18n.t("Battery saver (built-in)"); selected: page.igpuOnly; onClicked: page.setFile("games-gpu", "igpu") }
     }
     RowLayout {
-        Text { Layout.preferredWidth: 170; text: I18n.t("FPS counter"); color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+        Text { textFormat: Text.PlainText; Layout.preferredWidth: 170; text: I18n.t("FPS counter"); color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }
         SettingsButton { label: I18n.t("Off"); selected: !page.fpsOn; onClicked: page.setFile("fps-counter", "") }
         SettingsButton {
             label: I18n.t("On"); selected: page.fpsOn
