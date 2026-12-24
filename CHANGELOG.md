@@ -54,6 +54,7 @@ Gaming
 Fixes
 - XFCE on Wayland: Super+L and Lock did nothing; it locks now
 - GNOME and GTK apps stayed white in dark themes
+- XFCE without another desktop: its own wallpaper instead of Nateli's, and an almost invisible clock
 - LXQt: black tray icons at the first login
 - i3 started every desktop portal, so file dialogs opened slowly
 - River: turning off mouse acceleration did nothing

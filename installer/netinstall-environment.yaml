@@ -32,7 +32,7 @@
     - name: "XFCE"
       description: "Light, classic desktop."
       selected: false
-      packages: [ papirus-icon-theme, xfce4-panel, xfce4-session, xfce4-settings, xfconf, xfdesktop, xfwm4, xfce4-power-manager, xfce4-appfinder, Thunar, thunar-volman, exo, xfce4-notifyd, xfce4-screensaver, swaylock, tumbler, xdg-user-dirs-gtk, upower, elogind, xfce-polkit, xorg-minimal, xauth, labwc, nateli-shell-ui, network-manager-applet, blueman, xfce4-pulseaudio-plugin, pavucontrol, xfce4-screenshooter, nautilus, ly ]
+      packages: [ papirus-icon-theme, xfce4-panel, xfce4-session, xfce4-settings, xfconf, xfdesktop, xfwm4, xfce4-power-manager, xfce4-appfinder, Thunar, thunar-volman, exo, xfce4-notifyd, xfce4-screensaver, swaylock, xrandr, tumbler, xdg-user-dirs-gtk, upower, elogind, xfce-polkit, xorg-minimal, xauth, labwc, nateli-shell-ui, network-manager-applet, blueman, xfce4-pulseaudio-plugin, pavucontrol, xfce4-screenshooter, nautilus, ly ]
     - name: "LXQt"
       description: "Light Qt desktop."
       selected: false
