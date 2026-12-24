@@ -66,6 +66,9 @@ nateli_labwc() {
 		-e '0,/<labwc_config>/s|<labwc_config>|<labwc_config>\n  <core><allowTearing>yes</allowTearing></core>|' "$1"
 }
 nateli_labwc /usr/share/xfce4/labwc/labwc-rc.xml
+# Super+L locks there too (added on its own: files patched before 0.3 already have the keys above).
+f=/usr/share/xfce4/labwc/labwc-rc.xml
+[ -f "$f" ] && ! grep -q 'key="W-l"' "$f" && sed -i '0,/<keyboard>/s|<keyboard>|<keyboard>\n    <keybind key="W-l"><action name="Execute" command="xflock4" /></keybind>|' "$f"
 # Each person's own config files: fixed by nateli-user-fixups running as that person, never as root.
 for h in /home/*/; do
 	uid=$(stat -c %u "$h" 2>/dev/null) || continue

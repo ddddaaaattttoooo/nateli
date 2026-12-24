@@ -26,6 +26,8 @@ f=$c/xfce4/helpers.rc
 f=$c/xfce4/labwc/rc.xml
 [ -f "$f" ] && [ -f /usr/share/xfce4/labwc/labwc-rc.xml ] && ! grep -q nateli-terminal "$f" &&
 	grep -q 'command="xfce4-terminal"' "$f" && cp /usr/share/xfce4/labwc/labwc-rc.xml "$f"
+# Super+L did nothing there. A key you gave another job stays.
+[ -f "$f" ] && ! grep -q 'key="W-l"' "$f" && sed -i '0,/<keyboard>/s|<keyboard>|<keyboard>\n    <keybind key="W-l"><action name="Execute" command="xflock4" /></keybind>|' "$f"
 
 # LXQt: Super+E opens Files; Print used screengrab (not installed); Super+Enter, Shift+Print and
 # Super+Shift+S were missing before 0.2.3.
