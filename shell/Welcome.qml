@@ -17,7 +17,7 @@ FloatingWindow {
 
     visible: true
     implicitWidth: 560
-    implicitHeight: 440
+    implicitHeight: Math.max(440, body.implicitHeight + 56)
     color: Theme.bg
     title: I18n.t("Welcome to ") + Theme.productName
 
@@ -47,6 +47,7 @@ FloatingWindow {
     }
 
     ColumnLayout {
+        id: body
         anchors.fill: parent
         anchors.margins: 28
         spacing: 14

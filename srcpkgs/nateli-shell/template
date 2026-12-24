@@ -2,7 +2,7 @@
 # Quickshell-based shell from shell/ in the Nateli repo.
 pkgname=nateli-shell
 version=0.1.0
-revision=14
+revision=15
 depends="nateli-shell-ui-${version}_${revision} nateli-theme python3 curl rofi font-hack-ttf nerd-fonts-symbols-ttf NetworkManager pipewire wireplumber upower brightnessctl polkit-gnome wlr-randr swaylock swayidle wlopm grim slurp wl-clipboard cliphist wlsunset libnotify qt6ct swaybg river-bedload"
 short_desc="Nateli Linux shell for window managers (Quickshell)"
 maintainer="Nateli Linux <nateli@invalid>"
