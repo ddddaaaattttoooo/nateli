@@ -119,7 +119,7 @@ After the first login, a welcome window offers **Update**, **Drivers** and **Set
 | `Super` + `X` | Lock, log out, restart or shut down |
 | `Print` | Screenshot (copied to the clipboard) |
 
-`Super` is the Windows key.
+`Super` is the key between Ctrl and Alt.
 
 New to Nateli? The short [handbook](docs/handbook.md) covers desktops, updates, snapshots, gaming and getting help.
 

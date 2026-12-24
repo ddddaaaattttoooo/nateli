@@ -81,7 +81,7 @@ Overlay {
                 Text {
                     textFormat: Text.PlainText
                     text: (sheet.firstTime ? I18n.t("This window manager is run from the keyboard. Here are the keys to start with. ") : "")
-                          + I18n.t("Super is the key with the Windows logo.")
+                          + I18n.t("Super is the key between Ctrl and Alt.")
                     color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
                     Layout.fillWidth: true; wrapMode: Text.WordWrap
                 }

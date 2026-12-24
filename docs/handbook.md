@@ -25,7 +25,7 @@ On the live USB, a notification after a few seconds says whether this PC's graph
 **Bluetooth headphones and speakers** (Settings > Bluetooth): pick the codec for each device (LDAC and aptX HD sound best, SBC and aptX LL react fastest). **Low latency** lowers the sound delay in games; the headphones reconnect when you switch it.
 4. Press `Super` + `/` any time to see every keyboard shortcut.
 
-`Super` is the Windows key.
+`Super` is the key between Ctrl and Alt.
 
 **Accessibility** (Settings > Accessibility): bigger text, high contrast colors, and the Orca screen reader. Settings works with the keyboard: `Tab` moves between buttons, `Ctrl` + `Tab` between pages.
 
