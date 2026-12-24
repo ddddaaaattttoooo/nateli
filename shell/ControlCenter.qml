@@ -147,7 +147,7 @@ Overlay {
                 id: drawer
                 Layout.fillWidth: true
                 clip: true
-                implicitHeight: cc.expanded ? Math.min(listLoader.implicitHeight + 40, 360) : 0
+                implicitHeight: cc.expanded ? Math.min(listLoader.implicitHeight + 42, 360) : 0
                 visible: implicitHeight > 0
                 Behavior on implicitHeight { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
                 Rectangle {

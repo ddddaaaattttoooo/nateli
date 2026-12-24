@@ -31,6 +31,7 @@ ColumnLayout {
         command: ["nmcli", "-t", "-f", "IN-USE,SSID,SIGNAL,SECURITY", "device", "wifi", "list", "--rescan", "auto"]
         stdout: StdioCollector {
             onStreamFinished: {
+                if (list.asking !== "") return   // a new list would empty the password box while someone types
                 const best = ({})
                 for (const line of text.split("\n")) {
                     const f = list.fields(line)
@@ -139,6 +140,7 @@ ColumnLayout {
                         echoMode: TextInput.Password
                         color: Theme.fg; font.family: Theme.font; font.pixelSize: 12
                         focus: row.open
+                        onVisibleChanged: if (visible) { text = ""; forceActiveFocus() }   // empty, and ready to type without a click
                         onAccepted: list.connect(row.n.ssid, text)
                         Text { textFormat: Text.PlainText; visible: !pw.text; anchors.verticalCenter: parent.verticalCenter; text: I18n.t("Password"); color: Theme.dim; font: pw.font }
                     }
@@ -158,6 +160,6 @@ ColumnLayout {
         Layout.fillWidth: true
         text: list.error
         wrapMode: Text.Wrap
-        color: Theme.dim; font.family: Theme.font; font.pixelSize: 11
+        color: Theme.fg; font.family: Theme.font; font.pixelSize: 11
     }
 }

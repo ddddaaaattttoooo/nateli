@@ -41,6 +41,7 @@ SettingsPage {
         command: ["nmcli", "-t", "-f", "IN-USE,SSID,SIGNAL,SECURITY", "device", "wifi", "list", "--rescan", "auto"]
         stdout: StdioCollector {
             onStreamFinished: {
+                if (page.asking !== "") return   // a new list would empty the password box while someone types
                 const best = ({})
                 for (const line of text.split("\n")) {
                     const f = page.fields(line)
@@ -267,6 +268,7 @@ SettingsPage {
                                 echoMode: TextInput.Password
                                 color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize
                                 focus: row.open
+                                onVisibleChanged: if (visible) { text = ""; forceActiveFocus() }   // empty, and ready to type without a click
                                 onAccepted: page.connect(row.n.ssid, text)
                                 Text { textFormat: Text.PlainText; visible: !pw.text; anchors.verticalCenter: parent.verticalCenter; text: I18n.t("Password"); color: Theme.dim; font: pw.font }
                             }
