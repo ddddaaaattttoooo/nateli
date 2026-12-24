@@ -24,7 +24,9 @@ SettingsPage {
         if (action.running) return
         const o = outputs.find(x => x.name === name)
         const cur = o ? modeOf(o) : null
-        undo = askKeep && cur ? {name: name, opts: ["--mode", cur.width + "x" + cur.height + "@" + cur.refresh.toFixed(6) + "Hz"]} : null
+        const back = opts.includes("--transform") ? ["--transform", o ? (o.transform || "normal") : "normal"]
+            : cur ? ["--mode", cur.width + "x" + cur.height + "@" + cur.refresh.toFixed(6) + "Hz"] : []
+        undo = askKeep && back.length ? {name: name, opts: back} : null
         pendingCmd = ["nateli-displays", "set", name].concat(opts)
         error = ""
         action.running = true

@@ -26,8 +26,7 @@ SettingsPage {
     onMessageChanged: if (message !== I18n.t("Applying…") && message !== I18n.t("Still applying the last change, wait a moment…")) read.running = true
 
     function setBig(on) {
-        ShellState.fontSize = on ? 14 : 11
-        ShellState.barSize = on ? 34 : 28
+        ShellState.together(() => { ShellState.fontSize = on ? 14 : 11; ShellState.barSize = on ? 34 : 28 })
         // GTK and Qt apps; a desktop's own settings take over on KDE/XFCE/LXQt/Cinnamon.
         Quickshell.execDetached(["nateli-look", "set", "bigtext", on ? "on" : "off"])
     }

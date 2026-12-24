@@ -23,8 +23,10 @@ SettingsPage {
         const l = ShellState[key].slice(); const t = l[i]; l[i] = l[i + by]; l[i + by] = t; ShellState[key] = l
     }
     function toSide(from, name, to): void {
-        ShellState[from] = ShellState[from].filter(x => x !== name)
-        ShellState[to] = ShellState[to].concat([name])
+        ShellState.together(() => {
+            ShellState[from] = ShellState[from].filter(x => x !== name)
+            ShellState[to] = ShellState[to].concat([name])
+        })
     }
     property var places: []
     function search(q): void {
@@ -244,9 +246,12 @@ SettingsPage {
                         required property var modelData
                         label: [modelData.name, modelData.admin1, modelData.country].filter(x => x).join(", ")
                         onClicked: {
-                            ShellState.weatherPlace = modelData.name + (modelData.country ? ", " + modelData.country : "")
-                            ShellState.weatherLon = modelData.longitude
-                            ShellState.weatherLat = modelData.latitude
+                            const p = modelData
+                            ShellState.together(() => {
+                                ShellState.weatherPlace = p.name + (p.country ? ", " + p.country : "")
+                                ShellState.weatherLon = p.longitude
+                                ShellState.weatherLat = p.latitude
+                            })
                             page.places = []
                         }
                     }

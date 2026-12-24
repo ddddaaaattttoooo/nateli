@@ -18,7 +18,7 @@ DEFAULT = HOME / "nateli-setup.tar.gz"
 UNDO = CFG / "setup-before-import.tar.gz"
 FILES = ["theme", "sun", "look", "widgets.json", "keybinds.conf", "gamemode"]
 # A setup file is complete: what it leaves out goes back to these (same defaults as nateli-look).
-LOOK_DEF = {"gaps": "4", "border": "1", "tear": "on", "tap": "on", "natural": "on", "accel": "on",
+LOOK_DEF = {"gaps": "4", "outergaps": "0", "border": "1", "tear": "on", "tap": "on", "natural": "on", "accel": "on",
             "speed": "0", "repeat": "25 600", "layout": "us", "slideshow": "off", "lock": "black",
             "bordercolor": "white", "opacity": "1"}
 DEF_WALL = Path("/usr/share/backgrounds/nateli/nateli-eclipse.png")
@@ -155,7 +155,7 @@ def check(files):
         plan["keybinds"] = c("keybinds.conf")
     if c("gamemode") is not None:
         g = text(c("gamemode"), "gamemode")
-        if not all(re.fullmatch(r"(DND|SCHED)=(on|off)", l) for l in g.splitlines() if l):
+        if not all(re.fullmatch(r"(DND|SCHED)=(on|off|[01])", l) for l in g.splitlines() if l):
             fail("gamemode: unexpected content")
         plan["gamemode"] = c("gamemode")
     return plan
@@ -225,7 +225,7 @@ def look(name):
 # Weather place and pinned dock apps are the user's own data, not looks: a reset keeps them.
 RESETS = {
     "wallpaper": (["lock", "slideshow"], []),
-    "look": (["gaps", "border", "tear", "bordercolor", "opacity"],
+    "look": (["gaps", "outergaps", "border", "tear", "bordercolor", "opacity"],
              ["barDate", "barPosition", "barStyle", "clock12h", "clockSeconds", "font", "fontSize", "round",
               "workspaceStyle", "barSize", "barMargin", "barOpacity"]),
     "bar": ([], ["barAutohide", "barCenter", "barLeft", "barOffScreens", "barRight", "barTitle", "barWorkspaces", "dock", "dockAutohide"]),

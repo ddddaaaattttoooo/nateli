@@ -94,12 +94,16 @@ Singleton {
     readonly property bool panelLeft: !barHidden && barPosition === "left"
     readonly property bool panelBottom: !barHidden && (barPosition === "bottom" || barVertical)
     readonly property string barSep: barVertical ? "\n" : " "   // icon over number on a side bar
+    // Several settings at once are written once: a reload between two writes would bring back the old values.
+    property bool holding: false
+    function together(change): void { holding = true; change(); holding = false; widgetsFile.writeAdapter() }
     FileView {
+        id: widgetsFile
         path: Quickshell.env("HOME") + "/.config/nateli/widgets.json"
         watchChanges: true
         printErrors: false
         onFileChanged: reload()
-        onAdapterUpdated: writeAdapter()
+        onAdapterUpdated: if (!holding) writeAdapter()
         JsonAdapter {
             id: widgets
             property bool clock: false   // off until switched on in Settings > Toggles

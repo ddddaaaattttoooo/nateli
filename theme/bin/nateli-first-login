@@ -26,6 +26,11 @@ kde_new_screens() {
 		sleep 2
 	done
 }
+# xfce4-screensaver locks only on X11: on Wayland Super+L did nothing. Empty by default; your own command stays.
+if [ "$desk" = xfce ] && command -v swaylock >/dev/null 2>&1 && [ -x /usr/libexec/nateli/nateli-xfce-lock ] &&
+	[ -z "$(xfconf-query -c xfce4-session -p /general/LockCommand 2>/dev/null)" ]; then
+	xfconf-query -c xfce4-session -p /general/LockCommand -n -t string -s /usr/libexec/nateli/nateli-xfce-lock 2>/dev/null || true
+fi
 if [ -e "$dir/first-login-$desk" ]; then
 	case $desk in kde*) kde_new_screens ;; esac
 	exit 0
@@ -62,6 +67,15 @@ if [ -d "${XDG_DATA_HOME:-$HOME/.local/share}/icons/Nateli-Papirus" ] && ! grep 
 		if grep -q '^icon_theme=' "$f"; then sed -i 's|^icon_theme=.*|icon_theme=Nateli-Papirus|' "$f"
 		else grep -q '^\[General\]' "$f" || printf '[General]\n' >> "$f"; sed -i '/^\[General\]/a icon_theme=Nateli-Papirus' "$f"; fi ;;
 	esac
+fi
+# LXQt's panel and app launcher started before the theme was there and keep the old colors: start them again.
+if [ "$desk" = lxqt ] && command -v dbus-send >/dev/null 2>&1; then
+	for m in stopModule startModule; do
+		for p in lxqt-panel lxqt-runner; do
+			dbus-send --session --type=method_call --dest=org.lxqt.session /LXQtSession org.lxqt.session.$m string:$p.desktop 2>/dev/null || true
+		done
+		sleep 1
+	done
 fi
 # A failed step above must not make this run again (and reset settings) at every login.
 touch "$dir/first-login-$desk"

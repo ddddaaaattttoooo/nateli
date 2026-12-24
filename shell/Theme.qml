@@ -13,7 +13,7 @@ Singleton {
     readonly property color accent: colors.accent
     readonly property color red: colors.red
     // ნათელი when the system language is Georgian (LANG=ka_GE...), otherwise Nateli Linux.
-    readonly property string productName: (Quickshell.env("LANG") || "").startsWith("ka") ? "ნათელი" : "Nateli Linux"
+    readonly property string productName: I18n.lang.startsWith("ka") ? "ნათელი" : "Nateli Linux"
     // Settings > Look: font, size and corner roundness (radius values are multiplied by `round`).
     readonly property string font: ShellState.font || "Hack"
     readonly property int fontSize: ShellState.fontSize

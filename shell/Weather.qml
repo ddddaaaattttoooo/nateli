@@ -5,7 +5,8 @@ import QtQuick
 BarText {
     id: w
     property string label: ""
-    visible: label !== ""
+    readonly property bool shown: label !== ""
+    visible: shown
     text: label
     // WMO weather codes to Nerd Font icons.
     function icon(code: int): string {

@@ -12,6 +12,29 @@
 @define-color success_color {{green}};
 @define-color warning_color {{yellow}};
 @define-color link_color {{blue}};
+/* libadwaita apps (Files and other GNOME apps) use these names instead */
+@define-color window_bg_color {{bg}};
+@define-color window_fg_color {{fg}};
+@define-color view_bg_color {{bg}};
+@define-color view_fg_color {{fg}};
+@define-color headerbar_bg_color {{bg}};
+@define-color headerbar_fg_color {{fg}};
+@define-color headerbar_backdrop_color {{bg}};
+@define-color sidebar_bg_color {{bg_alt}};
+@define-color sidebar_fg_color {{fg}};
+@define-color sidebar_backdrop_color {{bg_alt}};
+@define-color secondary_sidebar_bg_color {{bg_alt}};
+@define-color secondary_sidebar_fg_color {{fg}};
+@define-color secondary_sidebar_backdrop_color {{bg_alt}};
+@define-color card_bg_color {{bg_alt}};
+@define-color card_fg_color {{fg}};
+@define-color popover_bg_color {{bg_alt}};
+@define-color popover_fg_color {{fg}};
+@define-color dialog_bg_color {{bg_alt}};
+@define-color dialog_fg_color {{fg}};
+@define-color accent_color {{accent}};
+@define-color accent_bg_color {{accent}};
+@define-color accent_fg_color {{bg}};
 * { font-family: "Hack"; }
 
 /* XFCE desktop icon labels: always light with a shadow, readable on the wallpaper in every theme. */

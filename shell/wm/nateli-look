@@ -254,7 +254,7 @@ input() {
 		for i in $(riverctl list-inputs 2>/dev/null | grep -i '^pointer-' | grep -iv touchpad | awk '{sub(/:$/, "", $1); print $1}'); do riverctl input "$i" pointer-accel "$mouse_speed"; done
 		riverctl set-repeat "$rate" "$delay"
 		# River has no scroll-factor input option.
-		for i in $(riverctl list-inputs 2>/dev/null | grep -i "^pointer-" | grep -iv touchpad); do riverctl input "$i" accel-profile "$prof"; done
+		for i in $(riverctl list-inputs 2>/dev/null | grep -i '^pointer-' | grep -iv touchpad | awk '{sub(/:$/, "", $1); print $1}'); do riverctl input "$i" accel-profile "$prof"; done
 		riverctl keyboard-layout -options grp:alt_shift_toggle "$layout" ;;
 	niri)
 		# input block written whole from these settings; niri reloads its config

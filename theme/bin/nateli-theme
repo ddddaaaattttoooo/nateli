@@ -339,11 +339,30 @@ EOF
 	mkdir -p "$(dirname "$2")"; mv "$tmp" "$2"
 }
 
+is_light() { # theme
+	bg=$(sed -n 's/^bg=#\([0-9A-Fa-f]\{6\}\)$/\1/p' "$1" | tail -1)
+	[ $(( (299 * 0x$(printf %s "$bg" | cut -c1-2) + 587 * 0x$(printf %s "$bg" | cut -c3-4) + 114 * 0x$(printf %s "$bg" | cut -c5-6)) / 1000 )) -gt 140 ]
+}
+
+# GNOME apps, browsers and websites ask for this: does the desktop prefer dark?
+set_dark_preference() { # theme
+	if is_light "$1"; then v=prefer-light; gt=Adwaita; d=0; else v=prefer-dark; gt=Adwaita-dark; d=1; fi
+	# GTK 3 apps read this file where no settings daemon runs (LXQt, i3). Only this line changes: icons and cursor are in it too.
+	ini=$CFG/gtk-3.0/settings.ini; k=gtk-application-prefer-dark-theme
+	mkdir -p "$CFG/gtk-3.0"; [ -e "$ini" ] || printf '[Settings]\n' > "$ini"
+	if grep -q "^$k *=" "$ini"; then sed -i "s/^$k *=.*/$k=$d/" "$ini"
+	else grep -q '^\[Settings\]' "$ini" || printf '[Settings]\n' >> "$ini"; sed -i "0,/^\[Settings\]/s//[Settings]\n$k=$d/" "$ini"; fi
+	command -v gsettings >/dev/null 2>&1 || return 0
+	gsettings set org.gnome.desktop.interface color-scheme "$v" 2>/dev/null || true
+	# GTK 3 apps on Wayland; a theme you picked yourself stays
+	case $(gsettings get org.gnome.desktop.interface gtk-theme 2>/dev/null || true) in "'Adwaita'"|"'Adwaita-dark'"|"''")
+		gsettings set org.gnome.desktop.interface gtk-theme "$gt" 2>/dev/null || true ;;
+	esac
+}
+
 # start-button logo on KDE's panel: white N on dark themes, black N on light
 kde_start_icon() { # theme
-	bg=$(sed -n 's/^bg=#\([0-9A-Fa-f]\{6\}\)$/\1/p' "$1" | tail -1)
-	luma=$(( (299 * 0x$(printf %s "$bg" | cut -c1-2) + 587 * 0x$(printf %s "$bg" | cut -c3-4) + 114 * 0x$(printf %s "$bg" | cut -c5-6)) / 1000 ))
-	icon=nateli-start; [ "$luma" -gt 140 ] && icon=nateli-start-dark
+	icon=nateli-start; is_light "$1" && icon=nateli-start-dark
 	# change the launcher icon in the running panel; a new panel reads its config
 	command -v dbus-send >/dev/null 2>&1 || return 0
 	dbus-send --session --dest=org.kde.plasmashell --type=method_call /PlasmaShell org.kde.PlasmaShell.evaluateScript \
@@ -424,6 +443,7 @@ set)
 	fi
 	managed_render "$f" "$TPL/gtk.css" "$CFG/gtk-3.0/gtk.css"
 	managed_render "$f" "$TPL/gtk.css" "$CFG/gtk-4.0/gtk.css"
+	set_dark_preference "$f"
 	if command -v plasma-apply-colorscheme >/dev/null 2>&1; then
 		if render_kde "$f" "${XDG_DATA_HOME:-$HOME/.local/share}/color-schemes/Nateli.colors"; then
 			# plasma-apply-colorscheme does nothing when "Nateli" is already the scheme, so new colors

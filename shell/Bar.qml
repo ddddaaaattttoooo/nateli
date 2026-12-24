@@ -78,6 +78,7 @@ PanelWindow {
         required property string modelData
         Layout.alignment: Qt.AlignCenter
         sourceComponent: bar.item(modelData)
+        visible: item?.shown ?? true   // a hidden item leaves no hole
         Pill { visible: ShellState.barPills && bar.shown && parent.item !== null && parent.item.visible && parent.width > 0 }
     }
     // CPU, memory, temperature and disk: read only while one of them is on the bar
@@ -124,7 +125,9 @@ PanelWindow {
     GridLayout {
         id: centerGroup
         visible: bar.shown
-        anchors.centerIn: parent
+        // In the middle; a long end group pushes it aside instead of drawing over it.
+        x: Math.round(bar.vertical ? (parent.width - width) / 2 : Math.min((parent.width - width) / 2, endGroup.x - width - 24))
+        y: Math.round(bar.vertical ? Math.min((parent.height - height) / 2, endGroup.y - height - 20) : (parent.height - height) / 2)
         flow: bar.vertical ? GridLayout.TopToBottom : GridLayout.LeftToRight
         rows: bar.vertical ? -1 : 1
         columns: bar.vertical ? 1 : -1
@@ -167,7 +170,8 @@ PanelWindow {
         id: media
         BarText {
             readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? null
-            visible: player !== null && !bar.vertical
+            readonly property bool shown: player !== null && !bar.vertical
+            visible: shown
             width: Math.min(implicitWidth, 220)
             elide: Text.ElideRight
             text: "󰎆 " + (player?.trackTitle || player?.identity || "")
@@ -198,7 +202,7 @@ PanelWindow {
     }
     Component { id: cpu; BarText { horizontalAlignment: Text.AlignHCenter; text: "󰍛" + ShellState.barSep + Math.round((bar.sys?.cpu ?? 0) * 100) + "%" } }
     Component { id: ram; BarText { horizontalAlignment: Text.AlignHCenter; text: "󰘚" + ShellState.barSep + Math.round((bar.sys?.ram ?? 0) * 100) + "%" } }
-    Component { id: temp; BarText { visible: (bar.sys?.temp ?? -1) >= 0; horizontalAlignment: Text.AlignHCenter; text: "󰔏" + ShellState.barSep + (bar.sys?.temp ?? 0) + "°" } }
+    Component { id: temp; BarText { readonly property bool shown: (bar.sys?.temp ?? -1) >= 0; visible: shown; horizontalAlignment: Text.AlignHCenter; text: "󰔏" + ShellState.barSep + (bar.sys?.temp ?? 0) + "°" } }
     Component { id: disk; BarText { horizontalAlignment: Text.AlignHCenter; text: "󰋊" + ShellState.barSep + Math.round((bar.sys?.disk ?? 0) * 100) + "%" } }
     Component {
         id: power

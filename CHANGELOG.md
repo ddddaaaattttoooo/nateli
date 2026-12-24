@@ -52,6 +52,16 @@ Gaming
 - Hybrid laptops: games run on the fast GPU, switchable in Toggles
 
 Fixes
+- XFCE on Wayland: Super+L and Lock did nothing; it locks now
+- GNOME and GTK apps stayed white in dark themes
+- LXQt: black tray icons at the first login
+- i3 started every desktop portal, so file dialogs opened slowly
+- River: turning off mouse acceleration did nothing
+- Hidden bar items left a hole, and a full bar drew over the clock
+- Bigger text, the weather place and moving a bar item could lose half of the change
+- Notifications with their own time stayed open far too long
+- Displays: a rotation you do not keep is undone after 15 seconds, like the resolution
+- Saved setup: Game mode choices and outer gaps were not kept
 - Limine ignored boot timeout and default kernel; timeout 0 skipped the menu
 - Newer Nvidia cards got nouveau
 - Rescue USB missed installs that never booted, didn't mount /boot/efi

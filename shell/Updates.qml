@@ -6,7 +6,8 @@ import Quickshell.Io
 BarText {
     id: root
     property int count: 0
-    visible: count > 0
+    readonly property bool shown: count > 0
+    visible: shown
     text: "󰚰" + ShellState.barSep + count
 
     Process {
