@@ -1,5 +1,6 @@
 """Install the environment and optional apps, retrying transient mirror failures."""
 import subprocess
+import time
 
 import libcalamares
 
@@ -25,6 +26,7 @@ def run_xbps(command, retries):
             )
             if attempt == retries:
                 raise
+            time.sleep(5 * attempt)   # a short network drop: trying again at once fails again
 
 
 def run():
@@ -59,6 +61,7 @@ def run():
             if isinstance(packages, list)
         )
         completed = 0
+        skipped = []
         for operation in operations:
             for action, packages in operation.items():
                 if action == "source":
@@ -74,9 +77,7 @@ def run():
                             try:
                                 run_xbps(["xbps-install", "-Sy", package], retries)
                             except subprocess.CalledProcessError:
-                                libcalamares.utils.warning(
-                                    "void-packages: could not install optional package {}".format(package)
-                                )
+                                skipped.append(package)
                             completed += 1
                 elif action in ("remove", "try_remove"):
                     for package in packages:
@@ -93,6 +94,14 @@ def run():
                     raise ValueError("unsupported package operation: {}".format(action))
                 if total:
                     libcalamares.job.setprogress(min(0.99, completed / total))
+        # Once more at the end: a longer network drop must not leave a chosen desktop out.
+        for package in skipped:
+            try:
+                run_xbps(["xbps-install", "-Sy", package], 1)
+            except subprocess.CalledProcessError:
+                libcalamares.utils.warning(
+                    "void-packages: could not install optional package {}".format(package)
+                )
     except (ValueError, subprocess.CalledProcessError) as error:
         return (
             "Environment installation failed",

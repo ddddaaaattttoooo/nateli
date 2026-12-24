@@ -4,6 +4,7 @@ import glob
 import os
 import shutil
 import subprocess
+import time
 
 import libcalamares
 
@@ -64,14 +65,20 @@ def run():
         cmd += ["-R", r]
     cmd += pkgs
     libcalamares.utils.debug("void-bootstrap: " + " ".join(cmd))
-    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     done = 0
-    for line in proc.stdout:
-        libcalamares.utils.debug(line.rstrip())
-        if line.startswith(("Downloading", "Unpacking", "Configuring")):
-            done += 1
-            libcalamares.job.setprogress(min(0.99, done / (3.0 * max(len(pkgs) * 8, 1))))
-    rc = proc.wait()
+    # One failed download ends xbps-install: try again, it keeps what it already has.
+    for attempt in range(1, 4):
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        for line in proc.stdout:
+            libcalamares.utils.debug(line.rstrip())
+            if line.startswith(("Downloading", "Unpacking", "Configuring")):
+                done += 1
+                libcalamares.job.setprogress(min(0.99, done / (3.0 * max(len(pkgs) * 8, 1))))
+        rc = proc.wait()
+        if rc == 0 or attempt == 3:
+            break
+        libcalamares.utils.warning("void-bootstrap: xbps-install failed ({}), attempt {}/3".format(rc, attempt))
+        time.sleep(5 * attempt)
     # Environment/app installs run inside the target and need DNS there.
     try:
         shutil.copy2("/etc/resolv.conf", os.path.join(root, "etc/resolv.conf"), follow_symlinks=True)
