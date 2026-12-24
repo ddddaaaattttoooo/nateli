@@ -2,7 +2,7 @@
 # Quickshell-based shell from shell/ in the Nateli repo.
 pkgname=nateli-shell
 version=0.1.0
-revision=15
+revision=16
 depends="nateli-shell-ui-${version}_${revision} nateli-theme python3 curl rofi font-hack-ttf nerd-fonts-symbols-ttf NetworkManager pipewire wireplumber upower brightnessctl polkit-gnome wlr-randr swaylock swayidle wlopm grim slurp wl-clipboard cliphist wlsunset libnotify qt6ct swaybg river-bedload"
 short_desc="Nateli Linux shell for window managers (Quickshell)"
 maintainer="Nateli Linux <nateli@invalid>"
@@ -51,11 +51,15 @@ do_install() {
 
 nateli-shell-ui_package() {
 	short_desc+=" - settings window and shell UI files"
-	depends="quickshell nateli-theme nateli-settings"
+	depends="quickshell nateli-theme nateli-settings python3 curl"
+	replaces="nateli-shell<${version}_16"
 	pkg_install() {
 		vmove usr/share/nateli/shell
 		vbin ${FILESDIR}/nateli-settings-app
 		vbin ${FILESDIR}/src/wm/nateli-wifi-join
 		vinstall ${FILESDIR}/nateli-settings.desktop 644 usr/share/applications
+		# Settings, themes and the first login use these on KDE, XFCE, LXQt and Cinnamon too
+		vmove usr/bin/nateli-look
+		vmove usr/bin/nateli-setup
 	}
 }

@@ -17,4 +17,9 @@ for name, pkgs in found:
     if not m or sorted(m.group(1).split()) != want:
         bad.append(name)
 assert not bad, "installer and nateli-ctl extras differ for: " + ", ".join(bad)
+
+# KDE, XFCE, LXQt and Cinnamon get nateli-shell-ui without nateli-shell: what Settings and themes run must be in it.
+ui = open(os.path.join(here, "../../srcpkgs/nateli-shell/template")).read().split("nateli-shell-ui_package()")[1]
+for tool in ("nateli-look", "nateli-setup"):
+    assert "vmove usr/bin/%s\n" % tool in ui, tool + " is not in nateli-shell-ui"
 print("environment packs: all checks passed")
