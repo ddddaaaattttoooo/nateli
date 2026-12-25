@@ -108,6 +108,16 @@ SettingsPage {
     }
 
     RowLayout {
+        visible: page.wired !== ""
+        spacing: 10
+        Text {
+            textFormat: Text.PlainText
+            text: "󰈀  " + I18n.t("Ethernet") + ": " + I18n.t("Connected")
+            color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize
+        }
+        SettingsButton { label: I18n.t("Advanced"); onClicked: { page.editingWifi = false; page.editing = page.editing === page.wired ? "" : page.wired } }
+    }
+    RowLayout {
         spacing: 10
         SettingsButton {
             label: page.wifiOn ? I18n.t("Wi-Fi is on") : I18n.t("Wi-Fi is off")
@@ -116,13 +126,6 @@ SettingsPage {
         }
         SettingsButton { visible: page.wifiOn; label: I18n.t("Scan again"); onClicked: page.rescan() }
         SettingsButton { visible: page.wifiOn; label: I18n.t("Hidden network"); onClicked: page.hidden = !page.hidden }
-        Text {
-            textFormat: Text.PlainText
-            visible: page.wired !== ""
-            text: I18n.t("Cable: connected (") + page.wired + ")"
-            color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
-        }
-        SettingsButton { visible: page.wired !== ""; label: I18n.t("Advanced"); onClicked: { page.editingWifi = false; page.editing = page.editing === page.wired ? "" : page.wired } }
     }
 
     // Join a network that does not show its name. Password goes on stdin.

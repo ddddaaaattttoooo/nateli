@@ -1,0 +1,15 @@
+#!/bin/sh
+# nateli-speaker-awake: the kernel powers the speaker chip down after 1 s of silence, and waking it cuts off
+# or delays the start of the next sound. Keep that chip on. HDMI sound chips on graphics cards are left
+# alone: an awake one would keep the whole card awake on battery.
+# NATELI_HDA: another folder than /sys/bus/hdaudio/devices, NATELI_TRIES: how often to look (tests).
+i=0
+while [ $i -lt "${NATELI_TRIES:-15}" ]; do   # the sound driver can appear a while after boot and resets this once
+	for c in "${NATELI_HDA:-/sys/bus/hdaudio/devices}"/*; do
+		[ -w "$c/power/control" ] || continue
+		case $(cat "$c/vendor_id" 2>/dev/null) in 0x10de*|0x1002*|0x8086*|'') continue;; esac
+		[ "$(cat "$c/power/control")" = on ] || echo on > "$c/power/control"
+	done
+	i=$((i+1)); [ $i -lt "${NATELI_TRIES:-15}" ] && sleep 2
+done
+exit 0

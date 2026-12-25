@@ -105,6 +105,11 @@ grep -qx 'GRUB_CMDLINE_LINUX_DEFAULT="loglevel=4 modprobe.blacklist=nouveau rd.d
 rm "$r4"/usr/lib/modules/*/kernel/nvidia.ko.zst; rep4
 grep -qx 'GRUB_CMDLINE_LINUX_DEFAULT="loglevel=4"' "$r4/etc/default/grub" || { echo "FAIL nateli-repair: nouveau still blocked without Nvidia"; exit 1; }
 rm -rf "$r4"
+# Speaker chip stays on, HDMI chips of graphics cards may sleep.
+r5=$(mktemp -d); for c in 10ec0298 10de0099 8086281f; do mkdir -p "$r5/$c/power"; echo "0x$c" > "$r5/$c/vendor_id"; echo auto > "$r5/$c/power/control"; done
+NATELI_HDA=$r5 NATELI_TRIES=1 sh "$here/files/nateli-speaker-awake"
+[ "$(cat "$r5"/*/power/control | tr '\n' ' ')" = "auto on auto " ] || { echo "FAIL nateli-speaker-awake"; exit 1; }
+rm -rf "$r5"
 # Hybrid laptop from 0.3: Nvidia framebuffer turned off in modprobe and the boot options.
 r3=$T/repair3; hs=$T/hsys; mkdir -p "$r3/usr/lib/modprobe.d" "$r3/etc/modprobe.d" "$r3/etc/default" "$hs/bus/pci/devices/a" "$hs/bus/pci/devices/b"
 : > "$r3/usr/lib/modprobe.d/nvidia.conf"; echo 0x030000 > "$hs/bus/pci/devices/a/class"; echo 0x8086 > "$hs/bus/pci/devices/a/vendor"

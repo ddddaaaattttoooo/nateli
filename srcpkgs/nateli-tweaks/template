@@ -2,7 +2,7 @@
 # Settings based on CachyOS-Settings (https://github.com/CachyOS/CachyOS-Settings, GPL-3.0).
 pkgname=nateli-tweaks
 version=0.1.0
-revision=23
+revision=25
 depends="zramen earlyoom irqbalance power-profiles-daemon lm_sensors xmirror curl python3 libspa-bluetooth"
 short_desc="Nateli Linux performance tweaks (zram, sysctl, I/O schedulers, ntsync)"
 maintainer="Nateli Linux <nateli@invalid>"
@@ -16,6 +16,7 @@ do_install() {
 		vinstall ${FILESDIR}/${f}.rules 644 usr/lib/udev/rules.d
 	done
 	vinstall ${FILESDIR}/amdgpu.conf 644 usr/lib/modprobe.d
+	vinstall ${FILESDIR}/50-nateli-nvidia.conf 644 usr/lib/dracut/dracut.conf.d
 	vinstall ${FILESDIR}/blacklist-watchdog.conf 644 usr/lib/modprobe.d
 	vinstall ${FILESDIR}/ntsync.conf 644 usr/lib/modules-load.d
 	vinstall ${FILESDIR}/20-audio.conf 644 etc/security/limits.d
@@ -46,6 +47,7 @@ do_install() {
 	vinstall ${FILESDIR}/nateli-user-fixups 755 usr/libexec/nateli
 	vinstall ${FILESDIR}/nateli-elogind-start 755 usr/libexec/nateli
 	vinstall ${FILESDIR}/nateli-repair 755 usr/libexec/nateli
+	vinstall ${FILESDIR}/nateli-speaker-awake 755 usr/libexec/nateli
 	vinstall ${FILESDIR}/nateli-xfce-lock 755 usr/libexec/nateli
 
 	# Lowest RAM/CPU/GPU defaults for the desktops (users can still change them).

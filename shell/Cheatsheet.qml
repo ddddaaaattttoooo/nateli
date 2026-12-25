@@ -13,6 +13,8 @@ Overlay {
 
     property var binds: []
     readonly property bool hasWorkspaces: !/driftwm/i.test(Quickshell.env("XDG_CURRENT_DESKTOP") ?? "")
+    // Niri and the others have no scratchpad, the keys do nothing there.
+    readonly property bool hasScratchpad: /sway|i3|river/i.test(Quickshell.env("XDG_CURRENT_DESKTOP") ?? "")
     function keyOf(action) { const b = binds.find(x => x.action === action); return b ? b.key : "" }
     // Workspaces 1-9 as one row when they follow the same pattern (super+1 ... super+9).
     function range(prefix, label) {
@@ -33,7 +35,7 @@ Overlay {
         if (group === "Workspaces") {
             if (!hasWorkspaces) return []
             return range("workspace-", "Go to workspace").concat(range("move-to-workspace-", "Send window to workspace"))
-                .concat(binds.filter(b => /scratchpad/.test(b.action)).map(b => ({ key: b.key, label: KeyNames.label(b.action) })))
+                .concat(binds.filter(b => hasScratchpad && /scratchpad/.test(b.action)).map(b => ({ key: b.key, label: KeyNames.label(b.action) })))
         }
         // Keys already in the big tiles, directions and workspaces are shown once, elsewhere.
         const tiles = essentials.map(e => keyOf(e.action))

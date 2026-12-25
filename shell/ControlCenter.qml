@@ -16,6 +16,7 @@ Overlay {
     property bool btLinked: false     // /var/service/bluetoothd is linked (BlueZ does not D-Bus activate)
     property bool wantBt: false       // the user asked for Bluetooth: power it on when the adapter shows up
     property string ssid: ""          // connected Wi-Fi, shown on the tile
+    property bool wired: false        // a network cable is connected
     property string expanded: ShellState.controlExpand   // "wifi" / "bt": that list is slid open
     property real brightness: -1          // -1 = no backlight (desktop PC): row hidden
     readonly property var sink: Pipewire.defaultAudioSink
@@ -42,9 +43,9 @@ Overlay {
         stdout: StdioCollector { onStreamFinished: { cc.wifiOn = text.trim() === "enabled"; if (cc.wifiOn) cc.endAirplane(); ssidState.running = true } } }
     Process { id: ssidState; command: ["nmcli", "-t", "-f", "TYPE,STATE,CONNECTION", "device"]
         stdout: StdioCollector { onStreamFinished: {
-            let s = ""
-            for (const l of text.split("\n")) { const f = l.split(":"); if (f[0] === "wifi" && f[1] === "connected") s = f.slice(2).join(":") }
-            cc.ssid = s } } }
+            let s = "", w = false
+            for (const l of text.split("\n")) { const f = l.split(":"); if (f[0] === "wifi" && f[1] === "connected") s = f.slice(2).join(":"); if (f[0] === "ethernet" && f[1] === "connected") w = true }
+            cc.ssid = s; cc.wired = w } } }
     property string themeName: ""
     property bool btBeforeAirplane: false
     readonly property bool airplane: !cc.wifiOn && !(cc.bt?.enabled ?? false) && cc.airplaneSet
@@ -107,10 +108,11 @@ Overlay {
                 Layout.fillWidth: true
                 columns: 2
                 columnSpacing: 8; rowSpacing: 8
-                Tile { icon: cc.wifiOn ? "󰤨" : "󰤭"; label: I18n.t("Wi-Fi"); detail: !cc.wifiOn ? I18n.t("Off") : cc.ssid || I18n.t("Not connected"); on: cc.wifiOn
+                Tile { icon: cc.wired ? "󰈀" : cc.wifiOn ? "󰤨" : "󰤭"; label: cc.wired ? I18n.t("Ethernet") : I18n.t("Wi-Fi"); detail: cc.wired ? I18n.t("Connected") : !cc.wifiOn ? I18n.t("Off") : cc.ssid || I18n.t("Not connected"); on: cc.wired || cc.wifiOn
                        arrow: true; expanded: cc.expanded === "wifi"
-                       onExpand: { if (!cc.wifiOn) cc.run(["nmcli", "radio", "wifi", "on"], wifiState); cc.toggleList("wifi") }
-                       onClicked: cc.run(["nmcli", "radio", "wifi", cc.wifiOn ? "off" : "on"], wifiState) }
+                       onExpand: { if (!cc.wifiOn && !cc.wired) cc.run(["nmcli", "radio", "wifi", "on"], wifiState); cc.toggleList("wifi") }
+                       // On a cable the tile opens the list: switching Wi-Fi off there would look like nothing happened.
+                       onClicked: { if (cc.wired) cc.toggleList("wifi"); else cc.run(["nmcli", "radio", "wifi", cc.wifiOn ? "off" : "on"], wifiState) } }
                 Tile { icon: "󰂯"; label: I18n.t("Bluetooth")
                        detail: cc.bt ? (!cc.bt.enabled ? I18n.t("Off") : cc.btConnected.length ? (cc.btConnected[0].name || I18n.t("Connected")) : I18n.t("On")) : cc.btLinked ? I18n.t("No adapter") : I18n.t("Off")
                        on: cc.bt?.enabled ?? false

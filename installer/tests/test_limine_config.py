@@ -29,6 +29,32 @@ assert module.config([], wallpaper=True, wallpaper_hash="e" * 128).count("nateli
 
 # Other systems on EFI partitions: Windows by its known loader, other distros by grub/shim, ours skipped.
 import tempfile
+# The kernel hook must be a file in post-install (it once became a folder and never ran).
+tpl = open(os.path.join(os.path.dirname(path), "../template")).read()
+assert "kernel-hook 755 etc/kernel.d/${hook} 60-nateli-limine" in tpl
+# Copying kernels: a rebuilt initramfs replaces the old one, removed kernels go, a full partition is reported.
+with tempfile.TemporaryDirectory() as boot, tempfile.TemporaryDirectory() as efi:
+    def put(d, name, text):
+        with open(os.path.join(d, name), "w") as f:
+            f.write(text)
+    for name in ("vmlinuz-7", "initramfs-7.img", "vmlinuz-6", "initramfs-6.img", "vmlinuz-5"):
+        put(boot, name, "new " + name)
+    put(efi, "initramfs-7.img", "old")
+    put(efi, "vmlinuz-4", "gone")
+    assert [k[0] for k in module.copy_kernels(boot, efi)] == ["6", "7"]
+    assert sorted(os.listdir(efi)) == ["initramfs-6.img", "initramfs-7.img", "vmlinuz-6", "vmlinuz-7"]
+    assert open(os.path.join(efi, "initramfs-7.img")).read() == "new initramfs-7.img"
+    put(boot, "initramfs-7.img", "x" * 50)
+    usage = module.shutil.disk_usage
+    module.shutil.disk_usage = lambda p: type("U", (), {"free": 5})
+    try:
+        module.copy_kernels(boot, efi)
+        raise AssertionError("a full EFI partition was not reported")
+    except SystemExit as e:
+        assert "full" in str(e)
+    finally:
+        module.shutil.disk_usage = usage
+    assert open(os.path.join(efi, "initramfs-7.img")).read() == "new initramfs-7.img"
 esp = tempfile.mkdtemp()
 for rel in ("EFI/Microsoft/Boot/bootmgfw.efi", "EFI/ubuntu/shimx64.efi", "EFI/ubuntu/grubx64.efi",
             "EFI/nateli/grubx64.efi", "EFI/BOOT/BOOTX64.EFI", "EFI/limine/BOOTX64.EFI",

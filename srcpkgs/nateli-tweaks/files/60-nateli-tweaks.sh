@@ -1,6 +1,8 @@
 # Sourced by runit stage 1.
 # Better performance for apps using tcmalloc (CachyOS thp.conf; Void has no tmpfiles.d at boot).
 [ -w /sys/kernel/mm/transparent_hugepage/defrag ] && echo defer+madvise > /sys/kernel/mm/transparent_hugepage/defrag
+# Speakers answer at once (in the background: the sound driver may come up later).
+[ -x /usr/libexec/nateli/nateli-speaker-awake ] && setsid /usr/libexec/nateli/nateli-speaker-awake >/dev/null 2>&1 &
 # Passwordless sudo from the settings app never survives a reboot.
 rm -f /etc/sudoers.d/90-nateli-nopasswd
 # System name: Nateli. Void's base-files owns /usr/lib/os-release and links /etc/os-release to it,
