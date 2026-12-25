@@ -253,7 +253,7 @@ def setup_ly(root):
                      # new user = "FileNotFound" at login. A file directly in home always works.
                      ("session_log", ".ly-session.log"),
                      # Hide the "shell" and "xinitrc" entries: no ~/.xinitrc exists, and a text
-                     # console is still on Ctrl+Alt+F3.
+                     # console is still on Ctrl+Alt+F1.
                      ("shell", "false"), ("xinitrc", "null")) + (
                      # Session bus for every session (wrapper from nateli-tweaks).
                      (("setup_cmd", "/usr/share/nateli/ly/ly-setup.sh"),)

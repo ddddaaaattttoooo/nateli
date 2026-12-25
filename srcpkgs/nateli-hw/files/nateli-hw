@@ -27,6 +27,7 @@ ACTION=${ACTION:-list}
 
 pkgs=""
 headers=""
+extra=""     # nice to have: installed on its own, so it can never stop the graphics drivers
 add() { for p; do case " $pkgs " in *" $p "*) ;; *) pkgs="$pkgs $p" ;; esac; done; }
 addh() { for p; do headers="$headers $p"; add "$p"; done; }
 
@@ -84,7 +85,7 @@ esac
 
 # MSI laptops: msi-ec gives the battery charge limit (Settings > Power) and fan modes.
 if grep -q '^Micro-Star' "$SYS/class/dmi/id/sys_vendor" 2>/dev/null && ls "$SYS"/class/power_supply/BAT* >/dev/null 2>&1; then
-	add msi-ec
+	extra=msi-ec
 	for k in $(xbps-query -r "$ROOT" -l 2>/dev/null | awk '{print $2}' | sed -n 's/^\(linux[0-9][0-9.]*\)-[0-9].*/\1/p'); do
 		addh "$k-headers"
 	done
@@ -117,12 +118,17 @@ if [ "$ACTION" = clean ]; then
 	exit 0
 fi
 if [ "$ACTION" = list ]; then
-	echo "$pkgs"
+	echo "$pkgs${extra:+ $extra}"
 else
+	# Installer: the packages carried on the ISO were copied into the new system.
+	repo=
+	[ "$ROOT" != / ] && [ -d "$ROOT/var/cache/nateli-install-repo" ] && repo="-R $ROOT/var/cache/nateli-install-repo"
 	# headers first: in the same xbps transaction as DKMS, its trigger can run before
 	# the kernel's build symlink exists and skip that kernel.
 	# shellcheck disable=SC2086
-	[ -z "$headers" ] || xbps-install -r "$ROOT" -Sy $headers
+	[ -z "$headers" ] || xbps-install -r "$ROOT" $repo -Sy $headers
 	# shellcheck disable=SC2086
-	xbps-install -r "$ROOT" -Sy $pkgs
+	xbps-install -r "$ROOT" $repo -Sy $pkgs
+	# shellcheck disable=SC2086
+	[ -z "$extra" ] || xbps-install -r "$ROOT" $repo -y $extra || echo "nateli-hw: $extra not installed, going on without it" >&2
 fi

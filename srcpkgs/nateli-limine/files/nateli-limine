@@ -24,7 +24,6 @@ def config(kernels, snapshots=(), others=(), cmdline="preempt=full",
              # Nateli look: white on black, "Nateli Linux" on top
              "interface_branding: Nateli Linux", "interface_branding_colour: ffffff",
              "interface_help_colour: 9a9a9a", "interface_help_colour_bright: ffffff",
-             "term_background: 000000", "term_foreground: ffffff",
              # same size on every screen: the native mode made the menu tiny on high-resolution
              # laptops and the 1080p wallpaper didn't line up. Screens without this mode keep
              # their own. The key help line covered the wallpaper's logo: hidden.
@@ -34,7 +33,9 @@ def config(kernels, snapshots=(), others=(), cmdline="preempt=full",
         # the hash lets it show under Secure Boot too, where Limine skips unhashed wallpapers.
         lines += ["wallpaper: boot():/EFI/limine/nateli-wallpaper.png" + ("#" + wallpaper_hash if wallpaper_hash else ""),
                   "wallpaper_style: stretched",
-                  "term_background: ff000000", "term_foreground: d0d0d0", "term_margin: 120"]
+                  "term_background: ff000000", "term_foreground: d0d0d0", "term_margin: 120", "term_font_scale: 2x2"]
+    else:   # Limine uses the first of two equal keys: write each color once
+        lines += ["term_background: 000000", "term_foreground: ffffff"]
     lines.append("")
 
     def version_key(kernel):

@@ -61,6 +61,12 @@ got=$(NATELI_HW_SYS="$t/amd/sys" NATELI_HW_CPUINFO="$t/amd/cpuinfo" NATELI_HW_DA
 # MSI laptop: msi-ec (battery charge limit) with kernel headers; not on an MSI desktop.
 m=$(mktemp -d); mkdir -p "$m/class/dmi/id" "$m/class/power_supply/BAT1" "$m/bus/pci/devices"; echo "Micro-Star International Co., Ltd." > "$m/class/dmi/id/sys_vendor"; : > "$m/cpu"
 NATELI_HW_SYS=$m NATELI_HW_CPUINFO=$m/cpu sh "$here/../files/nateli-hw" | grep -qw msi-ec || { echo "FAIL nateli-hw: no msi-ec on MSI laptop"; exit 1; }
+# A missing msi-ec must not stop the graphics drivers (it did on a real MSI: no driver at all, black desktops).
+mkdir -p "$m/bin" "$m/bus/pci/devices/1"; echo 0x030000 > "$m/bus/pci/devices/1/class"; echo 0x8086 > "$m/bus/pci/devices/1/vendor"; echo 0x9a60 > "$m/bus/pci/devices/1/device"
+printf '#!/bin/sh\necho "$*" >> "%s/log"\ncase "$*" in *msi-ec*) exit 2 ;; esac\n' "$m" > "$m/bin/xbps-install"
+printf '#!/bin/sh\n' > "$m/bin/xbps-query"; chmod +x "$m/bin/"*
+PATH="$m/bin:$PATH" NATELI_HW_SYS=$m NATELI_HW_CPUINFO=$m/cpu sh "$here/../files/nateli-hw" install 2>/dev/null || { echo "FAIL nateli-hw: a missing msi-ec fails the install"; exit 1; }
+grep mesa-dri "$m/log" | grep -qv msi-ec || { echo "FAIL nateli-hw: drivers and msi-ec in one step"; exit 1; }
 rm -r "$m/class/power_supply/BAT1"
 NATELI_HW_SYS=$m NATELI_HW_CPUINFO=$m/cpu sh "$here/../files/nateli-hw" | grep -qw msi-ec && { echo "FAIL nateli-hw: msi-ec on MSI desktop"; exit 1; }
 rm -rf "$m"
