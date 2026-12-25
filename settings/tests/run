@@ -168,6 +168,15 @@ both="river sway nautilus nateli-theme nateli-shell xdg-desktop-portal-wlr xdg-d
 out=$(NATELI_INSTALLED="$both" $ctl extras remove river)
 echo "$out" | grep -qx "would run: xbps-remove -Ry river" || fail "river remove took shared packages: $out"
 NATELI_INSTALLED="river nautilus nateli-theme nateli-shell xdg-desktop-portal-wlr xdg-desktop-portal-gtk ly" $ctl extras remove river 2>/dev/null && fail "last desktop removed"
+xf="xfce4-panel xfce4-session xfce4-settings xfconf xfdesktop xfwm4 xfce4-power-manager xfce4-appfinder Thunar thunar-volman exo xfce4-notifyd xfce4-screensaver tumbler"
+w="nautilus nateli-theme nateli-shell xdg-desktop-portal-wlr xdg-desktop-portal-gtk ly labwc sway"
+out=$(NATELI_INSTALLED="$w papirus-icon-theme xdg-desktop-portal-gtk upower elogind swaylock $xf nateli-shell-ui" $ctl extras remove xfce 2>&1) || true
+case $out in *" elogind"*) fail "XFCE takes elogind along: $out" ;; esac
+# a package another app needs stays, the rest of the pack goes
+mkdir -p "$t/fx"; printf '#!/bin/sh\n[ "$1 $2" = "-X fastfetch" ] && echo hyfetch-2.0_1; exit 0\n' > "$t/fx/xbps-query"; printf '#!/bin/sh\nexit 1\n' > "$t/fx/xbps-remove"; chmod 755 "$t/fx/xbps-query" "$t/fx/xbps-remove"
+out=$(PATH="$t/fx:$PATH" $ctl extras remove terminal)
+[ "$out" = "would run: xbps-pkgdb -m auto fastfetch
+would run: xbps-remove -Ry fish-shell starship" ] || fail "shared package: $out"
 out=$(NATELI_INSTALLED="fish-shell starship fastfetch" $ctl extras remove terminal)
 echo "$out" | grep -qx "would run: xbps-remove -Ry fish-shell starship fastfetch" || fail "terminal remove: $out"
 $ctl battery get | grep -qx "battery=unsupported" || fail "battery unsupported"

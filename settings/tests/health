@@ -75,12 +75,19 @@ run
 [ "$rc" = 2 ] || fail "full disk exited $rc"
 line 'fail disk: / 2% free'
 
+# What Nateli itself changes or leaves out is not a broken package.
+base
+mkdir -p "$t/etc/xbps.d"; printf '%s\n' 'noextract=/usr/share/xsessions/gnome*.desktop' > "$t/etc/xbps.d/30-x.conf"
+printf '%s\n' 'ERROR: base-files: broken symlink /etc/os-release (target: /usr/lib/os-release)' 'ERROR: runit-void: hash mismatch for /etc/runit/1.' \
+	'ERROR: runit-void: files check FAILED.' 'ERROR: gnome-session: unexistent file /usr/share/xsessions/gnome-xorg.desktop.' > "$t/fake/xbps-pkgdb"
+run
+line 'ok packages: all packages intact'
 # Broken packages: fail with the first reported problem.
 base
 printf 'ERROR: foo-1.0_1: hash mismatch\n' > "$t/fake/xbps-pkgdb"
 run
 [ "$rc" = 2 ] || fail "broken package exited $rc"
-line 'fail packages: ERROR: foo-1.0_1: hash mismatch'
+line 'fail packages: foo-1.0_1: hash mismatch'
 
 # Nvidia: module missing for a kernel is a warning, all modules built is ok.
 base

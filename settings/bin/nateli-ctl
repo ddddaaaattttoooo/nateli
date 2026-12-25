@@ -103,6 +103,13 @@ battery_file() { # charge limit control of the first battery that has one
 	return 1
 }
 
+orphans() { [ "$DRY" = 1 ] || xbps-query -O 2>/dev/null | sed 's/-[^-]*$//' || true; }
+needed_by() { # pkg -> installed packages that need it
+	if [ -n "${NATELI_REVDEPS+x}" ]; then echo "$NATELI_REVDEPS"
+	elif [ -z "${NATELI_INSTALLED+x}" ]; then xbps-query -X "$1" 2>/dev/null || true
+	fi | sed 's/-[^-]*$//'
+}
+
 die() { echo "nateli-ctl: $*" >&2; exit 1; }
 inlist() { case " $2 " in *" $1 "*) return 0 ;; esac; return 1; }
 run() { [ "$DRY" = 1 ] && echo "would run: $*" || "$@"; }
@@ -370,11 +377,40 @@ extras)
 			fi
 			# only what no other pack lists: packs share ly, the shell, theme, file manager and portals.
 			# removing River once took all of those with it.
-			shared=""; for k in $PACKS; do [ "$k" = "$2" ] || shared="$shared $(pack_pkgs "$k")"; done
-			own=""; for x in $pkgs; do inlist "$x" "$shared" || own="$own $x"; done
+			# a pack counts when at least half of what only it lists is installed (XFCE lists labwc too, but may not be here).
+			only=$(for k in $PACKS; do pack_pkgs "$k"; done | tr ' ' '\n' | sort | uniq -u | tr '\n' ' ')
+			shared=""
+			for k in $PACKS; do
+				[ "$k" != "$2" ] || continue
+				has=0; no=0; for x in $(pack_pkgs "$k"); do inlist "$x" "$only" || continue; if installed "$x"; then has=$((has + 1)); else no=$((no + 1)); fi; done
+				[ "$has" -lt "$no" ] || shared="$shared $(pack_pkgs "$k")"
+			done
+			own=""; for x in $pkgs; do inlist "$x" "$shared $CORE_PKGS" || own="$own $x"; done
+			# one that another app needs stays (xbps would refuse the whole removal); it goes when that app does
+			keep=""; more=1
+			# shellcheck disable=SC2086
+			[ -z "$own" ] || [ -n "${NATELI_INSTALLED+x}" ] || ! xbps-remove -Rny $own >/dev/null 2>&1 || more=0   # all of it can go
+			while [ "$more" = 1 ]; do
+				more=0; left=""
+				for x in $own; do
+					for d in $(needed_by "$x"); do inlist "$d" "$own" || { keep="$keep $x"; more=1; continue 2; }; done
+					left="$left $x"
+				done
+				own=$left
+			done
+			for x in $keep; do run xbps-pkgdb -m auto "$x"; done
 			[ -n "$own" ] || die "nothing to remove: other packs use all of $2's packages"
 			# shellcheck disable=SC2086
+			before=$(orphans)
 			run xbps-remove -Ry $own
+			# xbps leaves packages that need each other (100 of KDE's): what nothing needs since this removal goes too
+			i=0; while [ "$DRY" != 1 ] && [ $i -lt 9 ]; do
+				i=$((i + 1)); new=""
+				for x in $(orphans); do inlist "$x" "$(echo $before) $CORE_PKGS" || new="$new $x"; done
+				[ -n "$new" ] || break
+				# shellcheck disable=SC2086
+				xbps-remove -Ry $new || break
+			done
 			[ "$2" = sway ] && [ ! -x "$R/usr/bin/sway" ] && rm -f "$R/usr/share/wayland-sessions/nateli-sway.desktop"
 			# a removed desktop leaves the login screen at the next logout
 			inlist "$2" "$envs" && [ -z "$R" ] && [ "$(id -u)" = 0 ] && : > /run/nateli-ly-refresh || true

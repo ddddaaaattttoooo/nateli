@@ -169,6 +169,11 @@ echo night > "$t/phase"; $nt sun tick
 [ "$($nt current)" = gruvbox ] || { echo "FAIL: sun night theme"; exit 1; }
 echo day > "$t/phase"; $nt sun tick; echo night > "$t/phase"; $nt sun tick
 [ "$($nt current)" = gruvbox ] || { echo "FAIL: sun back to night"; exit 1; }
+# a light pick is for the day, never the night
+echo day > "$t/phase"; $nt sun tick; $nt set tsa-sky >/dev/null
+echo night > "$t/phase"; $nt sun tick; [ "$($nt current)" = gruvbox ] || { echo "FAIL: light theme at night"; exit 1; }
+echo day > "$t/phase"; $nt sun tick; [ "$($nt current)" = tsa-sky ] || { echo "FAIL: light pick by day"; exit 1; }
+echo night > "$t/phase"
 printf 'DARK=../../etc\nPHASE=day\n' > "$XDG_CONFIG_HOME/nateli/sun"; $nt sun tick
 [ "$($nt current)" = mono ] || { echo "FAIL: bad DARK not replaced by mono"; exit 1; }
 $nt sun off >/dev/null; [ "$($nt sun status)" = off ] || { echo "FAIL: sun off"; exit 1; }

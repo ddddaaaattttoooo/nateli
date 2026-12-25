@@ -119,15 +119,19 @@ else
 fi
 
 # broken packages: xbps-pkgdb -a audits files, dependencies and the pkgdb
-pkgout=$(run xbps-pkgdb xbps-pkgdb -a)
+pkgout=$(run xbps-pkgdb sh -c 'xbps-pkgdb -a 2>&1')   # it reports on stderr
 audited=1
 if [ -z "$FAKE" ] && printf '%s\n' "$pkgout" | grep -q 'root directory is writable'; then
 	# a normal user cannot audit installed files; retry with sudo -n, else say it is skipped.
-	pkgout=$(sudo -n xbps-pkgdb -a 2>&1) || pkgout=
-	audited=0
-	printf '%s\n' "$pkgout" | grep -q 'root directory is writable' || audited=1
+	if sudo -n true 2>/dev/null; then pkgout=$(sudo -n xbps-pkgdb -a 2>&1) || true; else audited=0; fi
 fi
-pkgout=$(printf '%s\n' "$pkgout" | grep -v 'root directory is writable') || pkgout=
+# files Nateli itself changes or leaves out are fine, and so is the "files check FAILED" line they cause
+left=$(sed -n 's/^noextract=//p' "$R"/etc/xbps.d/*.conf 2>/dev/null | tr '\n' ' ')
+pkgout=$(printf '%s\n' "$pkgout" | sed -n 's/^ERROR: //p' | while IFS= read -r l; do
+	case $l in *'root directory is writable'*) continue ;; *'files check FAILED'*) continue ;; *' /etc/os-release '* | *' /etc/runit/1.') continue ;; esac
+	set -f; for g in $left; do case $l in *" "$g[\ .]*) continue 2 ;; esac; done
+	printf '%s\n' "$l"
+done)
 if [ "$audited" = 0 ]; then
 	ok packages "not checked, needs root"
 elif [ -n "$pkgout" ]; then
@@ -224,12 +228,13 @@ none) ok firmware "up to date" ;;
 error) warn firmware "could not check for updates" ;;
 esac
 
-# boot time: seconds from power-on to the login screen, from ly's process start
+# boot time: seconds from power-on to the login screen, from the start of ly's runsv
+# (ly itself starts again when the list of desktops changes)
 # tests: $FAKE/boot holds the seconds
 if [ -n "$FAKE" ]; then
 	bt=$(cat "$FAKE/boot" 2>/dev/null || true)
 else
-	bt=; lp=$(pgrep -o -x 'ly|ly-dm' 2>/dev/null || true)
+	bt=; lp=$(pgrep -o -f '^runsv ly$' 2>/dev/null || true)
 	if [ -n "$lp" ]; then
 		up=$(cut -d. -f1 /proc/uptime); el=$(ps -o etimes= -p "$lp" | tr -d ' ')
 		[ -n "$el" ] && bt=$((up - el))
