@@ -28,7 +28,12 @@ exec-arg='--'
 exec='nateli-terminal'
 exec-arg='--'
 
+# Super+L locks, as everywhere else (stock opens a debug window).
+[org.cinnamon.desktop.keybindings]
+looking-glass-keybinding=[]
+
 [org.cinnamon.desktop.keybindings.media-keys]
+screensaver=['<Super>l', '<Primary><Alt>l', 'XF86ScreenSaver']
 # Super+Enter opens the terminal too (same as the window managers); Print uses gnome-screenshot.
 terminal=['<Primary><Alt>t', '<Super>Return']
 # Super+E opens your home folder in Files, as on the window managers.

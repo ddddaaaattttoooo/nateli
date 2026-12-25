@@ -39,6 +39,7 @@ New stuff
 - Theme follows the sun: a light theme you pick is used by day, not saved as the night one
 - Installer: the partition manager is no longer ticked by itself
 - Live USB: Update says to install Nateli first instead of failing with an error
+- Cinnamon: Super+L locks the screen instead of opening a debug window
 - i3: floating windows no longer show a hole with the wallpaper when another window opens
 
 Looks
