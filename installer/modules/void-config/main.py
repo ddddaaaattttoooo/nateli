@@ -474,6 +474,10 @@ def setup_terminal(root):
         if not xbps_install(root, ["kitty"]):
             return
         t = "kitty"
+    # foot is Wayland only: X11 desktops (Cinnamon, i3...) need another one next to it.
+    if t == "foot" and glob.glob(os.path.join(root, "usr/share/xsessions/*.desktop")) \
+            and not any(os.path.exists(os.path.join(root, "usr/bin", o)) for o in TERMINALS if o != "foot"):
+        xbps_install(root, ["kitty"])
     write(root, "/etc/nateli/terminal", t + "\n")
 
 

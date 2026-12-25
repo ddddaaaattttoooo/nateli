@@ -1,6 +1,11 @@
 #!/bin/sh
 # Self-check for nateli-ctl against a fake root. Run: sh settings/tests/run
 set -eu
+# Terminal shortcut: foot only on Wayland, the next one on X11.
+tt=$(mktemp -d); for c in foot kitty; do printf '#!/bin/sh\necho %s\n' $c > "$tt/$c"; chmod +x "$tt/$c"; done; ln -s "$(command -v cat)" "$tt/cat"
+nt=$(dirname "$0")/../bin/nateli-terminal; sed 's#/etc/nateli/terminal#'"$tt"'/pick#' "$nt" > "$tt/nt"; echo foot > "$tt/pick"
+[ "$(PATH=$tt WAYLAND_DISPLAY=wayland-1 /bin/sh "$tt/nt")" = foot ] && [ "$(PATH=$tt WAYLAND_DISPLAY='' /bin/sh "$tt/nt")" = kitty ] || { echo "FAIL nateli-terminal"; exit 1; }
+rm -rf "$tt"
 here=$(cd "$(dirname "$0")/.." && pwd)
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
 export NATELI_ROOT="$t" NATELI_DRY=1

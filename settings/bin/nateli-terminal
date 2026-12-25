@@ -4,6 +4,8 @@
 t=$(cat /etc/nateli/terminal 2>/dev/null)
 for c in $t kitty foot ghostty alacritty wezterm; do
 	command -v "$c" >/dev/null 2>&1 || continue
+	# foot is Wayland only: on Cinnamon, i3 and other X11 desktops take the next one.
+	[ "$c" = foot ] && [ -z "${WAYLAND_DISPLAY:-}" ] && continue
 	if [ "${1:-}" = -e ]; then
 		shift
 		case $c in
@@ -14,5 +16,7 @@ for c in $t kitty foot ghostty alacritty wezterm; do
 	fi
 	exec "$c" "$@"
 done
-echo "nateli-terminal: no terminal installed" >&2
+m="No terminal that works on this desktop is installed. Install kitty."
+echo "nateli-terminal: $m" >&2
+command -v notify-send >/dev/null 2>&1 && notify-send "Terminal" "$m"
 exit 1

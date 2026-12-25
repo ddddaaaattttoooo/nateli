@@ -207,6 +207,20 @@ mk("usr/bin/ghostty"); mk("usr/bin/foot")
 assert vc.pick_terminal(root) == "foot"
 vc.setup_terminal(root)
 assert read("etc/nateli/terminal") == "foot\n"
+_calls, _real = [], vc.xbps_install
+vc.xbps_install = lambda r, p: _calls.append(p) or True
+vc.setup_terminal(root)
+assert _calls == []   # Wayland desktops only: foot is enough
+os.makedirs(os.path.join(root, "usr/share/xsessions"), exist_ok=True)
+open(os.path.join(root, "usr/share/xsessions/cinnamon.desktop"), "w").close()
+vc.setup_terminal(root)
+assert _calls == []   # ghostty is there and works on X11
+os.unlink(os.path.join(root, "usr/bin/ghostty"))
+vc.setup_terminal(root)
+assert _calls == [["kitty"]] and read("etc/nateli/terminal") == "foot\n"
+os.unlink(os.path.join(root, "usr/share/xsessions/cinnamon.desktop"))
+mk("usr/bin/ghostty")
+vc.xbps_install = _real
 grub = read("etc/default/grub")
 assert 'GRUB_COLOR_NORMAL="white/black"' in grub and grub.count("GRUB_COLOR_HIGHLIGHT") == 1, grub
 # Setup file (#24): found on the live system (home, Downloads or a USB stick), copied into each new home once.
