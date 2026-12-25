@@ -47,6 +47,7 @@ Looks
 - Cinnamon, XFCE and LXQt follow every theme, light and dark: panels, menus, title bars, icons and older apps like Thunar and Nemo, also while they are open
 - Picking themes quickly one after another no longer mixes their colors
 - KDE: the lock screen shows your wallpaper
+- Terminal: the small logo is even on both sides
 - 5 new themes: Tsa, Tsa Sky, Dracula, One Dark, Solarized
 - Tsa wallpapers: sky, sun, sunset, light eclipse, eclipse per theme
 - Cursors: Nateli + Nateli-Ring (small ring)
