@@ -30,8 +30,9 @@ for f in "${XDG_CONFIG_HOME:-$HOME/.config}"/driftwm/config.toml "${XDG_CONFIG_H
 	"${XDG_CONFIG_HOME:-$HOME/.config}"/niri/nateli-keybinds.kdl "${XDG_CONFIG_HOME:-$HOME/.config}"/nateli/keybinds.json; do
 	[ -f "$f" ] && grep -q '1\.5' "$f" && sed -i 's/set-volume -l 1\.5 /set-volume -l 1 /; s/"set-volume" "-l" "1\.5"/"set-volume" "-l" "1"/' "$f"
 done
-# Apps D-Bus starts on demand (portals) get the session's GPU and accessibility settings too.
-dbus-update-activation-environment NO_AT_BRIDGE GTK_A11Y __EGL_VENDOR_LIBRARY_FILENAMES >/dev/null 2>&1
+# Apps D-Bus starts on demand (portals) get the session's screen, GPU and accessibility settings too. Without
+# the screen (Sway, River and i3 do not pass it on) file pickers, screen sharing and dark mode in apps fail.
+dbus-update-activation-environment ${DISPLAY:+DISPLAY} ${WAYLAND_DISPLAY:+WAYLAND_DISPLAY} ${XDG_CURRENT_DESKTOP:+XDG_CURRENT_DESKTOP} ${SWAYSOCK:+SWAYSOCK} NO_AT_BRIDGE GTK_A11Y __EGL_VENDOR_LIBRARY_FILENAMES >/dev/null 2>&1
 pgrep -u "$USER" -x pipewire >/dev/null || pipewire &
 pgrep -u "$USER" -f "quickshell -p /usr/share/nateli/shell" >/dev/null || nateli-shell &
 # Input methods (only once one was added in settings).

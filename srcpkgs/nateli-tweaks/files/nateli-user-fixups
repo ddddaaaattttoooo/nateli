@@ -59,4 +59,6 @@ f=$c/picom/picom.conf
 for f in "$c"/cinnamon/spices/sound@cinnamon.org/*.json; do
 	[ -f "$f" ] && sed -i '/"keyOpen"/,/}/{s|"default": "<Shift><Super>s"|"default": ""|;s|"value": "<Shift><Super>s"|"value": ""|}' "$f"
 done
+# Terminals take the theme too (0.3; or one installed since the last boot).
+[ ! -e "$HOME/.config/nateli/theme" ] || nateli-theme terminals >/dev/null 2>&1 || true
 exit 0

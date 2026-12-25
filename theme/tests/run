@@ -46,6 +46,14 @@ nt="sh $here/bin/nateli-theme"
 [ "$($nt list | wc -l)" -eq 16 ] || { echo "FAIL: expected 16 themes"; $nt list; exit 1; }
 $nt set nord >/dev/null
 grep -q "background #2e3440" "$XDG_CONFIG_HOME/kitty/nateli-theme.conf"
+# The other terminals: colors in their own file, a main config only when there is none.
+tb=$(mktemp -d); for c in foot alacritty ghostty wezterm; do printf '#!/bin/sh\n' > "$tb/$c"; chmod +x "$tb/$c"; done
+mkdir -p "$XDG_CONFIG_HOME/ghostty"; echo mine > "$XDG_CONFIG_HOME/ghostty/config"
+PATH="$tb:$PATH" $nt terminals
+grep -qx "background=2e3440" "$XDG_CONFIG_HOME/foot/nateli-theme.ini" && ! sed 1d "$XDG_CONFIG_HOME/foot/nateli-theme.ini" | grep -q '#' && grep -q "^include=.*nateli-theme.ini" "$XDG_CONFIG_HOME/foot/foot.ini"
+python3 -c 'import sys,tomllib; a,b,c=(tomllib.load(open(f,"rb")) for f in sys.argv[1:]); assert a["colors"]["primary"]["background"]==b["colors"]["background"]=="#2e3440" and c["general"]["import"]' "$XDG_CONFIG_HOME/alacritty/nateli-theme.toml" "$XDG_CONFIG_HOME/wezterm/colors/Nateli.toml" "$XDG_CONFIG_HOME/alacritty/alacritty.toml"
+[ "$(cat "$XDG_CONFIG_HOME/ghostty/config")" = mine ] && ! grep -rq "{{" "$XDG_CONFIG_HOME/foot" "$XDG_CONFIG_HOME/ghostty" "$XDG_CONFIG_HOME/alacritty" "$XDG_CONFIG_HOME/wezterm"
+rm -rf "$tb"
 grep -q "bg: #2e3440;" "$XDG_CONFIG_HOME/rofi/nateli-colors.rasi"
 grep -q '"bg": "#2e3440"' "$XDG_CONFIG_HOME/nateli/shell-colors.json"
 grep -q "^active_colors=#d8dee9, #3b4252" "$XDG_CONFIG_HOME/qt6ct/colors/Nateli.conf"
