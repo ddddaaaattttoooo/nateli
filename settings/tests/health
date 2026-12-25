@@ -79,7 +79,7 @@ line 'fail disk: / 2% free'
 base
 mkdir -p "$t/etc/xbps.d"; printf '%s\n' 'noextract=/usr/share/xsessions/gnome*.desktop' > "$t/etc/xbps.d/30-x.conf"
 printf '%s\n' 'ERROR: base-files: broken symlink /etc/os-release (target: /usr/lib/os-release)' 'ERROR: runit-void: hash mismatch for /etc/runit/1.' \
-	'ERROR: runit-void: files check FAILED.' 'ERROR: gnome-session: unexistent file /usr/share/xsessions/gnome-xorg.desktop.' > "$t/fake/xbps-pkgdb"
+	'ERROR: runit-void: files check FAILED.' 'ERROR: cinnamon: hash mismatch for /usr/share/cinnamon/applets/sound@cinnamon.org/settings-schema.json.' 'ERROR: gnome-session: unexistent file /usr/share/xsessions/gnome-xorg.desktop.' > "$t/fake/xbps-pkgdb"
 run
 line 'ok packages: all packages intact'
 # Broken packages: fail with the first reported problem.

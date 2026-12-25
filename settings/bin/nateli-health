@@ -128,7 +128,8 @@ fi
 # files Nateli itself changes or leaves out are fine, and so is the "files check FAILED" line they cause
 left=$(sed -n 's/^noextract=//p' "$R"/etc/xbps.d/*.conf 2>/dev/null | tr '\n' ' ')
 pkgout=$(printf '%s\n' "$pkgout" | sed -n 's/^ERROR: //p' | while IFS= read -r l; do
-	case $l in *'root directory is writable'*) continue ;; *'files check FAILED'*) continue ;; *' /etc/os-release '* | *' /etc/runit/1.') continue ;; esac
+	case $l in *'root directory is writable'*) continue ;; *'files check FAILED'*) continue ;; *' /etc/os-release '* | *' /etc/runit/1.') continue ;;
+		*' /usr/share/cinnamon/applets/sound@cinnamon.org/settings-schema.json.' | *' /usr/share/xfce4/labwc/labwc-rc.xml.' | *' /etc/xdg/openbox/rc.xml.') continue ;; esac
 	set -f; for g in $left; do case $l in *" "$g[\ .]*) continue 2 ;; esac; done
 	printf '%s\n' "$l"
 done)
