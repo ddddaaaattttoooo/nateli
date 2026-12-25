@@ -34,6 +34,26 @@ if [ -e "$R/usr/lib/modprobe.d/nvidia.conf" ] || [ -e "$R/etc/modprobe.d/nvidia.
 		fi
 	fi
 fi
+# The kernel's basic Nvidia driver (nouveau) must not take the card before Nvidia's own does. Only while
+# Nvidia's module exists for every kernel; allowed again when it is gone (black screen otherwise).
+g=$R/etc/default/grub; nb=" modprobe.blacklist=nouveau rd.driver.blacklist=nouveau"
+if [ -f "$g" ]; then
+	nv=; miss=
+	for k in "$R"/usr/lib/modules/*/kernel; do
+		[ -d "$k" ] || continue
+		if [ -n "$(find "${k%/kernel}" -name 'nvidia.ko*' -print -quit)" ]; then nv=1; else miss=1; fi
+	done
+	new=
+	if [ -n "$nv" ] && [ -z "$miss" ]; then
+		grep -q '^GRUB_CMDLINE_LINUX_DEFAULT=.*nouveau' "$g" || { sed -i "s/^\(GRUB_CMDLINE_LINUX_DEFAULT=\"[^\"]*\)\"/\1$nb\"/" "$g"; new=1; }
+	elif grep -q "^GRUB_CMDLINE_LINUX_DEFAULT=.*$nb" "$g"; then
+		sed -i "/^GRUB_CMDLINE_LINUX_DEFAULT=/s/$nb//" "$g"; new=1
+	fi
+	if [ -n "$new" ] && [ -z "$R" ]; then
+		command -v update-grub >/dev/null 2>&1 && update-grub >/dev/null 2>&1
+		command -v nateli-limine >/dev/null 2>&1 && nateli-limine >/dev/null 2>&1
+	fi
+fi
 # flatpak without flathub (pulled in by another package): the app store needs it; repo file is local, no network
 if [ -z "$R" ] && command -v flatpak >/dev/null 2>&1 && ! flatpak remotes --system 2>/dev/null | grep -q '^flathub'; then
 	flatpak remote-add --system --if-not-exists flathub /usr/share/nateli/flathub.flatpakrepo >/dev/null 2>&1 || true

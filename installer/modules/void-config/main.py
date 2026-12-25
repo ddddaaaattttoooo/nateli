@@ -165,10 +165,19 @@ def kernel_params(base, drivers, laptop=False):
         # the Nvidia GPU awake all the time (battery, RAM). Desktops keep it: their screen is usually
         # on the Nvidia card, and the login screen would be black without it.
         hybrid = laptop and any(d in ("mesa-vulkan-intel", "mesa-vulkan-radeon") for d in drivers)
-        for p in ("nvidia-drm.modeset=1", "nvidia-drm.fbdev=0" if hybrid else "nvidia-drm.fbdev=1"):
+        for p in ("nvidia-drm.modeset=1", "nvidia-drm.fbdev=0" if hybrid else "nvidia-drm.fbdev=1",
+                  # The kernel's basic driver (nouveau) must not take the card before Nvidia's own.
+                  "modprobe.blacklist=nouveau", "rd.driver.blacklist=nouveau"):
             if p not in params:
                 params.append(p)
     return " ".join(params)
+
+
+def nvidia_built(root):
+    """Nvidia's module is really there for every kernel; without it nouveau must stay allowed (black screen otherwise)."""
+    kernels = [d for d in glob.glob(os.path.join(root, "usr/lib/modules/*")) if os.path.isdir(os.path.join(d, "kernel"))]
+    return bool(kernels) and all(
+        any(f.startswith("nvidia.ko") for _d, _s, files in os.walk(k) for f in files) for k in kernels)
 
 
 def encrypted_root():
@@ -527,6 +536,9 @@ def run():
     except (OSError, RuntimeError) as e:
         return ("Target configuration failed", str(e))
     setup_services(root, cfg)
+    if any(d in ("nvidia", "nvidia580") for d in drivers) and not nvidia_built(root):
+        warn("void-config: the Nvidia driver is not installed, starting with the basic one")
+        drivers = [d for d in drivers if d not in ("nvidia", "nvidia580")]
     setup_grub(root, kernel_params(cfg.get("kernel_params", ""), drivers, is_laptop()))
     speed_up_grub_unlock(root)
     setup_skel(root)

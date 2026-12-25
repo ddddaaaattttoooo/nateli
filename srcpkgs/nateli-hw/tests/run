@@ -67,6 +67,10 @@ printf '#!/bin/sh\necho "$*" >> "%s/log"\ncase "$*" in *msi-ec*) exit 2 ;; esac\
 printf '#!/bin/sh\n' > "$m/bin/xbps-query"; chmod +x "$m/bin/"*
 PATH="$m/bin:$PATH" NATELI_HW_SYS=$m NATELI_HW_CPUINFO=$m/cpu sh "$here/../files/nateli-hw" install 2>/dev/null || { echo "FAIL nateli-hw: a missing msi-ec fails the install"; exit 1; }
 grep mesa-dri "$m/log" | grep -qv msi-ec || { echo "FAIL nateli-hw: drivers and msi-ec in one step"; exit 1; }
+# A graphics package that fails: the others still go in, and the failure is reported.
+: > "$m/log"; sed -i 's/\*msi-ec\*/*vulkan-loader*/' "$m/bin/xbps-install"
+PATH="$m/bin:$PATH" NATELI_HW_SYS=$m NATELI_HW_CPUINFO=$m/cpu sh "$here/../files/nateli-hw" install 2>/dev/null && { echo "FAIL nateli-hw: a failed driver not reported"; exit 1; }
+grep -q -- '-y mesa-dri$' "$m/log" || { echo "FAIL nateli-hw: one failed package left out mesa-dri"; exit 1; }
 rm -r "$m/class/power_supply/BAT1"
 NATELI_HW_SYS=$m NATELI_HW_CPUINFO=$m/cpu sh "$here/../files/nateli-hw" | grep -qw msi-ec && { echo "FAIL nateli-hw: msi-ec on MSI desktop"; exit 1; }
 rm -rf "$m"

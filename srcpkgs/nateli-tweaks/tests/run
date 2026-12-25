@@ -95,6 +95,16 @@ for s in dbus elogind NetworkManager ly; do [ "$(readlink "$r/etc/runit/runsvdir
 grep -qx 'options nvidia_drm modeset=1 fbdev=1' "$r/etc/modprobe.d/90-nateli-nvidia.conf" || { echo "FAIL nateli-repair: no Nvidia KMS"; exit 1; }
 r2=$T/repair2; mkdir -p "$r2/etc/sv/dbus"; NATELI_ROOT=$r2 sh "$here/files/nateli-repair" || { echo "FAIL nateli-repair: no-ly system"; exit 1; }
 [ ! -e "$r2/etc/runit/runsvdir/default/ly" ] && [ ! -e "$r2/etc/modprobe.d" ] || { echo "FAIL nateli-repair: added what is not installed"; exit 1; }
+# nouveau: blocked once Nvidia's module is built for every kernel, allowed again when it is gone.
+r4=$(mktemp -d); mkdir -p "$r4/etc/default" "$r4/usr/lib/modules/7.3.1_1/kernel" "$r4/usr/lib/modules/6.18.1_1/kernel"
+echo 'GRUB_CMDLINE_LINUX_DEFAULT="loglevel=4"' > "$r4/etc/default/grub"; : > "$r4/usr/lib/modules/7.3.1_1/kernel/nvidia.ko.zst"
+rep4() { NATELI_ROOT=$r4 sh "$here/files/nateli-repair"; }
+rep4; grep -q nouveau "$r4/etc/default/grub" && { echo "FAIL nateli-repair: nouveau blocked without the Nvidia module on one kernel"; exit 1; }
+: > "$r4/usr/lib/modules/6.18.1_1/kernel/nvidia.ko.zst"; rep4; rep4
+grep -qx 'GRUB_CMDLINE_LINUX_DEFAULT="loglevel=4 modprobe.blacklist=nouveau rd.driver.blacklist=nouveau"' "$r4/etc/default/grub" || { echo "FAIL nateli-repair: nouveau not blocked"; exit 1; }
+rm "$r4"/usr/lib/modules/*/kernel/nvidia.ko.zst; rep4
+grep -qx 'GRUB_CMDLINE_LINUX_DEFAULT="loglevel=4"' "$r4/etc/default/grub" || { echo "FAIL nateli-repair: nouveau still blocked without Nvidia"; exit 1; }
+rm -rf "$r4"
 # Hybrid laptop from 0.3: Nvidia framebuffer turned off in modprobe and the boot options.
 r3=$T/repair3; hs=$T/hsys; mkdir -p "$r3/usr/lib/modprobe.d" "$r3/etc/modprobe.d" "$r3/etc/default" "$hs/bus/pci/devices/a" "$hs/bus/pci/devices/b"
 : > "$r3/usr/lib/modprobe.d/nvidia.conf"; echo 0x030000 > "$hs/bus/pci/devices/a/class"; echo 0x8086 > "$hs/bus/pci/devices/a/vendor"

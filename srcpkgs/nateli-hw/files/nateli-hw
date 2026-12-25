@@ -126,9 +126,14 @@ else
 	# headers first: in the same xbps transaction as DKMS, its trigger can run before
 	# the kernel's build symlink exists and skip that kernel.
 	# shellcheck disable=SC2086
-	[ -z "$headers" ] || xbps-install -r "$ROOT" $repo -Sy $headers
+	[ -z "$headers" ] || xbps-install -r "$ROOT" $repo -Sy $headers || echo "nateli-hw: kernel headers failed" >&2
+	rc=0
 	# shellcheck disable=SC2086
-	xbps-install -r "$ROOT" $repo -Sy $pkgs
+	if ! xbps-install -r "$ROOT" $repo -Sy $pkgs; then
+		# One bad package cancels them all: install what works, so the PC still gets a picture.
+		for p in $pkgs; do xbps-install -r "$ROOT" $repo -y "$p" || { echo "nateli-hw: $p failed" >&2; rc=1; }; done
+	fi
 	# shellcheck disable=SC2086
 	[ -z "$extra" ] || xbps-install -r "$ROOT" $repo -y $extra || echo "nateli-hw: $extra not installed, going on without it" >&2
+	exit $rc
 fi

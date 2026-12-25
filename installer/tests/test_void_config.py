@@ -63,13 +63,23 @@ assert 'GRUB_DISTRIBUTOR="Nateli"' in grub and "Void" not in grub, grub
 assert 'GRUB_CMDLINE_LINUX_DEFAULT="loglevel=4 preempt=full"' in grub and grub.count("GRUB_DISABLE_OS_PROBER") == 1, grub
 # Nvidia users get KMS parameters on the installed system (580 defaults modeset to off).
 assert vc.kernel_params("preempt=full", ["sway"]) == "preempt=full"
-assert vc.kernel_params("preempt=full", ["nvidia", "intel-ucode"]) == "preempt=full nvidia-drm.modeset=1 nvidia-drm.fbdev=1"
-assert vc.kernel_params("preempt=full", ["nvidia580"]) == "preempt=full nvidia-drm.modeset=1 nvidia-drm.fbdev=1"
+assert vc.kernel_params("preempt=full", ["nvidia", "intel-ucode"]) == "preempt=full nvidia-drm.modeset=1 nvidia-drm.fbdev=1 modprobe.blacklist=nouveau rd.driver.blacklist=nouveau"
+assert vc.kernel_params("preempt=full", ["nvidia580"]) == "preempt=full nvidia-drm.modeset=1 nvidia-drm.fbdev=1 modprobe.blacklist=nouveau rd.driver.blacklist=nouveau"
 # Hybrid laptops keep the console off the Nvidia GPU so it can sleep.
-assert vc.kernel_params("preempt=full", ["mesa-dri", "mesa-vulkan-intel", "nvidia"], True) == "preempt=full nvidia-drm.modeset=1 nvidia-drm.fbdev=0"
-assert vc.kernel_params("preempt=full", ["mesa-vulkan-radeon", "nvidia580"], True) == "preempt=full nvidia-drm.modeset=1 nvidia-drm.fbdev=0"
+assert vc.kernel_params("preempt=full", ["mesa-dri", "mesa-vulkan-intel", "nvidia"], True) == "preempt=full nvidia-drm.modeset=1 nvidia-drm.fbdev=0 modprobe.blacklist=nouveau rd.driver.blacklist=nouveau"
+assert vc.kernel_params("preempt=full", ["mesa-vulkan-radeon", "nvidia580"], True) == "preempt=full nvidia-drm.modeset=1 nvidia-drm.fbdev=0 modprobe.blacklist=nouveau rd.driver.blacklist=nouveau"
 # Desktop PC with built-in graphics too: the console must stay on the Nvidia card.
-assert vc.kernel_params("preempt=full", ["mesa-vulkan-intel", "nvidia"], False) == "preempt=full nvidia-drm.modeset=1 nvidia-drm.fbdev=1"
+assert vc.kernel_params("preempt=full", ["mesa-vulkan-intel", "nvidia"], False) == "preempt=full nvidia-drm.modeset=1 nvidia-drm.fbdev=1 modprobe.blacklist=nouveau rd.driver.blacklist=nouveau"
+# nouveau is only blocked when Nvidia's module exists for every kernel.
+import pathlib as _p, tempfile as _t
+with _t.TemporaryDirectory() as _r:
+    assert not vc.nvidia_built(_r)
+    for _k in ("7.3.11_1", "6.18.71_1"):
+        (_p.Path(_r) / "usr/lib/modules" / _k / "kernel/drivers").mkdir(parents=True)
+    (_p.Path(_r) / "usr/lib/modules/7.3.11_1/kernel/drivers/nvidia.ko.zst").touch()
+    assert not vc.nvidia_built(_r)
+    (_p.Path(_r) / "usr/lib/modules/6.18.71_1/kernel/drivers/nvidia.ko.zst").touch()
+    assert vc.nvidia_built(_r)
 # Driver install: retries, then reports failure without aborting the installer (ly still gets linked).
 orig_run = vc.subprocess.run
 try:
