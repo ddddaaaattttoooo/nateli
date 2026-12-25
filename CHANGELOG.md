@@ -2,7 +2,7 @@
 
 All notable changes to Nateli Linux. Newest first.
 
-## 0.3 "Tsa" (2026-12-20)
+## 0.3 "Tsa" (2026-12-26)
 
 New ISO. Updating from 0.2.3: run `nateli-update`.
 
@@ -28,7 +28,7 @@ New stuff
 - Wi-Fi: the password never shows in the process list, a wrong password says so and is not saved
 - `nateli-rescue` unlocks encrypted installs
 - Bluetooth headphones: the PipeWire Bluetooth plugin is now installed (Bluetooth audio had no sound)
-- Laptop speakers: no more delayed or cut-off start of sounds (sound card stays awake)
+- Laptop speakers: the sound card stays awake, so sounds start sooner. Known issue: on some MSI laptops sound from the built-in speakers is still a bit late
 - Secure Boot from Settings > Boot: one button, the blue screen password is `nateli`
 - Control center: arrows on Wi-Fi and Bluetooth slide down the network / device list, tap to connect. Airplane mode tile, themes behind their own tile. The bar's Wi-Fi icon opens the list
 - Settings > Network: Advanced per network (DNS: Cloudflare, Quad9, Google, AdGuard or your own; fixed IP; private Wi-Fi address; metered; auto-connect; Wi-Fi power saving) and hidden networks
@@ -79,6 +79,15 @@ Fixes
 - Saved setup: Game mode choices and outer gaps were not kept
 - Limine ignored boot timeout and default kernel; timeout 0 skipped the menu
 - Newer Nvidia cards got nouveau
+- Nvidia's own driver always starts instead of nouveau, also with Limine; one failed driver package no longer cancels the others
+- Limine started old kernels and drivers after an update, because the new files were never copied to the boot partition
+- Boot files are much smaller on Nvidia PCs (about 40 MB instead of 235 MB), so a small boot partition no longer fills up
+- KDE: monitor settings were missing (resolution, main screen, layout)
+- Cinnamon, XFCE, LXQt and i3: the terminal shortcut did nothing when only foot was picked
+- foot, Alacritty, Ghostty and WezTerm follow the theme
+- Sway, River and i3: file pickers, screen sharing and dark mode in apps work
+- Ethernet shows as connected in the control center and in Settings > Network
+- The health check called files changed by Nateli damaged
 - Rescue USB missed installs that never booted, didn't mount /boot/efi
 - Battery limit turned auto power saver off
 - Notification popups show app buttons, update notice stays longer

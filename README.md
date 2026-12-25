@@ -13,9 +13,6 @@
   <a href="https://discord.gg/gr4uwUyYTG"><img alt="Join the Discord" src="https://img.shields.io/badge/Join-on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" /></a>
 </p>
 
-> [!NOTE]
-> **Pre-release.** Nateli 0.3 "Tsa" is still being tested, so expect a few rough edges. See what is new in the [changelog](CHANGELOG.md).
-
 ## What is Nateli?
 
 Nateli is a Linux system you install on your computer instead of (or next to) Windows. It is quick, light on memory and stays out of your way.
