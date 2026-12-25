@@ -49,12 +49,16 @@ if command -v flatpak >/dev/null 2>&1; then
 fi
 
 # Desktops installed before 0.2.3 lack their screenshot tool or Files (the file manager on every desktop);
-# KDE before 0.3 lacks kded (app icons in the tray).
+# KDE before 0.3 lacks kded (app icons in the tray) and kscreen (monitor settings).
 miss=""
-for pair in plasma-desktop:spectacle plasma-desktop:kf6-kded xfce4-session:xfce4-screenshooter lxqt-session:flameshot cinnamon:gnome-screenshot \
+for pair in plasma-desktop:kscreen plasma-desktop:spectacle plasma-desktop:kf6-kded xfce4-session:xfce4-screenshooter lxqt-session:flameshot cinnamon:gnome-screenshot \
 	plasma-desktop:nautilus xfce4-session:nautilus xfce4-session:swaylock xfce4-session:xrandr lxqt-session:nautilus lxqt-session:i3lock cinnamon:nautilus; do
 	xbps-query "${pair%%:*}" >/dev/null 2>&1 && ! xbps-query "${pair#*:}" >/dev/null 2>&1 && miss="$miss ${pair#*:}"
 done
+# foot is Wayland only: X11 desktops (Cinnamon, i3...) need another terminal next to it.
+has() { xbps-query "$1" >/dev/null 2>&1; }
+if has foot && { has cinnamon || has i3 || has lxqt-session || has xfce4-session; } \
+	&& ! has kitty && ! has ghostty && ! has alacritty && ! has wezterm; then miss="$miss kitty"; fi
 if [ -n "$miss" ]; then
 	say "Adding missing desktop parts:$miss"
 	xbps-install $YES $miss
