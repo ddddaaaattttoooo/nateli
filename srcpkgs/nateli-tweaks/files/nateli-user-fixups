@@ -47,6 +47,14 @@ fi
 f=$c/lxqt/session.conf
 [ -f "$f" ] && ! grep -q '^lock_command=' "$f" && sed -i 's/^\[General\]$/&\nlock_command=i3lock -c 000000/' "$f"
 
+# LXQt: the start logo was always white, invisible on light themes (before 0.3). The theme picks it now.
+f=$c/lxqt/panel.conf
+[ -f "$f" ] && grep -q '^icon=/usr/share/icons/hicolor/128x128/apps/nateli-start.png$' "$f" && sed -i -e '/^icon=.*nateli-start.png$/d' -e 's/^ownIcon=true$/ownIcon=false/' "$f"
+
+# i3: the wallpaper showed through floating windows when another one opened (before 0.3), only in Nateli's own file.
+f=$c/picom/picom.conf
+[ -f "$f" ] && grep -q '^# Nateli on i3' "$f" && ! grep -q 'use-damage' "$f" && printf 'use-damage = false;\n' >> "$f"
+
 # Cinnamon: the sound applet took Super+Shift+S (the screenshot key), only while it is still that.
 for f in "$c"/cinnamon/spices/sound@cinnamon.org/*.json; do
 	[ -f "$f" ] && sed -i '/"keyOpen"/,/}/{s|"default": "<Shift><Super>s"|"default": ""|;s|"value": "<Shift><Super>s"|"value": ""|}' "$f"

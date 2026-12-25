@@ -1,0 +1,6 @@
+#!/bin/sh
+# Live USB only: the Update buttons open this. Updates belong on the installed system.
+echo "This is the live USB, there is nothing to update here."
+echo "Install Nateli first, then run nateli-update on your installed system."
+if [ -t 0 ]; then printf '\nPress Enter to close. '; read -r _; fi
+exit 0

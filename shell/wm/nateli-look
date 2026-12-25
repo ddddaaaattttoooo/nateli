@@ -32,7 +32,12 @@ xfset() { # channel property value
 }
 de_wall() {
 	case $(de) in
-	kde) try plasma-apply-wallpaperimage "$1" ;;
+	kde) try plasma-apply-wallpaperimage "$1"
+		# the lock screen too, unless you picked a picture of your own for it
+		lock_key() { "$1" --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image ${2:+"$2"} 2>/dev/null; }
+		if command -v kwriteconfig6 >/dev/null 2>&1; then
+			case $(lock_key kreadconfig6) in ''|"file://${DEF_WALL%/*}"/*) lock_key kwriteconfig6 "file://$1" || true ;; esac
+		fi ;;
 	xfce)
 		command -v xfconf-query >/dev/null 2>&1 || return 0
 		for p in $(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep '/last-image$'); do xfconf-query -c xfce4-desktop -p "$p" -s "$1" >/dev/null 2>&1 || true; done ;;
@@ -439,7 +444,8 @@ themewall)
 	lxqt) sed -n 's/^Wallpaper=//p' "$CFG/pcmanfm-qt/lxqt/settings.conf" 2>/dev/null ;;
 	cinnamon) gsettings get org.cinnamon.desktop.background picture-uri 2>/dev/null | tr -d "'" ;;
 	esac | sed 's#^file://##' | grep -vE "^($d/nateli-eclipse.*|/usr/share/(wallpapers|backgrounds/xfce|lxqt)/.*)?\$" | grep -q . && exit 0
-	[ "$(val wallpaper "$DEF_WALL")" = "$n" ] && exit 0
+	# desktops keep their own wallpaper: the same theme picked in another one says nothing about this one
+	[ -z "$(de)" ] && [ "$(val wallpaper "$DEF_WALL")" = "$n" ] && exit 0
 	fi
 	wall "$n"; save wallpaper "$n"
 	;;

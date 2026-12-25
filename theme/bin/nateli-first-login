@@ -58,24 +58,18 @@ esac
 # your theme and look follow you to a newly installed desktop
 nateli-theme set "$(nateli-theme current)" >/dev/null 2>&1 || true
 nateli-look apply >/dev/null 2>&1 || true
-# XFCE and LXQt start with Papirus in your accent color, unless you picked icons yourself
+# XFCE, LXQt and Cinnamon start with Papirus in your accent color, unless you picked icons yourself
 if [ -d "${XDG_DATA_HOME:-$HOME/.local/share}/icons/Nateli-Papirus" ] && ! grep -q '^icons=' "$dir/look" 2>/dev/null; then
 	case "$desk" in
 	xfce) xfconf-query -c xsettings -p /Net/IconThemeName -s Nateli-Papirus 2>/dev/null \
 		|| xfconf-query -c xsettings -p /Net/IconThemeName -n -t string -s Nateli-Papirus 2>/dev/null || true ;;
+	*cinnamon*) [ "$(gsettings get org.cinnamon.desktop.interface icon-theme 2>/dev/null)" != "'gnome'" ] || gsettings set org.cinnamon.desktop.interface icon-theme Nateli-Papirus || true ;;
 	lxqt) f="$HOME/.config/lxqt/lxqt.conf"; mkdir -p "${f%/*}"; [ -f "$f" ] || printf '[General]\n' > "$f"
 		if grep -q '^icon_theme=' "$f"; then sed -i 's|^icon_theme=.*|icon_theme=Nateli-Papirus|' "$f"
 		else grep -q '^\[General\]' "$f" || printf '[General]\n' >> "$f"; sed -i '/^\[General\]/a icon_theme=Nateli-Papirus' "$f"; fi ;;
 	esac
 fi
 # LXQt's panel and app launcher started before the theme was there and keep the old colors: start them again.
-if [ "$desk" = lxqt ] && command -v dbus-send >/dev/null 2>&1; then
-	for m in stopModule startModule; do
-		for p in lxqt-panel lxqt-runner; do
-			dbus-send --session --type=method_call --dest=org.lxqt.session /LXQtSession org.lxqt.session.$m string:$p.desktop 2>/dev/null || true
-		done
-		sleep 1
-	done
-fi
+[ "$desk" != lxqt ] || nateli-theme lxqt-restart || true
 # A failed step above must not make this run again (and reset settings) at every login.
 touch "$dir/first-login-$desk"

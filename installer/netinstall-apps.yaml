@@ -92,5 +92,5 @@
   packages: [ orca, espeak-ng ]
 - name: "Partition manager"
   description: "KDE Partition Manager"
-  selected: true
+  selected: false
   packages: [ partitionmanager ]

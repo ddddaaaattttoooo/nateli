@@ -45,5 +45,16 @@ XfdesktopIconView.view:selected, .xfdesktop-icon-view.view:selected { color: #00
 .xfce4-panel button { border: none; border-radius: 6px; background: transparent; box-shadow: none; padding: 2px 6px; margin: 2px 1px; }
 .xfce4-panel button:hover { background-color: {{bg_alt}}; }
 .xfce4-panel button:checked, .xfce4-panel button:active { background-color: {{bg_alt}}; box-shadow: inset 0 -2px {{accent}}; }
+/* Floating islands like Nateli's own bar, for the panel layout Nateli ships: nateli-theme makes the panel see-through. */
+.xfce4-panel.background { border: none; }
+#applicationsmenu-1 button, #tasklist-2 button, #clock-4 > *, #systray-6 > *, #pulseaudio-7 > *, #xfce4-clipman-plugin-9 > * { background-color: {{bg}}; border: 1px solid {{border}}; border-radius: 15px; margin-right: 8px; padding: 0 6px; }
+#actions-8 > * { background-color: {{bg}}; border: 1px solid {{border}}; border-radius: 15px; }
+#applicationsmenu-1 button { padding: 0 6px; margin-left: 8px; margin-right: 3px; }
+#tasklist-2 button { padding: 0 7px; margin-right: 3px; }
+#applicationsmenu-1 button:hover, #tasklist-2 button:hover, #tasklist-2 button:checked { background-color: {{bg_alt}}; }
+#clock-4 > * { padding: 0 14px; }
+#systray-6 > * { margin-right: 0; border-radius: 15px 0 0 15px; border-right: none; padding: 0 2px 0 10px; }
+#pulseaudio-7 > * { margin: 0; border-radius: 0; border-left: none; border-right: none; padding: 0 2px; }
+#actions-8 > * { margin: 0; border-radius: 0 15px 15px 0; border-left: none; padding: 0 8px 0 2px; margin-right: 8px; }
 .xfce4-panel .tasklist button label { color: {{fg}}; }
 .xfce4-panel menu, .xfce4-panel .menu { border-radius: 8px; padding: 4px; }

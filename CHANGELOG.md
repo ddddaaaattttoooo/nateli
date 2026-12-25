@@ -37,8 +37,15 @@ New stuff
 - With automatic login, the elogind service no longer restarts every second in the background
 - Health: damaged packages are found; the check always said they were fine. The boot time stays right after the login screen restarts
 - Theme follows the sun: a light theme you pick is used by day, not saved as the night one
+- Installer: the partition manager is no longer ticked by itself
+- Live USB: Update says to install Nateli first instead of failing with an error
+- i3: floating windows no longer show a hole with the wallpaper when another window opens
 
 Looks
+- Panels: floating islands on Cinnamon and XFCE, a floating rounded bar on LXQt. New users get them, your own panel layout stays
+- Cinnamon, XFCE and LXQt follow every theme, light and dark: panels, menus, title bars, icons and older apps like Thunar and Nemo, also while they are open
+- Picking themes quickly one after another no longer mixes their colors
+- KDE: the lock screen shows your wallpaper
 - 5 new themes: Tsa, Tsa Sky, Dracula, One Dark, Solarized
 - Tsa wallpapers: sky, sun, sunset, light eclipse, eclipse per theme
 - Cursors: Nateli + Nateli-Ring (small ring)

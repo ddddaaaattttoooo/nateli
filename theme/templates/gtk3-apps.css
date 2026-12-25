@@ -1,0 +1,19 @@
+/* Older (GTK 3) apps like Thunar and Nemo: their stock style has fixed greys, so name the parts here. */
+window.background:not(.xfce4-panel):not(.popup), dialog.background, dialog.background:backdrop, window.background:backdrop:not(.xfce4-panel):not(.popup) { background-color: {{bg}}; color: {{fg}}; }
+.view:not(XfdesktopIconView):not(.xfdesktop-icon-view), iconview, textview text, treeview.view, list, .content-view, .view:backdrop:not(XfdesktopIconView):not(.xfdesktop-icon-view), iconview:backdrop, treeview.view:backdrop, textview text:backdrop { background-color: {{bg}}; color: {{fg}}; }
+.sidebar, .sidebar .view, .sidebar treeview.view, .sidebar list, placessidebar, stacksidebar, .sidebar:backdrop, .sidebar .view:backdrop, .sidebar treeview.view:backdrop { background-color: {{bg_alt}}; color: {{fg}}; }
+menubar, toolbar, .toolbar, .primary-toolbar, .inline-toolbar, statusbar, actionbar > revealer > box, headerbar, .titlebar, notebook > header, menubar:backdrop, toolbar:backdrop, statusbar:backdrop, notebook > header:backdrop { background-color: {{bg}}; background-image: none; color: {{fg}}; border-color: {{border}}; }
+headerbar:backdrop, .titlebar:backdrop { background-color: {{bg_alt}}; }
+notebook > stack:not(:only-child), notebook > stack:backdrop:not(:only-child) { background-color: {{bg}}; }
+entry, entry:backdrop, spinbutton:not(.vertical) { background-color: {{bg_alt}}; background-image: none; color: {{fg}}; border-color: {{border}}; }
+entry:focus, spinbutton:focus:not(.vertical) { border-color: {{accent}}; box-shadow: inset 0 0 0 1px {{accent}}; }
+menu, .menu, .context-menu, popover.background { background-color: {{bg_alt}}; color: {{fg}}; border-color: {{border}}; }
+menuitem:hover, menubar > menuitem:hover { background-color: {{border}}; color: {{fg}}; box-shadow: none; }
+.view:selected, iconview:selected, treeview.view:selected, row:selected, textview text selection, entry selection, .sidebar row:selected, .sidebar treeview.view:selected, .view:backdrop:selected:not(XfdesktopIconView):not(.xfdesktop-icon-view), treeview.view:backdrop:selected, .sidebar .view:backdrop:selected, .sidebar treeview.view:backdrop:selected, row:backdrop:selected { background-color: {{accent}}; color: {{bg}}; }
+button:not(.flat):not(.titlebutton):not(.suggested-action):not(.destructive-action) { background-color: {{bg_alt}}; background-image: none; color: {{fg}}; border-color: {{border}}; box-shadow: none; text-shadow: none; -gtk-icon-shadow: none; }
+button:hover:not(.titlebutton):not(.suggested-action):not(.destructive-action), button:checked:not(.titlebutton):not(.suggested-action):not(.destructive-action) { background-color: {{border}}; background-image: none; }
+button:disabled:not(.flat):not(.titlebutton) { color: {{dim}}; }
+notebook > header tab:checked { box-shadow: inset 0 -3px {{accent}}; border-color: {{accent}}; }
+switch:checked, scale highlight, progressbar progress, check:checked, radio:checked { background-color: {{accent}}; background-image: none; border-color: {{accent}}; color: {{bg}}; }
+*:link { color: {{accent}}; }
+#login_window, #panel_window, #panel_window menubar { background-color: {{bg_alt}}; background-image: none; color: {{fg}}; }

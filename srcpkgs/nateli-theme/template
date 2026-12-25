@@ -2,7 +2,7 @@
 # Themes, nateli-theme command, rofi menus and default user configs
 pkgname=nateli-theme
 version=0.1.0
-revision=12
+revision=13
 depends="font-hack-ttf nerd-fonts-symbols-ttf gnome-themes-extra libnotify git python3"
 short_desc="Nateli Linux themes, rofi menus and theme switcher"
 maintainer="Nateli Linux <nateli@invalid>"
@@ -68,12 +68,17 @@ do_install() {
 	vinstall ${src}/logo/nateli-logo-512.png 644 usr/share/plasma/look-and-feel/org.nateli.desktop/contents/splash/images nateli-logo.png
 	vinstall ${src}/kde/splash-preview.png 644 usr/share/plasma/look-and-feel/org.nateli.desktop/contents/previews splash.png
 	vinstall ${src}/kde/ksplashrc 644 etc/xdg
+	vinstall ${src}/kde/kscreenlockerrc 644 etc/xdg
 	# Super+Enter and Ctrl+Alt+T open the terminal, Super+E opens Files, on KDE too.
 	# KWin reads a shortcut from kglobalaccel/ only when the file is an installed app too.
 	vmkdir usr/share/kglobalaccel
 	for f in nateli-terminal nateli-files; do
 		vinstall ${src}/kde/$f.desktop 644 usr/share/applications
 		ln -s ../applications/$f.desktop ${DESTDIR}/usr/share/kglobalaccel/$f.desktop
+	done
+	# for apps that run as root and people without their own copy yet
+	for f in Nateli Nateli-alt; do
+		vinstall ${src}/gtk/gtk.css 644 usr/share/themes/${f}/gtk-3.0
 	done
 	for f in ${src}/templates/*; do
 		vinstall "$f" 644 usr/share/nateli/theme-templates

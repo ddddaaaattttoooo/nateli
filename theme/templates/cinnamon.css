@@ -5,11 +5,37 @@ stage {
   color: {{fg}};
 }
 
-#panel,
-.panel {
-  background-color: {{bg_alt}};
+/* Floating islands like Nateli's own bar: the panel is see-through, each part has a background. */
+#panel, .panel-top, .panel-bottom {
+  background-color: rgba(0, 0, 0, 0);
   color: {{fg}};
-  border-color: {{border}};
+  border: 0px;
+  box-shadow: none;
+}
+
+#panelLeft, #panelCenter, #panelRight, .panelLeft:ltr, .panelRight:ltr, .panelLeft:rtl, .panelRight:rtl {
+  background-color: {{bg}};
+  border: 1px solid {{border}};
+  border-radius: 17px;
+  margin: 5px 8px 1px 8px;
+  padding: 0px 6px;
+  spacing: 2px;
+}
+
+#panelLeft .applet-box, #panelCenter .applet-box, #panelRight .applet-box, .grouped-window-list-item-box {
+  color: {{fg}};
+  border: 0px;
+  border-radius: 14px;
+  padding: 0px 7px;
+}
+
+#panelLeft .applet-box:hover, #panelCenter .applet-box:hover, #panelRight .applet-box:hover,
+.grouped-window-list-item-box:hover, .grouped-window-list-item-box:focus, .grouped-window-list-item-box:active {
+  background-color: {{bg_alt}};
+}
+
+.grouped-window-list-item-box:focus {
+  border-bottom: 2px solid {{accent}};
 }
 
 .panel-button {
