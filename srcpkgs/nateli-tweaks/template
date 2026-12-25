@@ -2,7 +2,7 @@
 # Settings based on CachyOS-Settings (https://github.com/CachyOS/CachyOS-Settings, GPL-3.0).
 pkgname=nateli-tweaks
 version=0.1.0
-revision=20
+revision=21
 depends="zramen earlyoom irqbalance power-profiles-daemon lm_sensors xmirror curl python3 libspa-bluetooth"
 short_desc="Nateli Linux performance tweaks (zram, sysctl, I/O schedulers, ntsync)"
 maintainer="Nateli Linux <nateli@invalid>"
@@ -44,6 +44,7 @@ do_install() {
 	vinstall ${FILESDIR}/earlyoom.conf 644 etc/sv/earlyoom conf
 	vinstall ${FILESDIR}/earlyoom-notify 755 usr/libexec/nateli
 	vinstall ${FILESDIR}/nateli-user-fixups 755 usr/libexec/nateli
+	vinstall ${FILESDIR}/nateli-elogind-start 755 usr/libexec/nateli
 	vinstall ${FILESDIR}/nateli-repair 755 usr/libexec/nateli
 	vinstall ${FILESDIR}/nateli-xfce-lock 755 usr/libexec/nateli
 

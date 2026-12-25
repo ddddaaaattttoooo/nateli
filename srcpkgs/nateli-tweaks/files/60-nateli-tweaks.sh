@@ -80,3 +80,9 @@ done
 if [ -f /var/log/ly.log ] && [ "$(stat -c %s /var/log/ly.log)" -gt 1048576 ]; then
 	tail -c 262144 /var/log/ly.log > /var/log/ly.log.new && mv /var/log/ly.log.new /var/log/ly.log
 fi
+
+# elogind is started only by its own service, also when something asks for it first (nateli-elogind-start).
+if [ -x /usr/libexec/nateli/nateli-elogind-start ]; then
+	d=/usr/local/share/dbus-1/system-services; mkdir -p "$d"
+	printf '[D-BUS Service]\nName=org.freedesktop.login1\nExec=/usr/libexec/nateli/nateli-elogind-start\nUser=root\n' > "$d/org.freedesktop.login1.service"
+fi

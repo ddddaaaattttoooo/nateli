@@ -34,6 +34,7 @@ New stuff
 - Settings > Network: Advanced per network (DNS: Cloudflare, Quad9, Google, AdGuard or your own; fixed IP; private Wi-Fi address; metered; auto-connect; Wi-Fi power saving) and hidden networks
 - Settings > Bluetooth: pick the codec of headphones and speakers (SBC, AAC, aptX, LDAC...), low latency mode for games
 - Removing a desktop in Settings > Extras takes everything it brought, about 150 packages for KDE, and never system parts or something another app needs
+- With automatic login, the elogind service no longer restarts every second in the background
 - Health: damaged packages are found; the check always said they were fine. The boot time stays right after the login screen restarts
 - Theme follows the sun: a light theme you pick is used by day, not saved as the night one
 

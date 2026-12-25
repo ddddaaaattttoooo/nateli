@@ -1,0 +1,12 @@
+#!/bin/sh
+# D-Bus runs this when a program needs elogind before its service is up (early at boot, mostly with automatic login).
+# The stock file starts a second copy instead, and the real service then fails and restarts every second.
+PATH=/usr/bin:/usr/sbin:/bin:/sbin
+[ -e /var/service/elogind ] || exec /usr/libexec/elogind/elogind --daemon
+i=0
+until pgrep -f '^(/usr/libexec/elogind/)?elogind(-daemon)?( |$)' >/dev/null; do
+	[ $i -lt 40 ] || exit 1
+	sv start elogind >/dev/null 2>&1
+	i=$((i + 1)); sleep 0.2
+done
+exit 0
