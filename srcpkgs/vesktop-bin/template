@@ -1,7 +1,7 @@
 # Template file for 'vesktop-bin'
 # Repackaged official release; the automatic builds bump version + checksum.
 pkgname=vesktop-bin
-version=1.7.2
+version=1.7.3
 revision=1
 archs="x86_64"
 depends="alsa-lib gtk+3 libnotify nss libXtst libXScrnSaver xdg-utils"
@@ -10,7 +10,7 @@ maintainer="Nateli Linux <nateli@invalid>"
 license="GPL-3.0-only"
 homepage="https://github.com/Vencord/Vesktop"
 distfiles="https://github.com/Vencord/Vesktop/releases/download/v${version}/vesktop-${version}.tar.gz"
-checksum=488373d9593602d991226b751c70379672f4411ae0142c7e04bbad3bd9a7d50e
+checksum=5b4612247da63a9cbdc69c3f8bd6fe46bb6bfe7ade61558c24e140bed959dfac
 nostrip=yes
 noshlibprovides=yes
 
