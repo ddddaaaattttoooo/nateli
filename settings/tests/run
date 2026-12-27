@@ -89,6 +89,8 @@ $ctl sudo-nopasswd off >/dev/null
 [ ! -e "$t/etc/sudoers.d/90-nateli-nopasswd" ] || fail "sudo off"
 out=$(NATELI_INSTALLED="nvidia mesa-dri mesa-vulkan-intel" $ctl extras install gaming)
 echo "$out" | grep -q "nvidia-libs-32bit" || fail "gaming: nvidia 32-bit missing"
+[ "$(echo "$out" | grep -n "void-repo-multilib-nonfree" | cut -d: -f1)" -lt "$(echo "$out" | grep -n "nvidia-libs-32bit" | cut -d: -f1)" ] || fail "gaming: repo with the nvidia 32-bit libs not added first"
+NATELI_INSTALLED="nvidia void-repo-multilib-nonfree" $ctl extras install gaming | grep -q "void-repo-multilib-nonfree" && fail "gaming: repo added twice"
 echo "$out" | grep -q "mesa-vulkan-intel-32bit" || fail "gaming: intel 32-bit missing"
 echo "$out" | grep -q "mesa-vulkan-radeon-32bit" && fail "gaming: radeon 32-bit without radeon"
 echo "$out" | grep -q "nvidia580-libs-32bit" && fail "gaming: wrong nvidia branch"

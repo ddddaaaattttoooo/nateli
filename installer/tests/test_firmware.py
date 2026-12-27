@@ -8,6 +8,9 @@ root = os.path.join(here, "../..")
 
 boot = open(os.path.join(root, "installer/modules/void-bootstrap/void-bootstrap.conf")).read()
 assert "\n  - linux-base" in boot, "void-bootstrap must install linux-base"
+assert "\n  - void-repo-multilib-nonfree" in boot, "Nvidia 32-bit libs need the multilib/nonfree repo"
+conf = open(os.path.join(root, "iso/include/etc/xbps.d/10-repository-multilib-nonfree.conf")).read()
+assert conf.strip().endswith("/current/multilib/nonfree"), conf
 live = open(os.path.join(root, "iso/build.sh")).read()
 assert " linux-base " in live, "live ISO must install linux-base"
 hw = open(os.path.join(root, "srcpkgs/nateli-hw/template")).read()

@@ -343,6 +343,10 @@ extras)
 		pkgs=$(pack_pkgs "$2")
 		if [ "$1" = install ]; then snap "Before: adding $2 (and updates)"; else snap "Before: removing $2"; fi
 		if [ "$1" = install ]; then
+			# the 32-bit Nvidia libs are in a repo that installs up to 0.3 don't have; one missing package fails the whole pack
+			if [ "$2" = gaming ] && ! installed void-repo-multilib-nonfree; then
+				run xbps-install -Sy void-repo-multilib-nonfree || die "could not add the 32-bit Nvidia repo"
+			fi
 			# shellcheck disable=SC2086
 			install_pkgs $pkgs
 			[ "$2" = gaming ] && gamemode_users
