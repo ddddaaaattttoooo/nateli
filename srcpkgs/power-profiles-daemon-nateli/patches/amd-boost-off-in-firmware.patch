@@ -1,0 +1,22 @@
+Boost turned off in the firmware: the kernel refuses writes to the per-CPU boost file (EINVAL).
+Warn and go on instead of failing the whole profile, like upstream main does (not released as of 0.30).
+--- a/src/ppd-driver-amd-pstate.c
++++ b/src/ppd-driver-amd-pstate.c
+@@ -237,8 +237,15 @@
+ 
+     cpb = g_build_filename (base, "boost", NULL);
+     if (g_file_test (cpb, G_FILE_TEST_EXISTS)) {
+-      if (!ppd_utils_write (cpb, cpb_pref, error))
+-        return FALSE;
++      g_autoptr(GError) cpb_error = NULL;
++      if (!ppd_utils_write (cpb, cpb_pref, &cpb_error)) {
++        if (g_error_matches (cpb_error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT)) {
++          g_warning ("Failed to write boost to %s: %s", cpb, cpb_error->message);
++        } else {
++          g_propagate_error (error, g_steal_pointer (&cpb_error));
++          return FALSE;
++        }
++      }
+     }
+ 
+     min_freq_path = g_build_filename (base, min_freq, NULL);
