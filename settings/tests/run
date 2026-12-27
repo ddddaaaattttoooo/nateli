@@ -171,12 +171,12 @@ if [ "$(id -u)" -ge 1000 ]; then
 fi
 NATELI_INSTALLED="" $ctl extras list | grep -qx "niri=available" || fail "niri pack listed"
 # Removing a desktop keeps what other packs share (login screen, shell, file manager), never the last one.
-both="river sway nautilus nateli-theme nateli-shell xdg-desktop-portal-wlr xdg-desktop-portal-gtk ly"
+both="river sway nautilus gnome-disk-utility nateli-theme nateli-shell xdg-desktop-portal-wlr xdg-desktop-portal-gtk ly"
 out=$(NATELI_INSTALLED="$both" $ctl extras remove river)
 echo "$out" | grep -qx "would run: xbps-remove -Ry river" || fail "river remove took shared packages: $out"
-NATELI_INSTALLED="river nautilus nateli-theme nateli-shell xdg-desktop-portal-wlr xdg-desktop-portal-gtk ly" $ctl extras remove river 2>/dev/null && fail "last desktop removed"
+NATELI_INSTALLED="river nautilus gnome-disk-utility nateli-theme nateli-shell xdg-desktop-portal-wlr xdg-desktop-portal-gtk ly" $ctl extras remove river 2>/dev/null && fail "last desktop removed"
 xf="xfce4-panel xfce4-session xfce4-settings xfconf xfdesktop xfwm4 xfce4-power-manager xfce4-appfinder Thunar thunar-volman exo xfce4-notifyd xfce4-screensaver tumbler"
-w="nautilus nateli-theme nateli-shell xdg-desktop-portal-wlr xdg-desktop-portal-gtk ly labwc sway"
+w="nautilus gnome-disk-utility nateli-theme nateli-shell xdg-desktop-portal-wlr xdg-desktop-portal-gtk ly labwc sway"
 out=$(NATELI_INSTALLED="$w papirus-icon-theme xdg-desktop-portal-gtk upower elogind swaylock $xf nateli-shell-ui" $ctl extras remove xfce 2>&1) || true
 case $out in *" elogind"*) fail "XFCE takes elogind along: $out" ;; esac
 # a package another app needs stays, the rest of the pack goes
