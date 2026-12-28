@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<p align="center"><b>A fast, minimal Linux for laptops and desktops, built on Void Linux.</b><br>Nateli (ნათელი) is Georgian for "light".</p>
+<p align="center">A small, fast Linux built on Void.<br>Nateli (ნათელი) means "light" in Georgian.</p>
 
 <p align="center">
   <a href="https://sourceforge.net/projects/nateli/files/latest/download"><img alt="Download Nateli Linux on SourceForge" src="https://img.shields.io/badge/Download-on%20SourceForge-FF6600?style=for-the-badge&logo=sourceforge&logoColor=white" /></a>
@@ -13,41 +13,21 @@
   <a href="https://discord.gg/gr4uwUyYTG"><img alt="Join the Discord" src="https://img.shields.io/badge/Join-on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" /></a>
 </p>
 
-## What is Nateli?
+I like [Void Linux](https://voidlinux.org), but setting it up takes a while. Nateli is Void with that part done: an installer, desktops that are ready to use, a settings app and some speed tweaks.
 
-Nateli is a Linux system you install on your computer instead of (or next to) Windows. It is quick, light on memory and stays out of your way.
+It doesn't preinstall stuff for you. You pick your desktop, browser, terminal and extras in the installer, or pick nothing and build your own thing.
 
-It is built on [Void Linux](https://voidlinux.org), a fast and simple Linux that updates continuously, so you always have recent software without reinstalling. Nateli adds what Void leaves to you: an easy installer, ready-made desktops, a settings app, speed tweaks and a few handy tools.
+## What's in it
 
-**Nothing is installed that you didn't ask for.** You pick your desktop, browser, terminal and extras while installing, or pick nothing and build your own system.
+- KDE Plasma, Cinnamon, XFCE, LXQt, Niri, Sway, River, i3 or driftwm. Install one or a few.
+- Linux 7.3 with sched_ext, and 6.18 LTS as a backup if the new one acts up.
+- Every update takes a snapshot first (on Btrfs). If something breaks, boot the old one.
+- Finds your AMD, Intel or Nvidia card and installs the right driver, hybrid laptops too.
+- One tick for gaming: Steam, Lutris, ProtonPlus, GameMode, MangoHud and Gamescope.
+- Works next to Windows or another Linux. Secure Boot and disk encryption if you want them.
+- No systemd. It uses runit, like Void.
 
-## At a glance
-
-| | |
-| --- | --- |
-| **Based on** | Void Linux (glibc), rolling release |
-| **Init** | runit |
-| **Kernel** | Linux 7.3 with sched_ext, Linux 6.18 LTS as backup |
-| **Packages** | xbps from Void's servers, plus the signed Nateli repository |
-| **Installer** | Calamares, installs the newest packages from the internet |
-| **Boot** | GRUB or Limine, optional Secure Boot |
-| **File system** | Btrfs with snapshots (or ext4), optional disk encryption |
-| **Login** | ly |
-| **Sound** | PipeWire |
-| **Release** | 0.3 "Tsa" |
-
-## Highlights
-
-| | |
-| --- | --- |
-| ⚡ **Fast** | The newest Linux kernel, optional gaming-tuned CPU schedulers, compressed memory (zram) and tuned settings. An older long-term kernel stays as a backup. |
-| 🖥️ **Your desktop, your choice** | KDE Plasma, Cinnamon, XFCE, LXQt, or the window managers Niri, Sway, River, i3 and driftwm. Install one or several side by side. |
-| 🎮 **Gaming ready** | One tick installs Steam, Lutris, ProtonPlus, GameMode, MangoHud and Gamescope, with everything games need. |
-| 🧩 **Any graphics card** | AMD, Intel and Nvidia (also hybrid laptops) are detected and the right drivers are installed. |
-| 🛟 **Undo button for updates** | On Btrfs, every update takes a snapshot first. If something breaks, start the old snapshot from the boot menu. |
-| 🔒 **Secure Boot** | Optional, with your own key. Windows keeps working. |
-| 🪟 **Dual boot** | GRUB or Limine, both find Windows and other systems on your disks. |
-| ⚙️ **Settings app** | Wi-Fi, Bluetooth, sound, displays, keyboard, themes, updates, kernels and more in one place. |
+The current release is 0.3 "Tsa". For the nerds: glibc, xbps, GRUB or Limine, Btrfs or ext4, ly, PipeWire, Calamares.
 
 ## Screenshots
 
@@ -72,17 +52,17 @@ It is built on [Void Linux](https://voidlinux.org), a fast and simple Linux that
 
 ## Which desktop should I pick?
 
-| If you want… | Pick |
+| If you want | Pick |
 | --- | --- |
-| Something that feels like Windows, with lots of options | **KDE Plasma** |
+| Lots of options and a normal layout | **KDE Plasma** |
 | A classic, simple desktop | **Cinnamon** or **XFCE** |
 | The lightest full desktop for older PCs | **LXQt** |
 | Windows that arrange themselves, controlled by keyboard | **Niri**, **Sway**, **River** or **i3** (older graphics cards) |
 | An endless canvas you scroll and zoom around | **driftwm** |
 
-Not sure? Pick **KDE Plasma**. You can add others later in Settings > Extras.
+Can't decide? Go with KDE Plasma. You can add more later in Settings > Extras.
 
-The five window managers come with the **Nateli shell**: a black-and-white bar with a dashboard (calendar, music, notifications), a control center (Wi-Fi, Bluetooth, volume, brightness, night light) and extras you can switch on, like a dock, weather and colors from your wallpaper.
+The last five come with the Nateli shell: a black and white bar with a dashboard, a control center, and extras like a dock, weather and colors from your wallpaper.
 
 ## Installing
 
@@ -103,7 +83,7 @@ The five window managers come with the **Nateli shell**: a black-and-white bar w
 
 ## First steps
 
-After the first login, a welcome window offers **Update**, **Drivers** and **Settings**. On the window managers a cheat sheet of keyboard shortcuts follows. These are the ones to know:
+A welcome window opens after you log in, with Update, Drivers and Settings. The keys worth knowing on the window managers:
 
 | Keys | What it does |
 | --- | --- |
@@ -118,13 +98,13 @@ After the first login, a welcome window offers **Update**, **Drivers** and **Set
 
 `Super` is the key between Ctrl and Alt.
 
-New to Nateli? The short [handbook](docs/handbook.md) covers desktops, updates, snapshots, gaming and getting help.
+The rest is in the [handbook](docs/handbook.md). It's short.
 
-## Keeping it up to date
+## Updating
 
-Run `nateli-update` in a terminal, or use Settings > Updates. It takes a snapshot, updates everything and checks your drivers.
+Run `nateli-update`, or use Settings > Updates.
 
-Commands worth knowing (Settings can do all of this too):
+Other commands (Settings can do all of this too):
 
 | Command | What it does |
 | --- | --- |
@@ -141,23 +121,20 @@ Commands worth knowing (Settings can do all of this too):
 
 [All commands](docs/handbook.md#commands) are in the handbook.
 
-Everything else is plain Void Linux: `xbps-install`, `xbps-remove`, `sv` and the [Void Handbook](https://docs.voidlinux.org/) all apply.
+Under the hood it's still Void, so the [Void Handbook](https://docs.voidlinux.org/) works for everything else.
 
-Installing something on a system that hasn't been updated in a while can fail with "unresolvable shlib". Update first, or install with `sudo xbps-install -Syu <app>` (updates and installs in one go). Settings and the welcome app already do this for you.
+If an install fails with "unresolvable shlib", your system is out of date. Run `nateli-update` and try again.
 
 ## Questions
 
-**Is this a new distro from scratch?**
-No. Packages, kernels and security updates come straight from Void Linux's official servers. Nateli adds a small signed repository on top with the installer, shell, themes, tweaks and tools.
-
-**Does it use systemd?**
-No. Like Void, Nateli uses runit, which starts fast and is easy to understand.
+**Did you make all of this from scratch?**
+No. Packages, kernels and security updates come from Void's own servers. I add a small signed repo on top with the installer, shell, themes, tweaks and tools.
 
 **Will my Nvidia card work?**
-Yes. The installer detects it and installs the right Nvidia driver (the 580 branch on older cards such as GTX 10-series), including on laptops with two graphics chips. On the live USB, pick the normal boot entry for those older cards, not "Nvidia driver".
+Yes, laptops with two graphics chips too. Older cards like the GTX 10 series get the 580 driver. For those, pick the normal entry when you boot the USB, not "Nvidia driver".
 
-**Can I go back if an update breaks something?**
-Yes, on Btrfs (the default): pick an older snapshot in the boot menu.
+**An update broke something, now what?**
+Pick an older snapshot in the boot menu. That needs Btrfs, which is the default.
 
 ## Building from source
 
@@ -170,13 +147,11 @@ sudo sh iso/build.sh <repo-dir> nateli.iso  # or your own built packages
 
 It needs a Void Linux system (xbps, git, curl) and about 10 GB free.
 
-## Community
+## Help
 
-Questions, ideas and bug reports are welcome on [Discord](https://discord.gg/gr4uwUyYTG) and in [issues](https://github.com/ddddaaaattttoooo/nateli/issues). If Nateli is useful to you, you can support it on [Ko-fi](https://ko-fi.com/ddddaaaattttoooo).
+Found a bug or have an idea? Tell me on [Discord](https://discord.gg/gr4uwUyYTG) or open an [issue](https://github.com/ddddaaaattttoooo/nateli/issues).
 
-## Author
-
-Nateli Linux is made by **Dato Datukishvili** ([ddddaaaattttoooo](https://github.com/ddddaaaattttoooo)).
+Made by Dato Datukishvili ([ddddaaaattttoooo](https://github.com/ddddaaaattttoooo)).
 
 ## License
 
