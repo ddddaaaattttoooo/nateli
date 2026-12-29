@@ -13,6 +13,8 @@
   <a href="https://discord.gg/gr4uwUyYTG"><img alt="Join the Discord" src="https://img.shields.io/badge/Join-on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" /></a>
 </p>
 
+> **New:** Nateli has a new logo and a simpler page. The system is still 0.3 "Tsa".
+
 I like [Void Linux](https://voidlinux.org), but setting it up takes a while. Nateli is Void with that part done: an installer, desktops that are ready to use, a settings app and some speed tweaks.
 
 It doesn't preinstall stuff for you. You pick your desktop, browser, terminal and extras in the installer, or pick nothing and build your own thing.
