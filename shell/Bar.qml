@@ -33,7 +33,7 @@ PanelWindow {
     Timer { interval: 60000; repeat: true; running: bar.oled; onTriggered: bar.driftAt = (bar.driftAt + 1) % 45 }
     readonly property int driftRow: Math.floor(driftAt / 9)
     readonly property int along: oled ? (driftRow % 2 ? 8 - driftAt % 9 : driftAt % 9) * 2 - 8 : 0
-    readonly property int across: oled ? Math.round((driftRow - 2) * Math.min(4, (ShellState.barSize - 20) / 2) / 2) : 0
+    readonly property int across: oled ? Math.round((driftRow - 2) * Math.min(1, (ShellState.barSize - 20) / 2) / 2) : 0
     property real driftX: vertical ? across : along
     property real driftY: vertical ? along : across
     Behavior on driftX { NumberAnimation { duration: 800; easing.type: Easing.InOutQuad } }
@@ -177,7 +177,7 @@ PanelWindow {
         // End: the items picked in Settings > Bar and dock, in their order.
         GridLayout {
             id: endGroup
-            opacity: bar.ink; transform: Translate { x: bar.driftX; y: bar.driftY }
+            opacity: bar.ink; transform: Translate { x: bar.vertical ? bar.driftX : -bar.driftX; y: bar.vertical ? -bar.driftY : bar.driftY }   // against the other end: both edges keep the same gap
             visible: bar.shown
             flow: bar.vertical ? GridLayout.TopToBottom : GridLayout.LeftToRight
             rows: bar.vertical ? -1 : 1
