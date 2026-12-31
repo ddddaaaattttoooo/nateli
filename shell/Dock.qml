@@ -9,13 +9,13 @@ import Quickshell.Widgets
 PanelWindow {
     id: dock
     anchors.bottom: true
-    margins.bottom: shown ? 6 : 0
     implicitWidth: row.implicitWidth + 16
-    implicitHeight: shown ? 52 : 3
+    implicitHeight: shown ? 58 : 3   // the gap below is part of it: a mouse at the very edge must stay on the dock, or it hides again
     color: "transparent"
-    exclusiveZone: ShellState.dockAutohide ? 0 : implicitHeight + 6
-    readonly property bool shown: !ShellState.dockAutohide || hover.hovered
-    HoverHandler { id: hover }
+    exclusiveZone: ShellState.dockAutohide ? 0 : implicitHeight
+    readonly property bool shown: !ShellState.dockAutohide || hover.hovered || leaving.running
+    HoverHandler { id: hover; onHoveredChanged: hovered ? leaving.stop() : leaving.start() }
+    Timer { id: leaving; interval: 400 }
 
     readonly property var windows: ToplevelManager.toplevels.values
     // Pinned ids first, then apps that only have a window open.
@@ -30,7 +30,7 @@ PanelWindow {
     }
 
     Rectangle {
-        anchors.fill: parent
+        anchors { fill: parent; bottomMargin: 6 }
         visible: dock.shown
         radius: 14 * Theme.round
         color: Theme.bg
