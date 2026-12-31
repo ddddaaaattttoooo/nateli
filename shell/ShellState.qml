@@ -98,13 +98,14 @@ Singleton {
     // Several settings at once are written once: a reload between two writes would bring back the old values.
     property bool holding: false
     function together(change): void { holding = true; change(); holding = false; widgetsFile.writeAdapter() }
+    function saveWidgets(): void { widgetsFile.writeAdapter() }
     FileView {
         id: widgetsFile
         path: Quickshell.env("HOME") + "/.config/nateli/widgets.json"
         watchChanges: true
         printErrors: false
         onFileChanged: reload()
-        onAdapterUpdated: if (!holding) writeAdapter()
+        onAdapterUpdated: if (!holding) Qt.callLater(saveWidgets)   // once for all changes made together: re-reading between them undid some
         JsonAdapter {
             id: widgets
             property bool clock: false   // off until switched on in Settings > Toggles

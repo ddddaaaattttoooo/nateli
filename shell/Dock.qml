@@ -44,14 +44,14 @@ PanelWindow {
                 Item {
                     id: app
                     required property string modelData
-                    readonly property var entry: DesktopEntries.byId(modelData) ?? DesktopEntries.heuristicLookup(modelData)
+                    readonly property var entry: DesktopEntries.applications.values.length ? DesktopEntries.byId(modelData) ?? DesktopEntries.heuristicLookup(modelData) : null   // again once the app list has loaded
                     readonly property var win: dock.windows.find(t => t.appId === modelData || DesktopEntries.heuristicLookup(t.appId)?.id === modelData) ?? null
                     readonly property bool pinned: ShellState.dockPinned.includes(modelData)
                     implicitWidth: 40; implicitHeight: 40
                     IconImage {
                         anchors.centerIn: parent
                         implicitSize: 32
-                        source: Quickshell.iconPath(app.entry?.icon ?? "", "application-x-executable")
+                        source: Quickshell.iconPath(app.entry?.icon || app.modelData, "application-x-executable")
                     }
                     // Dot under apps with a window open; accent when focused.
                     Rectangle {
