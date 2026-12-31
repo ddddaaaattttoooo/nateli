@@ -2,9 +2,9 @@
 
 All notable changes to Nateli Linux. Newest first.
 
-## 0.3.1 "Tsa" (not released yet)
+## 0.3.1 "Tsa" (2026-12-31)
 
-Updating from 0.3: run `nateli-update`, then log out and in.
+An update, no new ISO. Run `nateli-update`, then log out and in.
 
 - Bar: OLED care (Settings > Bar and dock) protects OLED screens from burn-in: black, dimmer, and it moves a few pixels every two minutes
 - Screen recording and sharing work right after login in OBS, Cap and Discord on the window managers
