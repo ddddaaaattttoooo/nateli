@@ -36,6 +36,7 @@ PanelWindow {
     readonly property int across: oled ? Math.round((driftRow - 2) * Math.min(1, (ShellState.barSize - 20) / 2) / 2) : 0
     property real driftX: vertical ? across : along
     property real driftY: vertical ? along : across
+    readonly property real inward: (vertical ? driftY : driftX) + (oled ? 8 : 0)   // both ends, by the same amount and never past the edge
     Behavior on driftX { NumberAnimation { duration: 800; easing.type: Easing.InOutQuad } }
     Behavior on driftY { NumberAnimation { duration: 800; easing.type: Easing.InOutQuad } }
     property real ink: away ? 0 : oled && !hover.hovered && !ShellState.dashboardOpen && !ShellState.controlOpen ? 0.53 : 1   // the items, not the black behind
@@ -52,6 +53,9 @@ PanelWindow {
     color: backed && shown ? fill : "transparent"
     component Island: Rectangle {
         required property Item target
+        // OLED care: the piece slides along with what is on it, so that stays in its middle.
+        readonly property real slide: target === startGroup ? bar.inward : target === endGroup ? -bar.inward : bar.vertical ? bar.driftY : bar.driftX
+        transform: Translate { x: bar.vertical ? 0 : slide; y: bar.vertical ? slide : 0 }
         visible: bar.islands && bar.shown && target.visible && target.width > 0
         x: target.x - (bar.vertical ? (stage.width - target.width) / 2 - 2 : 10)
         y: bar.vertical ? target.y - 8 : 0
@@ -112,7 +116,7 @@ PanelWindow {
         // Start: logo, workspaces, window title (title only when horizontal), then the items put on the left.
         GridLayout {
             id: startGroup
-            opacity: bar.ink; transform: Translate { x: bar.driftX; y: bar.driftY }
+            opacity: bar.ink; transform: Translate { x: bar.vertical ? bar.driftX : bar.inward; y: bar.vertical ? bar.inward : bar.driftY }
             flow: bar.vertical ? GridLayout.TopToBottom : GridLayout.LeftToRight
             rows: bar.vertical ? -1 : 1
             columns: bar.vertical ? 1 : -1
@@ -177,7 +181,7 @@ PanelWindow {
         // End: the items picked in Settings > Bar and dock, in their order.
         GridLayout {
             id: endGroup
-            opacity: bar.ink; transform: Translate { x: bar.vertical ? bar.driftX : -bar.driftX; y: bar.vertical ? -bar.driftY : bar.driftY }   // against the other end: both edges keep the same gap
+            opacity: bar.ink; transform: Translate { x: bar.vertical ? bar.driftX : -bar.inward; y: bar.vertical ? -bar.inward : bar.driftY }
             visible: bar.shown
             flow: bar.vertical ? GridLayout.TopToBottom : GridLayout.LeftToRight
             rows: bar.vertical ? -1 : 1
