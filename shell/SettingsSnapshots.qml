@@ -49,7 +49,7 @@ SettingsPage {
         stdout: StdioCollector { onStreamFinished: page.snaps = page.parse(text) }
         stderr: StdioCollector { id: listErr }
         onExited: exitCode => {
-            page.error = exitCode === 0 ? "" : (listErr.text.trim() || "Could not list snapshots (exit code " + exitCode + ")")
+            page.error = exitCode === 0 ? "" : (listErr.text.trim() || I18n.t("Could not list snapshots (exit code ") + exitCode + ")")
         }
     }
     Process {
@@ -116,7 +116,7 @@ SettingsPage {
     }
     function create() {
         if (desc.text.trim().length === 0) {
-            page.error = "Write a description first."
+            page.error = I18n.t("Write a description first.")
             return
         }
         page.act(["nateli-ctl", "snapshots", "create", desc.text])

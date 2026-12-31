@@ -3,7 +3,7 @@
 # take the new one from https://cap.so/download/linux-deb when bumping.
 pkgname=cap-bin
 version=0.7.1
-revision=1
+revision=2
 archs="x86_64"
 depends="alsa-lib libpipewire libxkbcommon-x11 libX11 openssl libva vulkan-loader
  wayland libglvnd pulseaudio-utils alsa-plugins-pulseaudio"
@@ -24,5 +24,7 @@ do_extract() {
 
 do_install() {
 	vcopy usr /
+	# a recorder should not open every picture
+	vsed -i ${DESTDIR}/usr/share/applications/Cap.desktop -e '/^MimeType=/s#image/[a-z]*;##g'
 	vlicense usr/lib/cap/licenses/NOTICE.txt
 }

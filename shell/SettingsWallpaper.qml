@@ -107,19 +107,29 @@ SettingsPage {
 
             Heading { text: I18n.t("Slideshow and lock screen") }
             RowLayout {
+                Layout.fillWidth: true
                 spacing: 8
                 RowName { text: I18n.t("Slideshow") }
-                Repeater {
-                    model: [{id: "off", n: I18n.t("Off")}, {id: "10", n: I18n.t("10 min")}, {id: "30", n: I18n.t("30 min")}, {id: "60", n: I18n.t("1 hour")}]
-                    SettingsButton { required property var modelData; label: modelData.n; selected: (page.look.slideshow ?? "off") === modelData.id; onClicked: page.run(["nateli-look", "set", "slideshow", modelData.id]) }
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: 8
+                    Repeater {
+                        model: [{id: "off", n: I18n.t("Off")}, {id: "10", n: I18n.t("10 min")}, {id: "30", n: I18n.t("30 min")}, {id: "60", n: I18n.t("1 hour")}]
+                        SettingsButton { required property var modelData; label: modelData.n; selected: (page.look.slideshow ?? "off") === modelData.id; onClicked: page.run(["nateli-look", "set", "slideshow", modelData.id]) }
+                    }
                 }
             }
             RowLayout {
+                Layout.fillWidth: true
                 spacing: 8
                 RowName { text: I18n.t("Lock screen") }
-                Repeater {
-                    model: [{id: "black", n: I18n.t("Black")}, {id: "wallpaper", n: I18n.t("Wallpaper")}]
-                    SettingsButton { required property var modelData; label: modelData.n; selected: (page.look.lock ?? "black") === modelData.id; onClicked: page.run(["nateli-look", "set", "lock", modelData.id]) }
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: 8
+                    Repeater {
+                        model: [{id: "black", n: I18n.t("Black")}, {id: "wallpaper", n: I18n.t("Wallpaper")}]
+                        SettingsButton { required property var modelData; label: modelData.n; selected: (page.look.lock ?? "black") === modelData.id; onClicked: page.run(["nateli-look", "set", "lock", modelData.id]) }
+                    }
                 }
             }
         }

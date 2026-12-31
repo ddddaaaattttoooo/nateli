@@ -62,10 +62,15 @@ SettingsPage {
     readonly property string notifyFile: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/nateli/no-update-notify"
     Process { running: true; command: ["test", "-e", page.notifyFile]; onExited: code => page.notifyOff = code === 0 }
     RowLayout {
+        Layout.fillWidth: true
         spacing: 10
         Text { textFormat: Text.PlainText; text: I18n.t("Tell me when updates are available"); color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }
-        SettingsButton { label: I18n.t("Off"); selected: page.notifyOff; onClicked: { Quickshell.execDetached(["sh", "-c", "mkdir -p \"${1%/*}\" && : > \"$1\"", "sh", page.notifyFile]); page.notifyOff = true } }
-        SettingsButton { label: I18n.t("On"); selected: !page.notifyOff; onClicked: { Quickshell.execDetached(["rm", "-f", page.notifyFile]); page.notifyOff = false } }
+        Flow {
+            Layout.fillWidth: true
+            spacing: 8
+            SettingsButton { label: I18n.t("Off"); selected: page.notifyOff; onClicked: { Quickshell.execDetached(["sh", "-c", "mkdir -p \"${1%/*}\" && : > \"$1\"", "sh", page.notifyFile]); page.notifyOff = true } }
+            SettingsButton { label: I18n.t("On"); selected: !page.notifyOff; onClicked: { Quickshell.execDetached(["rm", "-f", page.notifyFile]); page.notifyOff = false } }
+        }
     }
 
     RowLayout {

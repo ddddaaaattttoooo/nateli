@@ -65,8 +65,8 @@ SettingsPage {
         wrapMode: Text.Wrap
         color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
         text: I18n.t("Light theme from sunrise, your dark theme from sunset. ")
-              + (ShellState.weatherPlace !== "" ? "Sun times for " + ShellState.weatherPlace + ", calculated on this PC."
-                                                : "No place set, so 07:00 to 19:00. Pick a place under Weather in Settings > Bar and dock.")
+              + (ShellState.weatherPlace !== "" ? I18n.t("Sun times are calculated on this PC for:") + " " + ShellState.weatherPlace
+                                                : I18n.t("No place set, so 07:00 to 19:00. Pick a place under Weather in Settings > Bar and dock."))
     }
     RowLayout {
         SettingsButton { label: I18n.t("On"); selected: page.sun === "on"; onClicked: page.run(["nateli-theme", "sun", "on"]) }
@@ -82,9 +82,10 @@ SettingsPage {
         text: I18n.t("Starts from the theme picked above. Type a color as #rrggbb. Save applies it everywhere.")
     }
 
-    RowLayout {
+    GridLayout {
         Layout.fillWidth: true
-        spacing: 20
+        columns: page.width < 640 ? 1 : 2   // narrow window: the preview goes under the colors
+        columnSpacing: 20; rowSpacing: 12
 
         // Colors: swatch, name, hex field.
         GridLayout {
@@ -163,10 +164,11 @@ SettingsPage {
     }
 
     RowLayout {
+        Layout.fillWidth: true
         spacing: 10
         Text { textFormat: Text.PlainText; text: I18n.t("Name"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 11 }
         Rectangle {
-            implicitWidth: 220; implicitHeight: 30; radius: 4 * Theme.round
+            Layout.fillWidth: true; Layout.maximumWidth: 220; implicitWidth: 220; implicitHeight: 30; radius: 4 * Theme.round
             color: Theme.bgAlt; border.color: Theme.border
             TextInput {
                 id: nameInput

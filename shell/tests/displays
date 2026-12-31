@@ -1,0 +1,35 @@
+#!/bin/sh
+# Saved screens go into driftwm's config, so a reload (theme, wallpaper) keeps them. Run: sh shell/tests/displays
+set -eu
+here=$(cd "$(dirname "$0")/.." && pwd)
+t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
+export XDG_CONFIG_HOME="$t" XDG_CURRENT_DESKTOP=driftwm WAYLAND_DISPLAY=fake PATH="$t/bin:$PATH"
+fail() { echo "displays: FAILED: $1" >&2; exit 1; }
+mkdir -p "$t/bin" "$t/driftwm" "$t/nateli"
+cat > "$t/bin/wlr-randr" <<'EOF'
+#!/bin/sh
+[ "$1" = --json ] || exit 0
+echo '[{"name":"eDP-1","enabled":true,"modes":[{"width":1920,"height":1200,"refresh":60.0,"preferred":true,"current":true}]},
+{"name":"DP-1","enabled":true,"modes":[{"width":2560,"height":1440,"refresh":60.0,"preferred":true},{"width":2560,"height":1440,"refresh":143.998,"current":true}]}]'
+EOF
+chmod +x "$t/bin/wlr-randr"
+c=$t/driftwm/config.toml
+printf '[decorations]\nshadow = false\n' > "$c"
+echo 'eDP-1 --on --mode 1920x1200@60.000000Hz --pos 0,0 --transform normal --scale 1.25' > "$t/nateli/displays"
+echo 'DP-1 --on --mode 2560x1440@143.998000Hz --pos 1536,-10 --transform 90 --scale 1' >> "$t/nateli/displays"
+run() { python3 "$here/wm/nateli-displays" restore; }
+run; cp "$c" "$t/first"; run
+cmp -s "$c" "$t/first" || fail "second run changed the config"
+python3 - "$c" <<'EOF' || fail "wrong screens in the config"
+import sys, tomllib
+c = tomllib.load(open(sys.argv[1], "rb"))
+assert c["decorations"] == {"shadow": False}
+assert c["outputs"] == [
+    {"name": "eDP-1", "scale": 1.25, "transform": "normal", "position": [0, 0]},
+    {"name": "DP-1", "scale": 1.0, "transform": "90", "position": [1536, -10], "mode": "2560x1440@143.998"}], c["outputs"]
+EOF
+printf '[[outputs]]\nname = "eDP-1"\nscale = 2.0\n' > "$c"; run
+[ "$(grep -c '"eDP-1"' "$c")" = 1 ] && grep -q '"DP-1"' "$c" || fail "your own screen entry was not left alone"
+printf '[decorations]\n' > "$c"; XDG_CURRENT_DESKTOP=sway run
+[ "$(cat "$c")" = '[decorations]' ] || fail "written outside driftwm"
+echo "displays: all checks passed"

@@ -58,6 +58,25 @@ Item {
             SettingsButton { visible: root.resetPage !== ""; label: I18n.t("Reset this page"); onClicked: root.run(["nateli-setup", "reset", root.resetPage]) }
         }
         Text { textFormat: Text.PlainText; visible: root.message.length > 0; text: root.message; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
-        ColumnLayout { id: body; Layout.fillWidth: true; Layout.fillHeight: true; spacing: 12 }
+        // Long pages scroll; pages with their own list fill the space and scroll that instead.
+        Flickable {
+            id: flick
+            Layout.fillWidth: true; Layout.fillHeight: true
+            contentWidth: width
+            contentHeight: Math.max(height, body.implicitHeight)
+            interactive: contentHeight > height
+            boundsBehavior: Flickable.StopAtBounds
+            clip: true
+            ColumnLayout { id: body; width: flick.width - (flick.interactive ? 12 : 0); height: flick.contentHeight; spacing: 12 }
+            Rectangle {
+                visible: flick.interactive
+                parent: flick
+                anchors.right: parent.right
+                width: 4; radius: 2
+                color: Theme.border
+                height: Math.max(30, flick.height * flick.height / flick.contentHeight)
+                y: (flick.height - height) * flick.contentY / Math.max(1, flick.contentHeight - flick.height)
+            }
+        }
     }
 }

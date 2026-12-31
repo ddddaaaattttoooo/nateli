@@ -14,7 +14,7 @@ Singleton {
         river:   ["gaps", "border", "bordercolor"],
         niri:    ["gaps", "border", "bordercolor", "opacity", "scroll"],
         i3:      ["gaps", "outergaps", "border", "bordercolor", "gestures", "scroll"],
-        driftwm: []
+        driftwm: ["gaps", "outergaps", "border", "bordercolor"]
     })
     readonly property bool wm: ["sway", "river", "niri", "driftwm", "i3"].indexOf(name) >= 0
     function can(feature) { return (features[name] || []).indexOf(feature) >= 0 }

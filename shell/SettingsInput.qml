@@ -35,15 +35,20 @@ SettingsPage {
     component Label: Text { textFormat: Text.PlainText; Layout.preferredWidth: 130; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
     component Heading: Text { textFormat: Text.PlainText; Layout.topMargin: 10; color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
     component Choice: RowLayout {
+        Layout.fillWidth: true
         id: ch
         property string name
         property string key
         property var options   // [{id, n}]
         spacing: 8
         Label { text: ch.name }
-        Repeater {
-            model: ch.options
-            SettingsButton { required property var modelData; label: modelData.n; selected: page.v[ch.key] === modelData.id; onClicked: page.set(ch.key, modelData.id) }
+        Flow {
+            Layout.fillWidth: true
+            spacing: 8
+            Repeater {
+                model: ch.options
+                SettingsButton { required property var modelData; label: modelData.n; selected: page.v[ch.key] === modelData.id; onClicked: page.set(ch.key, modelData.id) }
+            }
         }
     }
 
@@ -73,13 +78,13 @@ SettingsPage {
         color: Theme.dim; font.family: Theme.font; font.pixelSize: 11
     }
     Choice {
-        name: "Key repeat"; key: "repeat"
+        name: I18n.t("Key repeat"); key: "repeat"
         options: [{id: "25 600", n: I18n.t("Slow")}, {id: "40 400", n: I18n.t("Normal")}, {id: "50 300", n: I18n.t("Fast")}, {id: "70 200", n: I18n.t("Fastest")}]
     }
 
     Heading { text: I18n.t("Touchpad") }
-    Choice { name: "Tap to click"; key: "tap"; options: [{id: "on", n: I18n.t("On")}, {id: "off", n: I18n.t("Off")}] }
-    Choice { name: "Natural scrolling"; key: "natural"; options: [{id: "on", n: I18n.t("On (like a phone)")}, {id: "off", n: I18n.t("Off")}] }
+    Choice { name: I18n.t("Tap to click"); key: "tap"; options: [{id: "on", n: I18n.t("On")}, {id: "off", n: I18n.t("Off")}] }
+    Choice { name: I18n.t("Natural scrolling"); key: "natural"; options: [{id: "on", n: I18n.t("On (like a phone)")}, {id: "off", n: I18n.t("Off")}] }
     Choice { visible: page.gesturesAvailable; name: I18n.t("Touchpad gestures"); key: "gestures"; options: [{id: "on", n: I18n.t("On")}, {id: "off", n: I18n.t("Off")}] }
 
     Heading { text: I18n.t("Pointer speed") }
@@ -91,7 +96,7 @@ SettingsPage {
         name: I18n.t("Mouse"); key: "mouse_speed"
         options: [{id: "-0.5", n: I18n.t("Slow")}, {id: "0", n: I18n.t("Normal")}, {id: "0.3", n: I18n.t("Fast")}, {id: "0.6", n: I18n.t("Faster")}]
     }
-    Choice { name: "Mouse acceleration"; key: "accel"; options: [{id: "on", n: I18n.t("On")}, {id: "off", n: I18n.t("Off (flat, for shooters)")}] }
+    Choice { name: I18n.t("Mouse acceleration"); key: "accel"; options: [{id: "on", n: I18n.t("On")}, {id: "off", n: I18n.t("Off (flat, for shooters)")}] }
     Choice {
         visible: page.scrollAvailable
         name: I18n.t("Scroll speed"); key: "scroll_speed"

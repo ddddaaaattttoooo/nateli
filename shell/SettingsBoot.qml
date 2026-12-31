@@ -21,6 +21,7 @@ SettingsPage {
         font.pixelSize: Theme.fontSize
     }
     Flow {
+        Layout.fillWidth: true
         spacing: 8
         Repeater {
             model: [0, 3, 5, 10, 20, 30]
@@ -104,9 +105,9 @@ SettingsPage {
         text: page.sb.secureboot === "unsupported" ? I18n.t("This PC starts without UEFI Secure Boot support.")
             : "Now " + (page.sb.secureboot === "on" ? "on" : "off") + ". "
               + (page.sb["set-up"] === "yes"
-                 ? (page.sb.key === "enrolled" ? "Your key is enrolled; the boot loader is signed and only starts kernels it trusts, new ones too."
-                    : "Set up, waiting for your key: restart and press a key on the blue screen.")
-                 : "Setting it up signs the boot loader (GRUB or Limine) with your own key so it only starts trusted kernels, and adds Microsoft's signed shim. Firmware keys stay untouched, so Windows keeps working.")
+                 ? (page.sb.key === "enrolled" ? I18n.t("Your key is enrolled; the boot loader is signed and only starts kernels it trusts, new ones too.")
+                    : I18n.t("Set up, waiting for your key: restart and press a key on the blue screen."))
+                 : I18n.t("Setting it up signs the boot loader (GRUB or Limine) with your own key so it only starts trusted kernels, and adds Microsoft's signed shim. Firmware keys stay untouched, so Windows keeps working."))
         color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
     }
     RowLayout {

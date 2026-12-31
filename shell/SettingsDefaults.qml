@@ -7,7 +7,7 @@ SettingsPage {
     id: page
     title: I18n.t("Default apps")
     property var kinds: []
-    readonly property var names: ({ browser: "Web browser", files: "Folders", text: I18n.t("Text files"), images: I18n.t("Pictures"),
+    readonly property var names: ({ browser: I18n.t("Web browser"), files: I18n.t("Folders"), text: I18n.t("Text files"), images: I18n.t("Pictures"),
                                      video: "Videos", music: "Music", pdf: "PDF documents" })
     Process {
         id: list

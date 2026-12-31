@@ -86,6 +86,10 @@ fg_color = "#FFFFFF"
 font = "Hack"
 shadow = false
 corner_radius = 0
+# Thin outline around windows, white on the focused one (Settings > Look)
+border_width = 1
+border_color = "#333333"
+border_color_focused = "#ffffff"
 
 [effects]
 animation_speed = 1.0

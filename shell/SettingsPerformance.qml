@@ -27,6 +27,7 @@ SettingsPage {
         }
         Text { textFormat: Text.PlainText; text: I18n.t("Power profile"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15; Layout.topMargin: 8 }
         Flow {
+            Layout.fillWidth: true
             spacing: 8
             Repeater {
                 model: ["performance", "balanced", "power-saver"]
@@ -46,6 +47,7 @@ SettingsPage {
             color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
         }
         Flow {
+            Layout.fillWidth: true
             spacing: 8
             Repeater {
                 model: ["off", "lavd", "bpfland", "cosmos", "flash", "p2dq", "rusty"]
@@ -58,6 +60,7 @@ SettingsPage {
             }
         }
         Flow {
+            Layout.fillWidth: true
             spacing: 8
             Repeater {
                 model: ["Auto", "Gaming", "PowerSave", "LowLatency", "Server"]

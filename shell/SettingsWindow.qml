@@ -15,8 +15,10 @@ Window {
 
     // -1 = home, the tile grid
     property int selectedIndex: -1
+    property string wanted: ""
     Component.onCompleted: {
-        const i = pages.findIndex(p => p.name === ShellState.settingsPage)
+        wanted = ShellState.settingsPage
+        const i = pages.findIndex(p => p.name === wanted)
         if (i >= 0) selectedIndex = i
         ShellState.settingsPage = ""
     }
@@ -60,7 +62,13 @@ Window {
     Process {
         running: true
         command: ["findmnt", "-no", "FSTYPE", "/"]
-        stdout: StdioCollector { onStreamFinished: window.btrfs = text.trim() === "btrfs" }
+        stdout: StdioCollector { onStreamFinished: {
+            // Snapshots joins the list now: stay on the page that is open (or was asked for)
+            const name = window.selectedIndex >= 0 ? window.pages[window.selectedIndex].name : window.wanted
+            window.btrfs = text.trim() === "btrfs"
+            const i = window.pages.findIndex(p => p.name === name)
+            if (i >= 0) window.selectedIndex = i
+        } }
     }
 
     RowLayout {

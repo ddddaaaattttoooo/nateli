@@ -2,6 +2,18 @@
 
 All notable changes to Nateli Linux. Newest first.
 
+## 0.3 updates (not released yet)
+
+- Screen recording and sharing work right after login in OBS, Cap and Discord on the window managers
+- driftwm: changing the theme, wallpaper or keys no longer resets your display settings
+- driftwm: windows have an outline; its size, color and the gaps can be changed in Settings > Look
+- Settings: long pages scroll. Themes, Toggles, Performance, Keyboard and Language were cut off in small windows
+- Settings fits small windows: buttons wrap instead of running off the edge
+- Georgian: texts that stayed English on the Boot, Keyboard, Snapshots and other pages
+- Settings opens the right page when another part of the shell asks for Health or Snapshots
+- The window managers create your Pictures, Music, Videos and other home folders too
+- Pictures no longer open in Cap
+
 ## 0.3 "Tsa" (2026-12-26)
 
 New ISO. Updating from 0.2.3: run `nateli-update`.

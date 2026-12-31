@@ -57,7 +57,7 @@ SettingsPage {
     }
     Text { textFormat: Text.PlainText; text: I18n.t("Input methods"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15; Layout.topMargin: 10 }
     Repeater {
-        model: [{code:"zh", name:"Chinese"}, {code:"ja", name:"Japanese"}, {code:"ko", name:"Korean"}, {code:"vi", name:"Vietnamese"}, {code:"m17n", name:"Other languages (m17n)"}]
+        model: [{code:"zh", name:I18n.t("Chinese")}, {code:"ja", name:I18n.t("Japanese")}, {code:"ko", name:I18n.t("Korean")}, {code:"vi", name:I18n.t("Vietnamese")}, {code:"m17n", name:I18n.t("Other languages (m17n)")}]
         RowLayout {
             required property var modelData
             Layout.fillWidth: true

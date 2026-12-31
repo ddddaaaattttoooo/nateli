@@ -1,5 +1,18 @@
 #!/bin/sh
 # Started by every Nateli window-manager config: audio, then the shell. Each part only if not running.
+# Apps D-Bus starts on demand (portals) get the session's screen, GPU and accessibility settings too. Without
+# the screen (Sway, River and i3 do not pass it on) file pickers, screen sharing and dark mode in apps fail.
+dbus-update-activation-environment ${DISPLAY:+DISPLAY} ${WAYLAND_DISPLAY:+WAYLAND_DISPLAY} ${XDG_CURRENT_DESKTOP:+XDG_CURRENT_DESKTOP} ${SWAYSOCK:+SWAYSOCK} NO_AT_BRIDGE GTK_A11Y __EGL_VENDOR_LIBRARY_FILENAMES >/dev/null 2>&1
+# pipewire starts wireplumber and the PulseAudio bridge itself (links set up by the installer).
+# It comes before anything that can wake the portals: their screen recording part quits when PipeWire is not up
+# yet, and then OBS, Cap and Discord find no screen until the next login.
+pgrep -u "$USER" -x pipewire >/dev/null || pipewire &
+for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+	[ -S "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/pipewire-0" ] && break
+	sleep 0.1
+done
+# Pictures, Music, Videos... in your language; desktops run this from /etc/xdg/autostart.
+command -v xdg-user-dirs-update >/dev/null && xdg-user-dirs-update
 # First login: load a setup file brought along while installing, or write the default theme
 # files (rofi, kitty, shell, Qt, GTK). Window managers skip the XDG autostart that runs it on desktops.
 [ -e "$HOME/.config/nateli/theme" ] || nateli-first-login >/dev/null 2>&1 || nateli-theme set mono >/dev/null 2>&1
@@ -13,7 +26,6 @@ if [ ! -e "$HOME/.config/nateli/keys-0.3" ] && nateli-keybinds apply >/dev/null 
 	river|River) sh "$HOME/.config/river/nateli-keybinds" >/dev/null 2>&1 ;;
 	esac
 fi
-# pipewire starts wireplumber and the PulseAudio bridge itself (links set up by the installer).
 # X11 leaves extra screens off until told: place each connected one to the right of the one before.
 if [ "${XDG_CURRENT_DESKTOP:-}" = i3 ] && command -v xrandr >/dev/null 2>&1; then
 	_prev=$(xrandr --query | awk '/ connected.* [0-9]+x[0-9]+\+/ {l=$1} END {print l}')
@@ -30,10 +42,6 @@ for f in "${XDG_CONFIG_HOME:-$HOME/.config}"/driftwm/config.toml "${XDG_CONFIG_H
 	"${XDG_CONFIG_HOME:-$HOME/.config}"/niri/nateli-keybinds.kdl "${XDG_CONFIG_HOME:-$HOME/.config}"/nateli/keybinds.json; do
 	[ -f "$f" ] && grep -q '1\.5' "$f" && sed -i 's/set-volume -l 1\.5 /set-volume -l 1 /; s/"set-volume" "-l" "1\.5"/"set-volume" "-l" "1"/' "$f"
 done
-# Apps D-Bus starts on demand (portals) get the session's screen, GPU and accessibility settings too. Without
-# the screen (Sway, River and i3 do not pass it on) file pickers, screen sharing and dark mode in apps fail.
-dbus-update-activation-environment ${DISPLAY:+DISPLAY} ${WAYLAND_DISPLAY:+WAYLAND_DISPLAY} ${XDG_CURRENT_DESKTOP:+XDG_CURRENT_DESKTOP} ${SWAYSOCK:+SWAYSOCK} NO_AT_BRIDGE GTK_A11Y __EGL_VENDOR_LIBRARY_FILENAMES >/dev/null 2>&1
-pgrep -u "$USER" -x pipewire >/dev/null || pipewire &
 pgrep -u "$USER" -f "quickshell -p /usr/share/nateli/shell" >/dev/null || nateli-shell &
 # Input methods (only once one was added in settings).
 command -v fcitx5 >/dev/null && { pgrep -u "$USER" -x fcitx5 >/dev/null || fcitx5 -d; }
@@ -87,6 +95,10 @@ driftwm) # Games fullscreen (direct scan-out) and Proton on Wayland, for configs
 	fi
 	if [ -f "$C/driftwm/config.toml" ] && ! grep -q 'steam_app_' "$C/driftwm/config.toml"; then
 		printf '\n# Games open fullscreen: straight to the screen instead of composited (Nateli)\n[[window_rules]]\napp_id = "steam_app_*"\nfullscreen = true\n\n[[window_rules]]\napp_id = "gamescope"\nfullscreen = true\n\n[[window_rules]]\napp_id = "*.exe"\nfullscreen = true\n' >> "$C/driftwm/config.toml"
+	fi
+	# Outline around windows, for configs from before this update (the size picked in Settings > Look comes after).
+	if [ -f "$C/driftwm/config.toml" ] && ! grep -q '^border_width' "$C/driftwm/config.toml"; then
+		sed -i 's/^\[decorations\]$/&\nborder_width = 1\nborder_color = "#333333"\nborder_color_focused = "#ffffff"/' "$C/driftwm/config.toml"
 	fi
 	# The other terminals on the installer's Apps page get the same titlebar as kitty.
 	if [ -f "$C/driftwm/config.toml" ] && ! grep -q 'app_id = "foot"' "$C/driftwm/config.toml"; then

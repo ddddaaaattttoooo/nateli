@@ -13,6 +13,7 @@ import os
 import re
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 SAVE = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "nateli/displays"
@@ -207,6 +208,52 @@ def load():
     return saved
 
 
+DRIFT_BEGIN, DRIFT_END = "# >>> nateli displays (Settings > Displays writes these)", "# <<< nateli displays"
+
+
+def drift_write():
+    """driftwm puts every screen back to its config on each reload, and a new theme or wallpaper reloads it:
+    keep the saved screens in that config too. A screen you set up there yourself is left alone."""
+    conf = SAVE.parent.parent / "driftwm/config.toml"
+    if "driftwm" not in os.environ.get("XDG_CURRENT_DESKTOP", "").lower() or not conf.is_file():
+        return
+    text = conf.read_text()
+    rest = re.sub(rf"\n*{re.escape(DRIFT_BEGIN)}\n.*?{re.escape(DRIFT_END)}\n", "\n", text, flags=re.S)
+    try:
+        own = {o.get("name") for o in tomllib.loads(rest).get("outputs", [])}
+    except tomllib.TOMLDecodeError:
+        return
+    preferred = {h["name"]: {f"{m['width']}x{m['height']}@{m['refresh']:.6f}Hz" for m in h.get("modes", []) if m.get("preferred")}
+                 for h in heads()}
+    block = []
+    for name, opts in load().items():
+        if name in own or "--off" in opts:   # driftwm's config cannot turn a screen off
+            continue
+        try:
+            check(opts)
+        except SystemExit:
+            continue
+        o = dict(zip(opts, opts[1:]))
+        block += ["[[outputs]]", f'name = "{name}"']
+        if "--scale" in o:
+            block.append(f"scale = {float(o['--scale'])}")
+        if "--transform" in o:
+            block.append(f'transform = "{o["--transform"]}"')
+        if "--pos" in o:
+            block.append(f"position = [{o['--pos'].replace(',', ', ')}]")
+        mode = o.get("--mode") or o.get("--custom-mode")
+        if mode and mode not in preferred.get(name, ()):
+            size, _, hz = mode.partition("@")
+            block.append(f'mode = "{size}{f"@{float(hz[:-2]):g}" if hz else ""}"')
+    new = rest.rstrip("\n") + "\n"
+    if block:
+        new += "\n" + "\n".join([DRIFT_BEGIN, *block, DRIFT_END]) + "\n"
+    if new != text:
+        tmp = conf.with_name("config.toml.new")
+        tmp.write_text(new)
+        tmp.replace(conf)
+
+
 def main():
     a = sys.argv[1:]
     if len(a) >= 3 and a[0] == "set":
@@ -249,6 +296,7 @@ def main():
                 saved[name] = st
         SAVE.parent.mkdir(parents=True, exist_ok=True)
         SAVE.write_text("".join(f"{n} {' '.join(o)}\n" for n, o in saved.items()))
+        drift_write()
     elif a == ["restore"]:
         connected = {h["name"] for h in heads()}
         for name, opts in load().items():
@@ -258,6 +306,7 @@ def main():
                 except SystemExit:
                     continue
                 apply(name, opts)
+        drift_write()
     elif a == ["list"]:
         print(json.dumps(heads()))
     elif a == ["vrr"]:

@@ -113,6 +113,7 @@ SettingsPage {
         spacing: 6
         Text { textFormat: Text.PlainText; text: I18n.t("Headphones and speakers"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
         RowLayout {
+            Layout.fillWidth: true
             spacing: 10
             SettingsButton {
                 label: page.lowLatency ? I18n.t("Low latency: on") : I18n.t("Low latency: off")
@@ -172,6 +173,7 @@ SettingsPage {
             Text {
                 textFormat: Text.PlainText
                 visible: page.devices.length === 0
+                Layout.fillWidth: true; wrapMode: Text.Wrap
                 text: I18n.t("No devices yet. Put your device in pairing mode and press Search.")
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
             }
@@ -194,7 +196,7 @@ SettingsPage {
                         Text {
                             textFormat: Text.PlainText
                             text: row.d.pairing ? I18n.t("Pairing…") : row.d.connected ? I18n.t("Connected") + (row.d.batteryAvailable ? I18n.t(" · battery ") + Math.round(row.d.battery * 100) + "%" : "")
-                                  : row.d.paired ? "Paired" : "Not paired"
+                                  : row.d.paired ? "Paired" : I18n.t("Not paired")
                             color: Theme.dim; font.family: Theme.font; font.pixelSize: 11
                         }
                     }

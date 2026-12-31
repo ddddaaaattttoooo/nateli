@@ -65,9 +65,9 @@ def parse(path):
         fail("\n".join(errors))
     return {k: v[0] for k, v in binds.items()}
 
-DEFAULT_FILE = Path("/usr/share/nateli/keybinds/default.conf")
+DEFAULT_FILE = HERE / "default.conf"   # the source folder first: a PC with Nateli installed has its own, maybe older, list
 if not DEFAULT_FILE.exists():
-    DEFAULT_FILE = HERE / "default.conf"
+    DEFAULT_FILE = Path("/usr/share/nateli/keybinds/default.conf")
 
 def defaults():
     return parse(DEFAULT_FILE)

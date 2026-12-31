@@ -40,7 +40,7 @@ SettingsPage {
         stdout: StdioCollector { onStreamFinished: { try { page.outputs = JSON.parse(text) } catch (e) { page.outputs = [] } } }
         stderr: StdioCollector { id: listErr }
         onExited: exitCode => {
-            page.error = exitCode === 0 ? "" : (listErr.text.trim() || "Could not read the displays.")
+            page.error = exitCode === 0 ? "" : (listErr.text.trim() || I18n.t("Could not read the displays."))
         }
     }
     // Niri turns variable refresh on only while a game shows, and reports it off until then: show what was picked.
@@ -252,6 +252,7 @@ SettingsPage {
 
                         Label { visible: out.modelData.adaptive_sync !== undefined; text: I18n.t("Variable refresh (FreeSync / G-Sync)") }
                         Flow {
+                            Layout.fillWidth: true
                             visible: out.modelData.adaptive_sync !== undefined
                             spacing: 6
                             SettingsButton { label: I18n.t("On"); selected: page.vrrOn(out.modelData); onClicked: page.apply(out.modelData.name, ["--adaptive-sync", "enabled"], false) }

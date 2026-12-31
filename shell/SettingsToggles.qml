@@ -76,16 +76,21 @@ SettingsPage {
         SettingsButton { label: I18n.t("Calendar"); selected: ShellState.widgetCalendar; onClicked: ShellState.widgetCalendar = !ShellState.widgetCalendar }
     }
     RowLayout {
+        Layout.fillWidth: true
         visible: ShellState.widgetClock && !ShellState.desktopApp
         spacing: 8
         Text { textFormat: Text.PlainText; text: I18n.t("Clock style"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
-        Repeater {
-            model: [{id: "stacked", n: I18n.t("Stacked")}, {id: "line", n: I18n.t("One line")}, {id: "small", n: I18n.t("Small")}]
-            SettingsButton {
-                required property var modelData
-                label: modelData.n
-                selected: ShellState.widgetClockStyle === modelData.id
-                onClicked: ShellState.widgetClockStyle = modelData.id
+        Flow {
+            Layout.fillWidth: true
+            spacing: 8
+            Repeater {
+                model: [{id: "stacked", n: I18n.t("Stacked")}, {id: "line", n: I18n.t("One line")}, {id: "small", n: I18n.t("Small")}]
+                SettingsButton {
+                    required property var modelData
+                    label: modelData.n
+                    selected: ShellState.widgetClockStyle === modelData.id
+                    onClicked: ShellState.widgetClockStyle = modelData.id
+                }
             }
         }
     }
@@ -242,10 +247,15 @@ SettingsPage {
         text: I18n.t("These apply to games started with \"game-performance %command%\" (Set up all Steam games).")
     }
     RowLayout {
+        Layout.fillWidth: true
         visible: page.twoGpus
         Text { textFormat: Text.PlainText; Layout.preferredWidth: 170; text: I18n.t("Graphics for games"); color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }
-        SettingsButton { label: I18n.t("Fast (dedicated)"); selected: !page.igpuOnly; onClicked: page.setFile("games-gpu", "") }
-        SettingsButton { label: I18n.t("Battery saver (built-in)"); selected: page.igpuOnly; onClicked: page.setFile("games-gpu", "igpu") }
+        Flow {
+            Layout.fillWidth: true
+            spacing: 8
+            SettingsButton { label: I18n.t("Fast (dedicated)"); selected: !page.igpuOnly; onClicked: page.setFile("games-gpu", "") }
+            SettingsButton { label: I18n.t("Battery saver (built-in)"); selected: page.igpuOnly; onClicked: page.setFile("games-gpu", "igpu") }
+        }
     }
     RowLayout {
         Text { textFormat: Text.PlainText; Layout.preferredWidth: 170; text: I18n.t("FPS counter"); color: Theme.fg; font.family: Theme.font; font.pixelSize: Theme.fontSize }

@@ -9,10 +9,15 @@ SettingsPage {
     component Label: Text { textFormat: Text.PlainText; Layout.preferredWidth: 130; color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
 
     RowLayout {
+        Layout.fillWidth: true
         spacing: 8
         Label { text: I18n.t("Do not disturb") }
-        SettingsButton { label: I18n.t("Off"); selected: !ShellState.dnd; onClicked: ShellState.dnd = false }
-        SettingsButton { label: I18n.t("On"); selected: ShellState.dnd; onClicked: ShellState.dnd = true }
+        Flow {
+            Layout.fillWidth: true
+            spacing: 8
+            SettingsButton { label: I18n.t("Off"); selected: !ShellState.dnd; onClicked: ShellState.dnd = false }
+            SettingsButton { label: I18n.t("On"); selected: ShellState.dnd; onClicked: ShellState.dnd = true }
+        }
     }
     Text {
         textFormat: Text.PlainText
@@ -21,11 +26,16 @@ SettingsPage {
         color: Theme.dim; font.family: Theme.font; font.pixelSize: 11
     }
     RowLayout {
+        Layout.fillWidth: true
         spacing: 8
         Label { text: I18n.t("Popups stay") }
-        Repeater {
-            model: [{s: 3, n: "3 s"}, {s: 5, n: "5 s"}, {s: 10, n: "10 s"}, {s: 0, n: I18n.t("Until closed")}]
-            SettingsButton { required property var modelData; label: modelData.n; selected: ShellState.popupSeconds === modelData.s; onClicked: ShellState.popupSeconds = modelData.s }
+        Flow {
+            Layout.fillWidth: true
+            spacing: 8
+            Repeater {
+                model: [{s: 3, n: "3 s"}, {s: 5, n: "5 s"}, {s: 10, n: "10 s"}, {s: 0, n: I18n.t("Until closed")}]
+                SettingsButton { required property var modelData; label: modelData.n; selected: ShellState.popupSeconds === modelData.s; onClicked: ShellState.popupSeconds = modelData.s }
+            }
         }
     }
     RowLayout {

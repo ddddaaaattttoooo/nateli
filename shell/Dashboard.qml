@@ -20,7 +20,7 @@ Overlay {
 
     readonly property string greeting: {
         const h = clock.date.getHours()
-        return (h < 5 ? "Good night" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening")
+        return (h < 5 ? I18n.t("Good night") : h < 12 ? I18n.t("Good morning") : h < 18 ? I18n.t("Good afternoon") : I18n.t("Good evening"))
     }
 
     // Tile: one rounded block of the dashboard.

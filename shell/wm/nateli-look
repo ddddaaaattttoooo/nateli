@@ -84,6 +84,23 @@ wall() {
 	*) de_wall "$1" ;;
 	esac
 }
+put() { # FILE < new text; true when it changed
+	mkdir -p "${1%/*}"; cat > "$1.new"
+	if cmp -s "$1.new" "$1"; then rm -f "$1.new"; return 1; fi
+	mv "$1.new" "$1"
+}
+# driftwm reads its look from config.toml and reloads it by itself; written only when something changed.
+drift_set() { # section key value
+	c=$CFG/driftwm/config.toml
+	[ -f "$c" ] || return 0
+	awk -v s="[$1]" -v k="$2" -v v="$3" '
+		function add() { if (in_s && !done) { print k " = " v; done = 1 } }
+		/^\[/ { add(); in_s = ($0 == s) }
+		in_s && $1 == k && $2 == "=" { if (!done) print k " = " v; done = 1; next }
+		in_s && /^[ \t]*$/ { add() }
+		{ print }
+		END { add(); if (!done) printf "\n%s\n%s = %s\n", s, k, v }' "$c" | put "$c" || true
+}
 gaps() {
 	case $(wm) in
 	sway) swaymsg -q gaps inner all set "$1"; swaymsg -q gaps outer all set "$(val outergaps 0)" ;;
@@ -93,12 +110,14 @@ gaps() {
 		;;
 	niri) c=$CFG/niri/config.kdl; [ -f "$c" ] && sed -i "0,/^    gaps [0-9]*/ s//    gaps $1/" "$c" || true ;;
 	i3) i3-msg -q gaps inner all set "$1"; i3-msg -q gaps outer all set "$(val outergaps 0)" ;;
+	driftwm) drift_set snap gap "$1" ;;
 	esac
 }
 outergaps() {
 	case $(wm) in
 	sway) swaymsg -q gaps outer all set "$1" ;;
 	i3) i3-msg -q gaps outer all set "$1" ;;
+	driftwm) drift_set snap outer_gap "$1" ;;
 	esac
 }
 # i3 only takes default_border and client.focused from its config: keep them in ~/.config/i3/nateli-look
@@ -122,6 +141,7 @@ border() {
 	river) riverctl border-width "$1" ;;
 	niri) c=$CFG/niri/config.kdl; [ -f "$c" ] && sed -i "/focus-ring {/,/}/ s/^        width [0-9]*/        width $1/" "$c" || true ;;
 	i3) i3_conf default_border pixel "$1"; i3-msg -q '[all]' border pixel "$1" >/dev/null 2>&1 || true ;;
+	driftwm) drift_set decorations border_width "$1" ;;
 	esac
 }
 # focused window border: white, or the theme's accent or dim color
@@ -136,6 +156,7 @@ bordercolor() {
 	river) riverctl border-color-focused "0x${c#\#}" ;;
 	niri) f=$CFG/niri/config.kdl; [ -f "$f" ] && sed -i "/focus-ring {/,/}/ s/^        active-color \".*\"/        active-color \"$c\"/" "$f" || true ;;
 	i3) i3_conf client.focused "$c" '#000000' '#ffffff' "$c" "$c" ;;
+	driftwm) drift_set decorations border_color_focused "\"$c\"" ;;
 	esac
 }
 # see-through windows without focus; Niri only
