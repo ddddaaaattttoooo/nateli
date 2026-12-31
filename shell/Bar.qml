@@ -22,17 +22,26 @@ PanelWindow {
     readonly property bool islands: ShellState.barStyle === "islands"
     readonly property bool floating: ShellState.barStyle === "floating" || islands
     readonly property int m: ShellState.barMargin
-    // OLED care: black behind the items (those pixels are off), one gray (#888 on a white-text theme) until the pointer comes, and all of it
-    // moves a few pixels every two minutes, so no icon stays on the same spot for hours.
+    // OLED care. What burns in is light that stays in one place, so: black behind the items (those pixels are off),
+    // no filled shapes or lines, everything one gray until the pointer comes, a new place every minute (45 of them,
+    // up to 8 pixels along the bar and 4 across), and all black after a minute without mouse or keyboard.
     readonly property bool oled: ShellState.barOled
-    readonly property color base: oled && Theme.bg.hslLightness < 0.4 ? "#000000" : Theme.bg
-    readonly property var drift: [[0, 0], [2, 1], [4, 0], [2, -1], [0, 1], [-2, 0], [-4, -1], [-2, 1]]
-    property int driftAt: 0
-    Timer { interval: 120000; repeat: true; running: bar.oled; onTriggered: bar.driftAt = (bar.driftAt + 1) % bar.drift.length }
-    property real ink: oled && !hover.hovered && !ShellState.dashboardOpen && !ShellState.controlOpen ? 0.53 : 1   // the items, not the black behind
+    readonly property color base: oled && (Theme.bg.hslLightness < 0.4 || away) ? "#000000" : Theme.bg
+    readonly property bool away: oled && (idleL.item?.isIdle ?? false) && !hover.hovered
+    Loader { id: idleL; active: bar.oled && !!Quickshell.env("WAYLAND_DISPLAY"); sourceComponent: Component { IdleMonitor { timeout: 60; respectInhibitors: false } } }
+    property int driftAt: 22   // the middle
+    Timer { interval: 60000; repeat: true; running: bar.oled; onTriggered: bar.driftAt = (bar.driftAt + 1) % 45 }
+    readonly property int driftRow: Math.floor(driftAt / 9)
+    readonly property int along: oled ? (driftRow % 2 ? 8 - driftAt % 9 : driftAt % 9) * 2 - 8 : 0
+    readonly property int across: oled ? Math.round((driftRow - 2) * Math.min(4, (ShellState.barSize - 20) / 2) / 2) : 0
+    property real driftX: vertical ? across : along
+    property real driftY: vertical ? along : across
+    Behavior on driftX { NumberAnimation { duration: 800; easing.type: Easing.InOutQuad } }
+    Behavior on driftY { NumberAnimation { duration: 800; easing.type: Easing.InOutQuad } }
+    property real ink: away ? 0 : oled && !hover.hovered && !ShellState.dashboardOpen && !ShellState.controlOpen ? 0.53 : 1   // the items, not the black behind
     Behavior on ink { NumberAnimation { duration: 250 } }
     readonly property bool backed: oled && !floating   // the full bar's back stays put, only what is on it moves
-    readonly property color fill: Qt.rgba(base.r, base.g, base.b, ShellState.barStyle === "clear" ? 0.35 : ShellState.barOpacity)
+    readonly property color fill: Qt.rgba(base.r, base.g, base.b, oled ? 1 : ShellState.barStyle === "clear" ? 0.35 : ShellState.barOpacity)
     anchors { top: pos !== "bottom"; bottom: pos !== "top"; left: pos !== "right"; right: pos !== "left" }
     margins {
         top: floating && pos !== "bottom" ? m : 0; bottom: floating && pos !== "top" ? m : 0
@@ -50,7 +59,7 @@ PanelWindow {
         height: bar.vertical ? target.height + 16 : stage.height
         radius: 10 * Theme.round
         color: bar.fill
-        border.width: ShellState.barBorder ? 1 : 0
+        border.width: !bar.oled && ShellState.barBorder ? 1 : 0
         border.color: Theme.border
     }
     SystemClock { id: clock; precision: ShellState.clockSeconds ? SystemClock.Seconds : SystemClock.Minutes }
@@ -66,7 +75,7 @@ PanelWindow {
     // Pills: a rounded piece behind each item, drawn under it so the layout stays the same.
     readonly property int gap: ShellState.barSpacing + (ShellState.barPills ? 8 : 0)
     component Pill: Rectangle {
-        visible: ShellState.barPills && bar.shown && parent.visible && parent.width > 0
+        visible: ShellState.barPills && !bar.oled && bar.shown && parent.visible && parent.width > 0
         z: -1
         anchors { fill: parent; leftMargin: bar.vertical ? -4 : -7; rightMargin: bar.vertical ? -4 : -7; topMargin: bar.vertical ? -5 : -3; bottomMargin: bar.vertical ? -5 : -3 }
         radius: Math.min(height / 2, 8 * Theme.round + 2)
@@ -77,31 +86,23 @@ PanelWindow {
         Layout.alignment: Qt.AlignCenter
         sourceComponent: bar.item(modelData)
         visible: item?.shown ?? true   // a hidden item leaves no hole
-        Pill { visible: ShellState.barPills && bar.shown && parent.item !== null && parent.item.visible && parent.width > 0 }
+        Pill { visible: ShellState.barPills && !bar.oled && bar.shown && parent.item !== null && parent.item.visible && parent.width > 0 }
     }
     // CPU, memory, temperature and disk: read only while one of them is on the bar
     readonly property var used: ShellState.barLeft.concat(ShellState.barCenter, ShellState.barRight)
     Loader { id: sysL; active: ["cpu", "ram", "temp", "disk"].some(k => bar.used.includes(k)); sourceComponent: Component { SysInfo {} } }
     readonly property var sys: sysL.item
 
-    // Everything drawn; smaller by the drift, so nothing is cut off at the edge.
+    // Everything drawn.
     Item {
         id: stage
-        readonly property int spareX: !bar.oled ? 0 : bar.vertical ? 2 : 8
-        readonly property int spareY: !bar.oled ? 0 : bar.vertical ? 8 : 2
-        anchors { fill: parent; leftMargin: spareX / 2; rightMargin: spareX / 2; topMargin: spareY / 2; bottomMargin: spareY / 2 }
-        transform: Translate {
-            x: !bar.oled ? 0 : bar.drift[bar.driftAt][bar.vertical ? 1 : 0]
-            y: !bar.oled ? 0 : bar.drift[bar.driftAt][bar.vertical ? 0 : 1]
-            Behavior on x { NumberAnimation { duration: 800; easing.type: Easing.InOutQuad } }
-            Behavior on y { NumberAnimation { duration: 800; easing.type: Easing.InOutQuad } }
-        }
+        anchors.fill: parent
         Rectangle {
             anchors.fill: parent
             visible: bar.shown && !bar.islands && !bar.backed
             radius: bar.floating ? 10 * Theme.round : 0
             color: bar.fill
-            border.width: bar.floating && ShellState.barBorder ? 1 : 0
+            border.width: !bar.oled && bar.floating && ShellState.barBorder ? 1 : 0
             border.color: Theme.border
         }
         Island { target: startGroup }
@@ -111,7 +112,7 @@ PanelWindow {
         // Start: logo, workspaces, window title (title only when horizontal), then the items put on the left.
         GridLayout {
             id: startGroup
-            opacity: bar.ink
+            opacity: bar.ink; transform: Translate { x: bar.driftX; y: bar.driftY }
             flow: bar.vertical ? GridLayout.TopToBottom : GridLayout.LeftToRight
             rows: bar.vertical ? -1 : 1
             columns: bar.vertical ? 1 : -1
@@ -147,7 +148,7 @@ PanelWindow {
         // Middle: date and time (hours over minutes when vertical), with the items put in the center.
         GridLayout {
             id: centerGroup
-            opacity: bar.ink
+            opacity: bar.ink; transform: Translate { x: bar.driftX; y: bar.driftY }
             visible: bar.shown
             // In the middle; a long end group pushes it aside instead of drawing over it.
             x: Math.round(bar.vertical ? (parent.width - width) / 2 : Math.min((parent.width - width) / 2, endGroup.x - width - 24))
@@ -176,7 +177,7 @@ PanelWindow {
         // End: the items picked in Settings > Bar and dock, in their order.
         GridLayout {
             id: endGroup
-            opacity: bar.ink
+            opacity: bar.ink; transform: Translate { x: bar.driftX; y: bar.driftY }
             visible: bar.shown
             flow: bar.vertical ? GridLayout.TopToBottom : GridLayout.LeftToRight
             rows: bar.vertical ? -1 : 1

@@ -6,7 +6,7 @@ All notable changes to Nateli Linux. Newest first.
 
 An update, no new ISO. Run `nateli-update`, then log out and in.
 
-- Bar: OLED care (Settings > Bar and dock) protects OLED screens from burn-in: black, all gray until you point at it, and it moves a few pixels every two minutes
+- Bar: OLED care (Settings > Bar and dock) protects OLED screens from burn-in: black and gray, everything on it keeps moving, and it goes fully black when you are away for a minute
 - Bar: all text and icons are white now (some were gray); a dot on the bell means something is waiting
 - Screen recording and sharing work right after login in OBS, Cap and Discord on the window managers
 - driftwm: changing the theme, wallpaper or keys no longer resets your display settings

@@ -83,7 +83,7 @@ SettingsPage {
                     SettingsButton { label: I18n.t("On"); selected: ShellState.barOled; onClicked: ShellState.barOled = true }
                 }
             }
-            Note { visible: ShellState.barOled; text: I18n.t("Black bar on dark themes, gray until you point at it, and everything moves a few pixels every two minutes, so nothing burns into the screen. Auto-hide protects even better.") }
+            Note { visible: ShellState.barOled; text: I18n.t("Black bar on dark themes, gray until you point at it. Everything on it keeps moving, and after a minute without mouse or keyboard the whole bar goes black, so nothing burns into the screen.") }
             Note { text: I18n.t("Auto-hide: the bar shows when the pointer touches its edge.") }
             Heading { text: I18n.t("Bar look") }
             RowLayout {

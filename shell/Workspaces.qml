@@ -131,6 +131,7 @@ Item {
 
     component Pill: Rectangle {
         required property var modelData
+        readonly property bool hollow: ShellState.barOled && modelData.focused   // OLED care: a filled shape would burn in
         readonly property bool dot: ShellState.workspaceStyle === "dots"
         // Reading applications.values makes this look up again once the app list has loaded (it loads on first use).
         readonly property var entry: root.icons && modelData.app && DesktopEntries.applications.values.length > 0
@@ -139,7 +140,8 @@ Item {
         width: root.vertical ? s : (modelData.focused ? s + 10 : s)
         height: root.vertical ? (modelData.focused ? s + 10 : s) : s
         radius: dot ? s / 2 : 10 * Theme.round
-        color: modelData.focused ? Theme.accent : dot ? (modelData.occupied ? Theme.fg : Theme.border) : "transparent"
+        color: hollow ? "transparent" : modelData.focused ? Theme.accent : dot ? (modelData.occupied ? Theme.fg : Theme.border) : "transparent"
+        border.width: hollow ? 1 : 0; border.color: Theme.accent
         Behavior on width { enabled: !ShellState.gaming; NumberAnimation { duration: 120 } }
         Behavior on height { enabled: !ShellState.gaming; NumberAnimation { duration: 120 } }
         Text {
@@ -148,7 +150,7 @@ Item {
             visible: !parent.dot && !icon.visible
             text: parent.modelData.n
             font.family: Theme.font; font.pixelSize: 10; font.bold: parent.modelData.focused
-            color: parent.modelData.focused ? Theme.bg : parent.modelData.occupied ? Theme.fg : Theme.dim
+            color: parent.hollow ? Theme.fg : parent.modelData.focused ? Theme.bg : parent.modelData.occupied ? Theme.fg : Theme.dim
         }
         IconImage {
             id: icon

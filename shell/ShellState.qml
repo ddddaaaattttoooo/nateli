@@ -123,7 +123,7 @@ Singleton {
             property real barText: 1                 // bar text size
             property bool barLogo: true              // Nateli logo (opens the app launcher)
             property bool barBorder: true            // thin line around a floating bar
-            property bool barOled: false             // OLED care: black, gray, moves a few pixels every two minutes
+            property bool barOled: false             // OLED care: black, gray, keeps moving, off when away
             property bool settingsSimple: false      // Settings shows only the everyday pages
             property bool clock12h: false            // 12-hour with AM/PM, everywhere
             property bool clockSeconds: false        // seconds in the bar
