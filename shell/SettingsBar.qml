@@ -72,6 +72,18 @@ SettingsPage {
                     SettingsButton { label: I18n.t("On"); selected: ShellState.barAutohide; onClicked: ShellState.barAutohide = true }
                 }
             }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+                Label { text: I18n.t("OLED care") }
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: 8
+                    SettingsButton { label: I18n.t("Off"); selected: !ShellState.barOled; onClicked: ShellState.barOled = false }
+                    SettingsButton { label: I18n.t("On"); selected: ShellState.barOled; onClicked: ShellState.barOled = true }
+                }
+            }
+            Note { visible: ShellState.barOled; text: I18n.t("Black bar on dark themes, dimmer until you point at it, and everything moves a few pixels every two minutes, so nothing burns into the screen. Auto-hide protects even better.") }
             Note { text: I18n.t("Auto-hide: the bar shows when the pointer touches its edge.") }
             Heading { text: I18n.t("Bar look") }
             RowLayout {

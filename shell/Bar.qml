@@ -22,7 +22,17 @@ PanelWindow {
     readonly property bool islands: ShellState.barStyle === "islands"
     readonly property bool floating: ShellState.barStyle === "floating" || islands
     readonly property int m: ShellState.barMargin
-    readonly property color fill: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, ShellState.barStyle === "clear" ? 0.35 : ShellState.barOpacity)
+    // OLED care: black behind the items (those pixels are off), dimmer until the pointer comes, and all of it
+    // moves a few pixels every two minutes, so no icon stays on the same spot for hours.
+    readonly property bool oled: ShellState.barOled
+    readonly property color base: oled && Theme.bg.hslLightness < 0.4 ? "#000000" : Theme.bg
+    readonly property var drift: [[0, 0], [2, 1], [4, 0], [2, -1], [0, 1], [-2, 0], [-4, -1], [-2, 1]]
+    property int driftAt: 0
+    Timer { interval: 120000; repeat: true; running: bar.oled; onTriggered: bar.driftAt = (bar.driftAt + 1) % bar.drift.length }
+    property real ink: oled && !hover.hovered && !ShellState.dashboardOpen && !ShellState.controlOpen ? 0.7 : 1   // the items, not the black behind
+    Behavior on ink { NumberAnimation { duration: 250 } }
+    readonly property bool backed: oled && !floating   // the full bar's back stays put, only what is on it moves
+    readonly property color fill: Qt.rgba(base.r, base.g, base.b, ShellState.barStyle === "clear" ? 0.35 : ShellState.barOpacity)
     anchors { top: pos !== "bottom"; bottom: pos !== "top"; left: pos !== "right"; right: pos !== "left" }
     margins {
         top: floating && pos !== "bottom" ? m : 0; bottom: floating && pos !== "top" ? m : 0
@@ -30,31 +40,19 @@ PanelWindow {
     }
     implicitHeight: vertical ? 0 : (shown ? ShellState.barSize : 3)
     implicitWidth: vertical ? (shown ? ShellState.barSize + 12 : 3) : 0
-    color: "transparent"
-    Rectangle {
-        anchors.fill: parent
-        visible: bar.shown && !bar.islands
-        radius: bar.floating ? 10 * Theme.round : 0
-        color: bar.fill
-        border.width: bar.floating && ShellState.barBorder ? 1 : 0
-        border.color: Theme.border
-    }
+    color: backed && shown ? fill : "transparent"
     component Island: Rectangle {
         required property Item target
         visible: bar.islands && bar.shown && target.visible && target.width > 0
-        x: target.x - (bar.vertical ? (bar.width - target.width) / 2 - 2 : 10)
+        x: target.x - (bar.vertical ? (stage.width - target.width) / 2 - 2 : 10)
         y: bar.vertical ? target.y - 8 : 0
-        width: bar.vertical ? bar.width - 4 : target.width + 20
-        height: bar.vertical ? target.height + 16 : bar.height
+        width: bar.vertical ? stage.width - 4 : target.width + 20
+        height: bar.vertical ? target.height + 16 : stage.height
         radius: 10 * Theme.round
         color: bar.fill
         border.width: ShellState.barBorder ? 1 : 0
         border.color: Theme.border
     }
-    Island { target: startGroup }
-    Island { target: centerGroup }
-    Island { target: endGroup }
-
     SystemClock { id: clock; precision: ShellState.clockSeconds ? SystemClock.Seconds : SystemClock.Minutes }
     // "Stay awake" in the control center: no screen-off/lock while on.
     IdleInhibitor { window: bar; enabled: ShellState.caffeine }
@@ -86,84 +84,112 @@ PanelWindow {
     Loader { id: sysL; active: ["cpu", "ram", "temp", "disk"].some(k => bar.used.includes(k)); sourceComponent: Component { SysInfo {} } }
     readonly property var sys: sysL.item
 
-    // Start: logo, workspaces, window title (title only when horizontal), then the items put on the left.
-    GridLayout {
-        id: startGroup
-        flow: bar.vertical ? GridLayout.TopToBottom : GridLayout.LeftToRight
-        rows: bar.vertical ? -1 : 1
-        columns: bar.vertical ? 1 : -1
-        anchors.left: bar.vertical ? undefined : parent.left
-        anchors.leftMargin: 10
-        anchors.verticalCenter: bar.vertical ? undefined : parent.verticalCenter
-        anchors.top: bar.vertical ? parent.top : undefined
-        anchors.topMargin: 10
-        anchors.horizontalCenter: bar.vertical ? parent.horizontalCenter : undefined
-        width: bar.vertical || bar.islands ? Math.min(implicitWidth, parent.width / 3) : parent.width / 3
-        rowSpacing: bar.gap - 4; columnSpacing: bar.gap - 2
-        visible: bar.shown
-        // Nateli logo: opens the app launcher (rofi).
-        Item {
-            visible: ShellState.barLogo
-            Layout.alignment: Qt.AlignCenter
-            implicitWidth: 16; implicitHeight: 16
-            Image { id: logo; anchors.fill: parent; source: "file:///usr/share/nateli/nateli-logo-64.png"; sourceSize.width: 32; sourceSize.height: 32; visible: false }
-            MultiEffect { anchors.fill: parent; source: logo; colorization: 1; colorizationColor: Theme.fg }
-            MouseArea { anchors { fill: parent; margins: -6 } onClicked: Quickshell.execDetached(["rofi", "-show", "drun"]) }
+    // Everything drawn; smaller by the drift, so nothing is cut off at the edge.
+    Item {
+        id: stage
+        readonly property int spareX: !bar.oled ? 0 : bar.vertical ? 2 : 8
+        readonly property int spareY: !bar.oled ? 0 : bar.vertical ? 8 : 2
+        anchors { fill: parent; leftMargin: spareX / 2; rightMargin: spareX / 2; topMargin: spareY / 2; bottomMargin: spareY / 2 }
+        transform: Translate {
+            x: !bar.oled ? 0 : bar.drift[bar.driftAt][bar.vertical ? 1 : 0]
+            y: !bar.oled ? 0 : bar.drift[bar.driftAt][bar.vertical ? 0 : 1]
+            Behavior on x { NumberAnimation { duration: 800; easing.type: Easing.InOutQuad } }
+            Behavior on y { NumberAnimation { duration: 800; easing.type: Easing.InOutQuad } }
         }
-        Workspaces { visible: ShellState.barWorkspaces; vertical: bar.vertical; Layout.alignment: Qt.AlignCenter }
-        BarText {
-            visible: !bar.vertical && ShellState.barTitle
-            Layout.fillWidth: !bar.islands
-            Layout.maximumWidth: bar.islands ? 320 : -1
-            elide: Text.ElideRight
-            text: ToplevelManager.activeToplevel?.title ?? ""
+        Rectangle {
+            anchors.fill: parent
+            visible: bar.shown && !bar.islands && !bar.backed
+            radius: bar.floating ? 10 * Theme.round : 0
+            color: bar.fill
+            border.width: bar.floating && ShellState.barBorder ? 1 : 0
+            border.color: Theme.border
         }
-        Repeater { model: ShellState.barLeft; BarItem {} }
-    }
+        Island { target: startGroup }
+        Island { target: centerGroup }
+        Island { target: endGroup }
 
-    // Middle: date and time (hours over minutes when vertical), with the items put in the center.
-    GridLayout {
-        id: centerGroup
-        visible: bar.shown
-        // In the middle; a long end group pushes it aside instead of drawing over it.
-        x: Math.round(bar.vertical ? (parent.width - width) / 2 : Math.min((parent.width - width) / 2, endGroup.x - width - 24))
-        y: Math.round(bar.vertical ? Math.min((parent.height - height) / 2, endGroup.y - height - 20) : (parent.height - height) / 2)
-        flow: bar.vertical ? GridLayout.TopToBottom : GridLayout.LeftToRight
-        rows: bar.vertical ? -1 : 1
-        columns: bar.vertical ? 1 : -1
-        rowSpacing: bar.gap - 2; columnSpacing: bar.gap
-        BarText {
-            id: clockText
-            Layout.alignment: Qt.AlignCenter
-            color: Theme.fg
-            font.bold: true
-            horizontalAlignment: Text.AlignHCenter
-            lineHeight: 0.9
-            text: bar.vertical
-                  ? ShellState.hours(clock.date) + "\n" + Qt.formatTime(clock.date, "mm") + (ShellState.clockSeconds ? "\n" + Qt.formatTime(clock.date, "ss") : "")
-                  : (ShellState.barDate === "none" ? "" : Qt.formatDate(clock.date, ShellState.barDate === "short" ? "d/M" : "ddd d MMM") + "  ")
-                    + ShellState.time(clock.date, ShellState.clockSeconds)
-            MouseArea { anchors { fill: parent; margins: -6 } onClicked: ShellState.toggleDashboard() }
-            Pill {}
+        // Start: logo, workspaces, window title (title only when horizontal), then the items put on the left.
+        GridLayout {
+            id: startGroup
+            opacity: bar.ink
+            flow: bar.vertical ? GridLayout.TopToBottom : GridLayout.LeftToRight
+            rows: bar.vertical ? -1 : 1
+            columns: bar.vertical ? 1 : -1
+            anchors.left: bar.vertical ? undefined : parent.left
+            anchors.leftMargin: 10
+            anchors.verticalCenter: bar.vertical ? undefined : parent.verticalCenter
+            anchors.top: bar.vertical ? parent.top : undefined
+            anchors.topMargin: 10
+            anchors.horizontalCenter: bar.vertical ? parent.horizontalCenter : undefined
+            width: bar.vertical ? implicitWidth : bar.islands ? Math.min(implicitWidth, parent.width / 3) : parent.width / 3
+            rowSpacing: bar.gap - 4; columnSpacing: bar.gap - 2
+            visible: bar.shown
+            // Nateli logo: opens the app launcher (rofi).
+            Item {
+                visible: ShellState.barLogo
+                Layout.alignment: Qt.AlignCenter
+                implicitWidth: 16; implicitHeight: 16
+                Image { id: logo; anchors.fill: parent; source: "file:///usr/share/nateli/nateli-logo-64.png"; sourceSize.width: 32; sourceSize.height: 32; visible: false }
+                MultiEffect { anchors.fill: parent; source: logo; colorization: 1; colorizationColor: Theme.fg }
+                MouseArea { anchors { fill: parent; margins: -6 } onClicked: Quickshell.execDetached(["rofi", "-show", "drun"]) }
+            }
+            Workspaces { visible: ShellState.barWorkspaces; vertical: bar.vertical; Layout.alignment: Qt.AlignCenter }
+            BarText {
+                visible: !bar.vertical && ShellState.barTitle
+                Layout.fillWidth: !bar.islands
+                Layout.maximumWidth: bar.islands ? 320 : -1
+                elide: Text.ElideRight
+                text: ToplevelManager.activeToplevel?.title ?? ""
+            }
+            Repeater { model: ShellState.barLeft; BarItem {} }
         }
-        Repeater { model: ShellState.barCenter; BarItem {} }
-    }
 
-    // End: the items picked in Settings > Bar and dock, in their order.
-    GridLayout {
-        id: endGroup
-        visible: bar.shown
-        flow: bar.vertical ? GridLayout.TopToBottom : GridLayout.LeftToRight
-        rows: bar.vertical ? -1 : 1
-        columns: bar.vertical ? 1 : -1
-        anchors.right: bar.vertical ? undefined : parent.right
-        anchors.rightMargin: 12
-        anchors.verticalCenter: bar.vertical ? undefined : parent.verticalCenter
-        anchors.bottom: bar.vertical ? parent.bottom : undefined
-        anchors.bottomMargin: 12
-        anchors.horizontalCenter: bar.vertical ? parent.horizontalCenter : undefined
-        rowSpacing: bar.gap - 2; columnSpacing: bar.gap
-        Repeater { model: ShellState.barRight; BarItem {} }
+        // Middle: date and time (hours over minutes when vertical), with the items put in the center.
+        GridLayout {
+            id: centerGroup
+            opacity: bar.ink
+            visible: bar.shown
+            // In the middle; a long end group pushes it aside instead of drawing over it.
+            x: Math.round(bar.vertical ? (parent.width - width) / 2 : Math.min((parent.width - width) / 2, endGroup.x - width - 24))
+            y: Math.round(bar.vertical ? Math.min((parent.height - height) / 2, endGroup.y - height - 20) : (parent.height - height) / 2)
+            flow: bar.vertical ? GridLayout.TopToBottom : GridLayout.LeftToRight
+            rows: bar.vertical ? -1 : 1
+            columns: bar.vertical ? 1 : -1
+            rowSpacing: bar.gap - 2; columnSpacing: bar.gap
+            BarText {
+                id: clockText
+                Layout.alignment: Qt.AlignCenter
+                color: Theme.fg
+                font.bold: true
+                horizontalAlignment: Text.AlignHCenter
+                lineHeight: 0.9
+                text: bar.vertical
+                      ? ShellState.hours(clock.date) + "\n" + Qt.formatTime(clock.date, "mm") + (ShellState.clockSeconds ? "\n" + Qt.formatTime(clock.date, "ss") : "")
+                      : (ShellState.barDate === "none" ? "" : Qt.formatDate(clock.date, ShellState.barDate === "short" ? "d/M" : "ddd d MMM") + "  ")
+                        + ShellState.time(clock.date, ShellState.clockSeconds)
+                MouseArea { anchors { fill: parent; margins: -6 } onClicked: ShellState.toggleDashboard() }
+                Pill {}
+            }
+            Repeater { model: ShellState.barCenter; BarItem {} }
+        }
+
+        // End: the items picked in Settings > Bar and dock, in their order.
+        GridLayout {
+            id: endGroup
+            opacity: bar.ink
+            visible: bar.shown
+            flow: bar.vertical ? GridLayout.TopToBottom : GridLayout.LeftToRight
+            rows: bar.vertical ? -1 : 1
+            columns: bar.vertical ? 1 : -1
+            anchors.right: bar.vertical ? undefined : parent.right
+            anchors.rightMargin: 12
+            anchors.verticalCenter: bar.vertical ? undefined : parent.verticalCenter
+            anchors.bottom: bar.vertical ? parent.bottom : undefined
+            anchors.bottomMargin: 12
+            anchors.horizontalCenter: bar.vertical ? parent.horizontalCenter : undefined
+            rowSpacing: bar.gap - 2; columnSpacing: bar.gap
+            Repeater { model: ShellState.barRight; BarItem {} }
+        }
     }
     // Now playing: title while something plays; click = play/pause, opens nothing.
     Component {

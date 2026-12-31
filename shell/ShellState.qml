@@ -83,6 +83,7 @@ Singleton {
     property alias barText: widgets.barText
     property alias barLogo: widgets.barLogo
     property alias barBorder: widgets.barBorder
+    property alias barOled: widgets.barOled
     property alias settingsSimple: widgets.settingsSimple
     // Room pop-out panels leave for the bar.
     readonly property int edgeTop: !barHidden && barPosition === "top" ? barSize + 12 : 10
@@ -122,6 +123,7 @@ Singleton {
             property real barText: 1                 // bar text size
             property bool barLogo: true              // Nateli logo (opens the app launcher)
             property bool barBorder: true            // thin line around a floating bar
+            property bool barOled: false             // OLED care: black, dimmer, moves a few pixels every two minutes
             property bool settingsSimple: false      // Settings shows only the everyday pages
             property bool clock12h: false            // 12-hour with AM/PM, everywhere
             property bool clockSeconds: false        // seconds in the bar
