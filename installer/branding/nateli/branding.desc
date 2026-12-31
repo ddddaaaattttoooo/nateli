@@ -13,9 +13,9 @@ navigation: widget
 strings:
     productName:         "Nateli Linux"
     shortProductName:    "Nateli"
-    version:             '0.3 "Tsa"'
-    shortVersion:        "0.3"
-    versionedName:       'Nateli Linux 0.3 "Tsa"'
+    version:             '0.3.1 "Tsa"'
+    shortVersion:        "0.3.1"
+    versionedName:       'Nateli Linux 0.3.1 "Tsa"'
     shortVersionedName:  'Nateli "Tsa"'
     bootloaderEntryName: "Nateli"
     productUrl:          "https://github.com/ddddaaaattttoooo/nateli"

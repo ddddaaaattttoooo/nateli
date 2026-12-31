@@ -2,7 +2,9 @@
 
 All notable changes to Nateli Linux. Newest first.
 
-## 0.3 updates (not released yet)
+## 0.3.1 "Tsa" (not released yet)
+
+Updating from 0.3: run `nateli-update`, then log out and in.
 
 - Screen recording and sharing work right after login in OBS, Cap and Discord on the window managers
 - driftwm: changing the theme, wallpaper or keys no longer resets your display settings

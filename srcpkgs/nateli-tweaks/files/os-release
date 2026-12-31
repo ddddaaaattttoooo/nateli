@@ -1,7 +1,7 @@
 NAME="Nateli Linux"
-PRETTY_NAME='Nateli Linux 0.3 "Tsa"'
-VERSION='0.3 "Tsa"'
-VERSION_ID=0.3
+PRETTY_NAME='Nateli Linux 0.3.1 "Tsa"'
+VERSION='0.3.1 "Tsa"'
+VERSION_ID=0.3.1
 VERSION_CODENAME=tsa
 ID=nateli
 ID_LIKE=void
