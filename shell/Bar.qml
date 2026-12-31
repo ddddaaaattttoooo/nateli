@@ -22,14 +22,14 @@ PanelWindow {
     readonly property bool islands: ShellState.barStyle === "islands"
     readonly property bool floating: ShellState.barStyle === "floating" || islands
     readonly property int m: ShellState.barMargin
-    // OLED care: black behind the items (those pixels are off), dimmer until the pointer comes, and all of it
+    // OLED care: black behind the items (those pixels are off), one gray (#888 on a white-text theme) until the pointer comes, and all of it
     // moves a few pixels every two minutes, so no icon stays on the same spot for hours.
     readonly property bool oled: ShellState.barOled
     readonly property color base: oled && Theme.bg.hslLightness < 0.4 ? "#000000" : Theme.bg
     readonly property var drift: [[0, 0], [2, 1], [4, 0], [2, -1], [0, 1], [-2, 0], [-4, -1], [-2, 1]]
     property int driftAt: 0
     Timer { interval: 120000; repeat: true; running: bar.oled; onTriggered: bar.driftAt = (bar.driftAt + 1) % bar.drift.length }
-    property real ink: oled && !hover.hovered && !ShellState.dashboardOpen && !ShellState.controlOpen ? 0.7 : 1   // the items, not the black behind
+    property real ink: oled && !hover.hovered && !ShellState.dashboardOpen && !ShellState.controlOpen ? 0.53 : 1   // the items, not the black behind
     Behavior on ink { NumberAnimation { duration: 250 } }
     readonly property bool backed: oled && !floating   // the full bar's back stays put, only what is on it moves
     readonly property color fill: Qt.rgba(base.r, base.g, base.b, ShellState.barStyle === "clear" ? 0.35 : ShellState.barOpacity)
@@ -213,8 +213,9 @@ PanelWindow {
     Component {
         id: notifications
         BarText {
-            text: ShellState.dnd ? "󰂛" : "󰂚"
-            color: ShellState.history.count > 0 && !ShellState.dashboardOpen ? Theme.accent : Theme.dim
+            readonly property int count: ShellState.history.count
+            text: ShellState.dnd ? "󰂛" : count > 0 ? "󱅫" : "󰂚"   // a dot on the bell: something is waiting
+            color: count > 0 && !ShellState.dashboardOpen ? Theme.accent : Theme.fg
             MouseArea { anchors { fill: parent; margins: -4 } onClicked: ShellState.toggleDashboard() }
         }
     }

@@ -637,5 +637,5 @@
   "Volume": "ხმა",
   "Battery": "ბატარეა",
   "OLED care": "OLED-ის დაცვა",
-  "Black bar on dark themes, dimmer until you point at it, and everything moves a few pixels every two minutes, so nothing burns into the screen. Auto-hide protects even better.": "მუქ თემებზე შავი ზოლი, უფრო მკრთალი, სანამ მაუსს არ მიიტანთ, და ყველაფერი ყოველ ორ წუთში რამდენიმე პიქსელით გადაადგილდება, რომ ეკრანზე კვალი არ დარჩეს. ავტომატური დამალვა კიდევ უკეთ იცავს."
+  "Black bar on dark themes, gray until you point at it, and everything moves a few pixels every two minutes, so nothing burns into the screen. Auto-hide protects even better.": "მუქ თემებზე შავი ზოლი, ნაცრისფერი, სანამ მაუსს არ მიიტანთ, და ყველაფერი ყოველ ორ წუთში რამდენიმე პიქსელით გადაადგილდება, რომ ეკრანზე კვალი არ დარჩეს. ავტომატური დამალვა კიდევ უკეთ იცავს."
 }

@@ -9,5 +9,5 @@ BarText {
     readonly property bool shown: dev?.isLaptopBattery ?? false
     visible: shown
     text: (charging ? "󰂄" : "󰁹") + ShellState.barSep + percent + "%"
-    color: !charging && percent <= 15 ? Theme.red : Theme.dim
+    color: !charging && percent <= 15 ? Theme.red : Theme.fg
 }
