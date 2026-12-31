@@ -345,6 +345,11 @@ def setup_snapshots(root, cfg):
     debug(r.stdout + r.stderr)
     if r.returncode != 0:
         raise RuntimeError("snapper package installation failed ({})".format(r.returncode))
+    # grub-btrfs takes the name from os-release, which is still Void's until the first start.
+    conf = os.path.join(root, "etc/default/grub-btrfs/config")
+    if os.path.exists(conf):
+        with open(conf, "a") as f:
+            f.write('\nGRUB_BTRFS_SUBMENUNAME="Nateli snapshots"\n')
     rc = target_env_call(["snapper", "--no-dbus", "-c", "root", "create-config", "/"])
     if rc:
         raise RuntimeError("snapper create-config failed ({})".format(rc))

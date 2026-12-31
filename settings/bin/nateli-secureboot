@@ -44,11 +44,15 @@ status)
 		mokutil --sb-state 2>/dev/null | grep -q enabled && sb=on || sb=off
 	fi
 	echo "secureboot=$sb"
-	[ -f "$DIR/shimx64.efi" ] && echo "set-up=yes" || echo "set-up=no"
+	# Without root the EFI partition and the key folder are closed: ask the firmware and shim instead.
+	if [ -f "$DIR/shimx64.efi" ] || { [ -d "$ESP" ] && [ ! -x "$ESP" ] && efibootmgr 2>/dev/null | grep -q "$LABEL"; }; then echo "set-up=yes"; else echo "set-up=no"; fi
 	key=none
 	if [ -f "$KEYDIR/MOK.cer" ] && command -v mokutil >/dev/null; then
 		if mokutil --test-key "$KEYDIR/MOK.cer" 2>&1 | grep -q "already enrolled"; then key=enrolled
 		elif mokutil --list-new 2>/dev/null | grep -q .; then key=waiting; fi
+	elif [ -d "$KEYDIR" ] && [ ! -x "$KEYDIR" ] && command -v mokutil >/dev/null; then
+		if mokutil --list-enrolled 2>/dev/null | grep -q "CN=Nateli Secure Boot key"; then key=enrolled
+		elif mokutil --list-new 2>/dev/null | grep -q "CN=Nateli Secure Boot key"; then key=waiting; fi
 	fi
 	echo "key=$key"
 	;;

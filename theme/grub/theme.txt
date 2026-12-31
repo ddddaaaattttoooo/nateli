@@ -39,11 +39,12 @@ terminal-height: "50%"
 	text = "Starting in %d seconds"
 }
 
+# Plain ASCII: with Secure Boot on, GRUB refuses theme fonts and its own has no arrows.
 + label {
 	left = 9%
 	top = 88%
 	width = 50%
 	color = "#4a4a4a"
 	font = "DejaVu Sans Regular 16"
-	text = "↑ ↓ choose   ·   Enter boot   ·   E edit   ·   C console"
+	text = "Up/Down choose   |   Enter boot   |   E edit   |   C console"
 }

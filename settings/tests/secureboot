@@ -31,4 +31,12 @@ out=$(sb enable)
 printf '%s\n' "$out" | grep -q "run: grub-install" || fail "grub: grub-install not run"
 printf '%s\n' "$out" | grep -q "nateli-limine" && fail "grub: nateli-limine ran"
 [ -f "$t/boot/efi/EFI/nateli/shimx64.efi" ] || fail "grub: shim not in EFI/nateli"
+# Without root the key folder and the EFI partition are closed: status still answers right (Settings runs it so).
+if [ "$(id -u)" != 0 ]; then
+	mkdir "$t/bin"; printf '#!/bin/sh\necho "Boot0001* Nateli Secure Boot"\n' > "$t/bin/efibootmgr"
+	printf '#!/bin/sh\n[ "$1" != --list-enrolled ] || echo "Subject: CN=Nateli Secure Boot key (x)"\n' > "$t/bin/mokutil"; chmod +x "$t/bin/"*
+	chmod 0 "$t/boot/efi" "$t/etc/nateli/secureboot"
+	out=$(PATH=$t/bin:$PATH sb status); chmod 700 "$t/boot/efi" "$t/etc/nateli/secureboot"
+	case $out in *set-up=yes*key=enrolled*) ;; *) fail "status without root: $out" ;; esac
+fi
 echo "nateli-secureboot: all checks passed"

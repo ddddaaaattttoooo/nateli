@@ -10,6 +10,10 @@ rm -f /etc/sudoers.d/90-nateli-nopasswd
 if ! cmp -s /usr/share/nateli/os-release /etc/os-release 2>/dev/null; then
 	rm -f /etc/os-release && cp /usr/share/nateli/os-release /etc/os-release
 fi
+# Boot menus made while the name was still Void's.
+if grep -qs "'Void snapshots'" /boot/grub/grub.cfg; then
+	sed -i "s/'Void snapshots'/'Nateli snapshots'/" /boot/grub/grub.cfg
+fi
 printf 'Nateli Linux \\r (\\l)\n\n' > /etc/issue
 # Boot message: runit-void prints "Welcome to Void!" from /etc/runit/1; show Nateli from the next boot on
 # (re-applied after runit-void updates).
