@@ -44,6 +44,7 @@ Packages marked **Void** come straight from Void Linux's repositories; Nateli do
 | [zramen](https://github.com/atweiden/zramen) | zram swap setup | Unlicense | Void |
 | [earlyoom](https://github.com/rfjakob/earlyoom) | Prevents freezes when RAM runs out | MIT | Void |
 | [irqbalance](https://github.com/Irqbalance/irqbalance) | Spreads hardware interrupts across CPUs | GPL-2.0-only | Void |
+| [UPower](https://gitlab.freedesktop.org/upower/upower) | Battery and charger status | GPL-2.0-or-later | Nateli (Void package plus a fix) |
 | [power-profiles-daemon](https://gitlab.freedesktop.org/upower/power-profiles-daemon) | Power profiles | GPL-3.0-or-later | Nateli (Void package plus an upstream fix) |
 | [xmirror](https://github.com/void-linux/xmirror) | Mirror switching used by `nateli-mirrors` | BSD-2-Clause | Void |
 | [snapper](https://github.com/openSUSE/snapper), [grub-btrfs](https://github.com/Antynea/grub-btrfs) | Snapshots and boot-menu rollback | GPL-2.0-only, GPL-3.0-or-later | Void |

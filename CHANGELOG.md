@@ -17,6 +17,11 @@ An update, no new ISO. Run `nateli-update`, then log out and in.
 - Settings opens the right page when another part of the shell asks for Health or Snapshots
 - The window managers create your Pictures, Music, Videos and other home folders too
 - Pictures no longer open in Cap
+- Laptops: some showed the charger plugged in while on battery and kept playing the plug sound. On battery always shows as on battery now
+- Dock: auto-hide no longer closes it while the mouse is on it, and its icons load right after login
+- Bar: OLED care keeps the icons centered and evenly spaced, and moves each piece together with its icons
+- Settings changed at the same time are all kept
+- Boot menu says Nateli snapshots and its arrows are fixed, new logo in the installer, Settings shows the right Secure Boot status
 
 ## 0.3 "Tsa" (2026-12-26)
 

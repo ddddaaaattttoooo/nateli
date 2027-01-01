@@ -1,0 +1,29 @@
+# Template file for 'upower-nateli'
+# Void's package plus one fix: some laptops say "Not charging" while running on battery, so
+# desktops showed the charger plugged in and kept playing the plug sound.
+# Own name: Void's repo comes first, so the same name would never be picked.
+# Only the daemon: the library and headers stay Void's (libupower-glib3, upower-devel).
+pkgname=upower-nateli
+version=1.91.3
+revision=1
+build_helper="gir"
+build_style=meson
+configure_args="-Dos_backend=linux -Dsystemdsystemunitdir=no -Dintrospection=enabled -Dgtk-doc=false"
+conf_files="/etc/UPower/UPower.conf"
+hostmakedepends="gettext glib-devel gobject-introspection docbook-xsl libxslt pkg-config polkit"
+makedepends="libusb-devel libgudev-devel dbus-glib-devel libimobiledevice-devel polkit-devel"
+checkdepends="python3-dbus python3-packaging python3-dbusmock umockdev-devel"
+short_desc="Abstraction for enumerating power devices"
+maintainer="Nateli Linux <nateli@invalid>"
+license="GPL-2.0-or-later"
+homepage="https://gitlab.freedesktop.org/upower/upower"
+changelog="https://gitlab.freedesktop.org/upower/upower/-/raw/master/NEWS"
+distfiles="https://gitlab.freedesktop.org/upower/upower/-/archive/v${version}/upower-v${version}.tar.bz2"
+checksum=12227b3dcd34c5097bbda25984b192ea0bd5e11dce479358d9ef70415a38e4b6
+
+provides="upower-${version}_${revision} upower0-${version}_${revision}"
+replaces="upower>=0 upower0>=0"
+
+post_install() {
+	rm -rf ${DESTDIR}/usr/include ${DESTDIR}/usr/lib/pkgconfig ${DESTDIR}/usr/lib/libupower-glib.so* ${DESTDIR}/usr/share/gir-1.0
+}

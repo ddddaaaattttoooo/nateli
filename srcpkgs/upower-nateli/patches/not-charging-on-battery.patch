@@ -1,0 +1,126 @@
+diff --git a/src/linux/integration-test.py b/src/linux/integration-test.py
+index 285bd7c..f650893 100755
+--- a/src/linux/integration-test.py
++++ b/src/linux/integration-test.py
+@@ -1493,6 +1493,37 @@ class Tests(dbusmock.DBusTestCase):
+ 
+         self.stop_daemon()
+ 
++    def test_not_charging_without_charger(self):
++        """Not charging + draining + charger offline is discharging, also when the battery is found first"""
++
++        ac = self.testbed.add_device(
++            "power_supply", "ZAC", None, ["type", "Mains", "online", "0"], []
++        )
++        bat = ["type", "Battery", "present", "1", "status", "Not charging"]
++        bat += ["energy_full", "60000000", "energy_full_design", "80000000"]
++        bat += ["energy_now", "30000000", "voltage_now", "12000000"]
++        bat += ["power_now", "8000000"]
++        self.testbed.add_device("power_supply", "BAT0", None, bat, [])
++
++        for online, state in (
++            ("0", UP_DEVICE_STATE_DISCHARGING),
++            ("1", UP_DEVICE_STATE_PENDING_CHARGE),
++        ):
++            self.testbed.set_attribute(ac, "online", online)
++            self.start_daemon()
++            bat0_up = [d for d in self.proxy.EnumerateDevices() if "BAT" in d][0]
++            self.assertEqual(self.get_dbus_dev_property(bat0_up, "State"), state)
++            self.assertEqual(self.get_dbus_display_property("State"), state)
++            self.assertEqual(self.get_dbus_property("OnBattery"), online == "0")
++            if online == "1":
++                # unplug while running
++                self.testbed.set_attribute(ac, "online", "0")
++                self.testbed.uevent(ac, "change")
++                self.assertEventually(
++                    lambda: self.get_dbus_property("OnBattery"), value=True
++                )
++            self.stop_daemon()
++
+     def test_map_pending_charge_to_fully_charged(self):
+         """Map pending-charge to fully-charged"""
+ 
+diff --git a/src/up-daemon.c b/src/up-daemon.c
+index 38d49d5..38c34e8 100644
+--- a/src/up-daemon.c
++++ b/src/up-daemon.c
+@@ -83,7 +83,6 @@ static void	up_daemon_finalize		(GObject	*object);
+ static gboolean	up_daemon_get_on_battery_local	(UpDaemon	*daemon);
+ static UpDeviceLevel up_daemon_get_warning_level_local(UpDaemon	*daemon);
+ static void	up_daemon_update_warning_level	(UpDaemon	*daemon);
+-static gboolean	up_daemon_get_on_ac_local 	(UpDaemon	*daemon, gboolean *has_ac);
+ 
+ G_DEFINE_TYPE_WITH_PRIVATE (UpDaemon, up_daemon, UP_TYPE_EXPORTED_DAEMON_SKELETON)
+ 
+@@ -397,7 +396,7 @@ up_daemon_get_warning_level_local (UpDaemon *daemon)
+  *
+  * As soon as _any_ ac supply goes online, this is true
+  **/
+-static gboolean
++gboolean
+ up_daemon_get_on_ac_local (UpDaemon *daemon, gboolean *has_ac)
+ {
+ 	guint i;
+@@ -1114,6 +1113,10 @@ up_daemon_device_added_cb (UpBackend *backend, GObject *device, UpDaemon *daemon
+ 		/* Ensure we poll the new device if needed */
+ 		g_source_set_ready_time (daemon->priv->poll_source, 0);
+ 
++		/* Batteries found before the charger don't know yet that it is offline */
++		if (up_exported_device_get_type_ (UP_EXPORTED_DEVICE (device)) == UP_DEVICE_KIND_LINE_POWER)
++			up_daemon_refresh_battery_devices (daemon);
++
+ 		g_debug ("emitting added: %s", object_path);
+ 		up_daemon_update_warning_level (daemon);
+ 		up_exported_daemon_emit_device_added (UP_EXPORTED_DAEMON (daemon), object_path);
+diff --git a/src/up-daemon.h b/src/up-daemon.h
+index 6e76db9..159ac3f 100644
+--- a/src/up-daemon.h
++++ b/src/up-daemon.h
+@@ -77,6 +77,8 @@ void		 up_daemon_set_on_battery	(UpDaemon		*daemon,
+ 						 gboolean		 on_battery);
+ void		 up_daemon_set_warning_level	(UpDaemon		*daemon,
+ 						 UpDeviceLevel		 warning_level);
++gboolean	 up_daemon_get_on_ac_local	(UpDaemon		*daemon,
++						 gboolean		*has_ac);
+ UpDeviceLevel	 up_daemon_compute_warning_level(UpDaemon		*daemon,
+ 						 UpDeviceState		 state,
+ 						 UpDeviceKind		 kind,
+diff --git a/src/up-device-battery.c b/src/up-device-battery.c
+index 104f7f1..b678362 100644
+--- a/src/up-device-battery.c
++++ b/src/up-device-battery.c
+@@ -236,6 +236,7 @@ up_device_battery_report (UpDeviceBattery *self,
+ 	UpDeviceBatteryPrivate *priv = up_device_battery_get_instance_private (self);
+ 	gint64 time_to_empty = 0;
+ 	gint64 time_to_full = 0;
++	gdouble measured_rate;
+ 
+ 	if (!priv->present) {
+ 		g_warning ("Got a battery report for a battery that is not present");
+@@ -333,6 +334,8 @@ up_device_battery_report (UpDeviceBattery *self,
+ 	if (values->state == UP_DEVICE_STATE_DISCHARGING && values->energy.rate < 0)
+ 		values->energy.rate = -values->energy.rate;
+ 
++	measured_rate = values->energy.rate;
++
+ 	/* NOTE: We got a (likely sane) reading.
+ 	 * Assume power/current readings are accurate from now on. */
+ 	if (values->energy.rate > 0.01)
+@@ -381,6 +384,17 @@ up_device_battery_report (UpDeviceBattery *self,
+ 	if (values->state == UP_DEVICE_STATE_PENDING_CHARGE && values->percentage >= UP_FULLY_CHARGED_THRESHOLD)
+ 		values->state = UP_DEVICE_STATE_FULLY_CHARGED;
+ 
++	/* QUIRK: Some firmware (ASUS Vivobook M3407HA) flips between "Discharging" and
++	 *        "Not charging" on battery. Draining with every charger offline is discharging. */
++	if (values->state == UP_DEVICE_STATE_PENDING_CHARGE && measured_rate > 0.01) {
++		UpDaemon *daemon = up_device_get_daemon (UP_DEVICE (self));
++		gboolean has_ac = FALSE;
++
++		if (daemon != NULL && !up_daemon_get_on_ac_local (daemon, &has_ac) && has_ac)
++			values->state = UP_DEVICE_STATE_DISCHARGING;
++		g_clear_object (&daemon);
++	}
++
+ 	/* Set the main properties (setting "update-time" last) */
+ 	g_object_set (self,
+ 		      "energy", values->energy.cur,
