@@ -82,6 +82,9 @@ SettingsPage {
         options: [{id: "25 600", n: I18n.t("Slow")}, {id: "40 400", n: I18n.t("Normal")}, {id: "50 300", n: I18n.t("Fast")}, {id: "70 200", n: I18n.t("Fastest")}]
     }
 
+    Heading { text: I18n.t("Windows") }
+    Choice { name: I18n.t("Active window"); key: "focus"; options: [{id: "hover", n: I18n.t("Under the mouse")}, {id: "click", n: I18n.t("Click")}] }
+
     Heading { text: I18n.t("Touchpad") }
     Choice { name: I18n.t("Tap to click"); key: "tap"; options: [{id: "on", n: I18n.t("On")}, {id: "off", n: I18n.t("Off")}] }
     Choice { name: I18n.t("Natural scrolling"); key: "natural"; options: [{id: "on", n: I18n.t("On (like a phone)")}, {id: "off", n: I18n.t("Off")}] }

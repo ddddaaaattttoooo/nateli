@@ -171,4 +171,21 @@ n x set opacity 0.9; n x set opacity 0.8
 [ "$(grep -c 'nateli-look opacity$' "$c")" = 1 ] && grep -q 'opacity 0.8' "$c" || fail "niri opacity rule"
 n x set opacity 1; grep -q 'is-active=false' "$c" && fail "opacity rule left behind"
 n x set opacity 0.5 2>/dev/null && fail "opacity 0.5 accepted"
+# active window: under the mouse or click, on every window manager
+s() { w=$1; shift; XDG_CURRENT_DESKTOP=$w sh "$here/nateli-look" "$@"; }
+has() { sed -n '/^input {/,/^}/p' "$T/niri/config.kdl" | grep -q "$1"; }
+rm -f "$T/nateli/look" "$T/calls"; cp "$here/niri/config.kdl" "$T/niri/"; mkdir -p "$T/i3"; cp "$here/i3/config" "$T/i3/"
+s niri get | grep -qx focus=click || fail "niri default focus"; s sway get | grep -qx focus=hover || fail "sway default focus"
+s niri set focus hover; has focus-follows-mouse || fail "niri hover"
+s niri set tap off; s niri apply; has focus-follows-mouse || fail "niri focus lost after another input setting"
+s niri set focus hover; [ "$(grep -c focus-follows-mouse "$T/niri/config.kdl")" = 1 ] || fail "niri hover twice"
+! command -v niri >/dev/null || { sed '/^include/d' "$T/niri/config.kdl" > "$T/v.kdl"; niri validate -c "$T/v.kdl" >/dev/null 2>&1 || fail "niri refuses the config"; }
+s river apply; grep -qx 'river focus-follows-cursor normal' "$T/calls" || fail "river hover at login"
+s sway apply; grep -qx 'sway -q focus_follows_mouse yes' "$T/calls" || fail "sway hover at login"
+s niri set focus click; ! has focus-follows-mouse || fail "niri click"
+s river set focus click; grep -qx 'river focus-follows-cursor disabled' "$T/calls" || fail "river click"
+s i3 set focus click; s i3 set focus click; [ "$(grep -c '^focus_follows_mouse no' "$T/i3/config")" = 1 ] || fail "i3 click"
+s driftwm set focus click; grep -qx 'focus_follows_mouse = false' "$T/driftwm/config.toml" || fail "driftwm click"
+s driftwm set focus default; grep -qx 'focus_follows_mouse = true' "$T/driftwm/config.toml" || fail "driftwm default"
+s river set focus maybe 2>/dev/null && fail "bad focus accepted"
 echo "nateli-look input: all checks passed"
