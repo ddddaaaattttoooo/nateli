@@ -77,6 +77,7 @@ mkdir -p "$T/p/usr/lib/systemd/boot/efi"; echo b > "$T/p/usr/lib/systemd/boot/ef
 mkdir -p "$T/p/usr/share/cachyos-eac"; echo c | tee "$T/p/usr/share/cachyos-eac/cachyos-eac-ca.der" > "$T/p/usr/share/cachyos-eac/cachyos-eac-ca.crt"; pk cachyos-eac-signing-key-1-1-any.pkg.tar.zst
 for v in open:620.1.02 580xx:580.9; do
 	mkdir -p "$T/p/usr/lib/modules/$kv/extramodules"; echo "${v#*:}" > "$T/p/usr/lib/modules/$kv/extramodules/nvidia.ko.zst"
+	echo bad > "$T/p/usr/lib/modules/$kv/vmlinuz"
 	echo "depend = nvidia-utils=${v#*:}" > "$T/p/.PKGINFO"; pk "linux-cachyos-eac-nvidia-${v%:*}-7.0.1-1-x86_64.pkg.tar.zst"
 done
 cat > "$T/bin/curl" <<EF
@@ -91,6 +92,7 @@ k() { rm -f "$R"/usr/lib/libnvidia-ml.so.*; [ -z "$1" ] || : > "$R/usr/lib/libnv
 m=$R/usr/lib/modules/$kv/extramodules/nvidia.ko.zst
 k ""; [ -e "$m" ] && fail "Nvidia modules without Nvidia"; grep -q WARNING "$T/k.out" && fail "warning without Nvidia"
 k 620.1.02; grep -qx 620.1.02 "$m" || fail "Nvidia modules missing"
+grep -qx k "$R/esp/EFI/nateli/eac/vmlinuz" || fail "Nvidia package replaced the kernel"
 k 580.9; grep -qx 580.9 "$m" || fail "Nvidia 580 modules missing"
 k 620.2; [ -e "$m" ] && fail "mismatched Nvidia modules installed"; grep -q WARNING "$T/k.out" || fail "no mismatch warning"
 [ -f "$R/esp/EFI/nateli/eac/vmlinuz" ] || fail "kernel not installed on mismatch"

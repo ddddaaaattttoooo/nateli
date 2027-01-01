@@ -64,7 +64,9 @@ kernel)   # CachyOS's signed EAC kernel + signed systemd-boot on the EFI partiti
 		echo "Downloading $np ..."
 		if (fetch "$np" n.tzst) && mkdir "$T/n" && tar -C "$T/n" -I zstd -xf "$T/n.tzst" .PKGINFO usr &&
 			grep -qxF "depend = nvidia-utils=$nv" "$T/n/.PKGINFO"; then
-			cp -a "$T/n/usr/lib/modules/$kv/." "$T/x/usr/lib/modules/$kv/"; echo "Nvidia $nv added."
+			mkdir -p "$T/x/usr/lib/modules/$kv/extramodules"   # only the modules; the kernel checks CachyOS's signature on each
+			find "$T/n/usr/lib/modules/$kv/extramodules" -maxdepth 1 -type f -name 'nvidia*.ko.zst' -exec cp {} "$T/x/usr/lib/modules/$kv/extramodules/" \;
+			echo "Nvidia $nv added."
 		else
 			echo "WARNING: CachyOS has no signed Nvidia $nv driver for $kv: the Nvidia card will not work in the anti-cheat start. Run sudo nateli-eac kernel again after the next update." >&2
 		fi
