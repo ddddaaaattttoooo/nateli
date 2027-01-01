@@ -1,11 +1,11 @@
 # Template file for 'upower-nateli'
-# Void's package plus one fix: some laptops say "Not charging" while running on battery, so
+# Void's package plus one fix: some laptops say "Not charging" or "Full" while running on battery, so
 # desktops showed the charger plugged in and kept playing the plug sound.
 # Own name: Void's repo comes first, so the same name would never be picked.
 # Only the daemon: the library and headers stay Void's (libupower-glib3, upower-devel).
 pkgname=upower-nateli
 version=1.91.3
-revision=1
+revision=2
 build_helper="gir"
 build_style=meson
 configure_args="-Dos_backend=linux -Dsystemdsystemunitdir=no -Dintrospection=enabled -Dgtk-doc=false"
