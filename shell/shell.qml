@@ -7,6 +7,7 @@ import Quickshell.Io
 // first-boot welcome load only when opened (T28, T23).
 ShellRoot {
     id: shellRoot
+    settings.watchFiles: false   // an update replaces the files one by one: reloading halfway showed an error. New version: after logging in again
     property bool settingsOpen: false
     property bool welcomeShown: false
     property bool welcomeForced: false
