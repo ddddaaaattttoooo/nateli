@@ -2,6 +2,19 @@
 
 All notable changes to Nateli Linux. Newest first.
 
+## Fortnite works on Nateli! (2027-01-02)
+
+**Fortnite runs on Nateli Linux 0.3.1**, tested on a real laptop: MSI GS66 Stealth with an RTX 3060. Nothing is bypassed: Epic's own anti-cheat runs in a separate start with CachyOS's signed kernel, Secure Boot on.
+
+How to set it up: [handbook, "Fortnite"](https://github.com/ddddaaaattttoooo/nateli/blob/main/docs/handbook.md). It needs Secure Boot, TPM 2.0 and IOMMU. It won't work on every PC: some have firmware that doesn't record the start properly (one ASUS Vivobook we tried).
+
+Also new in 0.3.1. Run `nateli-update`, then log out and in:
+- Anti-cheat start: NVIDIA cards work, with CachyOS's signed driver when it matches yours
+- Laptop speakers no longer cut off the start of sounds. On by itself on the MSI laptops that had it; any other laptop: Settings > Toggles > Keep speakers awake
+- Settings > Keyboard and mouse: pick the active window by moving the mouse over it or by clicking, on every window manager
+- Secure Boot: GRUB can start other systems too (Windows, the anti-cheat start)
+- Zen Browser shows its logo in the start menu when it is your default browser
+
 ## 0.3.1 "Tsa" (2026-12-31)
 
 An update, no new ISO. Run `nateli-update`, then log out and in.

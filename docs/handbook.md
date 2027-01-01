@@ -90,7 +90,7 @@ Install the **Gaming** bundle in **Settings > Extras**: Steam, Lutris, ProtonPlu
   2. Settings > Boot > Set up Secure Boot, restart. A blue screen asks once: Enroll MOK > Continue > Yes, type the password `nateli`, Reboot.
   3. Firmware settings: clear the Secure Boot keys (Setup Mode), start Nateli, run `sudo nateli-eac secureboot`. It adds your own key, Microsoft's (Windows and graphics cards keep working) and CachyOS's anti-cheat certificate. Turn Secure Boot on.
   4. `nateli-eac status` lists what is still missing. To play: Settings > Boot > Restart for anti-cheat games. The next restart is normal Nateli again.
-  In the anti-cheat start, NVIDIA's own driver does not load (only modules signed by CachyOS do).
+  NVIDIA cards use CachyOS's signed driver in the anti-cheat start. It has to be the same version as the installed one; if CachyOS doesn't have it, `sudo nateli-eac kernel` says so. Tested on an MSI GS66 Stealth (RTX 3060).
 
 ## Making it yours
 
