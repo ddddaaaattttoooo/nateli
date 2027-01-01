@@ -55,4 +55,16 @@ assert [(w["id"], w["title"], w["space"], w["_shot"]) for w in wins] == [("4", "
 os.environ["XDG_CURRENT_DESKTOP"] = "mango:wlroots"
 assert nw.main(["focus", "4"]) == 0 and calls[-1] == ("mmsg", "dispatch", "focusid", "client,4")
 assert nw.main(["space", "2"]) == 0 and calls[-1] == ("mmsg", "dispatch", "view,2,0")
+# Niri: in workspace order, the last used one on your workspace is "focused", no picture when two look the same.
+spaces_ = [{"id": 1, "idx": 1, "name": None, "output": "eDP-1", "is_focused": False, "active_window_id": 8}, {"id": 2, "idx": 2, "name": "web", "output": "eDP-1", "is_focused": True, "active_window_id": 5},
+           {"id": 3, "idx": 3, "name": None, "output": "eDP-1", "is_focused": False, "active_window_id": None}]
+win = lambda i, ws, col, title: {"id": i, "title": title, "app_id": "kitty", "workspace_id": ws, "layout": {"pos_in_scrolling_layout": [col, 1], "window_size": [700, 500]}}
+answers.update({"workspaces": spaces_, "windows": [win(5, 2, 1, "b"), win(9, 1, 2, "c"), win(8, 1, 1, "a")]})
+nw.toplevels = lambda: {("kitty", "b"): "x1"}
+wins, spaces, here = nw.windows("niri")
+assert [(w["id"], w["space"], w["focused"], w["_shot"]) for w in wins] == [("8", "1", False, ""), ("9", "1", False, ""), ("5", "web", True, "x1")], wins
+assert spaces == ["1", "web"] and here == "web"
+os.environ["XDG_CURRENT_DESKTOP"] = "niri"
+assert nw.main(["focus", "5"]) == 0 and calls[-1] == ("niri", "msg", "action", "focus-window", "--id", "5")
+assert nw.main(["space", "web"]) == 0 and calls[-1] == ("niri", "msg", "action", "focus-workspace", "web")
 print("windows: all checks passed")

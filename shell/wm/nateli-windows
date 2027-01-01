@@ -11,10 +11,12 @@
   nateli-windows space NAME    go to that workspace
 
 Sway, MangoWC and driftwm: a still picture of every window, hidden ones too. i3: only the visible ones.
-Niri has its own overview; River and labwc cannot tell (the shell shows their windows without pictures)."""
+Niri: the same, but windows with the same app and title get no picture. River and labwc cannot tell (the shell shows their windows without pictures)."""
 import json
 import os
 import shutil
+import socket
+import struct
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -24,7 +26,7 @@ DIR = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or os.path.expanduser("~/.c
 
 def wm():
     desk = os.environ.get("XDG_CURRENT_DESKTOP", "").lower()
-    for name in ("sway", "driftwm", "mango", "i3"):
+    for name in ("sway", "driftwm", "mango", "i3", "niri"):
         if name in desk:
             return name
     return ""
@@ -85,6 +87,44 @@ def tree_windows(tree):
     return found, spaces, here or ""
 
 
+def toplevels():
+    """Niri does not say which window grim knows by which name: ask Wayland (ext-foreign-toplevel-list) for
+    (app, title) -> identifier. Two windows with the same app and title cannot be told apart: left out."""
+    path = os.path.join(os.environ.get("XDG_RUNTIME_DIR", ""), os.environ.get("WAYLAND_DISPLAY") or "wayland-0")
+    text = lambda b: b[4:4 + struct.unpack_from("=I", b)[0] - 1].decode(errors="replace")
+    def send(obj, op, body=b""):
+        sock.sendall(struct.pack("=II", obj, (8 + len(body)) << 16 | op) + body)
+    found, buf = {}, b""
+    with socket.socket(socket.AF_UNIX) as sock:
+        sock.settimeout(1)
+        sock.connect(path)
+        send(1, 1, struct.pack("=I", 2))   # get_registry = 2
+        send(1, 0, struct.pack("=I", 3))   # sync = 3: every global is known; 5: every window is known
+        while True:
+            while len(buf) < 8 or len(buf) < struct.unpack_from("=I", buf, 4)[0] >> 16:
+                more = sock.recv(65536)
+                if not more:
+                    return {}
+                buf += more
+            obj, word = struct.unpack_from("=II", buf)
+            op, body, buf = word & 0xffff, buf[8:word >> 16], buf[word >> 16:]
+            if obj == 1 and op == 0:   # protocol error
+                return {}
+            if obj == 2 and op == 0 and text(body[4:]) == "ext_foreign_toplevel_list_v1":
+                name = b"ext_foreign_toplevel_list_v1\0"
+                send(2, 0, body[:4] + struct.pack("=I", len(name)) + name.ljust((len(name) + 3) // 4 * 4, b"\0") + struct.pack("=II", 1, 4))
+            elif obj == 3:
+                send(1, 0, struct.pack("=I", 5))
+            elif obj == 5:
+                break
+            elif obj == 4 and op == 0:
+                found[struct.unpack("=I", body)[0]] = {}
+            elif obj in found and op in (2, 3, 4):
+                found[obj][op] = text(body)
+    names = [(w.get(3, ""), w.get(2, "")) for w in found.values()]
+    return {n: w.get(4, "") for n, w in zip(names, found.values()) if names.count(n) == 1}
+
+
 def fullscreen(node):
     """The id of the fullscreen window on the workspace you see, or None (workspaces themselves count as fullscreen)."""
     if node.get("fullscreen_mode") and node.get("window"):
@@ -109,6 +149,25 @@ def windows(name):
             return [{"id": str(w["id"]), "title": w["title"] or "", "app": w["appid"] or "", "space": str((w["tags"] or [""])[0]),
                      "focused": w["is_focused"], "w": w["width"], "h": w["height"], "picture": "", "_shot": w["foreign_toplevel_id"]}
                     for w in wins], sorted({str(t) for w in wins for t in w["tags"]} | ({here} if here else set())), here
+        if name == "niri":
+            places = {s["id"]: s for s in json.loads(run("niri", "msg", "--json", "workspaces").stdout)}
+            screens = sorted({s["output"] or "" for s in places.values()})
+            order = lambda s: (screens.index(s["output"] or ""), s["idx"])
+            label = lambda s: s["name"] or (str(s["idx"]) if len(screens) < 2 else f"{s['output']} {s['idx']}")
+            where = lambda w: places.get(w["workspace_id"])
+            wins = json.loads(run("niri", "msg", "--json", "windows").stdout)
+            wins.sort(key=lambda w: ((0, *order(where(w))) if where(w) else (1,), w["layout"].get("pos_in_scrolling_layout") or [999, 0], w["id"]))
+            # the overview has the keyboard: the window used last is the one on the workspace you are on
+            here = next((s for s in places.values() if s["is_focused"]), None)
+            try:
+                known = toplevels()
+            except (OSError, struct.error):
+                known = {}
+            used = {w["workspace_id"] for w in wins} | ({here["id"]} if here else set())
+            return [{"id": str(w["id"]), "title": w["title"] or "", "app": w["app_id"] or "", "space": label(where(w)) if where(w) else "",
+                     "focused": bool(here) and w["id"] == here["active_window_id"], "w": w["layout"]["window_size"][0], "h": w["layout"]["window_size"][1],
+                     "picture": "", "_shot": known.get((w["app_id"] or "", w["title"] or ""), "")} for w in wins], \
+                [label(s) for s in sorted(places.values(), key=order) if s["id"] in used], label(here) if here else ""
         if name == "driftwm":
             state = json.loads(run("driftwm", "msg", "--json", "state").stdout)["Ok"]["State"]
             return [{"id": str(w["id"]), "title": w.get("title") or "", "app": w.get("app_id") or "", "space": "",
@@ -124,7 +183,7 @@ def picture(name, win):
     scale = 1 if name == "i3" else min(1.0, 900 / max(1, win["w"]))
     win["_scale"] = scale
     out = os.path.join(DIR, f"{win['id']}.{'jpg' if name == 'i3' else 'png'}")
-    if name in ("sway", "mango") and win["_shot"]:
+    if name in ("sway", "mango", "niri") and win["_shot"]:
         done = run("grim", "-T", win["_shot"], "-s", f"{scale:.3f}", "-t", "png", "-l", "1", out)
     elif name == "driftwm":
         done = run("driftwm", "msg", "screenshot", "window", "--id", win["id"], "--scale", f"{scale:.3f}", "-o", out)
@@ -166,6 +225,8 @@ def main(args):
         return 0
     if len(args) == 2 and args[0] in ("focus", "close", "full") and args[1].isdigit():
         what, ident = args
+        if name == "niri":
+            return run("niri", "msg", "action", {"focus": "focus-window", "close": "close-window", "full": "fullscreen-window"}[what], "--id", ident).returncode
         if name == "driftwm":
             return run("driftwm", "msg", what, "--id", ident).returncode
         if name == "mango":
@@ -175,6 +236,12 @@ def main(args):
     if len(args) == 2 and args[0] == "space" and name in ("sway", "i3"):
         safe = args[1].replace("\\", "\\\\").replace('"', '\\"')
         return run("swaymsg" if name == "sway" else "i3-msg", f'workspace "{safe}"').returncode
+    if len(args) == 2 and args[0] == "space" and name == "niri":
+        for s in json.loads(run("niri", "msg", "--json", "workspaces").stdout or "[]"):
+            if args[1] in (s["name"], str(s["idx"]), f"{s['output']} {s['idx']}"):
+                run("niri", "msg", "action", "focus-monitor", s["output"] or "")
+                return run("niri", "msg", "action", "focus-workspace", s["name"] or str(s["idx"])).returncode
+        return 1
     if len(args) == 2 and args[0] == "space" and name == "mango" and args[1].isdigit():
         return run("mmsg", "dispatch", f"view,{args[1]},0").returncode
     print(__doc__, file=sys.stderr)

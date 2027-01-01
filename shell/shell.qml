@@ -44,11 +44,10 @@ ShellRoot {
         function bluetooth(): void { ShellState.openControl("bt") }
     }
 
-    // Super+Tab: open windows. Niri has its own.
+    // Super+Tab: open windows.
     IpcHandler {
         target: "overview"
         function toggle(): void {
-            if (Desktop.name === "niri") { Quickshell.execDetached(["niri", "msg", "action", "toggle-overview"]); return }
             const open = !ShellState.overviewOpen
             ShellState.closeAll(); ShellState.overviewOpen = open
         }
