@@ -16,6 +16,8 @@ for t in "$here"/srcpkgs/*/template; do
 		f=$v.$a.xbps
 		curl -fsSL --proto '=https' -o "$T/$f" "$url/$f" 2>/dev/null && curl -fsSL --proto '=https' -o "$T/sig" "$url/$f.sig2" || continue
 		openssl dgst -sha256 -verify "$T/key.pem" -signature "$T/sig" "$T/$f" >/dev/null 2>&1 || { echo "bad signature: $f" >&2; exit 1; }
+		# an older signed package under this name is not this package
+		tar -I zstd -xOf "$T/$f" ./props.plist | grep -A1 '<key>pkgver</key>' | grep -qF "<string>$v</string>" || { echo "wrong package inside: $f" >&2; exit 1; }
 		mv "$T/$f" "$out/"; echo "$p"; break
 	done
 done
