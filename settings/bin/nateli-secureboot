@@ -23,7 +23,7 @@ fi
 SHIM=$R/usr/share/shim-signed
 LABEL="Nateli Secure Boot"
 # Under Secure Boot GRUB cannot load modules from disk: everything grub.cfg uses is built in.
-MODULES="all_video boot btrfs cat configfile cryptodisk echo efi_gop efifwsetup ext2 fat font gcry_rijndael
+MODULES="all_video boot btrfs cat chain configfile cryptodisk echo efi_gop efifwsetup ext2 fat font gcry_rijndael
  gcry_sha256 gcry_sha512 gfxmenu gfxterm gzio halt jpeg linux loadenv ls luks luks2 lvm minicmd normal part_gpt
  part_msdos pbkdf2 png reboot regexp search search_fs_file search_fs_uuid search_label sleep test true video zstd"
 
