@@ -57,6 +57,18 @@ kernel)   # CachyOS's signed EAC kernel + signed systemd-boot on the EFI partiti
 	mkdir "$T/x"; for f in k b c; do tar -C "$T/x" -I zstd -xf "$T/$f.tzst" usr || die "could not unpack $f"; done
 	kv=$(ls "$T/x/usr/lib/modules" | head -1); [ -f "$T/x/usr/lib/modules/$kv/vmlinuz" ] || die "no kernel in $kp"
 	[ "$(sha256sum < "$T/x/usr/share/cachyos-eac/cachyos-eac-ca.der" | cut -d' ' -f1)" = "$CA_SHA" ] || die "CachyOS's certificate is not the known one; nothing changed on the EFI partition"
+	nv=$(ls "$R"/usr/lib/libnvidia-ml.so.*.* 2>/dev/null | head -1); nv=${nv##*/libnvidia-ml.so.}
+	if [ -n "$nv" ]; then   # only modules signed by CachyOS load here, and they must match the installed driver exactly
+		case $nv in 580.*) np=nvidia-580xx ;; *) np=nvidia-open ;; esac
+		np=linux-cachyos-eac-$np-${kp#linux-cachyos-eac-}
+		echo "Downloading $np ..."
+		if (fetch "$np" n.tzst) && mkdir "$T/n" && tar -C "$T/n" -I zstd -xf "$T/n.tzst" .PKGINFO usr &&
+			grep -qxF "depend = nvidia-utils=$nv" "$T/n/.PKGINFO"; then
+			cp -a "$T/n/usr/lib/modules/$kv/." "$T/x/usr/lib/modules/$kv/"; echo "Nvidia $nv added."
+		else
+			echo "WARNING: CachyOS has no signed Nvidia $nv driver for $kv: the Nvidia card will not work in the anti-cheat start. Run sudo nateli-eac kernel again after the next update." >&2
+		fi
+	fi
 	for old in "$R"/usr/lib/modules/*-cachyos-eac; do [ -d "$old" ] && [ "${old##*/}" != "$kv" ] && rm -rf "$old"; done
 	rm -rf "$R/usr/lib/modules/$kv"; cp -a "$T/x/usr/lib/modules/$kv" "$R/usr/lib/modules/"
 	[ -n "$R" ] || depmod "$kv"
