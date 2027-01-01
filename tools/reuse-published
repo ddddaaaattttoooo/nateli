@@ -1,0 +1,21 @@
+#!/bin/sh
+# Fetch packages whose version_revision is already published, so only changed ones are built (and a Void rebuild of
+# something like LLVM does not hold them up). Only files with a valid Nateli signature are kept.
+#   tools/reuse-published <repo-url> <folder>     prints the names of the packages it fetched
+set -eu
+here=$(cd "$(dirname "$0")/.." && pwd); url=$1; out=$2
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+sed -n '/<data>/,/<\/data>/p' "$here"/srcpkgs/nateli-repo/files/*.plist | grep -v data | tr -d ' \t\n' | base64 -d > "$T/key.pem"
+xbps-query -M -i --repository="$url" -Rs '' | awk '{print $2}' > "$T/published"
+mkdir -p "$out"
+for t in "$here"/srcpkgs/*/template; do
+	p=${t%/template}; p=${p##*/}
+	v=$p-$(sed -n 's/^version=//p' "$t" | head -1)_$(sed -n 's/^revision=//p' "$t" | head -1)
+	grep -qxF "$v" "$T/published" || continue
+	for a in x86_64 noarch; do
+		f=$v.$a.xbps
+		curl -fsSL --proto '=https' -o "$T/$f" "$url/$f" 2>/dev/null && curl -fsSL --proto '=https' -o "$T/sig" "$url/$f.sig2" || continue
+		openssl dgst -sha256 -verify "$T/key.pem" -signature "$T/sig" "$T/$f" >/dev/null 2>&1 || { echo "bad signature: $f" >&2; exit 1; }
+		mv "$T/$f" "$out/"; echo "$p"; break
+	done
+done

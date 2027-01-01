@@ -75,10 +75,16 @@ jobs:
 
       - name: Build
         run: |
+          xbps-install -y curl openssl
+          reused=$(sh nateli/tools/reuse-published "https://github.com/$GITHUB_REPOSITORY/releases/download/repo-x86_64" void-packages/hostdir/binpkgs)
+          echo "Already published, not built again:" $reused
           cd void-packages
+          [ -z "$reused" ] || xbps-rindex -a hostdir/binpkgs/*.xbps
+          chown -R builder:builder hostdir
           fail=""
           for d in ../nateli/srcpkgs/*/; do
             p=$(basename "$d")
+            echo "$reused" | grep -qxF "$p" && continue
             sudo -Eu builder ./xbps-src pkg "$p" || fail="$fail $p"
           done
           [ -z "$fail" ] || { echo "::error::failed:$fail"; exit 1; }
