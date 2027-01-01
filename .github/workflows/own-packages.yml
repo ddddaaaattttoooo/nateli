@@ -1,0 +1,39 @@
+name: Own programs
+
+# Every 3 hours: a new release of our own programs (OWN in tools/bump: opsec) goes into the Nateli repo by itself.
+# Other people's programs go through bump.yml's pull request instead.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '20 */3 * * *'
+
+permissions: {}
+
+concurrency: own-packages
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write   # starts packages.yml
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Look for new releases
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 tools/bump . own | tee "$RUNNER_TEMP/bump.log"
+
+      - name: Save and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --quiet -- srcpkgs && { echo "Nothing new."; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "$(paste -sd, "$RUNNER_TEMP/bump.log")" -- srcpkgs
+          git push origin HEAD:refs/heads/main
+          gh workflow run packages.yml --ref main -f publish=true

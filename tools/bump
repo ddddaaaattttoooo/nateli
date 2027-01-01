@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Update srcpkgs templates to the newest upstream release.
 
-Usage: tools/bump [repo-root]
+Usage: tools/bump [repo-root] [own]
+"own": only our own programs (OWN below); .github/workflows/own-packages.yml publishes those without review.
 For each package below: newest GitHub release -> version, revision=1, sha256 of the distfile.
 Also regenerates nateli-hw's Nvidia ID lists when Void ships a new Nvidia driver
 (needs xbps-query; skipped when not on Void). Prints one line per change.
@@ -24,6 +25,11 @@ PACKAGES = {
     "zen-browser-bin": ("zen-browser/desktop", ""),
     "vesktop-bin": ("Vencord/Vesktop", "v"),
     "umu-launcher": ("Open-Wine-Components/umu-launcher", ""),
+}
+
+# our own programs: a new release goes straight into the Nateli repo
+OWN = {
+    "opsec": ("ddddaaaattttoooo/opsec", "v"),
 }
 
 
@@ -50,6 +56,11 @@ def bump_template(pkg, repo, prefix):
         return
     assert re.fullmatch(r"[0-9A-Za-z.]+", new), f"{pkg}: odd version {new!r}"
     url = field(text, "distfiles").replace("${version}", new)
+    if field(text, "_commit"):   # pinned to a commit: the one the release was made from
+        commit = json.load(get(f"https://api.github.com/repos/{repo}/commits/{tag}"))["sha"]
+        assert re.fullmatch(r"[0-9a-f]{40}", commit), f"{pkg}: odd commit {commit!r}"
+        text = re.sub(r"^_commit=.*$", f"_commit={commit}", text, flags=re.M)
+        url = url.replace("${_commit}", commit)
     h = hashlib.sha256()
     with get(url) as r:
         for chunk in iter(lambda: r.read(1 << 20), b""):
@@ -81,6 +92,8 @@ def bump_nvidia_ids():
         open(tmpl, "w").write(re.sub(r"^revision=.*$", f"revision={rev}", t, flags=re.M))
 
 
-for pkg, (repo, prefix) in PACKAGES.items():
+own = sys.argv[2:] == ["own"]
+for pkg, (repo, prefix) in (OWN if own else PACKAGES).items():
     bump_template(pkg, repo, prefix)
-bump_nvidia_ids()
+if not own:
+    bump_nvidia_ids()

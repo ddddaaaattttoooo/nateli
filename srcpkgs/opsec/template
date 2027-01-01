@@ -1,5 +1,5 @@
 # Template file for 'opsec'
-# Dato's parody script (prints text only, installs nothing). Pinned to a commit: newer than the v1.4.0 release (more vis modes).
+# Dato's parody script (prints text only, installs nothing). New releases get here by themselves (own-packages.yml).
 pkgname=opsec
 version=1.4.0
 revision=1
