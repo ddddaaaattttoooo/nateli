@@ -44,6 +44,16 @@ ShellRoot {
         function bluetooth(): void { ShellState.openControl("bt") }
     }
 
+    // Super+Tab: open windows. Niri has its own.
+    IpcHandler {
+        target: "overview"
+        function toggle(): void {
+            if (Desktop.name === "niri") { Quickshell.execDetached(["niri", "msg", "action", "toggle-overview"]); return }
+            const open = !ShellState.overviewOpen
+            ShellState.closeAll(); ShellState.overviewOpen = open
+        }
+    }
+
     Connections {
         target: ShellState
         function onOpenSettings(): void { shellRoot.settingsOpen = true }
@@ -52,6 +62,7 @@ ShellRoot {
     // Pop-out panels: loaded only while open (no RAM/CPU when closed).
     LazyLoader { active: ShellState.dashboardOpen; Dashboard {} }
     LazyLoader { active: ShellState.controlOpen; ControlCenter {} }
+    LazyLoader { active: ShellState.overviewOpen; Overview {} }
 
     IpcHandler {
         target: "welcome"

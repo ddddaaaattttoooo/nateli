@@ -1,0 +1,185 @@
+#!/usr/bin/env python3
+"""nateli-windows: the open windows, for the overview (Overview.qml).
+
+  nateli-windows list          one JSON line per window: id, title, app, space, focused, w, h, picture ("" = none),
+                               then {"spaces": [...], "here": the one you are on}; the pictures follow as {"id", "picture"} lines when they are ready
+  nateli-windows names         the same list without pictures (app launcher on i3)
+  nateli-windows focus ID      go to it
+  nateli-windows close ID
+  nateli-windows window       i3: take the fullscreen window out of fullscreen and print its id (it covers the shell's menus)
+  nateli-windows full ID       and back
+  nateli-windows space NAME    go to that workspace
+
+Sway, MangoWC and driftwm: a still picture of every window, hidden ones too. i3: only the visible ones.
+Niri has its own overview; River and labwc cannot tell (the shell shows their windows without pictures)."""
+import json
+import os
+import shutil
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+
+DIR = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or os.path.expanduser("~/.cache/nateli"), "nateli-overview")
+
+
+def wm():
+    desk = os.environ.get("XDG_CURRENT_DESKTOP", "").lower()
+    for name in ("sway", "driftwm", "mango", "i3"):
+        if name in desk:
+            return name
+    return ""
+
+
+def run(*cmd, **kw):
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=4, **kw)
+    except (OSError, subprocess.TimeoutExpired):
+        return subprocess.CompletedProcess(cmd, 1, "", "")
+
+
+def tree_windows(tree):
+    """Windows and workspaces of Sway's or i3's window tree."""
+    found, spaces = [], []
+
+    def ours(node): # i3: the bar and the overview's own window are in the tree too
+        return node.get("type") == "dockarea" or node.get("name") in ("nateli-panel", "nateli-popup")
+
+    def tidy(node):
+        gone = set()
+        for key in ("nodes", "floating_nodes"):
+            gone |= {k["id"] for k in node.get(key, []) if ours(k)}
+            node[key] = [k for k in node.get(key, []) if not ours(k)]
+            for k in node[key]:
+                tidy(k)
+            # the floating frame that held only our window
+            gone |= {k["id"] for k in node[key] if k.get("type") == "floating_con" and not k["nodes"] and not k.get("window") and not k.get("pid")}
+            node[key] = [k for k in node[key] if k["id"] not in gone]
+        node["focus"] = [i for i in node.get("focus") or [] if i not in gone]
+
+    tidy(tree)
+    # The overview itself has the keyboard by now, so "focused" is gone: follow the focus order instead.
+    last, here = tree, ""
+    while last.get("nodes") or last.get("floating_nodes"):
+        kids = last.get("nodes", []) + last.get("floating_nodes", [])
+        last = next((k for k in kids if k["id"] == (last.get("focus") or [None])[0]), kids[0])
+        here = last.get("name") if last.get("type") == "workspace" else here
+
+    def walk(node, space, shown):
+        kids = node.get("nodes", []) + node.get("floating_nodes", [])
+        if node.get("type") == "workspace":
+            space = node.get("name", "")
+            if space != "__i3_scratch":
+                spaces.append(space)
+        if not kids and (node.get("pid") or node.get("window")) and node.get("type") in ("con", "floating_con"):
+            props, rect = node.get("window_properties") or {}, node.get("rect", {})
+            found.append({"id": str(node["id"]), "title": node.get("name") or "", "app": node.get("app_id") or props.get("class") or "",
+                          "space": "" if space == "__i3_scratch" else space, "focused": node is last,
+                          "w": rect.get("width", 1), "h": rect.get("height", 1), "picture": "",
+                          "_shot": node.get("foreign_toplevel_identifier") or "", "_x": node.get("window") if shown else None})
+        first = (node.get("focus") or [None])[0]
+        one = node.get("layout") in ("tabbed", "stacked") or node.get("name") == "content"
+        for kid in kids:
+            walk(kid, space, shown and (not one or kid["id"] == first))
+
+    walk(tree, "", True)
+    return found, spaces, here or ""
+
+
+def fullscreen(node):
+    """The id of the fullscreen window on the workspace you see, or None (workspaces themselves count as fullscreen)."""
+    if node.get("fullscreen_mode") and node.get("window"):
+        return node["id"]
+    kids = node.get("nodes", []) + node.get("floating_nodes", [])
+    order = node.get("focus") or []
+    if node.get("name") == "content":   # only the workspace on top
+        kids = [k for k in kids if k["id"] == (order or [None])[0]]
+    return next((f for f in map(fullscreen, kids) if f), None)
+
+
+def windows(name):
+    try:
+        if name == "sway":
+            return tree_windows(json.loads(run("swaymsg", "-r", "-t", "get_tree").stdout))
+        if name == "i3":
+            return tree_windows(json.loads(run("i3-msg", "-t", "get_tree").stdout))
+        if name == "mango":
+            here = json.loads(run("mmsg", "get", "all-monitors").stdout)["monitors"]
+            here = next((str(t) for m in here if m["active"] for t in m["active_tags"]), "")
+            wins = json.loads(run("mmsg", "get", "all-clients").stdout)["clients"]
+            return [{"id": str(w["id"]), "title": w["title"] or "", "app": w["appid"] or "", "space": str((w["tags"] or [""])[0]),
+                     "focused": w["is_focused"], "w": w["width"], "h": w["height"], "picture": "", "_shot": w["foreign_toplevel_id"]}
+                    for w in wins], sorted({str(t) for w in wins for t in w["tags"]} | ({here} if here else set())), here
+        if name == "driftwm":
+            state = json.loads(run("driftwm", "msg", "--json", "state").stdout)["Ok"]["State"]
+            return [{"id": str(w["id"]), "title": w.get("title") or "", "app": w.get("app_id") or "", "space": "",
+                     "focused": bool(w.get("is_focused")), "w": w["size"][0], "h": w["size"][1], "picture": ""}
+                    for w in state["windows"] if not w.get("is_widget")], [], ""
+    except (ValueError, KeyError, TypeError):
+        pass
+    return [], [], ""
+
+
+def picture(name, win):
+    # At most about 900 pixels wide: enough for the overview, quick to load.
+    scale = 1 if name == "i3" else min(1.0, 900 / max(1, win["w"]))
+    win["_scale"] = scale
+    out = os.path.join(DIR, f"{win['id']}.{'jpg' if name == 'i3' else 'png'}")
+    if name in ("sway", "mango") and win["_shot"]:
+        done = run("grim", "-T", win["_shot"], "-s", f"{scale:.3f}", "-t", "png", "-l", "1", out)
+    elif name == "driftwm":
+        done = run("driftwm", "msg", "screenshot", "window", "--id", win["id"], "--scale", f"{scale:.3f}", "-o", out)
+    elif name == "i3" and win["_x"]:
+        done = run("maim", "-f", "jpg", "-m", "8", "-i", str(win["_x"]), out)
+    else:
+        return None
+    return out if done.returncode == 0 and os.path.exists(out) else None
+
+
+def show(data):
+    print(json.dumps({k: v for k, v in data.items() if not k.startswith("_")}, ensure_ascii=False), flush=True)
+
+
+def main(args):
+    name = wm()
+    if args == ["window"]:
+        found = fullscreen(json.loads(run("i3-msg", "-t", "get_tree").stdout or "{}")) if name == "i3" else None
+        if found:
+            run("i3-msg", f"[con_id={found}] fullscreen disable")
+            run("i3-msg", '[title="^nateli-panel$"] focus')   # the keys go to the menu, not to the game
+            print(found)
+        return 0
+    if args == ["names"]:
+        for w in windows(name)[0]:
+            show(w)
+        return 0
+    if args == ["list"]:
+        shutil.rmtree(DIR, ignore_errors=True)
+        os.makedirs(DIR, mode=0o700, exist_ok=True)
+        wins, spaces, here = windows(name)
+        for w in wins:
+            show(w)
+        show({"spaces": spaces, "here": here})
+        with ThreadPoolExecutor(4) as pool:
+            for w, path in zip(wins, pool.map(lambda w: picture(name, w), wins)):
+                if path:
+                    show({"id": w["id"], "picture": path, "scale": round(w["_scale"], 3)})
+        return 0
+    if len(args) == 2 and args[0] in ("focus", "close", "full") and args[1].isdigit():
+        what, ident = args
+        if name == "driftwm":
+            return run("driftwm", "msg", what, "--id", ident).returncode
+        if name == "mango":
+            return run("mmsg", "dispatch", {"focus": "focusid", "close": "killclient,", "full": "togglefullscreen,"}[what], f"client,{ident}").returncode
+        tool = "swaymsg" if name == "sway" else "i3-msg"
+        return run(tool, f"[con_id={ident}] { {'focus': 'focus', 'close': 'kill', 'full': 'focus, fullscreen enable'}[what] }").returncode
+    if len(args) == 2 and args[0] == "space" and name in ("sway", "i3"):
+        safe = args[1].replace("\\", "\\\\").replace('"', '\\"')
+        return run("swaymsg" if name == "sway" else "i3-msg", f'workspace "{safe}"').returncode
+    if len(args) == 2 and args[0] == "space" and name == "mango" and args[1].isdigit():
+        return run("mmsg", "dispatch", f"view,{args[1]},0").returncode
+    print(__doc__, file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

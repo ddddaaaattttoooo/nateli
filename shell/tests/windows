@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""nateli-windows reads Sway's and i3's window trees right. Run: python3 shell/tests/windows"""
+import importlib.machinery
+import importlib.util
+import os
+
+path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../wm/nateli-windows")
+loader = importlib.machinery.SourceFileLoader("nw", path)
+nw = importlib.util.module_from_spec(importlib.util.spec_from_loader("nw", loader))
+import sys
+sys.dont_write_bytecode = True
+loader.exec_module(nw)
+
+
+def con(i, name="", nodes=(), floating=(), focus=(), **more):
+    return {"id": i, "name": name, "type": "con", "nodes": list(nodes), "floating_nodes": list(floating), "focus": list(focus), **more}
+
+
+R = {"width": 640, "height": 400}
+# Sway: the overview has the keyboard, so no window says "focused"; workspace 2 was used last.
+tree = con(1, nodes=[con(2, "out", type="output", focus=[4, 3], nodes=[
+    con(3, "1", type="workspace", focus=[10], nodes=[con(10, "Files", pid=5, app_id="files", rect=R)]),
+    con(4, "2", type="workspace", focus=[12, 11], nodes=[con(11, "a", pid=6, rect=R), con(12, "b", pid=7, rect=R)]),
+])], focus=[2])
+wins, spaces, here = nw.tree_windows(tree)
+assert [w["title"] for w in wins] == ["Files", "a", "b"] and spaces == ["1", "2"]
+assert [w["title"] for w in wins if w["focused"]] == ["b"] and here == "2"
+assert wins[0]["space"] == "1" and wins[0]["app"] == "files"
+# i3: the bar (dock area) and the overview's own floating window are left out, and the window below stays "focused".
+tree = con(1, focus=[2], nodes=[con(2, "out", type="output", focus=[5], nodes=[
+    con(3, "topdock", type="dockarea", nodes=[con(30, "bar", window=9, rect=R)]),
+    con(5, "content", focus=[6], nodes=[con(6, "1", type="workspace", focus=[40, 20],
+        nodes=[con(20, "term", window=8, window_properties={"class": "kitty"}, rect=R)],
+        floating=[con(50, None, type="floating_con", nodes=[con(51, "nateli-popup", window=6, rect=R)]), con(40, None, type="floating_con", focus=[41], nodes=[con(41, "nateli-panel", window=7, rect=R)])])])])])
+wins, spaces, here = nw.tree_windows(tree)
+assert [(w["title"], w["app"], w["focused"]) for w in wins] == [("term", "kitty", True)], wins
+assert spaces == ["1"]
+# Nothing open at all.
+wins, spaces, here = nw.tree_windows(con(1, focus=[2], nodes=[con(2, "out", type="output", focus=[3], nodes=[con(3, "1", type="workspace")])]))
+assert wins == [] and spaces == ["1"] and here == "1"
+game = con(20, "game", window=8, fullscreen_mode=1, rect=R)
+tree = con(1, fullscreen_mode=1, nodes=[con(2, "out", type="output", nodes=[con(5, "content", focus=[7, 6], nodes=[
+    con(6, "1", type="workspace", fullscreen_mode=1, nodes=[game]), con(7, "2", type="workspace", fullscreen_mode=1, nodes=[con(21, "term", window=9)])])])])
+assert nw.fullscreen(tree) is None, "a game on another workspace is left alone"
+tree["nodes"][0]["nodes"][0]["focus"] = [6, 7]
+assert nw.fullscreen(tree) == 20
+# MangoWC: windows and workspaces from mmsg.
+import json, types
+answers = {"all-monitors": {"monitors": [{"active": False, "active_tags": [5]}, {"active": True, "active_tags": [3]}]},
+           "all-clients": {"clients": [{"id": 4, "title": "Files", "appid": "files", "tags": [2], "is_focused": False, "width": 700, "height": 500, "foreign_toplevel_id": "ab"}]}}
+calls = []
+nw.run = lambda *cmd, **kw: (calls.append(cmd), types.SimpleNamespace(stdout=json.dumps(answers.get(cmd[-1], {})), returncode=0))[1]
+wins, spaces, here = nw.windows("mango")
+assert [(w["id"], w["title"], w["space"], w["_shot"]) for w in wins] == [("4", "Files", "2", "ab")] and spaces == ["2", "3"] and here == "3"
+os.environ["XDG_CURRENT_DESKTOP"] = "mango:wlroots"
+assert nw.main(["focus", "4"]) == 0 and calls[-1] == ("mmsg", "dispatch", "focusid", "client,4")
+assert nw.main(["space", "2"]) == 0 and calls[-1] == ("mmsg", "dispatch", "view,2,0")
+print("windows: all checks passed")

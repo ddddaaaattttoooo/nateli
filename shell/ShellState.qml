@@ -7,6 +7,7 @@ import Quickshell.Io
 Singleton {
     property bool dashboardOpen: false
     property bool controlOpen: false
+    property bool overviewOpen: false   // open windows (Overview.qml)
     property bool dnd: false
     // Game mode: nateli-game-mode (run by GameMode) writes this file while a game runs; "dnd" inside =
     // Do not disturb until the game ends, then back to what it was.
@@ -31,12 +32,12 @@ Singleton {
     // Newest first, at most 50: { app, summary, body, time }
     property ListModel history: ListModel {}
 
-    function toggleDashboard(): void { controlOpen = false; dashboardOpen = !dashboardOpen }
-    function toggleControl(): void { dashboardOpen = false; controlExpand = ""; controlOpen = !controlOpen }
+    function toggleDashboard(): void { controlOpen = false; overviewOpen = false; dashboardOpen = !dashboardOpen }
+    function toggleControl(): void { dashboardOpen = false; overviewOpen = false; controlExpand = ""; controlOpen = !controlOpen }
     // Control center with the Wi-Fi or Bluetooth list already slid open ("wifi" / "bt").
     property string controlExpand: ""
-    function openControl(section: string): void { dashboardOpen = false; controlExpand = section; controlOpen = true }
-    function closeAll(): void { dashboardOpen = false; controlOpen = false }
+    function openControl(section: string): void { dashboardOpen = false; overviewOpen = false; controlExpand = section; controlOpen = true }
+    function closeAll(): void { overviewOpen = false; dashboardOpen = false; controlOpen = false }
     signal openSettings()
     // Desktop widgets on the wallpaper (Settings > Toggles), saved in ~/.config/nateli/widgets.json.
     property alias widgetClock: widgets.clock

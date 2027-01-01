@@ -6,6 +6,7 @@ binds {
     Mod+x { spawn "rofi-power-menu"; }
     Mod+Ctrl+w { spawn "quickshell" "-p" "/usr/share/nateli/shell" "ipc" "call" "controlcenter" "wifi"; }
     Mod+Ctrl+b { spawn "quickshell" "-p" "/usr/share/nateli/shell" "ipc" "call" "controlcenter" "bluetooth"; }
+    Mod+Tab { spawn "quickshell" "-p" "/usr/share/nateli/shell" "ipc" "call" "overview" "toggle"; }
     Mod+w { close-window; }
     Mod+f { fullscreen-window; }
     Mod+Shift+space { toggle-window-floating; }
