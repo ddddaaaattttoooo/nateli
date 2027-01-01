@@ -1,0 +1,6 @@
+#!/bin/sh
+# nateli-switch next|prev: Super+Tab and Alt+Tab. Hands the key to the running shell (shell.qml) through a pipe:
+# 2 ms instead of the 60 ms "quickshell ipc" needs to start, so fast tapping keeps up.
+p=${XDG_RUNTIME_DIR:-/nonexistent}/nateli-switch
+case ${1:-} in next | prev) ;; *) echo "usage: nateli-switch next|prev" >&2; exit 2 ;; esac
+[ -p "$p" ] && echo "$1" 1<>"$p"   # <> never waits, even when the shell is not running

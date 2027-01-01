@@ -35,7 +35,8 @@ Overlay {
             onRead: line => {
                 let m; try { m = JSON.parse(line) } catch (e) { return }
                 if (m.spaces) {
-                    over.spaces = m.spaces; over.here = m.here; over.windows = lister.found.sort((a, b) => (a.used ?? 0) - (b.used ?? 0)); over.ready()
+                    over.spaces = m.spaces; over.here = m.here; for (const w of lister.found) if (w.picture) over.pictures[w.id] = { url: "file://" + w.picture, scale: w.scale }
+                    over.windows = lister.found.sort((a, b) => (a.used ?? 0) - (b.used ?? 0)); over.ready()
                 } else if (m.title === undefined) over.pictures = Object.assign({}, over.pictures, { [m.id]: { url: "file://" + m.picture, scale: m.scale } })
                 else lister.found.push(m)
             }
@@ -91,6 +92,8 @@ Overlay {
 
     // Rows of equal height, as large as fits: tries 1, 2, 3... rows and keeps the biggest pictures.
     readonly property int gap: 28
+    property real shade: listed ? 1 : 0   // fades in once there is something to show
+    Behavior on shade { NumberAnimation { duration: 90 } }
     readonly property int label: 34
     readonly property var places: {
         const n = shown.length, W = area.width, H = area.height
@@ -115,7 +118,7 @@ Overlay {
         return out
     }
 
-    Rectangle { anchors.fill: parent; color: Theme.bg }
+    Rectangle { anchors.fill: parent; color: Theme.bg; opacity: 0.78 * over.shade }
     Item {
         id: keys
         anchors.fill: parent
@@ -148,7 +151,7 @@ Overlay {
     Text {
         textFormat: Text.PlainText
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 26
+        y: 26; opacity: over.shade
         text: over.search ? "󰍉  " + over.search : I18n.t("Type to search")
         color: over.search ? Theme.fg : Theme.dim; font.family: Theme.font; font.pixelSize: 16
     }
@@ -162,6 +165,7 @@ Overlay {
 
     Item {
         id: area
+        opacity: over.shade
         anchors { fill: parent; leftMargin: 60; rightMargin: 60; topMargin: 68; bottomMargin: foot.visible ? 88 : 40 }
         Repeater {
             model: over.places.length === over.shown.length ? over.shown : []
@@ -193,10 +197,11 @@ Overlay {
                             readonly property real zoom: face.width / Math.max(1, win.modelData.w) / (got?.scale ?? 1)
                             anchors.centerIn: parent
                             width: Math.max(face.width, sourceSize.width * zoom); height: Math.max(face.height, sourceSize.height * zoom)
-                            source: got?.url ?? ""; cache: false; asynchronous: true; fillMode: Image.PreserveAspectFit; mipmap: true
+                            source: got?.url ?? ""; cache: false; asynchronous: true; fillMode: Image.PreserveAspectFit; mipmap: true; retainWhileLoading: true
                         }
                     }
-                    Rectangle { anchors.fill: parent; radius: face.radius; color: "transparent"; border.width: win.on ? 3 : 1; border.color: win.on ? Theme.accent : Theme.border }
+                    Rectangle { anchors.fill: parent; radius: face.radius; color: Qt.alpha(Theme.bg, win.on ? 0 : 0.35); border.width: 1; border.color: Theme.border
+                        Behavior on color { ColorAnimation { duration: 110 } } }
                 }
                 Row {
                     y: win.place.h + 9
@@ -225,9 +230,28 @@ Overlay {
         }
     }
 
+    // The frame around the picked window slides along.
+    Rectangle {
+        id: frame
+        readonly property var place: over.places[over.at] ?? null
+        property bool placed: false   // the first time it is just there
+        visible: place !== null && over.places.length === over.shown.length
+        onVisibleChanged: Qt.callLater(() => placed = visible)
+        parent: area
+        x: (place?.x ?? 0) - 4; y: (place?.y ?? 0) - 4; width: (place?.w ?? 0) + 8; height: (place?.h ?? 0) + 8
+        radius: 13 * Theme.round
+        color: "transparent"; border.width: 3; border.color: Theme.accent
+        component Slide: NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+        Behavior on x { enabled: frame.placed; Slide {} }
+        Behavior on y { enabled: frame.placed; Slide {} }
+        Behavior on width { enabled: frame.placed; Slide {} }
+        Behavior on height { enabled: frame.placed; Slide {} }
+    }
+
     // Workspaces, the one you are on bright.
     Row {
         id: foot
+        opacity: over.shade
         visible: over.spaces.length > 1
         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 28 }
         spacing: 18

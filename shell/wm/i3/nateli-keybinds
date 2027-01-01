@@ -5,10 +5,10 @@ bindsym Mod4+space exec rofi -show drun
 bindsym Mod4+x exec rofi-power-menu
 bindsym Mod4+Ctrl+w exec quickshell -p /usr/share/nateli/shell ipc call controlcenter wifi
 bindsym Mod4+Ctrl+b exec quickshell -p /usr/share/nateli/shell ipc call controlcenter bluetooth
-bindsym Mod4+Tab exec quickshell -p /usr/share/nateli/shell ipc call overview next
-bindsym Mod4+Shift+Tab exec quickshell -p /usr/share/nateli/shell ipc call overview prev
-bindsym Mod1+Tab exec quickshell -p /usr/share/nateli/shell ipc call overview next
-bindsym Mod1+Shift+Tab exec quickshell -p /usr/share/nateli/shell ipc call overview prev
+bindsym Mod4+Tab exec nateli-switch next
+bindsym Mod4+Shift+Tab exec nateli-switch prev
+bindsym Mod1+Tab exec nateli-switch next
+bindsym Mod1+Shift+Tab exec nateli-switch prev
 bindsym Mod4+w kill
 bindsym Mod4+f fullscreen toggle
 bindsym Mod4+Shift+space floating toggle

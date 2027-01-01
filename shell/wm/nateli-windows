@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/python3 -IS
 """nateli-windows: the open windows, for the overview (Overview.qml).
 
   nateli-windows list          one JSON line per window: id, title, app, space, focused, used (0 = last used), w, h, picture ("" = none),
@@ -14,12 +14,11 @@ Sway, MangoWC and driftwm: a still picture of every window, hidden ones too. i3:
 Niri: the same, but windows with the same app and title get no picture. River and labwc cannot tell (the shell shows their windows without pictures)."""
 import json
 import os
-import shutil
 import socket
 import struct
 import subprocess
 import sys
-from concurrent.futures import ThreadPoolExecutor
+import time
 
 DIR = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or os.path.expanduser("~/.cache/nateli"), "nateli-overview")
 
@@ -187,20 +186,36 @@ def windows(name):
     return [], [], ""
 
 
-def picture(name, win):
+def shoot(name, win):
+    """The command that takes its picture, and the file; None without one. The name holds the scale: id_scale_time."""
     # At most about 900 pixels wide: enough for the overview, quick to load.
     scale = 1 if name == "i3" else min(1.0, 900 / max(1, win["w"]))
-    win["_scale"] = scale
-    out = os.path.join(DIR, f"{win['id']}.{'jpg' if name == 'i3' else 'png'}")
+    out = os.path.join(DIR, f"{win['id']}_{scale:.3f}_{time.monotonic_ns()}.{'jpg' if name == 'i3' else 'png'}")
     if name in ("sway", "mango", "niri") and win["_shot"]:
-        done = run("grim", "-T", win["_shot"], "-s", f"{scale:.3f}", "-t", "png", "-l", "1", out)
-    elif name == "driftwm":
-        done = run("driftwm", "msg", "screenshot", "window", "--id", win["id"], "--scale", f"{scale:.3f}", "-o", out)
-    elif name == "i3" and win["_x"]:
-        done = run("maim", "-f", "jpg", "-m", "8", "-i", str(win["_x"]), out)
-    else:
-        return None
-    return out if done.returncode == 0 and os.path.exists(out) else None
+        return ["grim", "-T", win["_shot"], "-s", f"{scale:.3f}", "-t", "png", "-l", "1", out], out
+    if name == "driftwm":
+        return ["driftwm", "msg", "screenshot", "window", "--id", win["id"], "--scale", f"{scale:.3f}", "-o", out], out
+    if name == "i3" and win["_x"]:
+        return ["maim", "-f", "jpg", "-m", "8", "-i", str(win["_x"]), out], out
+    return None
+
+
+def pictures():
+    """Pictures from last time, by window: shown until the new ones are ready."""
+    found = {}
+    for f in sorted(os.listdir(DIR), key=lambda f: f.rsplit("_", 1)[-1]):
+        parts = f.split("_")
+        if len(parts) == 3:
+            found.setdefault(parts[0], []).append(f)
+    return found
+
+
+def drop(files):
+    for f in files:
+        try:
+            os.remove(os.path.join(DIR, f))
+        except OSError:
+            pass
 
 
 def show(data):
@@ -221,16 +236,32 @@ def main(args):
             show(w)
         return 0
     if args == ["list"]:
-        shutil.rmtree(DIR, ignore_errors=True)
         os.makedirs(DIR, mode=0o700, exist_ok=True)
         wins, spaces, here = windows(name)
+        old = pictures()
         for w in wins:
+            if w["id"] in old:
+                w["picture"], w["scale"] = os.path.join(DIR, old[w["id"]][-1]), float(old[w["id"]][-1].split("_")[1])
             show(w)
         show({"spaces": spaces, "here": here})
-        with ThreadPoolExecutor(4) as pool:
-            for w, path in zip(wins, pool.map(lambda w: picture(name, w), wins)):
-                if path:
-                    show({"id": w["id"], "picture": path, "scale": round(w["_scale"], 3)})
+        drop(f for i, files in old.items() if i not in {w["id"] for w in wins} for f in files)
+        waiting = [(w["id"], *job) for w in sorted(wins, key=lambda w: w.get("used", 0)) for job in [shoot(name, w)] if job]
+        running, end = [], time.monotonic() + 4
+        while (waiting or running) and time.monotonic() < end:
+            while waiting and len(running) < 6:
+                ident, cmd, out = waiting.pop(0)
+                try:
+                    running.append((ident, out, subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)))
+                except OSError:
+                    return 0   # no screenshot tool: icons
+            for job in [r for r in running if r[2].poll() is not None]:
+                running.remove(job)
+                if job[2].returncode == 0 and os.path.exists(job[1]):
+                    show({"id": job[0], "picture": job[1], "scale": float(os.path.basename(job[1]).split("_")[1])})
+                    drop(old.get(job[0], []))
+            time.sleep(0.004)
+        for job in running:
+            job[2].kill()
         return 0
     if len(args) == 2 and args[0] in ("focus", "close", "full") and args[1].isdigit():
         what, ident = args

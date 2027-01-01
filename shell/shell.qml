@@ -46,6 +46,7 @@ ShellRoot {
 
     // Super+Tab and Alt+Tab: open windows, each press one further.
     IpcHandler {
+        id: overviewKeys
         target: "overview"
         function move(by: int): void {
             if (!ShellState.overviewOpen) { ShellState.closeAll(); ShellState.overviewSteps = 0; ShellState.overviewOpen = true }
@@ -53,6 +54,12 @@ ShellRoot {
         }
         function next(): void { move(1) }
         function prev(): void { move(-1) }
+    }
+    // The keys come in here (nateli-switch).
+    Process {
+        running: true
+        command: ["sh", "-c", 'p=$XDG_RUNTIME_DIR/nateli-switch; [ -p "$p" ] || { rm -f "$p"; mkfifo -m 600 "$p"; } && exec cat <>"$p"']
+        stdout: SplitParser { onRead: way => overviewKeys.move(way === "prev" ? -1 : 1) }
     }
 
     Connections {
