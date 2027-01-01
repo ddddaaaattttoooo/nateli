@@ -12,6 +12,8 @@ Also new in 0.3.1. Run `nateli-update`, then log out and in:
 - Anti-cheat start: NVIDIA cards work, with CachyOS's signed driver when it matches yours
 - Laptop speakers no longer cut off the start of sounds. On by itself on the MSI laptops that had it; any other laptop: Settings > Toggles > Keep speakers awake
 - Settings > Keyboard and mouse: pick the active window by moving the mouse over it or by clicking, on every window manager
+- Super+Tab and Alt+Tab on every window manager: pictures of your open windows. Hold, tap Tab to move, let go to switch; type to search (River shows icons)
+- Boot menu (GRUB and Limine): "Nateli (anti-cheat)", once the anti-cheat start is set up
 - Secure Boot: GRUB can start other systems too (Windows, the anti-cheat start)
 - Zen Browser shows its logo in the start menu when it is your default browser
 
