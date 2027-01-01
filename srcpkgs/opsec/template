@@ -1,15 +1,15 @@
 # Template file for 'opsec'
-# Dato's parody script (prints text only, installs nothing). No releases yet: pinned to a commit.
+# Dato's parody script (prints text only, installs nothing). Pinned to a commit: newer than the v1.4.0 release (more vis modes).
 pkgname=opsec
-version=1.3.0
-revision=2
-_commit=1917c40716f93b8e792fad058e77466d5d9e2e41
+version=1.4.0
+revision=1
+_commit=4ee8effb22f2e7dc5b892254e7fb9869427e5994
 short_desc="Become sinister (parody: only prints text)"
 maintainer="Nateli Linux <nateli@invalid>"
 license="MIT"
 homepage="https://github.com/ddddaaaattttoooo/opsec"
 distfiles="https://github.com/ddddaaaattttoooo/opsec/archive/${_commit}.tar.gz"
-checksum=6e96c193bced7f1f228192f1d0be1dc7ae0804df8d3bcb1cd33bc07286f3e950
+checksum=d1fe416a8efdf2a4666651b487995a5e8b33daa00589eb396de850be60ce9d94
 
 do_install() {
 	vbin opsec
