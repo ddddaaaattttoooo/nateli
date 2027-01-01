@@ -1,0 +1,84 @@
+#!/usr/bin/python3
+# nateli-speaker-tone [run|on|off|status]: some laptop speaker amplifiers mute themselves after a moment of silence
+# and cut off the start of the next sound. An inaudible tone (19 kHz, -44 dB) on the built-in speakers keeps them open.
+# On by itself for MSI laptops with Realtek's ALC298 chip; "on" and "off" (Settings > Toggles) decide for any other.
+import array, fcntl, glob, json, math, os, signal, subprocess, sys, time
+
+RATE = 48000
+CONF = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "nateli", "speaker-tone")
+HDA = os.environ.get("NATELI_HDA", "/sys/bus/hdaudio/devices")
+
+def read(path):
+    try:
+        with open(path) as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+def wanted():
+    choice = read(CONF)
+    if choice in ("on", "off"):
+        return choice == "on"
+    return any(read(c + "/vendor_id") == "0x10ec0298" and read(c + "/subsystem_id").startswith("0x1462")
+               for c in glob.glob(HDA + "/*"))
+
+def speaker(sinks):
+    """The built-in speakers' output, only while sound really goes to them (not headphones on the same output)."""
+    for s in sinks:
+        if s["name"].startswith("alsa_output.pci-") and "speaker" in (s.get("active_port") or "").lower():
+            return s["name"]
+    return None
+
+def find():
+    try:
+        return speaker(json.loads(subprocess.run(["pactl", "-f", "json", "list", "sinks"], capture_output=True, timeout=5).stdout))
+    except (OSError, ValueError, KeyError, subprocess.TimeoutExpired):
+        return None
+
+def play(sink, tone):
+    p = subprocess.Popen(["paplay", "--raw", f"--rate={RATE}", "--channels=2", "--format=s16le", f"--device={sink}",
+                          "--latency-msec=500", "--client-name=Nateli", "--stream-name=Speaker keep-awake",
+                          "--property=node.dont-reconnect=true"], stdin=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    try:
+        while wanted() and find() == sink:
+            for _ in range(5):   # 5 s; the pipe blocks until it is played
+                p.stdin.write(tone)
+                p.stdin.flush()
+    except OSError:
+        pass
+    finally:
+        p.kill()
+        p.wait()
+
+def run():
+    lock = open(os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "nateli-speaker-tone.lock"), "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        return   # already running
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+    wave = array.array("h", (v for i in range(RATE) for v in [int(200 * math.sin(2 * math.pi * 19000 * i / RATE))] * 2))
+    if sys.byteorder == "big":
+        wave.byteswap()
+    tone = wave.tobytes()
+    while wanted():
+        sink = find()
+        if sink:
+            play(sink, tone)
+        time.sleep(3)
+
+if __name__ == "__main__":
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "run"
+    if cmd in ("on", "off"):
+        os.makedirs(os.path.dirname(CONF), exist_ok=True)
+        with open(CONF, "w") as f:
+            f.write(cmd + "\n")
+        if cmd == "on":
+            subprocess.Popen([sys.executable, os.path.abspath(__file__), "run"], start_new_session=True,
+                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    elif cmd == "status":
+        sys.exit(0 if wanted() else 1)
+    elif cmd == "run":
+        run()
+    else:
+        sys.exit("usage: nateli-speaker-tone [run|on|off|status]")

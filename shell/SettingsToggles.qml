@@ -28,6 +28,29 @@ SettingsPage {
         Text { textFormat: Text.PlainText; text: I18n.t("Current: ") + page.value("sudo-nopasswd", "off"); color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
     }
 
+    // nateli-speaker-tone: on by itself on laptops known to need it, this switch decides for any other.
+    property bool toneOn: false
+    Process {
+        id: toneState
+        command: ["nateli-speaker-tone", "status"]
+        onExited: exitCode => page.toneOn = exitCode === 0
+    }
+    Text { textFormat: Text.PlainText; Layout.topMargin: 16; text: I18n.t("Keep speakers awake"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
+    Text {
+        textFormat: Text.PlainText
+        Layout.fillWidth: true
+        wrapMode: Text.Wrap
+        color: Theme.dim; font.family: Theme.font; font.pixelSize: Theme.fontSize
+        text: I18n.t("Turn this on if your laptop's speakers cut off the start of sounds. It plays a tone too high and quiet to hear, and uses a little battery.")
+    }
+    RowLayout {
+        SettingsButton {
+            label: page.toneOn ? I18n.t("Turn off") : I18n.t("Turn on")
+            selected: page.toneOn
+            onClicked: page.run(["nateli-speaker-tone", page.toneOn ? "off" : "on"])
+        }
+    }
+
     // Night light (wlsunset): on while ~/.config/nateli/nightlight exists; nateli-nightlight toggles it.
     property bool nightOn: false
     Process {
@@ -35,8 +58,8 @@ SettingsPage {
         command: ["test", "-e", Quickshell.env("HOME") + "/.config/nateli/nightlight"]
         onExited: exitCode => page.nightOn = exitCode === 0
     }
-    Component.onCompleted: { nightState.running = true; batState.running = true }
-    onMessageChanged: if (message === "") { nightState.running = true; batState.running = true; gpuState.running = true }
+    Component.onCompleted: { nightState.running = true; toneState.running = true; batState.running = true }
+    onMessageChanged: if (message === "") { nightState.running = true; toneState.running = true; batState.running = true; gpuState.running = true }
 
     Text { textFormat: Text.PlainText; Layout.topMargin: 16; visible: !ShellState.desktopApp; text: I18n.t("Night light"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15 }
     Text {

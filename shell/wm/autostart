@@ -63,6 +63,8 @@ if [ -e "$HOME/.config/nateli/nightlight" ]; then
 fi
 # Light theme by day, dark at night (only after the user turns it on in Settings > Themes).
 [ -e "$HOME/.config/nateli/sun" ] && { nateli-theme sun watch >/dev/null 2>&1 & }
+# Laptop speakers that cut off the start of sounds (desktops start it from /etc/xdg/autostart).
+command -v nateli-speaker-tone >/dev/null && { nateli-speaker-tone >/dev/null 2>&1 & }
 # "Updates available" notifications (desktops start it from /etc/xdg/autostart).
 command -v nateli-update-notify >/dev/null && { nateli-update-notify >/dev/null 2>&1 & }
 # Wallpaper on River and Niri (driftwm and Sway draw their own); i3 has none, feh sets the X root window.

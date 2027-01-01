@@ -110,6 +110,14 @@ r5=$(mktemp -d); for c in 10ec0298 10de0099 8086281f; do mkdir -p "$r5/$c/power"
 NATELI_HDA=$r5 NATELI_TRIES=1 sh "$here/files/nateli-speaker-awake"
 [ "$(cat "$r5"/*/power/control | tr '\n' ' ')" = "auto on auto " ] || { echo "FAIL nateli-speaker-awake"; exit 1; }
 rm -rf "$r5"
+# Speaker tone: by itself only on MSI + ALC298, the user's choice wins.
+r6=$(mktemp -d); mkdir -p "$r6/hda/c" "$r6/cfg/nateli"; echo 0x10ec0298 > "$r6/hda/c/vendor_id"
+tone() { NATELI_HDA=$r6/hda XDG_CONFIG_HOME=$r6/cfg python3 "$here/files/nateli-speaker-tone" "$@"; }
+echo 0x146212f5 > "$r6/hda/c/subsystem_id"; tone status || { echo "FAIL speaker-tone: off on MSI"; exit 1; }
+tone off; tone status && { echo "FAIL speaker-tone: off ignored"; exit 1; }
+rm "$r6/cfg/nateli/speaker-tone"; echo 0x10431334 > "$r6/hda/c/subsystem_id"; tone status && { echo "FAIL speaker-tone: on for every laptop"; exit 1; }
+echo on > "$r6/cfg/nateli/speaker-tone"; tone status || { echo "FAIL speaker-tone: on ignored"; exit 1; }
+rm -rf "$r6"
 # Hybrid laptop from 0.3: Nvidia framebuffer turned off in modprobe and the boot options.
 r3=$T/repair3; hs=$T/hsys; mkdir -p "$r3/usr/lib/modprobe.d" "$r3/etc/modprobe.d" "$r3/etc/default" "$hs/bus/pci/devices/a" "$hs/bus/pci/devices/b"
 : > "$r3/usr/lib/modprobe.d/nvidia.conf"; echo 0x030000 > "$hs/bus/pci/devices/a/class"; echo 0x8086 > "$hs/bus/pci/devices/a/vendor"

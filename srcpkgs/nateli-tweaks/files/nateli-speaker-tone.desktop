@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Speaker keep-awake
+Comment=Keeps laptop speakers from cutting off the start of sounds
+Exec=/usr/bin/nateli-speaker-tone
+X-KDE-StartupNotify=false
+NoDisplay=true
