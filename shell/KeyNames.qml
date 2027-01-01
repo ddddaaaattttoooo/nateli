@@ -6,7 +6,7 @@ import Quickshell
 Singleton {
     function label(a) {
         const names = {
-            "terminal": "Terminal", "files": "Files", "launcher": "App launcher", "overview": "Window overview", "settings": "Settings", "dashboard": "Dashboard",
+            "terminal": "Terminal", "files": "Files", "launcher": "App launcher", "overview": "Window overview", "overview-back": "Window overview, backwards", "settings": "Settings", "dashboard": "Dashboard",
             "control-center": "Control center", "toggle-bar": "Show or hide the bar", "clipboard": "Clipboard history",
             "lock": "Lock screen", "power-menu": "Power menu", "wifi-menu": "Wi-Fi menu", "bluetooth-menu": "Bluetooth menu",
             "nightlight": "Night light", "close": "Close window", "fullscreen": "Fullscreen", "float": "Float window",

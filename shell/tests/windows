@@ -25,6 +25,7 @@ tree = con(1, nodes=[con(2, "out", type="output", focus=[4, 3], nodes=[
 wins, spaces, here = nw.tree_windows(tree)
 assert [w["title"] for w in wins] == ["Files", "a", "b"] and spaces == ["1", "2"]
 assert [w["title"] for w in wins if w["focused"]] == ["b"] and here == "2"
+assert [w["title"] for w in sorted(wins, key=lambda w: w["used"])] == ["b", "a", "Files"]
 assert wins[0]["space"] == "1" and wins[0]["app"] == "files"
 # i3: the bar (dock area) and the overview's own floating window are left out, and the window below stays "focused".
 tree = con(1, focus=[2], nodes=[con(2, "out", type="output", focus=[5], nodes=[

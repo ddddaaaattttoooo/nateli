@@ -44,13 +44,15 @@ ShellRoot {
         function bluetooth(): void { ShellState.openControl("bt") }
     }
 
-    // Super+Tab: open windows.
+    // Super+Tab and Alt+Tab: open windows, each press one further.
     IpcHandler {
         target: "overview"
-        function toggle(): void {
-            const open = !ShellState.overviewOpen
-            ShellState.closeAll(); ShellState.overviewOpen = open
+        function move(by: int): void {
+            if (!ShellState.overviewOpen) { ShellState.closeAll(); ShellState.overviewSteps = 0; ShellState.overviewOpen = true }
+            ShellState.overviewSteps += by
         }
+        function next(): void { move(1) }
+        function prev(): void { move(-1) }
     }
 
     Connections {

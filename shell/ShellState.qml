@@ -8,6 +8,7 @@ Singleton {
     property bool dashboardOpen: false
     property bool controlOpen: false
     property bool overviewOpen: false   // open windows (Overview.qml)
+    property int overviewSteps: 0   // Tab presses it has not moved by yet
     property bool dnd: false
     // Game mode: nateli-game-mode (run by GameMode) writes this file while a game runs; "dnd" inside =
     // Do not disturb until the game ends, then back to what it was.

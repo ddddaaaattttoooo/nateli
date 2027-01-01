@@ -18,9 +18,13 @@ command -v xdg-user-dirs-update >/dev/null && xdg-user-dirs-update
 [ -e "$HOME/.config/nateli/theme" ] || nateli-first-login >/dev/null 2>&1 || nateli-theme set mono >/dev/null 2>&1
 # Once per change to the key files (0.3: real key names for i3, driftwm volume keys repeat): rewrite
 # them from your keys (your own keys are kept).
-# Super+Tab (window overview) came later: added to your own keys unless you use it for something else.
+# The window overview keys came later: added to your own keys, except those you use for something else.
 _k=$HOME/.config/nateli/keybinds.conf
-[ -e "$HOME/.config/nateli/keys-overview" ] || [ ! -f "$_k" ] || grep -Eqi '^[[:space:]]*super\+tab[[:space:]]*=|=[[:space:]]*overview' "$_k" || printf '\nsuper+tab = overview\n' >> "$_k"
+if [ ! -e "$HOME/.config/nateli/keys-overview" ] && [ -f "$_k" ]; then
+	for _b in 'super+tab = overview' 'super+shift+tab = overview-back' 'alt+tab = overview' 'alt+shift+tab = overview-back'; do
+		grep -Eqi "^[[:space:]]*$(echo "${_b%% *}" | sed 's/+/[+]/g')[[:space:]]*=" "$_k" || printf '\n%s\n' "$_b" >> "$_k"
+	done
+fi
 if { [ ! -e "$HOME/.config/nateli/keys-0.3" ] || [ ! -e "$HOME/.config/nateli/keys-overview" ]; } && nateli-keybinds apply >/dev/null 2>&1; then
 	mkdir -p "$HOME/.config/nateli" && : > "$HOME/.config/nateli/keys-0.3" && : > "$HOME/.config/nateli/keys-overview"
 	case "${XDG_CURRENT_DESKTOP:-}" in

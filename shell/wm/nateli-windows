@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """nateli-windows: the open windows, for the overview (Overview.qml).
 
-  nateli-windows list          one JSON line per window: id, title, app, space, focused, w, h, picture ("" = none),
+  nateli-windows list          one JSON line per window: id, title, app, space, focused, used (0 = last used), w, h, picture ("" = none),
                                then {"spaces": [...], "here": the one you are on}; the pictures follow as {"id", "picture"} lines when they are ready
   nateli-windows names         the same list without pictures (app launcher on i3)
   nateli-windows focus ID      go to it
@@ -84,6 +84,13 @@ def tree_windows(tree):
             walk(kid, space, shown and (not one or kid["id"] == first))
 
     walk(tree, "", True)
+    def used(node):   # most recently used first
+        kids = {k["id"]: k for k in node.get("nodes", []) + node.get("floating_nodes", [])}
+        order = [i for i in node.get("focus") or [] if i in kids]
+        return [str(node["id"])] + [u for i in order + [i for i in kids if i not in order] for u in used(kids[i])]
+    rank = {u: n for n, u in enumerate(used(tree))}
+    for w in found:
+        w["used"] = rank[w["id"]]
     return found, spaces, here or ""
 
 
@@ -163,9 +170,11 @@ def windows(name):
                 known = toplevels()
             except (OSError, struct.error):
                 known = {}
+            stamp = lambda w: (bool(here) and w["id"] == here["active_window_id"], *(w.get("focus_timestamp") or {}).values())
+            rank = {w["id"]: n for n, w in enumerate(sorted(wins, key=stamp, reverse=True))}
             used = {w["workspace_id"] for w in wins} | ({here["id"]} if here else set())
             return [{"id": str(w["id"]), "title": w["title"] or "", "app": w["app_id"] or "", "space": label(where(w)) if where(w) else "",
-                     "focused": bool(here) and w["id"] == here["active_window_id"], "w": w["layout"]["window_size"][0], "h": w["layout"]["window_size"][1],
+                     "focused": bool(here) and w["id"] == here["active_window_id"], "used": rank[w["id"]], "w": w["layout"]["window_size"][0], "h": w["layout"]["window_size"][1],
                      "picture": "", "_shot": known.get((w["app_id"] or "", w["title"] or ""), "")} for w in wins], \
                 [label(s) for s in sorted(places.values(), key=order) if s["id"] in used], label(here) if here else ""
         if name == "driftwm":

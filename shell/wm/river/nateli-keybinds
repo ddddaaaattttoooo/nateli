@@ -6,7 +6,10 @@ riverctl map normal Super space spawn "rofi -show drun"
 riverctl map normal Super x spawn "rofi-power-menu"
 riverctl map normal Super+Control w spawn "quickshell -p /usr/share/nateli/shell ipc call controlcenter wifi"
 riverctl map normal Super+Control b spawn "quickshell -p /usr/share/nateli/shell ipc call controlcenter bluetooth"
-riverctl map normal Super Tab spawn "quickshell -p /usr/share/nateli/shell ipc call overview toggle"
+riverctl map normal Super Tab spawn "quickshell -p /usr/share/nateli/shell ipc call overview next"
+riverctl map normal Super+Shift Tab spawn "quickshell -p /usr/share/nateli/shell ipc call overview prev"
+riverctl map normal Alt Tab spawn "quickshell -p /usr/share/nateli/shell ipc call overview next"
+riverctl map normal Alt+Shift Tab spawn "quickshell -p /usr/share/nateli/shell ipc call overview prev"
 riverctl map normal Super w close
 riverctl map normal Super f toggle-fullscreen
 riverctl map normal Super+Shift space toggle-float

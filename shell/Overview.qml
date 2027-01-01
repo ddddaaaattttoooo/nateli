@@ -4,7 +4,8 @@ import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Widgets
 
-// Window overview (Super+Tab): every open window as a picture. Click or Enter goes there, typing searches,
+// Window overview (Super+Tab, Alt+Tab): every open window as a picture, last used first. Keep the key held and tap
+// Tab to move, let go to switch. After a quick tap it stays open: click or Enter goes there, typing searches,
 // a middle click or Delete closes it. The list and pictures come from nateli-windows; River and labwc have no pictures.
 Overlay {
     id: over
@@ -34,14 +35,31 @@ Overlay {
             onRead: line => {
                 let m; try { m = JSON.parse(line) } catch (e) { return }
                 if (m.spaces) {
-                    over.spaces = m.spaces; over.here = m.here; over.windows = lister.found; over.listed = true
-                    over.current = (over.windows.find(w => w.focused) ?? over.windows[0] ?? {}).id ?? ""
+                    over.spaces = m.spaces; over.here = m.here; over.windows = lister.found.sort((a, b) => (a.used ?? 0) - (b.used ?? 0)); over.ready()
                 } else if (m.title === undefined) over.pictures = Object.assign({}, over.pictures, { [m.id]: { url: "file://" + m.picture, scale: m.scale } })
                 else lister.found.push(m)
             }
         }
     }
-    Component.onCompleted: if (plain) { listed = true; current = (riverWindows.find(w => w.focused) ?? {}).id ?? "0" }
+    Component.onCompleted: if (plain) ready()
+
+    // Super+Tab again while it is open; presses from before the list arrived are caught up on.
+    property bool held: false   // opened or moved with the key: letting go of Super or Alt switches
+    function ready(): void {
+        listed = true
+        current = (shown.find(w => w.focused) ?? shown[0] ?? {}).id ?? ""
+        cycle()
+    }
+    function cycle(): void {
+        if (!listed || !ShellState.overviewSteps) return
+        const by = ShellState.overviewSteps
+        ShellState.overviewSteps = 0
+        if (shown.length) current = shown[(((at + by) % shown.length) + shown.length) % shown.length].id
+        held = true
+        if (letGo) go(shown[at])
+    }
+    property bool letGo: false   // the key was released before the list was there
+    Connections { target: ShellState; function onOverviewStepsChanged() { over.cycle() } }
 
     function close(): void { ShellState.overviewOpen = false }
     function go(w): void {
@@ -118,6 +136,12 @@ Overlay {
             else return
             if (!over.shown.some(w => w.id === over.current)) over.current = (over.shown[0] ?? {}).id ?? ""
             e.accepted = true
+        }
+        Keys.onReleased: e => {
+            if ([Qt.Key_Super_L, Qt.Key_Super_R, Qt.Key_Meta, Qt.Key_Alt].indexOf(e.key) < 0) return
+            e.accepted = true
+            if (!over.listed) over.letGo = true
+            else if (over.held) over.go(over.shown[over.at])
         }
     }
 
