@@ -1,5 +1,5 @@
 #!/bin/sh
-# nateli-eac setup|kernel|secureboot|allow USER|on|off|status|boot: Epic's Easy Anti-Cheat on runit, and the
+# nateli-eac setup|kernel|secureboot|allow USER|on|off|status|boot|menu: Epic's Easy Anti-Cheat on runit, and the
 # anti-cheat start: CachyOS's signed EAC kernel and boot loader, downloaded as-is, never changed or shipped.
 # root for everything but status
 set -eu
@@ -31,6 +31,10 @@ mkentry() {   # not in the boot order, only started once by "boot"; some firmwar
 	dev=$(findmnt -no SOURCE "$ESP") || die "cannot find the EFI partition's disk"
 	$EFI -q --create-only --disk "/dev/$(lsblk -no PKNAME "$dev")" --part "$(cat "/sys/class/block/${dev##*/}/partition")" \
 		--label "$LABEL" --loader "\\$(echo "$K" | tr / '\\')\\systemd-bootx64.efi" || die "could not add the firmware entry"
+}
+menus() {   # the entry in GRUB's or Limine's menu: 35_nateli-eac and nateli-limine add it
+	if [ -f "$R/boot/grub/grub.cfg" ] && command -v update-grub >/dev/null; then update-grub; fi
+	if [ -f "$ESP/EFI/limine/limine.conf" ] && command -v nateli-limine >/dev/null; then nateli-limine; fi
 }
 case ${1:-status} in
 setup)
@@ -85,6 +89,7 @@ kernel)   # CachyOS's signed EAC kernel + signed systemd-boot on the EFI partiti
 	[ -f "$ESP/loader/loader.conf" ] && ! grep -q nateli-eac "$ESP/loader/loader.conf" && cp "$ESP/loader/loader.conf" "$ESP/loader/loader.conf.before-nateli"
 	printf 'default nateli-eac.conf\ntimeout 0\nauto-entries no\neditor no\n' > "$ESP/loader/loader.conf"
 	[ -n "$(entry)" ] || mkentry; mkdir -p "$D"; echo "$kv" > "$D/entry"
+	menus || echo "WARNING: the boot menu could not be updated." >&2
 	echo "Anti-cheat start ready ($kv). Secure Boot must trust CachyOS's certificate: /usr/share/nateli-eac/cachyos-eac-ca.der" ;;
 secureboot)   # once, firmware in Setup Mode: own keys + Microsoft's + CachyOS's anti-cheat certificate
 	root; SB=${NATELI_EAC_SBCTL:-sbctl}; command -v "$SB" >/dev/null || die "install sbctl first: sudo xbps-install sbctl"
@@ -114,5 +119,6 @@ boot)   # one time: the next start uses the anti-cheat entry, the one after is n
 	[ -n "$(entry)" ] || mkentry; n=$(entry); [ -n "$n" ] || die "the firmware did not keep the \"$LABEL\" entry"
 	$EFI -q -n "$n" || die "the firmware did not accept the one-time boot"
 	[ "${2:-}" = --no-reboot ] || ${NATELI_EAC_REBOOT:-reboot} ;;
-*) die "usage: nateli-eac setup|kernel|secureboot|allow USER|on|off|status|boot [--no-reboot]" ;;
+menu) root; menus ;;
+*) die "usage: nateli-eac setup|kernel|secureboot|allow USER|on|off|status|boot [--no-reboot]|menu" ;;
 esac

@@ -35,5 +35,9 @@ if entries[0] != "/Nateli Linux (6.18.64_1)": fail("default kernel not first: %r
 c = m.config(k, timeout=12)
 if "timeout: 12" not in c.splitlines(): fail("timeout 12 not written")
 if [l for l in c.splitlines() if l.startswith("/Nateli Linux (")][0] != "/Nateli Linux (7.3.2_1)": fail("newest not first without a default")
+if "anti-cheat" in c: fail("anti-cheat entry without nateli-eac")
+c = m.config(k, cmdline="quiet", root_uuid="U", rootflags="rootflags=subvol=@", default_version="6.18.64_1", eac=True).split("\n/Nateli (anti-cheat)\n")
+if len(c) != 2 or "cmdline: quiet root=UUID=U rootflags=subvol=@ init=/usr/libexec/nateli/eac-restart\n" not in c[1] or "vmlinuz-6.18.64_1" not in c[1]: fail("anti-cheat entry: %r" % c[1:])
+if "init=" in c[0]: fail("init= on a normal entry")
 print("nateli-limine: all checks passed")
 PY

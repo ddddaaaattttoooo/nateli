@@ -1,0 +1,4 @@
+# The anti-cheat entry in the boot menu, for everyone who already set the anti-cheat start up.
+case "${ACTION}" in
+post) if [ "$(pwd)" = / ] && [ -f var/lib/nateli-eac/entry ]; then nateli-eac menu >/dev/null 2>&1 || :; fi ;;
+esac

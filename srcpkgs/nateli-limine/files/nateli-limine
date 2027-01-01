@@ -11,9 +11,12 @@ import subprocess
 import tempfile
 
 
+EAC_RESTART = "/usr/libexec/nateli/eac-restart"
+
+
 def config(kernels, snapshots=(), others=(), cmdline="preempt=full",
            root_uuid="", rootflags="", luks_uuid="", hashes=None, wallpaper=False, wallpaper_hash="",
-           timeout=5, default_version=""):
+           timeout=5, default_version="", eac=False):
     hashes = hashes or {}
     options = [cmdline.strip(), "root=UUID={}".format(root_uuid) if root_uuid else ""]
     if luks_uuid:
@@ -50,6 +53,12 @@ def config(kernels, snapshots=(), others=(), cmdline="preempt=full",
                   "    kernel_path: boot():/nateli/vmlinuz-{}#{}".format(version, hashes.get("vmlinuz-" + version, "")),
                   "    module_path: boot():/nateli/initramfs-{}.img#{}".format(version, hashes.get("initramfs-" + version + ".img", "")),
                   "    cmdline: {} {}".format(common, rootflags).strip(), ""]
+    if eac:   # nateli-eac: sets the one-time anti-cheat start and restarts
+        version = ordered[0][0]
+        lines += ["/Nateli (anti-cheat)", "    protocol: linux",
+                  "    kernel_path: boot():/nateli/vmlinuz-{}#{}".format(version, hashes.get("vmlinuz-" + version, "")),
+                  "    module_path: boot():/nateli/initramfs-{}.img#{}".format(version, hashes.get("initramfs-" + version + ".img", "")),
+                  "    cmdline: {} {}".format(common, rootflags).strip() + " init=" + EAC_RESTART, ""]
     for name, subvol in snapshots:
         for version, _image, _initrd in ordered:
             snapshot_flags = "rootflags=subvol={} ro".format(subvol)
@@ -290,7 +299,9 @@ def main():
             wall_hash = hashlib.blake2b(image_file.read()).hexdigest()
     text = config(kernels, snapshots, others, cmdline, root_uuid, rootflags, luks_uuid, hashes,
                   wallpaper=os.path.isfile(wall), wallpaper_hash=wall_hash,
-                  timeout=timeout, default_version=default_version)
+                  timeout=timeout, default_version=default_version,
+                  eac=all(map(os.path.isfile, (EAC_RESTART, "/var/lib/nateli-eac/entry",
+                                               os.path.join(esp, "EFI/nateli/eac/systemd-bootx64.efi")))))
     with open(os.path.join(loader, "limine.conf"), "w", encoding="utf-8") as stream:
         stream.write(text)
     secure_boot(loader, text)

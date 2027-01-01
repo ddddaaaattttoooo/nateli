@@ -1,0 +1,24 @@
+#!/bin/sh
+# "Nateli (anti-cheat)" in the GRUB and Limine menu boots Nateli's own kernel with init= set to this file: it does
+# the same as Settings > Boot > Restart for anti-cheat games, and restarts. Started straight from the menu, the boot
+# record (TPM) would also hold Nateli's own key, and Epic's anti-cheat refuses that.
+# Runs as PID 1. If anything fails, Nateli starts normally.
+PATH=/usr/bin:/usr/sbin:/bin:/sbin; export PATH
+I=${NATELI_EAC_INIT:-/sbin/init}
+mountpoint -q /proc || mount -t proc proc /proc
+mountpoint -q /sys || mount -t sysfs sys /sys
+mountpoint -q /dev || mount -t devtmpfs dev /dev
+mountpoint -q /run || mount -t tmpfs run /run
+E=/sys/firmware/efi/efivars
+mountpoint -q $E || mount -t efivarfs efivarfs $E
+mountpoint -q /boot/efi || mount -o ro /boot/efi
+echo "Restarting into the anti-cheat start ..."
+if nateli-eac boot --no-reboot; then
+	umount /boot/efi; sync
+	${NATELI_EAC_REBOOT:-reboot -f}
+	sleep 5
+fi
+echo "The anti-cheat start did not work, starting Nateli normally." >&2
+sleep 3
+umount /boot/efi 2>/dev/null; umount $E 2>/dev/null
+exec "$I"

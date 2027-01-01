@@ -1,0 +1,9 @@
+# Takes the anti-cheat entry out of the boot menu.
+case "${ACTION}" in
+post)
+	if [ "$(pwd)" = / ] && [ -f var/lib/nateli-eac/entry ]; then
+		[ -f boot/grub/grub.cfg ] && command -v update-grub >/dev/null && update-grub >/dev/null 2>&1
+		[ -f boot/efi/EFI/limine/limine.conf ] && command -v nateli-limine >/dev/null && nateli-limine >/dev/null 2>&1
+	fi
+	: ;;
+esac

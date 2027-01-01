@@ -1,7 +1,7 @@
 # Template file for 'nateli-eac'
 pkgname=nateli-eac
 version=0.1.0
-revision=2
+revision=3
 archs="x86_64"
 depends="python3 curl zstd dracut efibootmgr"
 short_desc="Epic's Easy Anti-Cheat service on runit and CachyOS's anti-cheat start"
@@ -16,6 +16,8 @@ do_build() {
 do_install() {
 	vinstall libsystemd.so.0 755 usr/lib/nateli-eac
 	vinstall ${FILESDIR}/nateli-eac-run 755 usr/libexec/nateli
+	vinstall ${FILESDIR}/nateli-eac-restart 755 usr/libexec/nateli eac-restart
+	vinstall ${FILESDIR}/35_nateli-eac 755 etc/grub.d
 	vinstall ${FILESDIR}/systemctl 755 usr/lib/nateli-eac/bin
 	vbin ${FILESDIR}/nateli-eac-cli nateli-eac
 	vsv nateli-eac

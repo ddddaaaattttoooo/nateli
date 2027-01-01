@@ -1,0 +1,11 @@
+#!/bin/sh
+# GRUB menu: "Nateli (anti-cheat)", once "nateli-eac kernel" has set it up. A copy of Nateli's own first entry
+# that runs eac-restart instead of starting the system (why: see there).
+set -e
+R=${NATELI_EAC_ROOT:-}
+[ -f "$R/var/lib/nateli-eac/entry" ] && [ -f "${NATELI_EAC_ESP:-$R/boot/efi}/EFI/nateli/eac/systemd-bootx64.efi" ] || exit 0
+GRUB_DISABLE_SUBMENU=y GRUB_DISABLE_RECOVERY=true GRUB_SAVEDEFAULT=false "${NATELI_EAC_10LINUX:-/etc/grub.d/10_linux}" 2>/dev/null | awk '
+	/^[ \t]*menuentry / && !on { on = 1; print "menuentry \047Nateli (anti-cheat)\047 --class nateli --class gnu-linux --class os $menuentry_id_option \047nateli-eac\047 {"; next }
+	on && /^[ \t]*linux[ \t]/ { $0 = $0 " init=/usr/libexec/nateli/eac-restart" }
+	on { print }
+	on && /^[ \t]*}[ \t]*$/ { exit }'

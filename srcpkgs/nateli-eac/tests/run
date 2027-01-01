@@ -96,5 +96,27 @@ grep -qx k "$R/esp/EFI/nateli/eac/vmlinuz" || fail "Nvidia package replaced the 
 k 580.9; grep -qx 580.9 "$m" || fail "Nvidia 580 modules missing"
 k 620.2; [ -e "$m" ] && fail "mismatched Nvidia modules installed"; grep -q WARNING "$T/k.out" || fail "no mismatch warning"
 [ -f "$R/esp/EFI/nateli/eac/vmlinuz" ] || fail "kernel not installed on mismatch"
+# GRUB menu entry: a copy of the first normal one with init=; nothing before the setup
+cat > "$T/10_linux" <<'EF'
+#!/bin/sh
+echo "function gfxmode { x; }"
+printf "menuentry 'Nateli GNU/Linux' --class nateli \$menuentry_id_option 'gnulinux-simple-1' {\n\tsearch --set=root 1\n\tlinux\t/boot/vmlinuz-7 root=UUID=1 ro rootflags=subvol=@ quiet\n\tinitrd\t/boot/initramfs-7.img\n}\n"
+printf "menuentry 'Nateli, with Linux 6' {\n\tlinux\t/boot/vmlinuz-6\n}\n"
+EF
+chmod 755 "$T/10_linux"
+g() { NATELI_EAC_ROOT=$1 NATELI_EAC_ESP=$1/esp NATELI_EAC_10LINUX=$T/10_linux sh "$here/files/35_nateli-eac"; }
+[ -z "$(g "$T/none")" ] || fail "GRUB entry before setup"
+g "$R" > "$T/g.cfg"; [ "$(grep -c '^menuentry' "$T/g.cfg")" = 1 ] && grep -q "^menuentry 'Nateli (anti-cheat)'" "$T/g.cfg" || fail "GRUB entry: $(cat "$T/g.cfg")"
+grep -q 'vmlinuz-7 .* quiet init=/usr/libexec/nateli/eac-restart$' "$T/g.cfg" || fail "GRUB entry without init="
+! command -v grub-script-check >/dev/null || grub-script-check "$T/g.cfg" || fail "GRUB entry syntax"
+# the restart itself: restarts when the one-time start was set, otherwise goes on to the normal init
+for c in mount umount mountpoint sync sleep; do printf '#!/bin/sh\nexit 0\n' > "$T/bin/$c"; chmod 755 "$T/bin/$c"; done
+sed "s,^PATH=.*,PATH=$T/bin:\$PATH," "$here/files/nateli-eac-restart" > "$T/restart"
+printf '#!/bin/sh\necho NORMAL\n' > "$T/init"; chmod 755 "$T/init"
+printf '#!/bin/sh\n[ "$*" = "boot --no-reboot" ]\n' > "$T/bin/nateli-eac"; chmod 755 "$T/bin/nateli-eac"
+NATELI_EAC_INIT=$T/init NATELI_EAC_REBOOT="echo REBOOT" sh "$T/restart" 2>&1 | grep -qx REBOOT || fail "menu entry does not restart"
+printf '#!/bin/sh\nexit 1\n' > "$T/bin/nateli-eac"
+NATELI_EAC_INIT=$T/init NATELI_EAC_REBOOT="echo REBOOT" sh "$T/restart" 2>/dev/null | tr '\n' ' ' | grep -q 'NORMAL' || fail "no normal start after a failure"
+for f in INSTALL REMOVE files/nateli-eac-restart; do sh -n "$here/$f" || fail "$f syntax"; done
 sh -n "$here/files/nateli-eac/run" || fail "run syntax"
 echo "nateli-eac: all checks passed"
