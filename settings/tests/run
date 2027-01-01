@@ -56,7 +56,7 @@ $ctl apps remove flatpak org.gimp.GIMP | grep -q "flatpak uninstall" || fail "ap
 for bad in "xbps -rf" "xbps a;b" "xbps a/b" "flatpak gimp" "flatpak org.gimp;x.y" "snap firefox"; do
 	$ctl apps install $bad 2>/dev/null && fail "bad app accepted: $bad"
 done
-for p in base-system nateli-shell linux7.3 linux-base NetworkManager sway; do $ctl apps remove xbps $p 2>/dev/null && fail "protected removed: $p"; done
+for p in base-system grub-x86_64-efi grub-btrfs bluez nateli-shell linux7.3 linux-base NetworkManager sway; do $ctl apps remove xbps $p 2>/dev/null && fail "protected removed: $p"; done
 err=$(NATELI_REVDEPS="gimp-2.10.38_3" $ctl apps remove xbps gegl 2>&1) && fail "needed package removed"
 echo "$err" | grep -q "needed by: gimp" || fail "revdeps reason: $err"
 unset NATELI_XBPS_SEARCH NATELI_FLATPAK_APPS NATELI_FLATPAK_SEARCH NATELI_XBPS_MANUAL NATELI_REVDEPS

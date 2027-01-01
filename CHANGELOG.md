@@ -21,6 +21,7 @@ An update, no new ISO. Run `nateli-update`, then log out and in.
 - Dock: auto-hide no longer closes it while the mouse is on it, and its icons load right after login
 - Bar: OLED care keeps the icons centered and evenly spaced, and moves each piece together with its icons
 - Settings changed at the same time are all kept
+- Settings > Apps no longer lists the boot loader and other system parts, so they can't be removed by accident
 - Boot menu says Nateli snapshots and its arrows are fixed, new logo in the installer, Settings shows the right Secure Boot status
 
 ## 0.3 "Tsa" (2026-12-26)

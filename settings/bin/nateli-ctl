@@ -175,7 +175,7 @@ svc() { # on|off name
 
 # app store; output: source TAB id TAB name TAB version TAB installed TAB summary
 # packages the desktops and the base install need: never listed or removed by the app store
-CORE_PKGS="base-system xbps runit-void dbus elogind polkit NetworkManager ly pipewire wireplumber mesa-dri sudo opendoas grub limine efibootmgr os-prober dracut snapper btrfs-progs cryptsetup acl-progs linux-base linux-firmware void-repo-multilib void-repo-nonfree"
+CORE_PKGS="base-system xbps runit-void dbus elogind polkit NetworkManager ly pipewire wireplumber mesa-dri sudo opendoas grub grub-x86_64-efi grub-i386-efi grub-btrfs inotify-tools bluez nftables limine efibootmgr os-prober dracut snapper btrfs-progs cryptsetup acl-progs linux-base linux-firmware void-repo-multilib void-repo-nonfree void-repo-multilib-nonfree"
 system_pkgs() { echo $CORE_PKGS; for e in driftwm river sway i3 niri xfce lxqt cinnamon kde; do pack_pkgs "$e"; done; }
 have_flatpak() { [ -n "${NATELI_FLATPAK_APPS+x}${NATELI_FLATPAK_SEARCH+x}" ] || command -v flatpak >/dev/null 2>&1; }
 xbps_lines() { # xbps-query -Rs output to app lines
